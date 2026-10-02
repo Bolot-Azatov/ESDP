@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: state_assessments
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: user_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_state_assessments_user
+                    references: users(id)
+
+              - column:
+                  name: assessment_date
+                  type: date
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: stress_level
+                  type: int
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: mental_clarity
+                  type: int
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: energy_level
+                  type: int
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: sleep_quality
+                  type: int
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: notes
+                  type: text
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: timestamp

@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: neuro_training_logs
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: user_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_neuro_training_logs_user
+                    references: users(id)
+
+              - column:
+                  name: module_item_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_neuro_training_logs_module_item
+                    references: module_items(id)
+
+              - column:
+                  name: score
+                  type: int
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: reaction_time_ms
+                  type: int
+
+              - column:
+                  name: accuracy_percentage
+                  type: double
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: timestamp

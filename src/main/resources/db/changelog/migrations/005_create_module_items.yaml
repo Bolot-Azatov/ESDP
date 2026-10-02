@@ -1,0 +1,78 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: module_items
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: module_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_module_items_module
+                    references: modules(id)
+
+              - column:
+                  name: title
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: item_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: order_index
+                  type: int
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: video_url
+                  type: varchar(255)
+
+              - column:
+                  name: content
+                  type: text
+
+              - column:
+                  name: attachment_url
+                  type: varchar(255)
+
+              - column:
+                  name: is_mandatory
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: is_active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: timestamp

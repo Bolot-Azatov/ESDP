@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: diagnostic_submissions
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: user_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_diagnostic_submissions_user
+                    references: users(id)
+
+              - column:
+                  name: module_item_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_diagnostic_submissions_module_item
+                    references: module_items(id)
+
+              - column:
+                  name: total_score
+                  type: int
+
+              - column:
+                  name: answers_payload
+                  type: text
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: timestamp

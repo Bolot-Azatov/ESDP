@@ -1,0 +1,81 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: enrollments
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: user_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_enrollments_user
+                    references: users(id)
+
+              - column:
+                  name: course_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_enrollments_course
+                    references: courses(id)
+
+              - column:
+                  name: assigned_curator_id
+                  type: long
+                  constraints:
+                    foreignKeyName: fk_enrollments_curator
+                    references: users(id)
+
+              - column:
+                  name: access_start_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: access_end_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: source_type
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: last_opened_item_id
+                  type: long
+                  constraints:
+                    foreignKeyName: fk_enrollments_last_opened_item
+                    references: module_items(id)
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: timestamp
