@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: categories
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: title
+                  type: varchar(350)
+                  constraints:
+                    nullable: false

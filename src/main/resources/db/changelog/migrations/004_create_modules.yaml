@@ -1,0 +1,57 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: modules
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: course_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_modules_course
+                    references: courses(id)
+
+              - column:
+                  name: title
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: goal
+                  type: text
+
+              - column:
+                  name: order_index
+                  type: int
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: is_active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: timestamp

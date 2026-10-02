@@ -1,0 +1,74 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: courses
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: category_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_courses_category
+                    references: categories(id)
+
+              - column:
+                  name: title
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: description
+                  type: text
+
+              - column:
+                  name: cover_url
+                  type: varchar(255)
+
+              - column:
+                  name: price
+                  type: decimal(10,2)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: currency
+                  type: varchar(10)
+                  defaultValue: KGS
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: access_duration_days
+                  type: int
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: is_published
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: timestamp

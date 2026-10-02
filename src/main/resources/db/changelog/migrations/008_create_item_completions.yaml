@@ -1,0 +1,58 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: item_completions
+            columns:
+              - column:
+                  name: id
+                  type: long
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: enrollment_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_item_completions_enrollment
+                    references: enrollments(id)
+
+              - column:
+                  name: module_item_id
+                  type: long
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_item_completions_module_item
+                    references: module_items(id)
+
+              - column:
+                  name: is_completed
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: completed_at
+                  type: timestamp
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        - addUniqueConstraint:
+            tableName: item_completions
+            columnNames: enrollment_id, module_item_id
+            constraintName: uq_item_completions_enrollment_item
