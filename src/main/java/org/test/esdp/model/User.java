@@ -35,7 +35,8 @@ public class User extends BaseEntity{
     private Role role;
 
     @Column(name = "is_email_verified", nullable = false)
-    private Boolean isEmailVerified;
+    @Builder.Default
+    private Boolean isEmailVerified = false;
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
