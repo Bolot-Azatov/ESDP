@@ -2,7 +2,6 @@ package org.test.esdp.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.boot.autoconfigure.info.ProjectInfoProperties;
 
 import java.util.ArrayList;
 import java.util.List;
