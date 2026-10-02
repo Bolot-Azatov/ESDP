@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: long
+                  type: bigint
                   autoIncrement: true
                   constraints:
                     primaryKey: true
@@ -16,7 +16,7 @@ databaseChangeLog:
 
               - column:
                   name: enrollment_id
-                  type: long
+                  type: bigint
                   constraints:
                     nullable: false
                     foreignKeyName: fk_practice_submissions_enrollment
@@ -24,7 +24,7 @@ databaseChangeLog:
 
               - column:
                   name: module_item_id
-                  type: long
+                  type: bigint
                   constraints:
                     nullable: false
                     foreignKeyName: fk_practice_submissions_module_item
@@ -53,7 +53,7 @@ databaseChangeLog:
 
               - column:
                   name: reviewed_by_curator_id
-                  type: long
+                  type: bigint
                   constraints:
                     foreignKeyName: fk_practice_submissions_curator
                     references: users(id)

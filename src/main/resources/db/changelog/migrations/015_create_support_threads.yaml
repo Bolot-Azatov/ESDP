@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: long
+                  type: bigint
                   autoIncrement: true
                   constraints:
                     primaryKey: true
@@ -16,7 +16,7 @@ databaseChangeLog:
 
               - column:
                   name: student_id
-                  type: long
+                  type: bigint
                   constraints:
                     nullable: false
                     foreignKeyName: fk_support_threads_student
@@ -24,14 +24,14 @@ databaseChangeLog:
 
               - column:
                   name: curator_id
-                  type: long
+                  type: bigint
                   constraints:
                     foreignKeyName: fk_support_threads_curator
                     references: users(id)
 
               - column:
                   name: module_item_id
-                  type: long
+                  type: bigint
                   constraints:
                     foreignKeyName: fk_support_threads_module_item
                     references: module_items(id)

@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: long
+                  type: bigint
                   autoIncrement: true
                   constraints:
                     primaryKey: true
@@ -16,7 +16,7 @@ databaseChangeLog:
 
               - column:
                   name: user_id
-                  type: long
+                  type: bigint
                   constraints:
                     nullable: false
                     foreignKeyName: fk_state_assessments_user

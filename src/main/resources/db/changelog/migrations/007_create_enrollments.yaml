@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: long
+                  type: bigint
                   autoIncrement: true
                   constraints:
                     primaryKey: true
@@ -16,7 +16,7 @@ databaseChangeLog:
 
               - column:
                   name: user_id
-                  type: long
+                  type: bigint
                   constraints:
                     nullable: false
                     foreignKeyName: fk_enrollments_user
@@ -24,7 +24,7 @@ databaseChangeLog:
 
               - column:
                   name: course_id
-                  type: long
+                  type: bigint
                   constraints:
                     nullable: false
                     foreignKeyName: fk_enrollments_course
@@ -32,7 +32,7 @@ databaseChangeLog:
 
               - column:
                   name: assigned_curator_id
-                  type: long
+                  type: bigint
                   constraints:
                     foreignKeyName: fk_enrollments_curator
                     references: users(id)
@@ -64,7 +64,7 @@ databaseChangeLog:
 
               - column:
                   name: last_opened_item_id
-                  type: long
+                  type: bigint
                   constraints:
                     foreignKeyName: fk_enrollments_last_opened_item
                     references: module_items(id)
