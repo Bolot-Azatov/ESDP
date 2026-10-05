@@ -17,6 +17,6 @@ spring:
         format_sql: true
 
   freemarker:
-    suffix: .ftl
+    suffix: .ftlh
     charset: UTF-8
     expose-request-attributes: true
