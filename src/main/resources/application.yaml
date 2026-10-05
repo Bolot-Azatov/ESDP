@@ -15,3 +15,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  freemarker:
+    suffix: .ftl
+    charset: UTF-8
+    expose-request-attributes: true
+
