@@ -15,3 +15,14 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  freemarker:
+    suffix: .ftlh
+    charset: UTF-8
+    expose-request-attributes: true
+
+    # TEMP: remove in ticket 11.1
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration
+      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
