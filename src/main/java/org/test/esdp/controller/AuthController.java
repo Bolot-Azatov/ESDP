@@ -1,0 +1,50 @@
+package org.test.esdp.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.test.esdp.dto.RegisterForm;
+import org.test.esdp.exception.EmailAlreadyExistsException;
+import org.test.esdp.exception.PasswordMismatchException;
+import org.test.esdp.service.UserService;
+
+@Controller
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final UserService userService;
+
+    @GetMapping("/register")
+    public String register(Model model) {
+        model.addAttribute("registerForm", new RegisterForm());
+
+        return "register";
+    }
+
+    @PostMapping("/register")
+    public String register(@Valid @ModelAttribute("registerForm") RegisterForm registerForm,
+                         BindingResult bindingResult) {
+        if(bindingResult.hasErrors()) {
+            return "register";
+        }
+        try{
+            userService.register(registerForm);
+        } catch (EmailAlreadyExistsException ex) {
+            bindingResult.rejectValue
+                    ("email", "email.exists", "Пользователь с таким email уже зарегистрирован");
+            return "register";
+        } catch (PasswordMismatchException ex) {
+            bindingResult.rejectValue
+                    ("confirmPassword", "password.mismatch", "Пароли не совпадают");
+            return "register";
+        }
+
+        return "redirect:/login?registered";
+
+    }
+}
