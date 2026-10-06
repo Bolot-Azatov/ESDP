@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:16
     container_name: postgres-main
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
@@ -13,3 +13,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: always
+
+volumes:
+  postgres_data:
