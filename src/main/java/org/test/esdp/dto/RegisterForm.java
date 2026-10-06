@@ -15,6 +15,10 @@ public class RegisterForm {
     @Size(min = 1, max = 120)
     private String name;
 
+    @NotBlank(message = "Введите фамилия")
+    @Size(min = 1, max = 120)
+    private String lastName;
+
     @NotBlank(message = "Введите корректный email")
     @Email
     private String email;
