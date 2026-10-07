@@ -3,11 +3,14 @@ package org.test.esdp.service.impl;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.test.esdp.dto.RegisterForm;
+import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.model.User;
+import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.UserService;
 
 @Service
@@ -15,26 +18,35 @@ import org.test.esdp.service.UserService;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Override
     @Transactional
-    public void register(RegisterForm registerForm) {
+    public User register(RegisterForm registerForm) {
         if(!registerForm.getPassword().equals(registerForm.getConfirmPassword())){
             throw new PasswordMismatchException("Введенные пароли не совпадают, повторите попытку");
         }
+
+        String email = registerForm.getEmail().trim().toLowerCase();
+        if(userRepository.existsByEmail(email)) {
+            throw new EmailAlreadyExistsException("Пользователь с такой почтой уже существует");
+        }
+
+        try {
+            return userRepository.save(fromDtoToEntity(registerForm, email));
+        } catch (DataIntegrityViolationException ex) {
+            throw new EmailAlreadyExistsException("Пользователь с такой почтой уже существует");
+        }
     }
 
-    private User fromDtoToEntity(RegisterForm registerForm) {
-        return new User(
-          registerForm.getEmail().trim().toLowerCase(),
-          passwordEncoder.encode(registerForm.getPassword()),
-          registerForm.getName(),
-          registerForm.getLastName(),
-          "phone",
-          "avatarUrl",
-          User.Role.STUDENT,
-          true,
-           true
-        );
+    private User fromDtoToEntity(RegisterForm registerForm, String email) {
+        return User.builder()
+                .email(email)
+                .password(passwordEncoder.encode(registerForm.getPassword()))
+                .firstName(registerForm.getName().trim())
+                .lastName(registerForm.getLastName().trim())
+                .role(User.Role.STUDENT)
+                .build();
     }
 }
