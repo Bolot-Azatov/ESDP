@@ -52,6 +52,7 @@
 | `MAIL_USER` | Логин SMTP (Mailtrap) | *(пусто)* |
 | `MAIL_PASSWORD` | Пароль SMTP (Mailtrap) | *(пусто)* |
 | `MAIL_FROM` | Email отправителя | `no-reply@brainecology.local` |
+| `MAIL_CONSOLE` |	Вывод писем в консоль вместо SMTP (true/false) | `false`
 
 ---
 

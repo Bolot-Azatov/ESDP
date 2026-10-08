@@ -19,7 +19,15 @@ public class EmailServiceImpl implements EmailService {
     @Value("${app.mail.from}")
     private String from;
 
+    @Value("${app.mail.console}")
+    private boolean console;
+
     public void send(String to, String subject, String text) {
+        if (console) {
+            log.info("MAIL to={} subject={}\n{}", to, subject, text);
+            return;
+        }
+
         log.info("Отправка письма на адрес: {}, тема: {}", to, subject);
 
         SimpleMailMessage message = new SimpleMailMessage();
