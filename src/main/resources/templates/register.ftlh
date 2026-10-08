@@ -62,5 +62,9 @@
 
     <button type="submit">Зарегистрироваться</button>
 </form>
+<p>
+    Уже есть аккаунт?
+    <a href="/login">Войти</a>
+</p>
 </body>
 </html>
