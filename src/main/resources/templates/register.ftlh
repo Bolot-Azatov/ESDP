@@ -54,8 +54,22 @@
 
     <div>
         <label>
-            <input type="checkbox" name="agreement" value="true">
-            Согласен с правилами
+            <input type="checkbox"
+                   id="agreement"
+                   name="agreement"
+                   value="true">
+
+            Я принимаю
+            <a href="/legal/offer" target="_blank" rel="noopener">
+                оферту
+            </a>,
+            <a href="/legal/privacy" target="_blank" rel="noopener">
+                политику конфиденциальности
+            </a>
+            и
+            <a href="/legal/personal-data" target="_blank" rel="noopener">
+                согласие на обработку данных
+            </a>
         </label>
     </div>
     <br>
