@@ -12,26 +12,25 @@ import lombok.*;
 public class RegisterForm {
 
     @NotBlank(message = "Введите имя")
-    @Size(min = 1, max = 120)
+    @Size(min = 2, max = 120, message = "Имя должно содержать от 2 до 120 символов")
     private String name;
 
-    @NotBlank(message = "Введите фамилия")
-    @Size(min = 1, max = 120)
+    @NotBlank(message = "Введите фамилию")
+    @Size(min = 1, max = 120, message = "Фамилия должна содержать от 1 до 120 символов")
     private String lastName;
 
-    @NotBlank(message = "Введите корректный email")
-    @Email
+    @NotBlank(message = "Введите email")
+    @Email(message = "Введите корректный email")
     private String email;
 
-    @NotBlank(message = "Пароль должен состоять от 8 до 72 символов")
-    @Size(min = 8, max = 72)
+    @NotBlank(message = "Введите пароль")
+    @Size(min = 8, max = 72, message = "Пароль должен содержать от 8 до 72 символов")
     private String password;
 
     @NotBlank(message = "Подтвердите пароль")
-    @Size(min = 8, max = 72)
+    @Size(min = 8, max = 72, message = "Подтверждение пароля должно содержать от 8 до 72 символов")
     private String confirmPassword;
 
     @AssertTrue(message = "Нам необходимо ваше соглашение на обработку данных")
     private boolean agreement;
-
 }
