@@ -52,9 +52,4 @@ public class UserServiceImpl implements UserService {
         );
     }
 
-    //временное объявление бина, впоследствии удалить
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
 }
