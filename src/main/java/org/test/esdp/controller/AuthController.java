@@ -8,6 +8,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.PasswordMismatchException;
@@ -46,5 +47,17 @@ public class AuthController {
 
         return "redirect:/login?registered";
 
+    }
+
+    @GetMapping("/login")
+    public String login(@RequestParam(required = false) String error,
+                        @RequestParam(required = false) String registered,
+                        @RequestParam(required = false) String reset,
+                        Model model) {
+        model.addAttribute("error", error != null);
+        model.addAttribute("registered", registered != null);
+        model.addAttribute("reset", reset != null);
+
+        return "login";
     }
 }
