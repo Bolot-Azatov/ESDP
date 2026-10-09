@@ -31,6 +31,12 @@ public class SecurityConfig {
                         .defaultSuccessUrl("/cabinet")
                         .failureUrl("/login?error")
                         .permitAll()
+                )
+                .logout(l -> l
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
                 );
 
         return http.build();
