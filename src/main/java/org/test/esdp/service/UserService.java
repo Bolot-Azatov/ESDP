@@ -6,4 +6,6 @@ import org.test.esdp.model.User;
 public interface UserService {
 
     public User register(RegisterForm registerForm);
+
+    User getByEmail(String email);
 }
