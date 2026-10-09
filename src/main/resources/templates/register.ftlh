@@ -29,6 +29,12 @@
     <br>
 
     <div>
+        <label for="lastName">Фамилия:</label><br>
+        <input type="text" id="lastName" name="lastName" value="${(registerForm.lastName)!''}">
+    </div>
+    <br>
+
+    <div>
         <label for="email">Email:</label><br>
         <input type="email" id="email" name="email" value="${(registerForm.email)!''}">
     </div>

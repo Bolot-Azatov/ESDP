@@ -1,8 +1,9 @@
 package org.test.esdp.service;
 
 import org.test.esdp.dto.RegisterForm;
+import org.test.esdp.model.User;
 
 public interface UserService {
 
-    public void register(RegisterForm registerForm);
+    public User register(RegisterForm registerForm);
 }
