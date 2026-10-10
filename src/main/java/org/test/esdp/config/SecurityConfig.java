@@ -21,7 +21,8 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/js/**",
                                 "/register",
-                                "/login"
+                                "/login",
+                                "/verify"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

@@ -2,6 +2,7 @@ package org.test.esdp.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -11,14 +12,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.exception.EmailAlreadyExistsException;
+import org.test.esdp.exception.InvalidTokenException;
 import org.test.esdp.exception.PasswordMismatchException;
+import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.UserService;
 
 @Controller
 @RequiredArgsConstructor
+@Slf4j
 public class AuthController {
 
     private final UserService userService;
+    private final EmailVerificationService emailVerificationService;
 
     @GetMapping("/register")
     public String register(Model model) {
@@ -59,5 +64,23 @@ public class AuthController {
         model.addAttribute("reset", reset != null);
 
         return "login";
+    }
+
+    @GetMapping("/verify")
+    public String verify(@RequestParam(required = false) String token, Model model) {
+        boolean verified = false;
+
+        if (token != null && !token.isBlank()) {
+            try {
+                emailVerificationService.verifyToken(token);
+                verified = true;
+            } catch (InvalidTokenException e) {
+                log.warn("Ошибка верификации: {}", e.getMessage());
+                verified = false;
+            }
+        }
+
+        model.addAttribute("verified", verified);
+        return "verify-result";
     }
 }

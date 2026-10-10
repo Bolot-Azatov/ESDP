@@ -1,15 +1,20 @@
 package org.test.esdp.service.impl;
 
+import org.springframework.context.annotation.Lazy;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
+import org.test.esdp.exception.InvalidTokenException;
 import org.test.esdp.model.EmailVerificationToken;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.EmailVerificationTokenRepository;
+import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailService;
 import org.test.esdp.service.EmailVerificationService;
+import org.test.esdp.service.UserService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,6 +27,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     private final EmailVerificationTokenRepository tokenRepository;
     private final EmailService emailService;
+    private final UserRepository userRepository;
 
     @Value("${app.base-url}")
     private String baseUrl;
@@ -55,5 +61,24 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         } catch (MailException e) {
             log.error("Не удалось отправить письмо подтверждения на адрес: {}", user.getEmail(), e);
         }
+    }
+
+    @Transactional(noRollbackFor = InvalidTokenException.class)
+    @Override
+    public void verifyToken(String token) {
+        EmailVerificationToken eToken = tokenRepository.findByToken(token).orElseThrow(
+                () -> new InvalidTokenException("Токен не найден")
+        );
+
+        if(eToken.isExpired()) {
+            tokenRepository.delete(eToken);
+            throw new InvalidTokenException("Срок годности токена истек");
+        }
+
+        User user = eToken.getUser();
+        user.setIsEmailVerified(true);
+        userRepository.save(user);
+        tokenRepository.delete(eToken);
+        log.info("Email пользователя {} успешно подтвержден", user.getEmail());
     }
 }
