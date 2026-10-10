@@ -24,6 +24,10 @@ public class SecurityConfig {
                                 "/register",
                                 "/login"
                         ).permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/curator/**").hasAnyRole("CURATOR", "ADMIN")
+                        .requestMatchers("/cabinet/**", "/learn/**").authenticated()
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(Customizer.withDefaults());
