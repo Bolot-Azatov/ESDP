@@ -30,6 +30,7 @@ services:
       DB_NAME: ${DB_NAME:-main_db}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       MAIL_HOST: ${MAIL_HOST:-localhost}
       MAIL_PORT: ${MAIL_PORT:-2525}
       MAIL_USER: ${MAIL_USER:-}
