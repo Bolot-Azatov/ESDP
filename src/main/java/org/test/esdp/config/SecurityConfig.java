@@ -21,8 +21,16 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/js/**",
                                 "/register",
-                                "/login"
+                                "/login",
+                                "/verify",
+                                "/forgot-password",
+                                "/reset-password",
+                                "/error"
                         ).permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/curator/**").hasAnyRole("CURATOR", "ADMIN")
+                        .requestMatchers("/cabinet/**", "/learn/**").authenticated()
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(f -> f
