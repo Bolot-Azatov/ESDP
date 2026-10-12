@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.test.esdp.dto.RegisterForm;
@@ -48,5 +49,15 @@ public class UserServiceImpl implements UserService {
                 .lastName(registerForm.getLastName().trim())
                 .role(User.Role.STUDENT)
                 .build();
+    }
+
+    @Override
+    public User getByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException(
+                                "Пользователь не найден: " + email
+                        )
+                );
     }
 }
