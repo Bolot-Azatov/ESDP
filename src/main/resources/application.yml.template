@@ -34,6 +34,7 @@ spring:
             enable: true
 
 app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
   mail:
     from: ${MAIL_FROM:no-reply@brainecology.local}
     console: ${MAIL_CONSOLE:false}

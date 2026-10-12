@@ -11,6 +11,7 @@ import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
+import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.UserService;
 
 @Service
@@ -20,6 +21,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailVerificationService emailVerificationService;
 
     @Override
     @Transactional
@@ -33,11 +35,16 @@ public class UserServiceImpl implements UserService {
             throw new EmailAlreadyExistsException("Пользователь с такой почтой уже существует");
         }
 
+        User savedUser = new User();
+
         try {
-            return userRepository.save(fromDtoToEntity(registerForm, email));
+            savedUser = userRepository.save(fromDtoToEntity(registerForm, email));
         } catch (DataIntegrityViolationException ex) {
             throw new EmailAlreadyExistsException("Пользователь с такой почтой уже существует");
         }
+
+        emailVerificationService.sendVerification(savedUser);
+        return savedUser;
     }
 
     private User fromDtoToEntity(RegisterForm registerForm, String email) {
