@@ -1,0 +1,25 @@
+package org.test.esdp.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.test.esdp.model.User;
+import org.test.esdp.service.UserService;
+
+@ControllerAdvice
+@RequiredArgsConstructor
+public class GlobalModelAdvice {
+
+    private final UserService userService;
+
+    @ModelAttribute("currentUser")
+    public User currentUser(Authentication authentication) {
+        if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+
+        return userService.getByEmail(authentication.getName());
+    }
+}
