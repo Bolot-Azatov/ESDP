@@ -14,7 +14,7 @@
             <#if _csrf??>
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             </#if>
-            <button type="submit">Выйти</button>
+            <button type="submit" class="btn btn-primary">Выйти</button>
         </form>
     </#if>
 </header>

@@ -66,3 +66,129 @@ input:focus-visible {
     margin: 0 auto;
     padding: 0 20px;
 }
+
+
+.btn {
+    display: inline-block;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font: 600 1rem system-ui;
+    background: var(--amber);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--amber);
+    color: var(--ink);
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 2px solid currentColor;
+}
+
+.card {
+    background: var(--w);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.card p {
+    color: var(--mut);
+}
+
+.grid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(240px, 1fr)
+    );
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+input,
+textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    font: inherit;
+    margin: 6px 0 12px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+.field-error {
+    color: #C62828;
+    font-size: 0.875rem;
+    margin-top: 4px;
+    margin-bottom: 10px;
+}
+
+
+.alert-success {
+    background: var(--mint);
+    color: var(--moss);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.btn.alt {
+    background: transparent;
+    border: 2px solid currentColor;
+}
+
+.btn.sm {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+}
+
+input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.registration-form {
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 24px;
+    background: var(--w);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.registration-form .field-error {
+    display: block;
+}
+
+.agreement-label {
+    display: block;
+    font-weight: 400;
+}
+
+.agreement-label input[type="checkbox"] {
+    width: auto;
+    margin: 0 8px 0 0;
+}
+
+.registration-form > p {
+    margin-top: 16px;
+}
