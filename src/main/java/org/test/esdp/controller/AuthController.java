@@ -15,6 +15,7 @@ import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.InvalidTokenException;
 import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.service.EmailVerificationService;
+import org.test.esdp.service.PasswordResetService;
 import org.test.esdp.service.UserService;
 
 @Controller
@@ -24,6 +25,7 @@ public class AuthController {
 
     private final UserService userService;
     private final EmailVerificationService emailVerificationService;
+    private final PasswordResetService passwordResetService;
 
     @GetMapping("/register")
     public String register(Model model) {
@@ -34,7 +36,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registerForm") RegisterForm registerForm,
-                         BindingResult bindingResult) {
+                           BindingResult bindingResult) {
         if(bindingResult.hasErrors()) {
             return "register";
         }
@@ -69,6 +71,17 @@ public class AuthController {
     @GetMapping("/forgot-password")
     public String forgotPassword() {
         return "forgot-password";
+    }
+
+    @PostMapping("/forgot-password")
+    public String forgotPassword(@RequestParam(required = false) String email, Model model) {
+        if (email == null || email.isBlank()) {
+            model.addAttribute("emailError", "Введите email");
+            return "forgot-password";
+        }
+
+        passwordResetService.requestReset(email);
+        return "forgot-password-sent";
     }
 
     @GetMapping("/verify")
