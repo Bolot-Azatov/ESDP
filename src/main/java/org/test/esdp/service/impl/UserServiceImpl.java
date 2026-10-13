@@ -63,4 +63,14 @@ public class UserServiceImpl implements UserService {
                 .role(User.Role.STUDENT)
                 .build();
     }
+
+    @Override
+    public User getByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException(
+                                "Пользователь не найден: " + email
+                        )
+                );
+    }
 }
