@@ -66,6 +66,11 @@ public class AuthController {
         return "login";
     }
 
+    @GetMapping("/forgot-password")
+    public String forgotPassword() {
+        return "forgot-password";
+    }
+
     @GetMapping("/verify")
     public String verify(@RequestParam(required = false) String token, Model model) {
         boolean verified = false;
