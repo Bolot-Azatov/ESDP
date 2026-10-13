@@ -81,4 +81,16 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         tokenRepository.delete(eToken);
         log.info("Email пользователя {} успешно подтвержден", user.getEmail());
     }
+
+    @Transactional
+    @Override
+    public void resend(User user) {
+        if (Boolean.TRUE.equals(user.getIsEmailVerified())) {
+            log.info("Email пользователя {} уже подтвержден, повторное письмо не отправляется", user.getEmail());
+            return;
+        }
+
+        tokenRepository.deleteByUser(user);
+        sendVerification(user);
+    }
 }

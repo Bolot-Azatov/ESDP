@@ -8,6 +8,21 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+<#if currentUser?? && !currentUser.isEmailVerified>
+    <div class="verify-banner">
+        <#if verificationSent??>
+            <span>Письмо отправлено</span>
+        <#else>
+            <span>Подтвердите почту, мы отправили письмо на ${currentUser.email}</span>
+        </#if>
+        <form method="post" action="/verify/resend">
+            <#if _csrf??>
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+            </#if>
+            <button type="submit">Отправить ещё раз</button>
+        </form>
+    </div>
+</#if>
 <header>
     <#if currentUser??>
         <form method="post" action="/logout">
