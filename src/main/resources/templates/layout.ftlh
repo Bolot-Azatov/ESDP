@@ -31,47 +31,53 @@
                 Brain Ecology
             </a>
 
-            <nav class="site-nav" aria-label="Основное меню">
-                <a href="/">Главная</a>
-                <a href="/courses">Курсы</a>
-                <a href="/about">О школе</a>
-                <a href="/expert">Эксперт</a>
-                <a href="/#corporate">Для компаний</a>
-                <a href="/contacts">Контакты</a>
-            </nav>
+            <input type="checkbox" id="menu-toggle" class="menu-toggle">
+            <label for="menu-toggle" class="burger" aria-label="Меню">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </label>
+
+            <div class="site-header__menu" id="site-menu">
+                <nav class="site-nav" aria-label="Основное меню">
+                    <a href="/">Главная</a>
+                    <a href="/courses">Курсы</a>
+                    <a href="/about">О школе</a>
+                    <a href="/expert">Эксперт</a>
+                    <a href="/#corporate">Для компаний</a>
+                    <a href="/contacts">Контакты</a>
+                </nav>
 
 
-            <div class="header-actions">
-                <#if currentUser??>
+                <div class="header-actions">
+                    <#if currentUser??>
 
-                    <a href="/cabinet" class="header-cabinet">
-                        Мой кабинет
-                    </a>
+                        <a href="/cabinet" class="header-cabinet">
+                            Мой кабинет
+                        </a>
 
-                    <form method="post" action="/logout">
-                        <#if _csrf??>
-                            <input type="hidden"
-                                   name="${_csrf.parameterName}"
-                                   value="${_csrf.token}"/>
-                        </#if>
-                        <button type="submit" class="btn btn-primary">
-                            Выйти
-                        </button>
-                    </form>
+                        <form method="post" action="/logout">
+                            <#if _csrf??>
+                                <input type="hidden"
+                                       name="${_csrf.parameterName}"
+                                       value="${_csrf.token}"/>
+                            </#if>
+                            <button type="submit" class="btn btn-primary">
+                                Выйти
+                            </button>
+                        </form>
 
-                <#else>
+                    <#else>
 
-                    <a href="/login" class="btn btn-secondary">
-                        Войти
-                    </a>
+                        <a href="/login" class="btn btn-secondary">
+                            Войти
+                        </a>
 
-                    <a href="/register" class="btn btn-primary">
-                        Регистрация
-                    </a>
+                        <a href="/register" class="btn btn-primary">
+                            Регистрация
+                        </a>
 
-                </#if>
+                    </#if>
+                </div>
             </div>
-
 
         </div>
     </header>
