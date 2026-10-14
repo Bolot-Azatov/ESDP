@@ -72,4 +72,19 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             log.error("Не удалось отправить письмо для сброса пароля на адрес: {}", user.getEmail(), e);
         }
     }
+
+    @Override
+    public boolean isValid(String token) {
+        Optional<PasswordResetToken> optionalToken = tokenRepository.findByToken(token);
+        if (optionalToken.isEmpty()) {
+            return false;
+        }
+
+        PasswordResetToken resetToken = optionalToken.get();
+        if (resetToken.isExpired()) {
+            return false;
+        }
+
+        return true;
+    }
 }

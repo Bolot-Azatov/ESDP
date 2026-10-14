@@ -20,6 +20,7 @@ import org.test.esdp.service.UserService;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.model.User;
+import org.test.esdp.dto.ResetPasswordForm;
 
 @Controller
 @RequiredArgsConstructor
@@ -85,6 +86,23 @@ public class AuthController {
 
         passwordResetService.requestReset(email);
         return "forgot-password-sent";
+    }
+
+    @GetMapping("/reset-password")
+    public String resetPasswordPage(@RequestParam(required = false) String token, Model model) {
+        if (token == null || token.isBlank()) {
+            return "reset-password-invalid";
+        }
+
+        if (!passwordResetService.isValid(token)) {
+            return "reset-password-invalid";
+        }
+
+        ResetPasswordForm resetPasswordForm = new ResetPasswordForm();
+        resetPasswordForm.setToken(token);
+        model.addAttribute("resetPasswordForm", resetPasswordForm);
+
+        return "reset-password";
     }
 
     @GetMapping("/verify")
