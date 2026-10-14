@@ -105,6 +105,28 @@ public class AuthController {
         return "reset-password";
     }
 
+    @PostMapping("/reset-password")
+    public String resetPassword(@Valid @ModelAttribute("resetPasswordForm") ResetPasswordForm resetPasswordForm,
+                                BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return "reset-password";
+        }
+
+        if (!resetPasswordForm.getPassword().equals(resetPasswordForm.getConfirmPassword())) {
+            bindingResult.rejectValue("confirmPassword", "password.mismatch", "Пароли не совпадают");
+            return "reset-password";
+        }
+
+        try {
+            passwordResetService.resetPassword(resetPasswordForm.getToken(), resetPasswordForm.getPassword());
+        } catch (InvalidTokenException e) {
+            log.warn("Ошибка смены пароля: {}", e.getMessage());
+            return "reset-password-invalid";
+        }
+
+        return "redirect:/login?reset";
+    }
+
     @GetMapping("/verify")
     public String verify(@RequestParam(required = false) String token, Model model) {
         boolean verified = false;
