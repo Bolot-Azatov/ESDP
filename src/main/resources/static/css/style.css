@@ -241,3 +241,30 @@ input[type="checkbox"] {
         gap: 12px;
     }
 }
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.header-actions form {
+    margin: 0;
+}
+
+.header-actions .btn {
+    white-space: nowrap;
+    padding: 10px 16px;
+    font-size: 14px;
+}
+
+.header-cabinet {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.header-cabinet:hover {
+    color: var(--moss);
+}

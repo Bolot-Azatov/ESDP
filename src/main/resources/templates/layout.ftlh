@@ -25,18 +25,38 @@
             <a href="/contacts">Контакты</a>
         </nav>
 
-        <#if currentUser??>
-            <form method="post" action="/logout">
-                <#if _csrf??>
-                    <input type="hidden"
-                           name="${_csrf.parameterName}"
-                           value="${_csrf.token}"/>
-                </#if>
-                <button type="submit" class="btn btn-primary">
-                    Выйти
-                </button>
-            </form>
-        </#if>
+
+        <div class="header-actions">
+            <#if currentUser??>
+
+                <a href="/cabinet" class="header-cabinet">
+                    Мой кабинет
+                </a>
+
+                <form method="post" action="/logout">
+                    <#if _csrf??>
+                        <input type="hidden"
+                               name="${_csrf.parameterName}"
+                               value="${_csrf.token}"/>
+                    </#if>
+                    <button type="submit" class="btn btn-primary">
+                        Выйти
+                    </button>
+                </form>
+
+            <#else>
+
+                <a href="/login" class="btn btn-secondary">
+                    Войти
+                </a>
+
+                <a href="/register" class="btn btn-primary">
+                    Регистрация
+                </a>
+
+            </#if>
+        </div>
+
 
     </div>
 </header>
