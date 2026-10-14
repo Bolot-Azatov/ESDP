@@ -6,4 +6,5 @@ public interface EmailVerificationService {
 
     void sendVerification(User user);
     void verifyToken(String token);
+    void resend(User user);
 }

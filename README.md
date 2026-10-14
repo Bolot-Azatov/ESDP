@@ -47,13 +47,15 @@
 | `DB_NAME`       | Название базы данных | `main_db` |
 | `DB_PORT`       | Внешний порт БД на хосте | `5433` |
 | `DB_HOST`       | Хост БД для внешних подключений | `localhost` |
-| `APP_BASE_URL`  |	Базовый адрес приложения для ссылок в письмах |	`http://localhost:8080` |
+| `APP_BASE_URL`  | Базовый адрес приложения для ссылок в письмах | `http://localhost:8080` |
 | `MAIL_HOST`     | SMTP хост для отправки писем | `localhost` (для тестов: `sandbox.smtp.mailtrap.io`) |
 | `MAIL_PORT`     | Порт SMTP сервера | `2525` |
 | `MAIL_USER`     | Логин SMTP (Mailtrap) | *(пусто)* |
 | `MAIL_PASSWORD` | Пароль SMTP (Mailtrap) | *(пусто)* |
 | `MAIL_FROM`     | Email отправителя | `no-reply@brainecology.local` |
-| `MAIL_CONSOLE`  |	Вывод писем в консоль вместо SMTP (true/false) | `false`
+| `MAIL_CONSOLE`  | Вывод писем в консоль вместо SMTP (true/false) | `false` |
+| `ADMIN_EMAIL`   | Email главного администратора (создаётся при запуске) | *(пусто)* |
+| `ADMIN_PASSWORD`| Пароль главного администратора | *(пусто)* |
 
 ---
 
