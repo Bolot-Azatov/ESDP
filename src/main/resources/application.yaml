@@ -38,3 +38,6 @@ app:
   mail:
     from: ${MAIL_FROM:no-reply@brainecology.local}
     console: ${MAIL_CONSOLE:false}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}

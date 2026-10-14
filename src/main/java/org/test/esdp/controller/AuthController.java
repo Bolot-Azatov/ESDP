@@ -17,6 +17,9 @@ import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.PasswordResetService;
 import org.test.esdp.service.UserService;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.test.esdp.model.User;
 
 @Controller
 @RequiredArgsConstructor
@@ -100,5 +103,14 @@ public class AuthController {
 
         model.addAttribute("verified", verified);
         return "verify-result";
+    }
+
+    @PostMapping("/verify/resend")
+    public String resendVerification(Authentication authentication, RedirectAttributes redirectAttributes) {
+        User user = userService.getByEmail(authentication.getName());
+        emailVerificationService.resend(user);
+        redirectAttributes.addFlashAttribute("verificationSent", true);
+
+        return "redirect:/";
     }
 }

@@ -37,6 +37,8 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-no-reply@brainecology.local}
       MAIL_CONSOLE: ${MAIL_CONSOLE:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -44,4 +46,3 @@ services:
 
 volumes:
   postgres_data:
-
