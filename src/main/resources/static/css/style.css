@@ -268,3 +268,81 @@ input[type="checkbox"] {
 .header-cabinet:hover {
     color: var(--moss);
 }
+
+
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--moss);
+    text-decoration: none;
+}
+
+.logo:hover {
+    color: var(--moss);
+}
+
+.logo__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.logo__brain {
+    font-weight: 800;
+    font-size: 20px;
+}
+
+.logo__ecology {
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--ink);
+}
+
+/* ---------- Подвал (как в макете) ---------- */
+.site-footer {
+    border-top: 1px solid var(--line);
+    padding: 56px 0;
+}
+
+.site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    justify-content: space-between;
+}
+
+.site-footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 300px;
+    color: var(--mut);
+}
+
+.site-footer__brand p {
+    margin: 0;
+}
+
+.site-footer__col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 15px;
+}
+
+.site-footer__col b {
+    margin-bottom: 4px;
+    color: var(--ink);
+}
+
+.site-footer__col a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.site-footer__col a:hover {
+    color: var(--moss);
+}
