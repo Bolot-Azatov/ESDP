@@ -38,7 +38,7 @@
    DB_NAME=main_db
    DB_PORT=5433
    DB_HOST=localhost
-   ```
+   ``
 
 | Переменная      | Описание | Значение по умолчанию |
 |-----------------|---|---|
@@ -53,7 +53,7 @@
 | `MAIL_USER`     | Логин SMTP (Mailtrap) | *(пусто)* |
 | `MAIL_PASSWORD` | Пароль SMTP (Mailtrap) | *(пусто)* |
 | `MAIL_FROM`     | Email отправителя | `no-reply@brainecology.local` |
-| `MAIL_CONSOLE`  | Вывод писем в консоль вместо SMTP (true/false) | `false` |
+| `MAIL_CONSOLE`  | Вывод писем в консоль вместо SMTP (true/false) | `false` (в шаблоне `.env.example`: `true`) |
 | `ADMIN_EMAIL`   | Email главного администратора (создаётся при запуске) | *(пусто)* |
 | `ADMIN_PASSWORD`| Пароль главного администратора | *(пусто)* |
 
