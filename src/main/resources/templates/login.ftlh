@@ -39,6 +39,7 @@
     <button type="submit">Войти</button>
 </form>
 
+<p><a href="/forgot-password">Забыли пароль?</a></p>
 <p><a href="/register">Регистрация</a></p>
 </body>
 </html>
