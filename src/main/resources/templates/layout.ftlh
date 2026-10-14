@@ -8,16 +8,39 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<header>
-    <#if currentUser??>
-        <form method="post" action="/logout">
-            <#if _csrf??>
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-            </#if>
-            <button type="submit" class="btn btn-primary">Выйти</button>
-        </form>
-    </#if>
+
+<header class="site-header">
+    <div class="wrap header-inner">
+
+        <a href="/" class="site-logo">
+            Brain Ecology
+        </a>
+
+        <nav class="site-nav" aria-label="Основное меню">
+            <a href="/">Главная</a>
+            <a href="/courses">Курсы</a>
+            <a href="/about">О школе</a>
+            <a href="/expert">Эксперт</a>
+            <a href="/#corporate">Для компаний</a>
+            <a href="/contacts">Контакты</a>
+        </nav>
+
+        <#if currentUser??>
+            <form method="post" action="/logout">
+                <#if _csrf??>
+                    <input type="hidden"
+                           name="${_csrf.parameterName}"
+                           value="${_csrf.token}"/>
+                </#if>
+                <button type="submit" class="btn btn-primary">
+                    Выйти
+                </button>
+            </form>
+        </#if>
+
+    </div>
 </header>
+
 
 <main>
     <#nested>
