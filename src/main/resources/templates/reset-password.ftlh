@@ -1,52 +1,34 @@
 <#import "/spring.ftl" as spring/>
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Новый пароль</title>
+<#import "layout.ftlh" as l>
 
-    <style>
-        .field-error {
-            display: block;
-            color: red;
-            margin-top: 5px;
-            font-size: 14px;
-        }
-    </style>
-</head>
-<body>
-<h2>Новый пароль</h2>
+<@l.auth title="Новый пароль" tab="">
+    <form class="tab-panel" method="post" action="/reset-password">
+        <#if _csrf??>
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+        </#if>
 
-<form method="post" action="/reset-password">
-    <#if _csrf??>
-        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-    </#if>
+        <input type="hidden" name="token" value="${(resetPasswordForm.token)!''}">
 
-    <input type="hidden" name="token" value="${(resetPasswordForm.token)!''}">
+        <h2>Новый пароль</h2>
 
-    <div>
-        <label for="password">Новый пароль:</label><br>
-        <input type="password" id="password" name="password">
+        <label class="field">
+            Новый пароль
+            <input class="input" type="password" id="password" name="password" placeholder="Не менее 8 символов" autocomplete="new-password">
+            <@spring.bind "resetPasswordForm.password"/>
+            <#list spring.status.errorMessages as e>
+                <span class="field-error">${e}</span>
+            </#list>
+        </label>
 
-        <@spring.bind "resetPasswordForm.password"/>
-        <#list spring.status.errorMessages as e>
-            <span class="field-error">${e}</span>
-        </#list>
-    </div>
-    <br>
+        <label class="field">
+            Повторите пароль
+            <input class="input" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password">
+            <@spring.bind "resetPasswordForm.confirmPassword"/>
+            <#list spring.status.errorMessages as e>
+                <span class="field-error">${e}</span>
+            </#list>
+        </label>
 
-    <div>
-        <label for="confirmPassword">Повторите пароль:</label><br>
-        <input type="password" id="confirmPassword" name="confirmPassword">
-
-        <@spring.bind "resetPasswordForm.confirmPassword"/>
-        <#list spring.status.errorMessages as e>
-            <span class="field-error">${e}</span>
-        </#list>
-    </div>
-    <br>
-
-    <button type="submit">Сохранить пароль</button>
-</form>
-</body>
-</html>
+        <button type="submit" class="btn btn--primary btn--block">Сохранить пароль</button>
+    </form>
+</@l.auth>

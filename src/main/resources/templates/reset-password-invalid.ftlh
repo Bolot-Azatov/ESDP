@@ -1,14 +1,13 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Ссылка недействительна</title>
-</head>
-<body>
-<h2>Ссылка недействительна или устарела</h2>
+<#import "layout.ftlh" as l>
 
-<p>Возможно, срок действия ссылки истёк или она уже была использована.</p>
+<@l.auth title="Ссылка недействительна" tab="">
+    <div class="tab-panel">
+        <h2>Ссылка недействительна или устарела</h2>
 
-<p><a href="/forgot-password">Запросить ещё раз</a></p>
-</body>
-</html>
+        <div class="alert alert--error">
+            Возможно, срок действия ссылки истёк или она уже была использована.
+        </div>
+
+        <a href="/forgot-password" class="btn btn--primary btn--block">Запросить ещё раз</a>
+    </div>
+</@l.auth>

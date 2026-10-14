@@ -421,6 +421,7 @@ input[type="checkbox"] {
 .btn--block {
     display: block;
     width: 100%;
+    text-align: center;
 }
 
 .alert {
@@ -439,4 +440,15 @@ input[type="checkbox"] {
     background: #FDECEA;
     color: #C62828;
     border: 1px solid #F5C2C0;
+}
+
+.tab-panel p {
+    color: var(--mut);
+}
+
+.back-link {
+    align-self: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--moss);
 }
