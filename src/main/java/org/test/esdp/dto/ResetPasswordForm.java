@@ -16,5 +16,6 @@ public class ResetPasswordForm {
     private String password;
 
     @NotBlank(message = "Подтвердите пароль")
+    @Size(min = 8, max = 72, message = "Пароль должен содержать от 8 до 72 символов")
     private String confirmPassword;
 }
