@@ -86,3 +86,49 @@
 </body>
 </html>
 </#macro>
+
+<#macro auth title="" tab="">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${title} · Brain Ecology</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main class="auth">
+
+    <section class="auth__brand">
+        <a href="/" class="logo logo--light">
+            Brain Ecology
+        </a>
+
+        <div class="auth__promo">
+            <h1>Один аккаунт — для сайта и обучения</h1>
+            <p>Купили курс на сайте — он сразу появится в личном кабинете. Повторно регистрироваться не нужно.</p>
+            <ul class="auth__perks">
+                <li>Курсы, задания и прогресс в одном месте</li>
+                <li>Связь с куратором</li>
+                <li>Обучение продолжается с того места, где вы остановились</li>
+            </ul>
+        </div>
+
+        <span class="auth__slogan">Здоровье мозга. Восстановление. Развитие.</span>
+    </section>
+
+    <section class="auth__form-wrap">
+        <div class="auth__card">
+            <nav class="tabs" aria-label="Вход или регистрация">
+                <a href="/login" class="tabs__btn" <#if tab == "login">aria-current="page"</#if>>Вход</a>
+                <a href="/register" class="tabs__btn" <#if tab == "register">aria-current="page"</#if>>Регистрация</a>
+            </nav>
+
+            <#nested>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>
+</#macro>

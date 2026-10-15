@@ -1,32 +1,25 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Восстановление пароля</title>
-</head>
-<body>
-<h2>Восстановление пароля</h2>
+<#import "layout.ftlh" as l>
 
-<p>Введите email, который вы указали при регистрации. Мы отправим на него ссылку для смены пароля.</p>
-
-<form method="post" action="/forgot-password">
-    <#if _csrf??>
-        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-    </#if>
-
-    <div>
-        <label for="email">Email:</label><br>
-        <input type="email" id="email" name="email">
-
-        <#if emailError??>
-            <p style="color: red;">${emailError}</p>
+<@l.auth title="Восстановление пароля" tab="">
+    <form class="tab-panel" method="post" action="/forgot-password">
+        <#if _csrf??>
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         </#if>
-    </div>
-    <br>
 
-    <button type="submit">Отправить ссылку</button>
-</form>
+        <h2>Восстановление пароля</h2>
 
-<p><a href="/login">Вернуться ко входу</a></p>
-</body>
-</html>
+        <p>Введите email, который вы указали при регистрации. Мы отправим на него ссылку для смены пароля.</p>
+
+        <label class="field">
+            Электронная почта
+            <input class="input" type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email">
+            <#if emailError??>
+                <span class="field-error">${emailError}</span>
+            </#if>
+        </label>
+
+        <button type="submit" class="btn btn--primary btn--block">Отправить ссылку</button>
+
+        <a href="/login" class="back-link">Вернуться ко входу</a>
+    </form>
+</@l.auth>

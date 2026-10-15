@@ -12,6 +12,8 @@ import org.test.esdp.repository.PasswordResetTokenRepository;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailService;
 import org.test.esdp.service.PasswordResetService;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.test.esdp.exception.InvalidTokenException;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -25,6 +27,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final PasswordResetTokenRepository tokenRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final PasswordEncoder passwordEncoder;
 
     @Value("${app.base-url}")
     private String baseUrl;
@@ -71,5 +74,42 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         } catch (MailException e) {
             log.error("Не удалось отправить письмо для сброса пароля на адрес: {}", user.getEmail(), e);
         }
+    }
+
+    @Override
+    public boolean isValid(String token) {
+        Optional<PasswordResetToken> optionalToken = tokenRepository.findByToken(token);
+        if (optionalToken.isEmpty()) {
+            return false;
+        }
+
+        PasswordResetToken resetToken = optionalToken.get();
+        if (resetToken.isExpired()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(String token, String newPassword) {
+        Optional<PasswordResetToken> optionalToken = tokenRepository.findByToken(token);
+        if (optionalToken.isEmpty()) {
+            throw new InvalidTokenException("Токен не найден");
+        }
+
+        PasswordResetToken resetToken = optionalToken.get();
+        if (resetToken.isExpired()) {
+            throw new InvalidTokenException("Срок действия токена истёк");
+        }
+
+        User user = resetToken.getUser();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setIsEmailVerified(true);
+        userRepository.save(user);
+
+        tokenRepository.deleteByUser(user);
+        log.info("Пароль пользователя {} успешно изменён", user.getEmail());
     }
 }

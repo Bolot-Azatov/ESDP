@@ -1,14 +1,13 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Проверьте почту</title>
-</head>
-<body>
-<h2>Проверьте почту</h2>
+<#import "layout.ftlh" as l>
 
-<p>Если такой email зарегистрирован, мы отправили на него письмо со ссылкой. Проверьте почту.</p>
+<@l.auth title="Проверьте почту" tab="">
+    <div class="tab-panel">
+        <h2>Проверьте почту</h2>
 
-<p><a href="/login">Вернуться ко входу</a></p>
-</body>
-</html>
+        <div class="alert alert--success">
+            Если такой email зарегистрирован, мы отправили на него письмо со ссылкой. Проверьте почту.
+        </div>
+
+        <a href="/login" class="back-link">Вернуться ко входу</a>
+    </div>
+</@l.auth>
