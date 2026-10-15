@@ -92,7 +92,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     }
 
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = InvalidTokenException.class)
     public void resetPassword(String token, String newPassword) {
         Optional<PasswordResetToken> optionalToken = tokenRepository.findByToken(token);
         if (optionalToken.isEmpty()) {
@@ -101,6 +101,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
         PasswordResetToken resetToken = optionalToken.get();
         if (resetToken.isExpired()) {
+            tokenRepository.delete(resetToken);
             throw new InvalidTokenException("Срок действия токена истёк");
         }
 
