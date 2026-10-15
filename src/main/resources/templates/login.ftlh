@@ -1,45 +1,37 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Вход</title>
-</head>
-<body>
-<h2>Вход</h2>
+<#import "layout.ftlh" as l>
 
-<#if registered>
-    <p style="color: green;">Регистрация прошла успешно. Мы отправили письмо для подтверждения почты. Теперь можно войти</p>
-</#if>
+<@l.auth title="Вход" tab="login">
+    <form class="tab-panel" method="post" action="/login">
+        <#if _csrf??>
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+        </#if>
 
-<#if reset>
-    <p style="color: green;">Пароль изменён. Войдите с новым паролем</p>
-</#if>
+        <h2>С возвращением</h2>
 
-<#if error>
-    <p style="color: red;">Неверный email или пароль</p>
-</#if>
+        <#if registered>
+            <div class="alert alert--success">Регистрация прошла успешно. Мы отправили письмо для подтверждения почты. Теперь можно войти</div>
+        </#if>
 
-<form method="post" action="/login">
-    <#if _csrf??>
-        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-    </#if>
+        <#if reset>
+            <div class="alert alert--success">Пароль изменён. Войдите с новым паролем</div>
+        </#if>
 
-    <div>
-        <label for="email">Email:</label><br>
-        <input type="email" id="email" name="email">
-    </div>
-    <br>
+        <#if error>
+            <div class="alert alert--error">Неверный email или пароль</div>
+        </#if>
 
-    <div>
-        <label for="password">Пароль:</label><br>
-        <input type="password" id="password" name="password">
-    </div>
-    <br>
+        <label class="field">
+            Электронная почта
+            <input class="input" type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email">
+        </label>
 
-    <button type="submit">Войти</button>
-</form>
+        <label class="field">
+            Пароль
+            <input class="input" type="password" id="password" name="password" placeholder="Введите пароль" autocomplete="current-password">
+        </label>
 
-<p><a href="/forgot-password">Забыли пароль?</a></p>
-<p><a href="/register">Регистрация</a></p>
-</body>
-</html>
+        <a href="/forgot-password" class="forgot">Забыли пароль?</a>
+
+        <button type="submit" class="btn btn--primary btn--block">Войти</button>
+    </form>
+</@l.auth>
