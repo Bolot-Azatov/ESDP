@@ -108,6 +108,12 @@ public class AuthController {
     @PostMapping("/reset-password")
     public String resetPassword(@Valid @ModelAttribute("resetPasswordForm") ResetPasswordForm resetPasswordForm,
                                 BindingResult bindingResult) {
+        String token = resetPasswordForm.getToken();
+
+        if (token == null || token.isBlank() || !passwordResetService.isValid(token)) {
+            return "reset-password-invalid";
+        }
+        
         if (bindingResult.hasErrors()) {
             return "reset-password";
         }
