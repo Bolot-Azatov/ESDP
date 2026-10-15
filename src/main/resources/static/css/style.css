@@ -452,3 +452,29 @@ input[type="checkbox"] {
     font-weight: 600;
     color: var(--moss);
 }
+
+.section {
+    padding: 48px 0;
+}
+
+.section h1 {
+    margin-bottom: 24px;
+}
+
+.contact-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+textarea.input {
+    min-height: 120px;
+}
