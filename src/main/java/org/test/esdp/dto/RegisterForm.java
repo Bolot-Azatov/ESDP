@@ -12,15 +12,16 @@ import lombok.*;
 public class RegisterForm {
 
     @NotBlank(message = "Введите имя")
-    @Size(min = 2, max = 120, message = "Имя должно содержать от 2 до 120 символов")
+    @Size(min = 2, max = 100, message = "Имя должно содержать от 2 до 100 символов")
     private String name;
 
     @NotBlank(message = "Введите фамилию")
-    @Size(min = 1, max = 120, message = "Фамилия должна содержать от 1 до 120 символов")
+    @Size(min = 1, max = 100, message = "Фамилия должна содержать от 1 до 100 символов")
     private String lastName;
 
     @NotBlank(message = "Введите email")
     @Email(message = "Введите корректный email")
+    @Size(max = 100, message = "Email должен быть не длиннее 100 символов")
     private String email;
 
     @NotBlank(message = "Введите пароль")
