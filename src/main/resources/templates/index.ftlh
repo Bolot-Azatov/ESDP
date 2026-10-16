@@ -91,4 +91,64 @@
             </div>
         </div>
     </section>
+
+    <section class="section" id="programs">
+        <div class="wrap">
+            <div class="section__head section__head--row">
+                <div>
+                    <span class="eyebrow">Программы</span>
+                    <h2 class="h2">Стартовые курсы</h2>
+                </div>
+                <span class="muted">Новые курсы добавляются из админ-панели</span>
+            </div>
+
+            <div class="grid grid--2">
+                <div class="course-card course-card--blue">
+                    <span class="tags">
+                        <span class="tag">Курс 1</span>
+                        <span class="tag">12 модулей</span>
+                        <span class="tag">С куратором</span>
+                    </span>
+
+                    <div>
+                        <span class="course-card__title">Восстановление мозга и тела офисного работника</span>
+                        <span class="course-card__text">Внимание, сон, движение, зрение и эргономика при сидячей работе.</span>
+                    </div>
+
+                    <div class="course-card__foot">
+                        <span class="course-card__price">от [ЦЕНА]</span>
+                        <a href="/courses" class="btn btn--primary course-card__btn">
+                            Подробнее
+                            <span class="round-arrow">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="course-card course-card--mint">
+                    <span class="tags">
+                        <span class="tag">Курс 2</span>
+                        <span class="tag">12 модулей</span>
+                        <span class="tag">С куратором</span>
+                    </span>
+
+                    <div>
+                        <span class="course-card__title">Стрессоустойчивый мозг</span>
+                        <span class="course-card__text">Природа стресса, саморегуляция, восстановление и устойчивые стратегии поведения.</span>
+                    </div>
+
+                    <div class="course-card__foot">
+                        <span class="course-card__price">от [ЦЕНА]</span>
+                        <a href="/courses" class="btn btn--primary course-card__btn">
+                            Подробнее
+                            <span class="round-arrow">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 </@l.main>
