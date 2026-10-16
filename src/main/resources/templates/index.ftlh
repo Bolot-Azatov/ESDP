@@ -151,4 +151,77 @@
             </div>
         </div>
     </section>
+
+    <section class="section section--soft" id="method">
+        <div class="wrap">
+            <div class="section__head">
+                <span class="eyebrow">Методология</span>
+                <h2 class="h2">Brain Ecology Learning System</h2>
+                <p class="lead">Не просто видеолекции: каждый модуль проводит вас через пять шагов — от диагностики до закрепления результата.</p>
+            </div>
+
+            <ol class="steps">
+                <li class="step">
+                    <span class="step__num">1</span>
+                    <b>Диагностика</b>
+                    <span>Тесты и опросники в начале модуля</span>
+                </li>
+                <li class="step">
+                    <span class="step__num">2</span>
+                    <b>Понимание и обучение</b>
+                    <span>Видео, тексты и иллюстрации</span>
+                </li>
+                <li class="step">
+                    <span class="step__num">3</span>
+                    <b>Практика и нейротренировка</b>
+                    <span>Упражнения и когнитивные тренажёры</span>
+                </li>
+                <li class="step">
+                    <span class="step__num">4</span>
+                    <b>Нейроритуал</b>
+                    <span>Регулярные действия и новые привычки</span>
+                </li>
+                <li class="step step--dark">
+                    <span class="step__num">5</span>
+                    <b>Оценка прогресса</b>
+                    <span>Закрепление и обратная связь куратора</span>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="section" id="expert">
+        <div class="wrap expert">
+            <div class="expert__photo">
+                <img src="/images/expert-placeholder.svg" alt="Фото эксперта">
+                <div class="expert__caption">
+                    <b>[Имя Фамилия]</b>
+                    <span>Основатель Brain Ecology · [специализация]</span>
+                </div>
+            </div>
+
+            <div class="expert__info">
+                <span class="eyebrow">Эксперт</span>
+                <h2 class="h2">Автор методологии</h2>
+                <p class="lead">[Краткое описание профессионального пути и подхода эксперта: образование, опыт, на чём основана методология.]</p>
+
+                <div class="grid grid--3">
+                    <div class="tile">
+                        <b class="big">[N] лет</b>
+                        <span>практики</span>
+                    </div>
+                    <div class="tile">
+                        <b class="big">[N]</b>
+                        <span>учеников</span>
+                    </div>
+                    <div class="tile">
+                        <b class="big">[N]</b>
+                        <span>публикаций</span>
+                    </div>
+                </div>
+
+                <a href="/expert" class="btn btn--primary">Подробнее об эксперте</a>
+            </div>
+        </div>
+    </section>
 </@l.main>
