@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.PasswordMismatchException;
@@ -52,6 +53,24 @@ public class UserServiceImpl implements UserService {
     public User getByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден: " + email));
+    }
+
+    @Transactional
+    @Override
+    public void updateProfile(String email, ProfileForm form) {
+
+        User user = getByEmail(email);
+
+        user.setFirstName(form.getName().trim());
+        user.setLastName(form.getLastName().trim());
+
+        String phone = form.getPhone();
+
+        if (phone != null) {
+            phone = phone.trim();
+        }
+
+        user.setPhone(phone == null || phone.isEmpty() ? null : phone);
     }
 
     private User fromDtoToEntity(RegisterForm registerForm, String email) {
