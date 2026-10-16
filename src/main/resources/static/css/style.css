@@ -628,3 +628,174 @@ input[type="checkbox"] {
 textarea.input {
     min-height: 120px;
 }
+
+.hero {
+    padding: 16px 16px 0;
+}
+
+.hero__panel {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: var(--moss);
+    color: var(--w);
+    border-radius: 24px;
+    padding: 64px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+}
+
+.hero__chip {
+    background: rgba(255, 255, 255, 0.16);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.hero__title {
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    max-width: 1000px;
+}
+
+.hero__lead {
+    font-size: 18px;
+    color: var(--mint);
+    max-width: 660px;
+}
+
+.hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.hero__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 820px;
+    margin-top: 16px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hero__stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hero__stats b {
+    font-size: 30px;
+}
+
+.hero__stats span {
+    font-size: 14px;
+    color: var(--mint);
+}
+
+.section--soft {
+    background: var(--w);
+}
+
+.section__head {
+    max-width: 760px;
+    margin-bottom: 32px;
+}
+
+.eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--moss);
+}
+
+.h2 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    margin-bottom: 0;
+}
+
+.lead {
+    font-size: 18px;
+    color: var(--mut);
+}
+
+.split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+}
+
+.split__head {
+    flex: 1 1 320px;
+}
+
+.split__body {
+    flex: 2 1 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.grid--3 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--w);
+    border: 1px solid var(--line);
+}
+
+.tile span {
+    font-size: 15px;
+    color: var(--mut);
+}
+
+.feature {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px;
+}
+
+.feature h3 {
+    font-size: 22px;
+    margin-bottom: 0;
+}
+
+.feature__icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dot--blue {
+    background: var(--mint);
+    color: var(--moss);
+}
+
+.dot--mint {
+    background: #E6F4EA;
+    color: #2E7D4F;
+}
+
+.dot--sun {
+    background: #FCEBD0;
+    color: #9A5B00;
+}
