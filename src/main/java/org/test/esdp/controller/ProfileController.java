@@ -1,10 +1,16 @@
 package org.test.esdp.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.service.UserService;
 import org.test.esdp.model.User;
 
@@ -21,6 +27,40 @@ public class ProfileController {
 
         model.addAttribute("profileUser", user);
 
+        ProfileForm profileForm = new ProfileForm();
+        profileForm.setName(user.getFirstName());
+        profileForm.setLastName(user.getLastName());
+        profileForm.setPhone(user.getPhone());
+
+        model.addAttribute("profileForm", profileForm);
+
         return "profile/profile";
+    }
+
+    @PostMapping("/cabinet/profile")
+    public String updateProfile(
+            @Valid @ModelAttribute("profileForm") ProfileForm form,
+            BindingResult result,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (result.hasErrors()) {
+            User user = userService.getByEmail(authentication.getName());
+            model.addAttribute("profileUser", user);
+
+            return "profile/profile";
+        }
+
+        userService.updateProfile(authentication.getName(), form);
+
+        redirectAttributes.addFlashAttribute("profileSaved", true);
+
+        return "redirect:/cabinet/profile";
+    }
+
+    @GetMapping("/cabinet")
+    public String cabinet() {
+        return "redirect:/cabinet/profile";
     }
 }

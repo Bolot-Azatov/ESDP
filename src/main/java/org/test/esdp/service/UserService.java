@@ -1,5 +1,7 @@
 package org.test.esdp.service;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.model.User;
 
@@ -8,4 +10,7 @@ public interface UserService {
     public User register(RegisterForm registerForm);
 
     User getByEmail(String email);
+
+    @Transactional
+    void updateProfile(String email, ProfileForm form);
 }
