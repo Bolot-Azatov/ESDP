@@ -224,4 +224,40 @@
             </div>
         </div>
     </section>
+
+    <section class="section section--soft" id="results">
+        <div class="wrap">
+            <div class="section__head">
+                <span class="eyebrow">Результаты обучения</span>
+                <h2 class="h2">Что вы получите</h2>
+            </div>
+
+            <div class="grid grid--3">
+                <div class="result result--blue">Понимание, как работают внимание, сон, стресс и память</div>
+                <div class="result result--mint">Набор практик и упражнений для рабочего дня</div>
+                <div class="result result--sun">Собственные нейроритуалы и устойчивые привычки</div>
+            </div>
+
+            <p class="note">Программы носят образовательный характер и не заменяют консультацию врача.</p>
+        </div>
+    </section>
+
+    <section class="section" id="corporate">
+        <div class="wrap">
+            <div class="corp">
+                <div class="corp__text">
+                    <span class="eyebrow eyebrow--light">Корпоративное обучение</span>
+                    <h2 class="h2">Программы для компаний</h2>
+                    <p>Обучение сотрудников основам здоровья мозга, профилактике выгорания и стрессоустойчивости. Групповой доступ, назначение курсов и сводная статистика прохождения.</p>
+                </div>
+
+                <div class="corp__list">
+                    <span>Назначение курсов сотрудникам</span>
+                    <span>Кураторское сопровождение группы</span>
+                    <span>Отчёты о прохождении для HR</span>
+                    <a href="/contacts" class="btn btn--primary btn--block">Оставить заявку</a>
+                </div>
+            </div>
+        </div>
+    </section>
 </@l.main>

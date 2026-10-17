@@ -1036,3 +1036,79 @@ textarea.input {
 .tile .big {
     font-size: 26px;
 }
+
+.result {
+    min-height: 150px;
+    padding: 24px;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+    border: 1px solid var(--line);
+}
+
+.result--blue {
+    background: var(--mint);
+}
+
+.result--mint {
+    background: #E6F4EA;
+}
+
+.result--sun {
+    background: #FCEBD0;
+}
+
+.note {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--mut);
+}
+
+.corp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: center;
+    background: var(--ink);
+    color: var(--w);
+    border-radius: 24px;
+    padding: 48px 28px;
+}
+
+.corp__text {
+    flex: 1.2 1 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.corp__text p {
+    font-size: 18px;
+    color: var(--mint);
+}
+
+.eyebrow--light {
+    color: var(--amber);
+}
+
+.corp__list {
+    flex: 1 1 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.corp__list span {
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.corp__list .btn {
+    margin-top: 8px;
+}
+
+html {
+    scroll-padding-top: 90px;
+}
