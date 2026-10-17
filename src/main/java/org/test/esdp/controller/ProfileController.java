@@ -36,6 +36,8 @@ public class ProfileController {
         profileForm.setPhone(user.getPhone());
 
         model.addAttribute("profileForm", profileForm);
+        model.addAttribute("changePasswordForm", new ChangePasswordForm());
+
 
         return "profile/profile";
     }
@@ -51,6 +53,8 @@ public class ProfileController {
         if (result.hasErrors()) {
             User user = userService.getByEmail(authentication.getName());
             model.addAttribute("profileUser", user);
+            model.addAttribute("changePasswordForm", new ChangePasswordForm());
+
 
             return "profile/profile";
         }
