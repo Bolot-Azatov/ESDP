@@ -27,6 +27,7 @@ public class SecurityConfig {
                                 "/forgot-password",
                                 "/reset-password",
                                 "/contacts",
+                                "/about",
                                 "/error"
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
