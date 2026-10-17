@@ -7,10 +7,12 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.test.esdp.dto.ChangePasswordForm;
 import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.PasswordMismatchException;
+import org.test.esdp.exception.WrongPasswordException;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailVerificationService;
@@ -72,6 +74,26 @@ public class UserServiceImpl implements UserService {
 
         user.setPhone(phone == null || phone.isEmpty() ? null : phone);
     }
+
+
+    @Transactional
+    @Override
+    public void changePassword(String email, ChangePasswordForm form) {
+
+        if (!form.getNewPassword().equals(form.getConfirmPassword())) {
+            throw new PasswordMismatchException("Пароли не совпадают");
+        }
+
+        User user = getByEmail(email);
+
+        if (!passwordEncoder.matches(form.getOldPassword(), user.getPassword())) {
+            throw new WrongPasswordException();
+        }
+
+        user.setPassword(passwordEncoder.encode(form.getNewPassword()));
+    }
+
+
 
     private User fromDtoToEntity(RegisterForm registerForm, String email) {
         return User.builder()

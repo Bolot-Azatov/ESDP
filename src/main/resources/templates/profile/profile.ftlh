@@ -85,6 +85,71 @@
     <button type="submit">Сохранить</button>
 </form>
 
+
+<hr>
+
+<h3>Смена пароля</h3>
+
+<#if passwordChanged?? && passwordChanged>
+    <p style="color: green;">Пароль изменён</p>
+</#if>
+
+<form method="post" action="/cabinet/profile/password">
+
+    <input type="hidden"
+           name="${_csrf.parameterName}"
+           value="${_csrf.token}">
+
+    <div>
+        <label for="oldPassword">Текущий пароль</label>
+
+        <@spring.bind "changePasswordForm.oldPassword"/>
+
+        <input type="password"
+               id="oldPassword"
+               name="oldPassword"
+               autocomplete="current-password">
+
+        <#list spring.status.errorMessages as error>
+            <p style="color: red;">${error}</p>
+        </#list>
+    </div>
+
+    <div>
+        <label for="newPassword">Новый пароль</label>
+
+        <@spring.bind "changePasswordForm.newPassword"/>
+
+        <input type="password"
+               id="newPassword"
+               name="newPassword"
+               autocomplete="new-password">
+
+        <#list spring.status.errorMessages as error>
+            <p style="color: red;">${error}</p>
+        </#list>
+    </div>
+
+    <div>
+        <label for="confirmPassword">Повторите новый пароль</label>
+
+        <@spring.bind "changePasswordForm.confirmPassword"/>
+
+        <input type="password"
+               id="confirmPassword"
+               name="confirmPassword"
+               autocomplete="new-password">
+
+        <#list spring.status.errorMessages as error>
+            <p style="color: red;">${error}</p>
+        </#list>
+    </div>
+
+    <button type="submit">Сменить пароль</button>
+
+</form>
+
+
 <br>
 
 <a href="/">На главную</a>

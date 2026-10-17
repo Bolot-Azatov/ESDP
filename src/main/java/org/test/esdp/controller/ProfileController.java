@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.test.esdp.dto.ChangePasswordForm;
 import org.test.esdp.dto.ProfileForm;
+import org.test.esdp.exception.PasswordMismatchException;
+import org.test.esdp.exception.WrongPasswordException;
 import org.test.esdp.service.UserService;
 import org.test.esdp.model.User;
 
@@ -33,6 +36,8 @@ public class ProfileController {
         profileForm.setPhone(user.getPhone());
 
         model.addAttribute("profileForm", profileForm);
+        model.addAttribute("changePasswordForm", new ChangePasswordForm());
+
 
         return "profile/profile";
     }
@@ -48,6 +53,8 @@ public class ProfileController {
         if (result.hasErrors()) {
             User user = userService.getByEmail(authentication.getName());
             model.addAttribute("profileUser", user);
+            model.addAttribute("changePasswordForm", new ChangePasswordForm());
+
 
             return "profile/profile";
         }
@@ -55,6 +62,56 @@ public class ProfileController {
         userService.updateProfile(authentication.getName(), form);
 
         redirectAttributes.addFlashAttribute("profileSaved", true);
+
+        return "redirect:/cabinet/profile";
+    }
+
+
+
+    @PostMapping("/cabinet/profile/password")
+    public String changePassword(
+            @Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
+            BindingResult result,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (!result.hasErrors()) {
+            try {
+                userService.changePassword(authentication.getName(), form);
+
+            } catch (WrongPasswordException ex) {
+                result.rejectValue(
+                        "oldPassword",
+                        "password.wrong",
+                        "Неверный текущий пароль"
+                );
+
+            } catch (PasswordMismatchException ex) {
+                result.rejectValue(
+                        "confirmPassword",
+                        "password.mismatch",
+                        "Пароли не совпадают"
+                );
+            }
+        }
+
+        if (result.hasErrors()) {
+            User user = userService.getByEmail(authentication.getName());
+
+            model.addAttribute("profileUser", user);
+
+            ProfileForm profileForm = new ProfileForm();
+            profileForm.setName(user.getFirstName());
+            profileForm.setLastName(user.getLastName());
+            profileForm.setPhone(user.getPhone());
+
+            model.addAttribute("profileForm", profileForm);
+
+            return "profile/profile";
+        }
+
+        redirectAttributes.addFlashAttribute("passwordChanged", true);
 
         return "redirect:/cabinet/profile";
     }
