@@ -128,6 +128,7 @@ docker compose up --build -d
 | Email | Пароль | Роль |
 |---|---|---|
 | `student@test.local` | `test12345` | Ученик (`STUDENT`) |
-| `curator@test.local` | `test12345` | Куратор (`CURATOR`) |
+| `curator@test.local` | `test12345` | Куратор (`CUR
+
 
 > Аккаунты создаются **только при `SPRING_PROFILES_ACTIVE=dev`** (в шаблоне `.env.example` это значение уже стоит). На боевом сервере переменную оставляют пустой, и тестовые аккаунты не появляются. Повторный запуск дублей не создаёт.
