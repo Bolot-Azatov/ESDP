@@ -20,6 +20,7 @@ public class SecurityConfig {
                                 "/",
                                 "/css/**",
                                 "/js/**",
+                                "/images/**",
                                 "/register",
                                 "/login",
                                 "/verify",

@@ -91,4 +91,173 @@
             </div>
         </div>
     </section>
+
+    <section class="section" id="programs">
+        <div class="wrap">
+            <div class="section__head section__head--row">
+                <div>
+                    <span class="eyebrow">Программы</span>
+                    <h2 class="h2">Стартовые курсы</h2>
+                </div>
+                <span class="muted">Новые курсы добавляются из админ-панели</span>
+            </div>
+
+            <div class="grid grid--2">
+                <div class="course-card course-card--blue">
+                    <span class="tags">
+                        <span class="tag">Курс 1</span>
+                        <span class="tag">12 модулей</span>
+                        <span class="tag">С куратором</span>
+                    </span>
+
+                    <div>
+                        <span class="course-card__title">Восстановление мозга и тела офисного работника</span>
+                        <span class="course-card__text">Внимание, сон, движение, зрение и эргономика при сидячей работе.</span>
+                    </div>
+
+                    <div class="course-card__foot">
+                        <span class="course-card__price">от [ЦЕНА]</span>
+                        <a href="/courses" class="btn btn--primary course-card__btn">
+                            Подробнее
+                            <span class="round-arrow">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="course-card course-card--mint">
+                    <span class="tags">
+                        <span class="tag">Курс 2</span>
+                        <span class="tag">12 модулей</span>
+                        <span class="tag">С куратором</span>
+                    </span>
+
+                    <div>
+                        <span class="course-card__title">Стрессоустойчивый мозг</span>
+                        <span class="course-card__text">Природа стресса, саморегуляция, восстановление и устойчивые стратегии поведения.</span>
+                    </div>
+
+                    <div class="course-card__foot">
+                        <span class="course-card__price">от [ЦЕНА]</span>
+                        <a href="/courses" class="btn btn--primary course-card__btn">
+                            Подробнее
+                            <span class="round-arrow">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section--soft" id="method">
+        <div class="wrap">
+            <div class="section__head">
+                <span class="eyebrow">Методология</span>
+                <h2 class="h2">Brain Ecology Learning System</h2>
+                <p class="lead">Не просто видеолекции: каждый модуль проводит вас через пять шагов — от диагностики до закрепления результата.</p>
+            </div>
+
+            <ol class="steps">
+                <li class="step">
+                    <span class="step__num">1</span>
+                    <b>Диагностика</b>
+                    <span>Тесты и опросники в начале модуля</span>
+                </li>
+                <li class="step">
+                    <span class="step__num">2</span>
+                    <b>Понимание и обучение</b>
+                    <span>Видео, тексты и иллюстрации</span>
+                </li>
+                <li class="step">
+                    <span class="step__num">3</span>
+                    <b>Практика и нейротренировка</b>
+                    <span>Упражнения и когнитивные тренажёры</span>
+                </li>
+                <li class="step">
+                    <span class="step__num">4</span>
+                    <b>Нейроритуал</b>
+                    <span>Регулярные действия и новые привычки</span>
+                </li>
+                <li class="step step--dark">
+                    <span class="step__num">5</span>
+                    <b>Оценка прогресса</b>
+                    <span>Закрепление и обратная связь куратора</span>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="section" id="expert">
+        <div class="wrap expert">
+            <div class="expert__photo">
+                <img src="/images/expert-placeholder.svg" alt="Фото эксперта">
+                <div class="expert__caption">
+                    <b>[Имя Фамилия]</b>
+                    <span>Основатель Brain Ecology · [специализация]</span>
+                </div>
+            </div>
+
+            <div class="expert__info">
+                <span class="eyebrow">Эксперт</span>
+                <h2 class="h2">Автор методологии</h2>
+                <p class="lead">[Краткое описание профессионального пути и подхода эксперта: образование, опыт, на чём основана методология.]</p>
+
+                <div class="grid grid--3">
+                    <div class="tile">
+                        <b class="big">[N] лет</b>
+                        <span>практики</span>
+                    </div>
+                    <div class="tile">
+                        <b class="big">[N]</b>
+                        <span>учеников</span>
+                    </div>
+                    <div class="tile">
+                        <b class="big">[N]</b>
+                        <span>публикаций</span>
+                    </div>
+                </div>
+
+                <a href="/expert" class="btn btn--primary">Подробнее об эксперте</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section--soft" id="results">
+        <div class="wrap">
+            <div class="section__head">
+                <span class="eyebrow">Результаты обучения</span>
+                <h2 class="h2">Что вы получите</h2>
+            </div>
+
+            <div class="grid grid--3">
+                <div class="result result--blue">Понимание, как работают внимание, сон, стресс и память</div>
+                <div class="result result--mint">Набор практик и упражнений для рабочего дня</div>
+                <div class="result result--sun">Собственные нейроритуалы и устойчивые привычки</div>
+            </div>
+
+            <p class="note">Программы носят образовательный характер и не заменяют консультацию врача.</p>
+        </div>
+    </section>
+
+    <section class="section" id="corporate">
+        <div class="wrap">
+            <div class="corp">
+                <div class="corp__text">
+                    <span class="eyebrow eyebrow--light">Корпоративное обучение</span>
+                    <h2 class="h2">Программы для компаний</h2>
+                    <p>Обучение сотрудников основам здоровья мозга, профилактике выгорания и стрессоустойчивости. Групповой доступ, назначение курсов и сводная статистика прохождения.</p>
+                </div>
+
+                <div class="corp__list">
+                    <span>Назначение курсов сотрудникам</span>
+                    <span>Кураторское сопровождение группы</span>
+                    <span>Отчёты о прохождении для HR</span>
+                    <a href="/contacts" class="btn btn--primary btn--block">Оставить заявку</a>
+                </div>
+            </div>
+        </div>
+    </section>
 </@l.main>
