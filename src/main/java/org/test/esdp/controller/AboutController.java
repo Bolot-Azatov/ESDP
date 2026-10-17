@@ -10,4 +10,9 @@ public class AboutController {
     public String about() {
         return "about";
     }
+
+    @GetMapping("/expert")
+    public String expert() {
+        return "expert";
+    }
 }
