@@ -1,6 +1,7 @@
 package org.test.esdp.service;
 
 import org.springframework.transaction.annotation.Transactional;
+import org.test.esdp.dto.ChangePasswordForm;
 import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.model.User;
@@ -13,4 +14,7 @@ public interface UserService {
 
     @Transactional
     void updateProfile(String email, ProfileForm form);
+
+    @Transactional
+    void changePassword(String email, ChangePasswordForm form);
 }
