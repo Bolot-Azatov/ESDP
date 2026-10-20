@@ -21,6 +21,9 @@ spring:
     charset: UTF-8
     expose-request-attributes: true
 
+  liquibase:
+    contexts: prod
+
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:2525}
@@ -41,6 +44,3 @@ app:
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
-
-liquibase:
-  contexts: prod
