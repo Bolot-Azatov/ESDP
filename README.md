@@ -40,23 +40,24 @@
    DB_HOST=localhost
    ```
 
-| Переменная      | Описание | Значение по умолчанию |
-|-----------------|---|---|
-| `DB_USER`       | Пользователь базы данных | `postgres` |
-| `DB_PASSWORD`   | Пароль к базе данных | `postgres` |
-| `DB_NAME`       | Название базы данных | `main_db` |
-| `DB_PORT`       | Внешний порт БД на хосте | `5433` |
-| `DB_HOST`       | Хост БД для внешних подключений | `localhost` |
-| `APP_BASE_URL`  | Базовый адрес приложения для ссылок в письмах | `http://localhost:8080` |
+| Переменная      | Описание                                                                                      | Значение по умолчанию |
+|-----------------|-----------------------------------------------------------------------------------------------|---|
+| `DB_USER`       | Пользователь базы данных                                                                      | `postgres` |
+| `DB_PASSWORD`   | Пароль к базе данных                                                                          | `postgres` |
+| `DB_NAME`       | Название базы данных                                                                          | `main_db` |
+| `DB_PORT`       | Внешний порт БД на хосте                                                                      | `5433` |
+| `DB_HOST`       | Хост БД для внешних подключений                                                               | `localhost` |
+| `APP_BASE_URL`  | Базовый адрес приложения для ссылок в письмах                                                 | `http://localhost:8080` |
+| `UPLOAD_DIR`| Базовый адрес приложения для хранения файлов                                                  | *(пусто)* |
 | `SPRING_PROFILES_ACTIVE` | Профиль Spring. `dev` создаёт тестовые аккаунты (раздел 5), на боевом сервере оставить пустым | *(пусто)* (в шаблоне `.env.example`: `dev`) |
-| `MAIL_HOST`     | SMTP хост для отправки писем | `localhost` (для тестов: `sandbox.smtp.mailtrap.io`) |
-| `MAIL_PORT`     | Порт SMTP сервера | `2525` |
-| `MAIL_USER`     | Логин SMTP (Mailtrap) | *(пусто)* |
-| `MAIL_PASSWORD` | Пароль SMTP (Mailtrap) | *(пусто)* |
-| `MAIL_FROM`     | Email отправителя | `no-reply@brainecology.local` |
-| `MAIL_CONSOLE`  | Вывод писем в консоль вместо SMTP (true/false) | `false` (в шаблоне `.env.example`: `true`) |
-| `ADMIN_EMAIL`   | Email главного администратора (создаётся при запуске) | *(пусто)* |
-| `ADMIN_PASSWORD`| Пароль главного администратора | *(пусто)* |
+| `MAIL_HOST`     | SMTP хост для отправки писем                                                                  | `localhost` (для тестов: `sandbox.smtp.mailtrap.io`) |
+| `MAIL_PORT`     | Порт SMTP сервера                                                                             | `2525` |
+| `MAIL_USER`     | Логин SMTP (Mailtrap)                                                                         | *(пусто)* |
+| `MAIL_PASSWORD` | Пароль SMTP (Mailtrap)                                                                        | *(пусто)* |
+| `MAIL_FROM`     | Email отправителя                                                                             | `no-reply@brainecology.local` |
+| `MAIL_CONSOLE`  | Вывод писем в консоль вместо SMTP (true/false)                                                | `false` (в шаблоне `.env.example`: `true`) |
+| `ADMIN_EMAIL`   | Email главного администратора (создаётся при запуске)                                         | *(пусто)* |
+| `ADMIN_PASSWORD`| Пароль главного администратора                                                                | *(пусто)* |
 
 ---
 
