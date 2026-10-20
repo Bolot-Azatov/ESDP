@@ -1,3 +1,4 @@
+<#import "/spring.ftl" as spring/>
 <#import "layout.ftlh" as l>
 
 <@l.main title="Контакты">
@@ -18,6 +19,13 @@
 
                 <div class="card">
                     <h3>Напишите нам</h3>
+
+                    <#if feedbackSent?? && feedbackSent>
+                        <div class="alert alert--success">
+                            Спасибо, мы свяжемся с вами
+                        </div>
+                    </#if>
+
                     <form class="contact-form" method="post" action="/contacts">
                         <#if _csrf??>
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
@@ -25,17 +33,32 @@
 
                         <label class="field">
                             Имя
-                            <input class="input" type="text" name="name" placeholder="Как к вам обращаться">
+                            <input class="input" type="text" id="name" name="name"
+                                   value="${(feedbackForm.name)!''}" placeholder="Как к вам обращаться">
+                            <@spring.bind "feedbackForm.name"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
                         </label>
 
                         <label class="field">
                             Email
-                            <input class="input" type="email" name="email" placeholder="name@example.com">
+                            <input class="input" type="email" id="email" name="email"
+                                   value="${(feedbackForm.email)!''}" placeholder="name@example.com">
+                            <@spring.bind "feedbackForm.email"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
                         </label>
 
                         <label class="field">
                             Сообщение
-                            <textarea class="input" name="message" placeholder="Ваш вопрос"></textarea>
+                            <textarea class="input" id="message" name="message"
+                                      placeholder="Ваш вопрос">${(feedbackForm.message)!''}</textarea>
+                            <@spring.bind "feedbackForm.message"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
                         </label>
 
                         <button type="submit" class="btn btn--primary btn--block">Отправить</button>

@@ -1,0 +1,35 @@
+package org.test.esdp.service.impl;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.test.esdp.dto.FeedbackForm;
+import org.test.esdp.model.FeedbackMessage;
+import org.test.esdp.repository.FeedbackMessageRepository;
+import org.test.esdp.service.FeedbackService;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class FeedbackServiceImpl implements FeedbackService {
+
+    private final FeedbackMessageRepository feedbackMessageRepository;
+
+    @Override
+    @Transactional
+    public void save(FeedbackForm feedbackForm) {
+        String cleanName = feedbackForm.getName().trim();
+        String cleanEmail = feedbackForm.getEmail().trim().toLowerCase();
+        String cleanMessage = feedbackForm.getMessage().trim();
+
+        FeedbackMessage feedbackFormToSave = FeedbackMessage.builder()
+                .name(cleanName)
+                .email(cleanEmail)
+                .message(cleanMessage)
+                .build();
+
+        feedbackMessageRepository.save(feedbackFormToSave);
+        log.info("Сохранено сообщение обратной связи от: {}", cleanEmail);
+    }
+}
