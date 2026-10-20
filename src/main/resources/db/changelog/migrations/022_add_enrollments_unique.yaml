@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 022
+      author: Nurbolot Abilov
+      changes:
+        - addUniqueConstraint:
+            tableName: enrollments
+            columnNames: user_id, course_id
+            constraintName: uq_enrollments_user_course

@@ -7,7 +7,9 @@ import org.test.esdp.model.BaseEntity;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "enrollments")
+@Table(name = "enrollments", uniqueConstraints = {
+@UniqueConstraint(columnNames = {"course_id", "user_id"})
+})
 @Getter
 @Setter
 @NoArgsConstructor
