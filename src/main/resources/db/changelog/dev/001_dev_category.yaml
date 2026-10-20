@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: dev-001
+      author: Arlen Sherimbaev
+      context: dev
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: title
+                  value: Основные курсы
