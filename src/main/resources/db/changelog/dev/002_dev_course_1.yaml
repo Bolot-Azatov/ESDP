@@ -1,0 +1,126 @@
+databaseChangeLog:
+  - changeSet:
+      id: dev-002
+      author: Arlen Sherimbaev
+      context: dev
+      changes:
+        - insert:
+            tableName: courses
+            columns:
+              - column:
+                  name: category_id
+                  valueComputed: (SELECT id FROM categories WHERE title = 'Основные курсы')
+              - column:
+                  name: title
+                  value: Восстановление мозга и тела офисного работника
+              - column:
+                  name: short_description
+                  value: Внимание, сон, движение, зрение и эргономика при сидячей работе.
+              - column:
+                  name: description
+                  value: Курс для тех, кто много времени проводит за компьютером. За 12 модулей вы разберётесь, как сидячая работа влияет на мозг и тело, и соберёте личную систему восстановления внимания, сна, осанки и зрения.
+              - column:
+                  name: price
+                  valueNumeric: 4900.00
+              - column:
+                  name: currency
+                  value: KGS
+              - column:
+                  name: access_duration_days
+                  valueNumeric: 90
+              - column:
+                  name: is_published
+                  valueBoolean: true
+              - column:
+                  name: sort_order
+                  valueNumeric: 1
+
+  - changeSet:
+      id: dev-003
+      author: Arlen Sherimbaev
+      context: dev
+      changes:
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Введение: мозг и тело офисного работника" }
+              - column: { name: goal, value: "Понять, как сидячая работа влияет на мозг и тело" }
+              - column: { name: order_index, valueNumeric: 1 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Внимание и фокус" }
+              - column: { name: goal, value: "Научиться удерживать внимание и работать без постоянных отвлечений" }
+              - column: { name: order_index, valueNumeric: 2 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Цифровая усталость" }
+              - column: { name: goal, value: "Снизить информационную перегрузку от экранов и уведомлений" }
+              - column: { name: order_index, valueNumeric: 3 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Сон и восстановление" }
+              - column: { name: goal, value: "Наладить режим сна, чтобы мозг успевал восстанавливаться" }
+              - column: { name: order_index, valueNumeric: 4 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Утренние и вечерние ритуалы" }
+              - column: { name: goal, value: "Выстроить простые привычки начала и завершения дня" }
+              - column: { name: order_index, valueNumeric: 5 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Движение в течение рабочего дня" }
+              - column: { name: goal, value: "Добавить короткие активные паузы в рабочий график" }
+              - column: { name: order_index, valueNumeric: 6 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Осанка и спина" }
+              - column: { name: goal, value: "Снизить нагрузку на спину при долгом сидении" }
+              - column: { name: order_index, valueNumeric: 7 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Шея и плечи" }
+              - column: { name: goal, value: "Снять зажимы в шее и плечах, которые мешают концентрации" }
+              - column: { name: order_index, valueNumeric: 8 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Зрение и нагрузка на глаза" }
+              - column: { name: goal, value: "Уменьшить усталость глаз от работы за экраном" }
+              - column: { name: order_index, valueNumeric: 9 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Эргономика рабочего места" }
+              - column: { name: goal, value: "Настроить стол, стул и монитор под себя" }
+              - column: { name: order_index, valueNumeric: 10 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Дыхание и снятие напряжения" }
+              - column: { name: goal, value: "Освоить дыхательные техники для быстрого восстановления" }
+              - column: { name: order_index, valueNumeric: 11 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Итоги: личный план восстановления" }
+              - column: { name: goal, value: "Собрать из пройденного свой ежедневный план" }
+              - column: { name: order_index, valueNumeric: 12 }

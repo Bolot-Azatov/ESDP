@@ -23,6 +23,9 @@ public class Course extends BaseEntity{
     @Column(nullable = false)
     private String title;
 
+    @Column(name = "short_description", length = 500)
+    private String shortDescription;
+
     @Column(columnDefinition = "TEXT")
     private String description;
 
@@ -43,11 +46,12 @@ public class Course extends BaseEntity{
     @Builder.Default
     private Boolean isPublished = false;
 
+    @Column(name = "sort_order", nullable = false)
+    @Builder.Default
+    private Integer sortOrder = 0;
+
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("orderIndex ASC " )
+    @OrderBy("orderIndex ASC")
     @Builder.Default
     private List<Module> modules = new ArrayList<>();
-
-
-
 }
