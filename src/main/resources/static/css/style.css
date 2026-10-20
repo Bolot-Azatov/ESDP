@@ -1112,3 +1112,146 @@ textarea.input {
 html {
     scroll-padding-top: 90px;
 }
+/* ---------- Личный кабинет: оболочка с боковым меню (как в макете cabinet.html) ---------- */
+.cab {
+    display: flex;
+    min-height: 100vh;
+    background: var(--bg);
+}
+
+.cab-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cab-side {
+    width: 280px;
+    flex: none;
+    background: var(--w);
+    border-right: 1px solid var(--line);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.cab-side .logo {
+    padding: 0 10px;
+}
+
+.cab-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cab-nav a,
+.cab-side__exit {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.cab-nav a:hover,
+.cab-side__exit:hover {
+    background: var(--bg);
+}
+
+.cab-nav a.is-active {
+    background: var(--mint);
+    color: var(--moss);
+    font-weight: 700;
+}
+
+.cab-side__logout {
+    margin-top: auto;
+}
+
+.cab-side__exit {
+    width: 100%;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    color: var(--mut);
+    cursor: pointer;
+}
+
+.cab-main {
+    flex: 1;
+    min-width: 0;
+    max-width: 1280px;
+    padding: clamp(20px, 3vw, 40px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.cab-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cab-top h1 {
+    font-size: clamp(26px, 3vw, 34px);
+}
+
+.cab-burger {
+    display: none;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--w);
+    color: var(--ink);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.cab-overlay {
+    display: none;
+}
+
+@media (max-width: 960px) {
+    .cab-side {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 60;
+        width: min(300px, 86vw);
+        transform: translateX(-100%);
+        transition: transform .25s;
+        box-shadow: 0 12px 30px rgba(20, 48, 58, .14);
+    }
+
+    .cab-toggle:checked ~ .cab-side {
+        transform: none;
+    }
+
+    .cab-toggle:checked ~ .cab-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(20, 48, 58, .3);
+    }
+
+    .cab-burger {
+        display: inline-flex;
+    }
+}

@@ -1,0 +1,65 @@
+<#macro cabinet title="" active="">
+    <!DOCTYPE html>
+    <html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>${title} · Brain Ecology</title>
+        <link rel="stylesheet" href="/css/style.css">
+    </head>
+    <body>
+    <div class="cab">
+        <input type="checkbox" id="cab-toggle" class="cab-toggle">
+
+        <aside class="cab-side" id="cab-menu">
+            <a class="logo" href="/" aria-label="Brain Ecology — на сайт">
+                <svg width="40" height="34" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 30H14C7 30 3 25 5 19C2 14 6 8 12 9C13 4 19 2 23 5C26 2 32 2 35 5C40 4 45 9 43 14C46 18 44 24 39 25C38 29 33 31 29 29"/><path d="M12 9C13 13 17 15 20 13"/><path d="M23 5C22 9 25 12 28 11"/><path d="M35 5C34 9 37 12 40 13"/><path d="M5 19C9 18 12 20 13 24"/><path d="M19 19C23 16 28 20 33 17"/><path d="M29 29C27 26 24 26 22 30C21 33 22 36 24 38"/><path d="M25 33C28 29 33 29 36 31C33 35 28 35 25 33Z" fill="currentColor"/></svg>
+                <span class="logo__text"><span class="logo__brain">Brain</span><span class="logo__ecology">Ecology</span></span>
+            </a>
+
+            <nav class="cab-nav" aria-label="Разделы кабинета">
+                <a href="/cabinet" <#if active == "home">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+                    Главная
+                </a>
+                <a href="/cabinet/courses" <#if active == "courses">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-5a2 2 0 0 0-2 2"/><path d="M13 20a2 2 0 0 1 2-2h5V5"/></svg>
+                    Мои курсы
+                </a>
+                <a href="/cabinet/orders" <#if active == "orders">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                    Мои покупки
+                </a>
+                <a href="/cabinet/profile" <#if active == "profile">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+                    Профиль
+                </a>
+            </nav>
+
+            <form class="cab-side__logout" method="post" action="/logout">
+                <#if _csrf??>
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                </#if>
+                <button type="submit" class="cab-side__exit">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h11"/></svg>
+                    Выйти
+                </button>
+            </form>
+        </aside>
+
+        <label for="cab-toggle" class="cab-overlay" aria-hidden="true"></label>
+
+        <main class="cab-main">
+            <div class="cab-top">
+                <label for="cab-toggle" class="cab-burger" aria-label="Меню кабинета">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </label>
+                <h1>${title}</h1>
+            </div>
+
+            <#nested>
+        </main>
+    </div>
+    </body>
+    </html>
+</#macro>

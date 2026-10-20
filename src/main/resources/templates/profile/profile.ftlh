@@ -1,158 +1,142 @@
 <#import "/spring.ftl" as spring>
+<#import "../macros/cabinet.ftlh" as c>
 
-
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Профиль</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-
-<h2>Профиль</h2>
-
-<div>
-    <p><strong>Имя:</strong> ${profileUser.firstName}</p>
-    <p><strong>Фамилия:</strong> ${profileUser.lastName}</p>
-    <p><strong>Email:</strong> ${profileUser.email}</p>
-
-    <p><strong>Телефон:</strong>
-        <#if profileUser.phone?has_content>
-            ${profileUser.phone}
-        <#else>
-            не указан
-        </#if>
-    </p>
-</div>
-
-<hr>
-
-<h3>Редактирование профиля</h3>
-
-<#if profileSaved?? && profileSaved>
-    <p style="color: green;">Профиль обновлён</p>
-</#if>
-
-<form method="post" action="/cabinet/profile">
-
-    <input type="hidden"
-           name="${_csrf.parameterName}"
-           value="${_csrf.token}">
-
+<@c.cabinet title="Профиль" active="profile">
     <div>
-        <label for="name">Имя</label>
+        <p><strong>Имя:</strong> ${profileUser.firstName}</p>
+        <p><strong>Фамилия:</strong> ${profileUser.lastName}</p>
+        <p><strong>Email:</strong> ${profileUser.email}</p>
 
-        <@spring.bind "profileForm.name"/>
-        <input type="text"
-               id="name"
-               name="name"
-               value="${spring.status.value}">
-
-        <#list spring.status.errorMessages as error>
-            <p style="color: red;">${error}</p>
-        </#list>
+        <p><strong>Телефон:</strong>
+            <#if profileUser.phone?has_content>
+                ${profileUser.phone}
+            <#else>
+                не указан
+            </#if>
+        </p>
     </div>
 
-    <div>
-        <label for="lastName">Фамилия</label>
+    <hr>
 
-        <@spring.bind "profileForm.lastName"/>
-        <input type="text"
-               id="lastName"
-               name="lastName"
-               value="${spring.status.value}">
+    <h3>Редактирование профиля</h3>
 
-        <#list spring.status.errorMessages as error>
-            <p style="color: red;">${error}</p>
-        </#list>
-    </div>
+    <#if profileSaved?? && profileSaved>
+        <p style="color: green;">Профиль обновлён</p>
+    </#if>
 
-    <div>
-        <label for="phone">Телефон</label>
+    <form method="post" action="/cabinet/profile">
 
-        <@spring.bind "profileForm.phone"/>
-        <input type="text"
-               id="phone"
-               name="phone"
-               value="${spring.status.value!''}">
+        <input type="hidden"
+               name="${_csrf.parameterName}"
+               value="${_csrf.token}">
 
-        <#list spring.status.errorMessages as error>
-            <p style="color: red;">${error}</p>
-        </#list>
-    </div>
+        <div>
+            <label for="name">Имя</label>
 
-    <button type="submit">Сохранить</button>
-</form>
+            <@spring.bind "profileForm.name"/>
+            <input type="text"
+                   id="name"
+                   name="name"
+                   value="${spring.status.value}">
 
+            <#list spring.status.errorMessages as error>
+                <p style="color: red;">${error}</p>
+            </#list>
+        </div>
 
-<hr>
+        <div>
+            <label for="lastName">Фамилия</label>
 
-<h3>Смена пароля</h3>
+            <@spring.bind "profileForm.lastName"/>
+            <input type="text"
+                   id="lastName"
+                   name="lastName"
+                   value="${spring.status.value}">
 
-<#if passwordChanged?? && passwordChanged>
-    <p style="color: green;">Пароль изменён</p>
-</#if>
+            <#list spring.status.errorMessages as error>
+                <p style="color: red;">${error}</p>
+            </#list>
+        </div>
 
-<form method="post" action="/cabinet/profile/password">
+        <div>
+            <label for="phone">Телефон</label>
 
-    <input type="hidden"
-           name="${_csrf.parameterName}"
-           value="${_csrf.token}">
+            <@spring.bind "profileForm.phone"/>
+            <input type="text"
+                   id="phone"
+                   name="phone"
+                   value="${spring.status.value!''}">
 
-    <div>
-        <label for="oldPassword">Текущий пароль</label>
+            <#list spring.status.errorMessages as error>
+                <p style="color: red;">${error}</p>
+            </#list>
+        </div>
 
-        <@spring.bind "changePasswordForm.oldPassword"/>
-
-        <input type="password"
-               id="oldPassword"
-               name="oldPassword"
-               autocomplete="current-password">
-
-        <#list spring.status.errorMessages as error>
-            <p style="color: red;">${error}</p>
-        </#list>
-    </div>
-
-    <div>
-        <label for="newPassword">Новый пароль</label>
-
-        <@spring.bind "changePasswordForm.newPassword"/>
-
-        <input type="password"
-               id="newPassword"
-               name="newPassword"
-               autocomplete="new-password">
-
-        <#list spring.status.errorMessages as error>
-            <p style="color: red;">${error}</p>
-        </#list>
-    </div>
-
-    <div>
-        <label for="confirmPassword">Повторите новый пароль</label>
-
-        <@spring.bind "changePasswordForm.confirmPassword"/>
-
-        <input type="password"
-               id="confirmPassword"
-               name="confirmPassword"
-               autocomplete="new-password">
-
-        <#list spring.status.errorMessages as error>
-            <p style="color: red;">${error}</p>
-        </#list>
-    </div>
-
-    <button type="submit">Сменить пароль</button>
-
-</form>
+        <button type="submit">Сохранить</button>
+    </form>
 
 
-<br>
+    <hr>
 
-<a href="/">На главную</a>
+    <h3>Смена пароля</h3>
 
-</body>
-</html>
+    <#if passwordChanged?? && passwordChanged>
+        <p style="color: green;">Пароль изменён</p>
+    </#if>
+
+    <form method="post" action="/cabinet/profile/password">
+
+        <input type="hidden"
+               name="${_csrf.parameterName}"
+               value="${_csrf.token}">
+
+        <div>
+            <label for="oldPassword">Текущий пароль</label>
+
+            <@spring.bind "changePasswordForm.oldPassword"/>
+
+            <input type="password"
+                   id="oldPassword"
+                   name="oldPassword"
+                   autocomplete="current-password">
+
+            <#list spring.status.errorMessages as error>
+                <p style="color: red;">${error}</p>
+            </#list>
+        </div>
+
+        <div>
+            <label for="newPassword">Новый пароль</label>
+
+            <@spring.bind "changePasswordForm.newPassword"/>
+
+            <input type="password"
+                   id="newPassword"
+                   name="newPassword"
+                   autocomplete="new-password">
+
+            <#list spring.status.errorMessages as error>
+                <p style="color: red;">${error}</p>
+            </#list>
+        </div>
+
+        <div>
+            <label for="confirmPassword">Повторите новый пароль</label>
+
+            <@spring.bind "changePasswordForm.confirmPassword"/>
+
+            <input type="password"
+                   id="confirmPassword"
+                   name="confirmPassword"
+                   autocomplete="new-password">
+
+            <#list spring.status.errorMessages as error>
+                <p style="color: red;">${error}</p>
+            </#list>
+        </div>
+
+        <button type="submit">Сменить пароль</button>
+
+    </form>
+
+</@c.cabinet>
