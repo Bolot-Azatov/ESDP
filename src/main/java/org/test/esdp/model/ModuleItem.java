@@ -51,6 +51,8 @@ public class ModuleItem extends BaseEntity{
         NEURO_TRAINING,
         DIAGNOSTIC,
         MATERIAL_PDF,
-        FEEDBACK
+        CONTROL,
+        FEEDBACK,
+        COMPLETION
     }
 }
