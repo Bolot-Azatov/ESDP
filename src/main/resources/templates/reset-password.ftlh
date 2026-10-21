@@ -15,18 +15,18 @@
             Новый пароль
             <input class="input" type="password" id="password" name="password" placeholder="Не менее 8 символов" autocomplete="new-password">
             <@spring.bind "resetPasswordForm.password"/>
-            <#list spring.status.errorMessages as e>
-                <span class="field-error">${e}</span>
-            </#list>
+            <#if spring.status.errorMessages?has_content>
+                <span class="field-error">${spring.status.errorMessages?first}</span>
+            </#if>
         </label>
 
         <label class="field">
             Повторите пароль
             <input class="input" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password">
             <@spring.bind "resetPasswordForm.confirmPassword"/>
-            <#list spring.status.errorMessages as e>
-                <span class="field-error">${e}</span>
-            </#list>
+            <#if spring.status.errorMessages?has_content>
+                <span class="field-error">${spring.status.errorMessages?first}</span>
+            </#if>
         </label>
 
         <button type="submit" class="btn btn--primary btn--block">Сохранить пароль</button>
