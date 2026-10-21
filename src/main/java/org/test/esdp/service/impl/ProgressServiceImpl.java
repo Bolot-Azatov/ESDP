@@ -7,16 +7,20 @@ import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ItemCompletion;
 import org.test.esdp.model.ModuleItem;
+import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.service.ProgressService;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 public class ProgressServiceImpl implements ProgressService {
 
     private final ItemCompletionRepository itemCompletionRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
     @Override
     @Transactional
@@ -38,6 +42,7 @@ public class ProgressServiceImpl implements ProgressService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public int getProgressPercent(Enrollment enrollment, CourseStructure structure) {
         long completed = itemCompletionRepository.countCompletedMandatory(enrollment.getId());
         int total = structure.mandatoryCount();
@@ -46,5 +51,55 @@ public class ProgressServiceImpl implements ProgressService {
         }
 
         return (int) (completed * 100 / total);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ModuleItem getLastOpenedItem(Enrollment enrollment, CourseStructure structure) {
+        List<ModuleItem> items = structure.allItems();
+
+        if (items.isEmpty()) {
+            return null;
+        }
+
+        ModuleItem lastOpenedItem = enrollment.getLastOpenedItem();
+
+        if (lastOpenedItem != null) {
+            for (ModuleItem item : items) {
+                if (Objects.equals(item.getId(), lastOpenedItem.getId())) {
+                    return item;
+                }
+            }
+        }
+
+        return items.get(0);
+    }
+
+    @Override
+    @Transactional
+    public void markOpened(Enrollment enrollment, ModuleItem item) {
+        enrollment.setLastOpenedItem(item);
+        enrollmentRepository.save(enrollment);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ModuleItem getNextItem(CourseStructure structure, ModuleItem item) {
+        if (item == null) {
+            return null;
+        }
+
+        List<ModuleItem> items = structure.allItems();
+
+        for (int i = 0; i < items.size(); i++) {
+            if (Objects.equals(items.get(i).getId(), item.getId())) {
+                if (i + 1 < items.size()) {
+                    return items.get(i + 1);
+                }
+                return null;
+            }
+        }
+
+        return null;
     }
 }

@@ -9,4 +9,10 @@ public interface ProgressService {
     void completeItem(Enrollment enrollment, ModuleItem item);
 
     int getProgressPercent(Enrollment enrollment, CourseStructure structure);
+
+    ModuleItem getLastOpenedItem(Enrollment enrollment, CourseStructure structure);
+
+    void markOpened(Enrollment enrollment, ModuleItem item);
+
+    ModuleItem getNextItem(CourseStructure structure, ModuleItem item);
 }

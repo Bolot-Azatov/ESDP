@@ -28,30 +28,48 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional(readOnly = true)
     public CourseStructure getStructure(Long courseId) {
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        List<Module> activeModules = course.getModules().stream()
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Курс не найден"
+                ));
+
+        List<Module> modules = course.getModules().stream()
                 .filter(module -> Boolean.TRUE.equals(module.getIsActive()))
                 .sorted(Comparator.comparing(Module::getOrderIndex))
                 .toList();
 
-        List<ModuleView> modules = new ArrayList<>();
+        List<ModuleView> moduleViews = new ArrayList<>();
+
         int number = 1;
-        for (Module module : activeModules) {
+
+        for (Module module : modules) {
+
             List<ModuleItem> items = module.getItems().stream()
                     .filter(item -> Boolean.TRUE.equals(item.getIsActive()))
                     .sorted(Comparator.comparing(ModuleItem::getOrderIndex))
                     .toList();
-            modules.add(new ModuleView(module, items, number++));
+
+            ModuleView moduleView =
+                    new ModuleView(module, items, number);
+
+            moduleViews.add(moduleView);
+
+            number++;
         }
 
-        return new CourseStructure(course, modules);
+        return new CourseStructure(course, moduleViews);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ModuleItem getItem(Long itemId) {
+
         return moduleItemRepository.findById(itemId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Учебный элемент не найден"
+                ));
     }
 }
