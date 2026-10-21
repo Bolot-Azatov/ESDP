@@ -34,7 +34,7 @@ public class AuthController {
     @GetMapping("/register")
     public String register(Model model) {
         if (isLoggedIn(model)) {
-            return "redirect:/cabinet";
+            return "redirect:/";
         }
         model.addAttribute("registerForm", new RegisterForm());
 
@@ -46,7 +46,7 @@ public class AuthController {
                            BindingResult bindingResult,
                            Model model) {
         if (isLoggedIn(model)) {
-            return "redirect:/cabinet";
+            return "redirect:/";
         }
         if(bindingResult.hasErrors()) {
             return "register";
@@ -73,7 +73,7 @@ public class AuthController {
                         @RequestParam(required = false) String reset,
                         Model model) {
         if (isLoggedIn(model)) {
-            return "redirect:/cabinet";
+            return "redirect:/";
         }
         model.addAttribute("error", error != null);
         model.addAttribute("registered", registered != null);

@@ -43,7 +43,7 @@ public class SecurityConfig {
                 .formLogin(f -> f
                         .loginPage("/login")
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/cabinet")
+                        .defaultSuccessUrl("/")
                         .failureUrl("/login?error")
                         .permitAll()
                 )
