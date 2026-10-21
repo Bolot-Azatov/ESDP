@@ -3,7 +3,11 @@ package org.test.esdp.service;
 import org.test.esdp.model.Order;
 import org.test.esdp.model.User;
 
+import java.util.List;
+
 public interface OrderService {
 
-    public Order create(User user, Long courseId);
+    Order create(User user, Long courseId);
+
+    List<Order> getUserOrders(User user);
 }

@@ -13,6 +13,7 @@ import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.service.OrderService;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -53,5 +54,14 @@ public class OrderServiceImpl implements OrderService {
         Order savedOrder = orderRepository.save(order);
         log.info("Создан заказ {} (PENDING) для пользователя {}", savedOrder.getId(), user.getEmail());
         return savedOrder;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Order> getUserOrders(User user) {
+        if (user == null) {
+            return List.of();
+        }
+        return orderRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
     }
 }

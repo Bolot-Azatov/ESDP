@@ -13,7 +13,9 @@ import org.test.esdp.service.AccessService;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -66,5 +68,16 @@ public class AccessServiceImpl implements AccessService {
                 .stream()
                 .filter(e -> e.getStatus() == Enrollment.Status.ACTIVE && e.getAccessEndDate().isAfter(now))
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, LocalDateTime> getAccessEndDates(User user) {
+        return getActiveEnrollments(user).stream()
+                .collect(Collectors.toMap(
+                        e -> e.getCourse().getId(),
+                        Enrollment::getAccessEndDate,
+                        (existing, replacement) -> existing
+                ));
     }
 }
