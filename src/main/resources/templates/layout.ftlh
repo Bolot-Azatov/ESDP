@@ -12,6 +12,8 @@
         <div class="verify-banner">
             <#if verificationSent??>
                 <span>Письмо отправлено</span>
+            <#elseif verificationFailed??>
+                <span>Не удалось отправить письмо, попробуйте позже</span>
             <#else>
                 <span>Подтвердите почту, мы отправили письмо на ${currentUser.email}</span>
             </#if>

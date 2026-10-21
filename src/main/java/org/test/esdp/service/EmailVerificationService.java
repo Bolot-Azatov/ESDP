@@ -4,7 +4,7 @@ import org.test.esdp.model.User;
 
 public interface EmailVerificationService {
 
-    void sendVerification(User user);
+    boolean sendVerification(User user);
     void verifyToken(String token);
-    void resend(User user);
+    boolean resend(User user);
 }
