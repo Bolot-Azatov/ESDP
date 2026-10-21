@@ -3,6 +3,7 @@ package org.test.esdp.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.test.esdp.model.User;
@@ -20,6 +21,10 @@ public class GlobalModelAdvice {
             return null;
         }
 
-        return userService.getByEmail(authentication.getName());
+        try {
+            return userService.getByEmail(authentication.getName());
+        } catch (UsernameNotFoundException e) {
+            return null;
+        }
     }
 }

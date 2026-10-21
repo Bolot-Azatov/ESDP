@@ -1,132 +1,75 @@
+<#import "/spring.ftl" as spring/>
+<#import "layout.ftlh" as l>
 
-<#import "/spring.ftl" as spring>
-
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Регистрация · Brain Ecology</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-
-<div class="registration-form">
-
-    <h2>Регистрация</h2>
-
-    <form method="post" action="/register">
-
+<@l.auth title="Регистрация" tab="register">
+    <form class="tab-panel" method="post" action="/register">
         <#if _csrf??>
-            <input type="hidden"
-                   name="${_csrf.parameterName}"
-                   value="${_csrf.token}">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         </#if>
 
-        <div class="form-group">
-            <label for="name">Имя:</label>
-            <input type="text"
-                   id="name"
-                   name="name"
-                   value="${(registerForm.name)!''}">
+        <h2>Регистрация</h2>
 
+        <label class="field">
+            Имя
+            <input class="input" type="text" id="name" name="name" value="${(registerForm.name)!''}" autocomplete="given-name">
             <@spring.bind "registerForm.name"/>
-            <#list spring.status.errorMessages as e>
-                <span class="field-error">${e}</span>
-            </#list>
-        </div>
+            <#if spring.status.errorMessages?has_content>
+                <span class="field-error">${spring.status.errorMessages?first}</span>
+            </#if>
+        </label>
 
-        <div class="form-group">
-            <label for="lastName">Фамилия:</label>
-            <input type="text"
-                   id="lastName"
-                   name="lastName"
-                   value="${(registerForm.lastName)!''}">
-
+        <label class="field">
+            Фамилия
+            <input class="input" type="text" id="lastName" name="lastName" value="${(registerForm.lastName)!''}" autocomplete="family-name">
             <@spring.bind "registerForm.lastName"/>
-            <#list spring.status.errorMessages as e>
-                <span class="field-error">${e}</span>
-            </#list>
-        </div>
+            <#if spring.status.errorMessages?has_content>
+                <span class="field-error">${spring.status.errorMessages?first}</span>
+            </#if>
+        </label>
 
-        <div class="form-group">
-            <label for="email">Email:</label>
-            <input type="email"
-                   id="email"
-                   name="email"
-                   value="${(registerForm.email)!''}">
-
+        <label class="field">
+            Электронная почта
+            <input class="input" type="email" id="email" name="email" value="${(registerForm.email)!''}" placeholder="name@example.com" autocomplete="email">
             <@spring.bind "registerForm.email"/>
-            <#list spring.status.errorMessages as e>
-                <span class="field-error">${e}</span>
-            </#list>
-        </div>
+            <#if spring.status.errorMessages?has_content>
+                <span class="field-error">${spring.status.errorMessages?first}</span>
+            </#if>
+        </label>
 
-        <div class="form-group">
-            <label for="password">Пароль:</label>
-            <input type="password"
-                   id="password"
-                   name="password">
-
+        <label class="field">
+            Пароль
+            <input class="input" type="password" id="password" name="password" placeholder="Не менее 8 символов" autocomplete="new-password">
             <@spring.bind "registerForm.password"/>
-            <#list spring.status.errorMessages as e>
-                <span class="field-error">${e}</span>
-            </#list>
-        </div>
+            <#if spring.status.errorMessages?has_content>
+                <span class="field-error">${spring.status.errorMessages?first}</span>
+            </#if>
+        </label>
 
-        <div class="form-group">
-            <label for="confirmPassword">
-                Подтверждение пароля:
-            </label>
-            <input type="password"
-                   id="confirmPassword"
-                   name="confirmPassword">
-
+        <label class="field">
+            Повторите пароль
+            <input class="input" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password">
             <@spring.bind "registerForm.confirmPassword"/>
-            <#list spring.status.errorMessages as e>
-                <span class="field-error">${e}</span>
-            </#list>
-        </div>
+            <#if spring.status.errorMessages?has_content>
+                <span class="field-error">${spring.status.errorMessages?first}</span>
+            </#if>
+        </label>
 
-        <div class="form-group">
+        <div>
             <label class="agreement-label">
-                <input type="checkbox"
-                       id="agreement"
-                       name="agreement"
-                       value="true"
+                <input type="checkbox" id="agreement" name="agreement" value="true"
                        <#if (registerForm.agreement)!false>checked</#if>>
-
                 Я принимаю
-                <a href="/legal/offer"
-                   target="_blank"
-                   rel="noopener">оферту</a>,
-                <a href="/legal/privacy"
-                   target="_blank"
-                   rel="noopener">политику конфиденциальности</a>
+                <a href="/legal/offer" target="_blank" rel="noopener">оферту</a>,
+                <a href="/legal/privacy" target="_blank" rel="noopener">политику конфиденциальности</a>
                 и
-                <a href="/legal/personal-data"
-                   target="_blank"
-                   rel="noopener">согласие на обработку данных</a>
+                <a href="/legal/personal-data" target="_blank" rel="noopener">согласие на обработку данных</a>
             </label>
-
             <@spring.bind "registerForm.agreement"/>
-            <#list spring.status.errorMessages as e>
-                <span class="field-error">${e}</span>
-            </#list>
+            <#if spring.status.errorMessages?has_content>
+                <span class="field-error">${spring.status.errorMessages?first}</span>
+            </#if>
         </div>
 
-        <button type="submit" class="btn btn-primary">
-            Зарегистрироваться
-        </button>
-
+        <button type="submit" class="btn btn--primary btn--block">Зарегистрироваться</button>
     </form>
-
-    <p>
-        Уже есть аккаунт?
-        <a href="/login">Войти</a>
-    </p>
-
-</div>
-
-</body>
-</html>
+</@l.auth>

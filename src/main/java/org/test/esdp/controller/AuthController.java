@@ -33,6 +33,9 @@ public class AuthController {
 
     @GetMapping("/register")
     public String register(Model model) {
+        if (isLoggedIn(model)) {
+            return "redirect:/";
+        }
         model.addAttribute("registerForm", new RegisterForm());
 
         return "register";
@@ -40,7 +43,11 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registerForm") RegisterForm registerForm,
-                           BindingResult bindingResult) {
+                           BindingResult bindingResult,
+                           Model model) {
+        if (isLoggedIn(model)) {
+            return "redirect:/";
+        }
         if(bindingResult.hasErrors()) {
             return "register";
         }
@@ -65,6 +72,9 @@ public class AuthController {
                         @RequestParam(required = false) String registered,
                         @RequestParam(required = false) String reset,
                         Model model) {
+        if (isLoggedIn(model)) {
+            return "redirect:/";
+        }
         model.addAttribute("error", error != null);
         model.addAttribute("registered", registered != null);
         model.addAttribute("reset", reset != null);
@@ -151,12 +161,32 @@ public class AuthController {
         return "verify-result";
     }
 
+    @GetMapping("/verify-email")
+    public String verifyEmailNotice(Model model) {
+        User user = (User) model.getAttribute("currentUser");
+        if (user == null) {
+            return "redirect:/login";
+        }
+        if (Boolean.TRUE.equals(user.getIsEmailVerified())) {
+            return "redirect:/cabinet";
+        }
+
+        return "verify-email";
+    }
+
     @PostMapping("/verify/resend")
     public String resendVerification(Authentication authentication, RedirectAttributes redirectAttributes) {
         User user = userService.getByEmail(authentication.getName());
-        emailVerificationService.resend(user);
-        redirectAttributes.addFlashAttribute("verificationSent", true);
+        if (emailVerificationService.resend(user)) {
+            redirectAttributes.addFlashAttribute("verificationSent", true);
+        } else {
+            redirectAttributes.addFlashAttribute("verificationFailed", true);
+        }
 
-        return "redirect:/";
+        return "redirect:/verify-email";
+    }
+
+    private boolean isLoggedIn(Model model) {
+        return model.getAttribute("currentUser") != null;
     }
 }

@@ -72,7 +72,7 @@
             </#list>
         </div>
 
-        <button type="submit">Сохранить</button>
+        <button type="submit" class="btn btn--primary">Сохранить</button>
     </form>
 
 
@@ -135,7 +135,7 @@
             </#list>
         </div>
 
-        <button type="submit">Сменить пароль</button>
+        <button type="submit" class="btn btn--primary">Сменить пароль</button>
 
     </form>
 

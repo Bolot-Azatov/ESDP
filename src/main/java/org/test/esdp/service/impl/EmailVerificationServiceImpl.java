@@ -33,7 +33,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     private String baseUrl;
 
     @Override
-    public void sendVerification(User user) {
+    public boolean sendVerification(User user) {
 
         String token = UUID.randomUUID().toString();
         LocalDateTime expiresAt = LocalDateTime.now().plusHours(24);
@@ -58,8 +58,10 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
         try {
             emailService.send(user.getEmail(), subject, text);
+            return true;
         } catch (MailException e) {
             log.error("Не удалось отправить письмо подтверждения на адрес: {}", user.getEmail(), e);
+            return false;
         }
     }
 
@@ -84,13 +86,13 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     @Transactional
     @Override
-    public void resend(User user) {
+    public boolean resend(User user) {
         if (Boolean.TRUE.equals(user.getIsEmailVerified())) {
             log.info("Email пользователя {} уже подтвержден, повторное письмо не отправляется", user.getEmail());
-            return;
+            return false;
         }
 
         tokenRepository.deleteByUser(user);
-        sendVerification(user);
+        return sendVerification(user);
     }
 }

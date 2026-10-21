@@ -21,6 +21,8 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
+                                "/favicon.ico",
+                                "/.well-known/**",
                                 "/register",
                                 "/login",
                                 "/verify",
@@ -41,7 +43,7 @@ public class SecurityConfig {
                 .formLogin(f -> f
                         .loginPage("/login")
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/cabinet")
+                        .defaultSuccessUrl("/")
                         .failureUrl("/login?error")
                         .permitAll()
                 )

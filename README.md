@@ -50,14 +50,33 @@
 | `APP_BASE_URL`  | Базовый адрес приложения для ссылок в письмах                                                 | `http://localhost:8080` |
 | `UPLOAD_DIR`| Базовый адрес приложения для хранения файлов                                                  | *(пусто)* |
 | `SPRING_PROFILES_ACTIVE` | Профиль Spring. `dev` создаёт тестовые аккаунты (раздел 5), на боевом сервере оставить пустым | *(пусто)* (в шаблоне `.env.example`: `dev`) |
-| `MAIL_HOST`     | SMTP хост для отправки писем                                                                  | `localhost` (для тестов: `sandbox.smtp.mailtrap.io`) |
-| `MAIL_PORT`     | Порт SMTP сервера                                                                             | `2525` |
-| `MAIL_USER`     | Логин SMTP (Mailtrap)                                                                         | *(пусто)* |
-| `MAIL_PASSWORD` | Пароль SMTP (Mailtrap)                                                                        | *(пусто)* |
-| `MAIL_FROM`     | Email отправителя                                                                             | `no-reply@brainecology.local` |
+| `MAIL_HOST`     | SMTP хост для отправки писем                                                                  | `localhost` (Gmail: `smtp.gmail.com`, тесты: `sandbox.smtp.mailtrap.io`) |
+| `MAIL_PORT`     | Порт SMTP сервера                                                                             | `2525` (Gmail: `587`) |
+| `MAIL_USER`     | Логин SMTP (адрес Gmail или логин Mailtrap)                                                   | *(пусто)* |
+| `MAIL_PASSWORD` | Пароль SMTP (для Gmail — пароль приложения, не пароль от почты)                               | *(пусто)* |
+| `MAIL_FROM`     | Email отправителя (для Gmail — тот же адрес, что в `MAIL_USER`)                               | значение `MAIL_USER`, если он задан, иначе `no-reply@brainecology.local` |
 | `MAIL_CONSOLE`  | Вывод писем в консоль вместо SMTP (true/false)                                                | `false` (в шаблоне `.env.example`: `true`) |
 | `ADMIN_EMAIL`   | Email главного администратора (создаётся при запуске)                                         | *(пусто)* |
 | `ADMIN_PASSWORD`| Пароль главного администратора                                                                | *(пусто)* |
+
+### Отправка писем через Gmail
+
+Чтобы письма подтверждения почты и сброса пароля приходили на настоящие адреса:
+
+1. В аккаунте Google включите двухэтапную аутентификацию: [myaccount.google.com/security](https://myaccount.google.com/security).
+2. Создайте пароль приложения: [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords). Google покажет 16 символов — это и есть `MAIL_PASSWORD`.
+3. Задайте переменные в `.env` — его читают и Docker, и запуск из IntelliJ:
+   ```env
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USER=ваш_адрес@gmail.com
+   MAIL_PASSWORD=пароль_приложения
+   MAIL_FROM=ваш_адрес@gmail.com
+   MAIL_CONSOLE=false
+   ```
+4. Перезапустите приложение и зарегистрируйтесь на свой второй адрес. Первые письма с нового отправителя могут попасть в «Спам».
+
+> Пароль приложения не коммитьте: `.env` уже в `.gitignore`.
 
 ---
 
@@ -68,6 +87,8 @@
 ```bash
 docker compose up --build -d
 ```
+
+> Если система отвечает `unknown command: docker compose`, у вас отдельная утилита Compose: пишите команды через дефис, например `docker-compose up --build -d`.
 
 ### Что произойдёт автоматически:
 1. Запустится контейнер с **PostgreSQL 16**.
