@@ -1,16 +1,12 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Доступ запрещён</title>
-</head>
-<body>
+<#import "../layout.ftlh" as l>
 
-<h2>Доступ запрещён</h2>
-
-<p>У вас нет прав для просмотра этой страницы</p>
-
-<a href="/">На главную</a>
-
-</body>
-</html>
+<@l.main title="Доступ запрещён">
+    <section class="section">
+        <div class="wrap">
+            <span class="eyebrow">Ошибка 403</span>
+            <h1 class="h2">Доступ запрещён</h1>
+            <p class="lead">У вас нет прав для просмотра этой страницы.</p>
+            <a href="/" class="btn btn--primary">На главную</a>
+        </div>
+    </section>
+</@l.main>
