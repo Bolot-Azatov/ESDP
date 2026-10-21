@@ -1,9 +1,12 @@
 package org.test.esdp.service;
 
+import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
 
 public interface ProgressService {
 
     void completeItem(Enrollment enrollment, ModuleItem item);
+
+    int getProgressPercent(Enrollment enrollment, CourseStructure structure);
 }
