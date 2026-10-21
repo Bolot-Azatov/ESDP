@@ -20,4 +20,7 @@ public interface ProgressService {
             Enrollment enrollment,
             ModuleItem item
     );
+
+    @Transactional(readOnly = true)
+    ModuleItem getNextItem(CourseStructure structure, ModuleItem item);
 }

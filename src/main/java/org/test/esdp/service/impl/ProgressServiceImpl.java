@@ -73,4 +73,27 @@ public class ProgressServiceImpl implements ProgressService {
         enrollmentRepository.save(enrollment);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public ModuleItem getNextItem(CourseStructure structure, ModuleItem item) {
+        List<ModuleItem> items = structure.allItems();
+
+        if (item == null) {
+            return null;
+        }
+
+        for (int i = 0; i < items.size(); i++) {
+            if (Objects.equals(items.get(i).getId(), item.getId())) {
+
+                if (i + 1 < items.size()) {
+                    return items.get(i + 1);
+                }
+
+                return null;
+            }
+        }
+
+        return null;
+    }
+
 }
