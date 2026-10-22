@@ -115,9 +115,4 @@ public class ProfileController {
 
         return "redirect:/cabinet/profile";
     }
-
-    @GetMapping("/cabinet")
-    public String cabinet() {
-        return "redirect:/cabinet/profile";
-    }
 }
