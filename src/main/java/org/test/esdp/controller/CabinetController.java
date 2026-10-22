@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.MyCourseView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.User;
@@ -47,5 +48,26 @@ public class CabinetController {
         model.addAttribute("moduleCount", structure.getModules().size());
 
         return "cabinet";
+    }
+
+    @GetMapping("/cabinet/courses")
+    public String myCourses(Authentication authentication, Model model) {
+        User user = userService.getByEmail(authentication.getName());
+
+        List<MyCourseView> courses = accessService.getActiveEnrollments(user).stream()
+                .map(enrollment -> {
+                    CourseStructure structure = courseService.getStructure(enrollment.getCourse().getId());
+                    return new MyCourseView(
+                            structure.getCourse(),
+                            progressService.getProgressPercent(enrollment, structure),
+                            enrollment.getAccessEndDate(),
+                            progressService.getLastOpenedItem(enrollment, structure)
+                    );
+                })
+                .toList();
+
+        model.addAttribute("courses", courses);
+
+        return "my-courses";
     }
 }
