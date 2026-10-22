@@ -1255,3 +1255,134 @@ html {
         display: inline-flex;
     }
 }
+
+.crumbs {
+    padding: 28px 0 24px;
+    font-size: 14px;
+    color: var(--mut);
+}
+
+.crumbs a {
+    color: var(--mut);
+}
+
+.course-hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: stretch;
+}
+
+.course-hero__main {
+    flex: 1.6 1 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: clamp(28px, 4vw, 52px);
+    border-radius: 28px;
+}
+
+.course-hero__main h1 {
+    font-size: clamp(2rem, 4.6vw, 3.2rem);
+    line-height: 1.1;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: auto;
+}
+
+.fact {
+    background: var(--w);
+    border-radius: 18px;
+    padding: 16px;
+}
+
+.fact span {
+    display: block;
+    font-size: 13px;
+    color: var(--mut);
+}
+
+.fact b {
+    display: block;
+    margin-top: 4px;
+}
+
+.buy-card {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px;
+}
+
+.buy-card__cover {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 20px;
+    background: var(--moss);
+    color: var(--mint);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.audience {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 16px;
+}
+
+.audience div {
+    background: var(--mint);
+    border-radius: 20px;
+    padding: 24px;
+}
+
+.audience b {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 32px;
+    color: var(--moss);
+}
+
+.course-subtitle {
+    margin: 40px 0 16px;
+    font-size: 20px;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chip {
+    background: var(--w);
+    border: 1px solid var(--line);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+}
+
+.checklist li {
+    list-style: none;
+    padding: 20px 24px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+}
