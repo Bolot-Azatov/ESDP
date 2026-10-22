@@ -23,6 +23,13 @@
                 <p class="active-course__hint">Материалы курса скоро появятся</p>
             </#if>
         </section>
+    <#else>
+        <div class="card" style="text-align: center; padding: 48px 20px;">
+            <p style="font-size: 18px; margin-bottom: 20px; color: var(--color-muted);">
+                У вас пока нет курсов
+            </p>
+            <a href="/courses" class="btn btn--primary">Посмотреть программы</a>
+        </div>
     </#if>
 
 </@c.cabinet>
