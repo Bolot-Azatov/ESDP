@@ -1363,4 +1363,108 @@ html {
         background: var(--amber);
         box-shadow: 0 0 0 3px rgba(227, 155, 45, 0.25);
     }
+
+    .lesson-page {
+        padding-top: 24px;
+    }
+
+    .lesson-layout {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .lesson-sidebar {
+        padding: 24px;
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+    }
+
+    .lesson-back {
+        display: inline-block;
+        margin-bottom: 16px;
+        font-size: 14px;
+    }
+
+    .lesson-main {
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .lesson-header .h2 {
+        margin-top: 8px;
+        margin-bottom: 0;
+    }
+
+    .lesson-video {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #000;
+    }
+
+    .lesson-video iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+    .lesson-text {
+        font-size: 17px;
+        line-height: 1.7;
+        color: var(--ink);
+    }
+
+    .lesson-text p {
+        margin-bottom: 14px;
+    }
+
+    .lesson-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+        margin-top: 12px;
+    }
+
+    .lesson-next-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .lesson-completed-box {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+    .lesson-completed-msg {
+        font-weight: 700;
+        color: var(--moss);
+        font-size: 16px;
+    }
+
+    @media (max-width: 900px) {
+        .lesson-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .lesson-sidebar {
+            position: static;
+            max-height: none;
+        }
+    }
 }
