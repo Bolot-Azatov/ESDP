@@ -2,10 +2,9 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.exception.CourseAccessDeniedException;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.EnrollmentRepository;
@@ -52,7 +51,7 @@ public class AccessServiceImpl implements AccessService {
         if (!hasAccess(user, courseId)) {
             log.warn("Отказ в доступе: пользователь {} не имеет доступа к курсу {}",
                     user != null ? user.getEmail() : "anonymous", courseId);
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Доступ к курсу запрещён");
+            throw new CourseAccessDeniedException(courseId);
         }
     }
 
