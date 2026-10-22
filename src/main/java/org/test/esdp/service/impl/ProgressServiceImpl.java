@@ -14,6 +14,8 @@ import org.test.esdp.service.ProgressService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -101,5 +103,17 @@ public class ProgressServiceImpl implements ProgressService {
         }
 
         return null;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Set<Long> getCompletedIds(Long enrollmentId) {
+        return itemCompletionRepository
+                .findByEnrollmentIdAndIsCompletedTrue(enrollmentId)
+                .stream()
+                .map(completion ->
+                        completion.getModuleItem().getId()
+                )
+                .collect(Collectors.toSet());
     }
 }
