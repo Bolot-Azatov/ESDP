@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 025
+      author: Arlen Sherimbaev
+      context: dev
+      changes:
+        - insert:
+            tableName: courses
+            columns:
+              - column: { name: category_id, valueComputed: "(SELECT id FROM categories WHERE title = 'Основные программы')" }
+              - column: { name: title, value: "Стрессоустойчивый мозг" }
+              - column: { name: description, value: "Природа стресса, саморегуляция, восстановление и устойчивые стратегии поведения." }
+              - column: { name: price, valueNumeric: 5000.00 }
+              - column: { name: currency, value: "KGS" }
+              - column: { name: access_duration_days, valueNumeric: 180 }
+              - column: { name: is_published, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 2 }
+
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Стрессоустойчивый мозг')" }
+              - column: { name: title, value: "Модуль 1" }
+              - column: { name: order_index, valueNumeric: 1 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Стрессоустойчивый мозг')" }
+              - column: { name: title, value: "Модуль 2" }
+              - column: { name: order_index, valueNumeric: 2 }
