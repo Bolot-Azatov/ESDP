@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.ModuleView;
@@ -93,4 +94,43 @@ public class LessonController {
 
         return "lesson";
     }
+
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/complete")
+    public String completeLesson(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            Authentication authentication
+    ) {
+
+        User user = userService.getByEmail(authentication.getName());
+
+        accessService.checkAccess(user, courseId);
+
+        CourseStructure structure = courseService.getStructure(courseId);
+        ModuleItem item = courseService.getItem(itemId);
+
+        if (structure.moduleOf(item) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Урок не найден в этом курсе"
+            );
+        }
+
+        Optional<Enrollment> enrollmentOptional =
+                enrollmentService.findByUserIdAndCourseId(
+                        user.getId(),
+                        courseId
+                );
+
+        if (enrollmentOptional.isPresent()) {
+            Enrollment enrollment = enrollmentOptional.get();
+
+            progressService.completeItem(enrollment, item);
+        }
+
+        return "redirect:/learn/" + courseId
+                + "/lessons/" + itemId;
+    }
+
 }
