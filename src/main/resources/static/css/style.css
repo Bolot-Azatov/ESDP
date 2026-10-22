@@ -1255,3 +1255,47 @@ html {
         display: inline-flex;
     }
 }
+
+.active-course {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.active-course h2 {
+    margin: 0;
+}
+
+.active-course__hint {
+    margin: 0;
+    color: var(--mut);
+}
+
+.active-course__title {
+    margin: 8px 0 0;
+    font-size: 22px;
+}
+
+.active-course__module,
+.active-course__percent {
+    margin: 0;
+    font-weight: 600;
+    color: var(--moss);
+}
+
+.big-bar {
+    height: 12px;
+    background: var(--mint);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.big-bar__fill {
+    height: 100%;
+    background: var(--moss);
+    border-radius: 999px;
+}
+
+.active-course .btn {
+    align-self: flex-start;
+}
