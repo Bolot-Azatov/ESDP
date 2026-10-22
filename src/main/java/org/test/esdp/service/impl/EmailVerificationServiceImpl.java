@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 import org.test.esdp.exception.InvalidTokenException;
+import org.test.esdp.exception.ResendTooSoonException;
 import org.test.esdp.model.EmailVerificationToken;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.EmailVerificationTokenRepository;
@@ -16,6 +17,7 @@ import org.test.esdp.service.EmailService;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.UserService;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -24,6 +26,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Slf4j
 public class EmailVerificationServiceImpl implements EmailVerificationService {
+
+    private static final long TOKEN_LIFETIME_HOURS = 24;
+    private static final long RESEND_COOLDOWN_SECONDS = 60;
 
     private final EmailVerificationTokenRepository tokenRepository;
     private final EmailService emailService;
@@ -36,7 +41,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     public boolean sendVerification(User user) {
 
         String token = UUID.randomUUID().toString();
-        LocalDateTime expiresAt = LocalDateTime.now().plusHours(24);
+        LocalDateTime expiresAt = LocalDateTime.now().plusHours(TOKEN_LIFETIME_HOURS);
         EmailVerificationToken eToken = EmailVerificationToken.builder()
                 .token(token)
                 .user(user)
@@ -91,6 +96,14 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
             log.info("Email пользователя {} уже подтвержден, повторное письмо не отправляется", user.getEmail());
             return false;
         }
+
+        tokenRepository.findFirstByUserOrderByExpiresAtDesc(user).ifPresent(lastToken -> {
+            LocalDateTime sentAt = lastToken.getExpiresAt().minusHours(TOKEN_LIFETIME_HOURS);
+            long secondsLeft = RESEND_COOLDOWN_SECONDS - Duration.between(sentAt, LocalDateTime.now()).getSeconds();
+            if (secondsLeft > 0) {
+                throw new ResendTooSoonException(secondsLeft);
+            }
+        });
 
         tokenRepository.deleteByUser(user);
         return sendVerification(user);

@@ -8,6 +8,8 @@
             <div class="alert alert--success">Письмо отправлено. Если его нет во «Входящих», проверьте папку «Спам».</div>
         <#elseif verificationFailed??>
             <div class="alert alert--error">Не удалось отправить письмо, попробуйте позже.</div>
+        <#elseif resendSecondsLeft??>
+            <div class="alert alert--error">Письмо уже отправлено. Повторно отправить можно через ${resendSecondsLeft} сек.</div>
         </#if>
 
         <p>Мы отправили письмо со ссылкой на ${currentUser.email}. Перейдите по ней, чтобы открыть личный кабинет.</p>

@@ -14,6 +14,7 @@ import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.InvalidTokenException;
 import org.test.esdp.exception.PasswordMismatchException;
+import org.test.esdp.exception.ResendTooSoonException;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.PasswordResetService;
 import org.test.esdp.service.UserService;
@@ -177,10 +178,14 @@ public class AuthController {
     @PostMapping("/verify/resend")
     public String resendVerification(Authentication authentication, RedirectAttributes redirectAttributes) {
         User user = userService.getByEmail(authentication.getName());
-        if (emailVerificationService.resend(user)) {
-            redirectAttributes.addFlashAttribute("verificationSent", true);
-        } else {
-            redirectAttributes.addFlashAttribute("verificationFailed", true);
+        try {
+            if (emailVerificationService.resend(user)) {
+                redirectAttributes.addFlashAttribute("verificationSent", true);
+            } else {
+                redirectAttributes.addFlashAttribute("verificationFailed", true);
+            }
+        } catch (ResendTooSoonException e) {
+            redirectAttributes.addFlashAttribute("resendSecondsLeft", e.getSecondsLeft());
         }
 
         return "redirect:/verify-email";
