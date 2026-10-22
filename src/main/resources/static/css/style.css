@@ -1254,4 +1254,113 @@ html {
     .cab-burger {
         display: inline-flex;
     }
+
+    .toc {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .toc__group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .toc__mod {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+        text-decoration: none;
+        background: transparent;
+    }
+
+    .toc__mod.is-current {
+        background: var(--mint);
+        color: var(--moss);
+    }
+
+    .toc__num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .toc__mod.is-done .toc__num {
+        background: var(--moss);
+        color: var(--w);
+    }
+
+    .toc__mod.is-current .toc__num {
+        background: var(--moss);
+        color: var(--w);
+    }
+
+    .toc__lessons {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 0 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        border-left: 2px solid var(--line);
+    }
+
+    .toc__lesson {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px 6px 14px;
+        font-size: 14px;
+        color: var(--mut);
+        text-decoration: none;
+        position: relative;
+        border-radius: 6px;
+    }
+
+    .toc__lesson:hover {
+        color: var(--ink);
+        background: var(--bg);
+    }
+
+    .toc__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--line);
+        flex-shrink: 0;
+        transition: background-color 0.2s;
+    }
+
+    .toc__lesson.is-done .toc__dot {
+        background: var(--moss);
+    }
+
+    .toc__lesson.is-done {
+        color: var(--ink);
+    }
+
+    .toc__lesson.is-current {
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--w);
+    }
+
+    .toc__lesson.is-current .toc__dot {
+        background: var(--amber);
+        box-shadow: 0 0 0 3px rgba(227, 155, 45, 0.25);
+    }
 }
