@@ -1,0 +1,95 @@
+databaseChangeLog:
+  - changeSet:
+      id: 023
+      author: Arlen Sherimbaev
+      context: dev
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column: { name: title, value: "Основные программы" }
+
+        - insert:
+            tableName: courses
+            columns:
+              - column: { name: category_id, valueComputed: "(SELECT id FROM categories WHERE title = 'Основные программы')" }
+              - column: { name: title, value: "Восстановление мозга и тела офисного работника" }
+              - column: { name: description, value: "Внимание, сон, движение, зрение и эргономика при сидячей работе." }
+              - column: { name: price, valueNumeric: 5000.00 }
+              - column: { name: currency, value: "KGS" }
+              - column: { name: access_duration_days, valueNumeric: 180 }
+              - column: { name: is_published, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 1 }
+
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Мозг и тело офисного работника" }
+              - column: { name: order_index, valueNumeric: 1 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Внимание, когнитивная перегрузка и информационная гигиена" }
+              - column: { name: order_index, valueNumeric: 2 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Стресс и восстановление нервной системы" }
+              - column: { name: order_index, valueNumeric: 3 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Сон и восстановление мозга" }
+              - column: { name: order_index, valueNumeric: 4 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Питание и гидратация" }
+              - column: { name: order_index, valueNumeric: 5 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Движение и нейрофизиология сидячего образа жизни" }
+              - column: { name: order_index, valueNumeric: 6 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Зрение и зрительная нагрузка" }
+              - column: { name: order_index, valueNumeric: 7 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Эргономика рабочего места" }
+              - column: { name: order_index, valueNumeric: 8 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Память, обучение и нейропластичность" }
+              - column: { name: order_index, valueNumeric: 9 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Продуктивность и управление умственной работой" }
+              - column: { name: order_index, valueNumeric: 10 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Профилактика выгорания" }
+              - column: { name: order_index, valueNumeric: 11 }
+        - insert:
+            tableName: modules
+            columns:
+              - column: { name: course_id, valueComputed: "(SELECT id FROM courses WHERE title = 'Восстановление мозга и тела офисного работника')" }
+              - column: { name: title, value: "Индивидуальная программа восстановления" }
+              - column: { name: order_index, valueNumeric: 12 }

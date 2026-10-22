@@ -24,7 +24,7 @@ spring:
     expose-request-attributes: true
 
   liquibase:
-    contexts: prod
+    contexts: ${LIQUIBASE_CONTEXTS:prod}
 
   mail:
     host: ${MAIL_HOST:localhost}

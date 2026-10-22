@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 021
+      author: Arlen Sherimbaev
+      changes:
+        - addColumn:
+            tableName: courses
+            columns:
+              - column:
+                  name: audience
+                  type: text
+              - column:
+                  name: problems
+                  type: text
+              - column:
+                  name: results
+                  type: text
+              - column:
+                  name: format_info
+                  type: varchar(255)
+              - column:
+                  name: duration_info
+                  type: varchar(255)
+              - column:
+                  name: materials_info
+                  type: text
+              - column:
+                  name: curator_info
+                  type: text
+              - column:
+                  name: certificate_rules
+                  type: text
+              - column:
+                  name: sort_order
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false

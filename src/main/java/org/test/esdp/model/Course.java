@@ -23,9 +23,6 @@ public class Course extends BaseEntity{
     @Column(nullable = false)
     private String title;
 
-    @Column(name = "short_description", length = 500)
-    private String shortDescription;
-
     @Column(columnDefinition = "TEXT")
     private String description;
 
@@ -45,6 +42,30 @@ public class Course extends BaseEntity{
     @Column(name = "is_published", nullable = false)
     @Builder.Default
     private Boolean isPublished = false;
+
+    @Column(name = "audience", columnDefinition = "TEXT")
+    private String audience;
+
+    @Column(name = "problems", columnDefinition = "TEXT")
+    private String problems;
+
+    @Column(name = "results", columnDefinition = "TEXT")
+    private String results;
+
+    @Column(name = "format_info")
+    private String formatInfo;
+
+    @Column(name = "duration_info")
+    private String durationInfo;
+
+    @Column(name = "materials_info", columnDefinition = "TEXT")
+    private String materialsInfo;
+
+    @Column(name = "curator_info", columnDefinition = "TEXT")
+    private String curatorInfo;
+
+    @Column(name = "certificate_rules", columnDefinition = "TEXT")
+    private String certificateRules;
 
     @Column(name = "sort_order", nullable = false)
     @Builder.Default
