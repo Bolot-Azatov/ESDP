@@ -1,5 +1,3 @@
 databaseChangeLog:
   - includeAll:
       path: db/changelog/migrations
-  - includeAll:
-      path: db/changelog/dev

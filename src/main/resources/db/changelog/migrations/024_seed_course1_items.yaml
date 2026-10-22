@@ -1,0 +1,120 @@
+databaseChangeLog:
+  - changeSet:
+      id: 024
+      author: Arlen Sherimbaev
+      context: dev
+      changes:
+
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Мозг и тело офисного работника')" }
+              - column: { name: title, value: "Введение в модуль 1" }
+              - column: { name: item_type, value: "INTRODUCTION" }
+              - column: { name: order_index, valueNumeric: 1 }
+              - column: { name: content, value: "О чём этот модуль и что вы узнаете." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Мозг и тело офисного работника')" }
+              - column: { name: title, value: "Теория" }
+              - column: { name: item_type, value: "THEORY" }
+              - column: { name: order_index, valueNumeric: 2 }
+              - column: { name: video_url, value: "https://www.youtube.com/embed/aqz-KE-bpKQ" }
+              - column: { name: content, value: "Как сидячая работа влияет на мозг и тело." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Мозг и тело офисного работника')" }
+              - column: { name: title, value: "Практика" }
+              - column: { name: item_type, value: "PRACTICE" }
+              - column: { name: order_index, valueNumeric: 3 }
+              - column: { name: content, value: "Отметьте, сколько часов в день вы проводите сидя." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Мозг и тело офисного работника')" }
+              - column: { name: title, value: "Методичка модуля" }
+              - column: { name: item_type, value: "MATERIAL_PDF" }
+              - column: { name: order_index, valueNumeric: 4 }
+              - column: { name: attachment_url, value: "test.pdf" }
+
+
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Внимание, когнитивная перегрузка и информационная гигиена')" }
+              - column: { name: title, value: "Введение в модуль 2" }
+              - column: { name: item_type, value: "INTRODUCTION" }
+              - column: { name: order_index, valueNumeric: 1 }
+              - column: { name: content, value: "О чём этот модуль и что вы узнаете." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Внимание, когнитивная перегрузка и информационная гигиена')" }
+              - column: { name: title, value: "Теория" }
+              - column: { name: item_type, value: "THEORY" }
+              - column: { name: order_index, valueNumeric: 2 }
+              - column: { name: content, value: "Почему внимание устаёт и как ему помочь." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Внимание, когнитивная перегрузка и информационная гигиена')" }
+              - column: { name: title, value: "Практика" }
+              - column: { name: item_type, value: "PRACTICE" }
+              - column: { name: order_index, valueNumeric: 3 }
+              - column: { name: content, value: "Один день без уведомлений: запишите, что изменилось." }
+              - column: { name: is_mandatory, valueBoolean: false }
+
+
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Стресс и восстановление нервной системы')" }
+              - column: { name: title, value: "Введение в модуль 3" }
+              - column: { name: item_type, value: "INTRODUCTION" }
+              - column: { name: order_index, valueNumeric: 1 }
+              - column: { name: content, value: "О чём этот модуль и что вы узнаете." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Стресс и восстановление нервной системы')" }
+              - column: { name: title, value: "Теория" }
+              - column: { name: item_type, value: "THEORY" }
+              - column: { name: order_index, valueNumeric: 2 }
+              - column: { name: video_url, value: "https://www.youtube.com/embed/aqz-KE-bpKQ" }
+              - column: { name: content, value: "Что происходит с нервной системой при стрессе." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Стресс и восстановление нервной системы')" }
+              - column: { name: title, value: "Практика" }
+              - column: { name: item_type, value: "PRACTICE" }
+              - column: { name: order_index, valueNumeric: 3 }
+              - column: { name: content, value: "Дыхание 4-7-8: три подхода в течение дня." }
+
+
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Сон и восстановление мозга')" }
+              - column: { name: title, value: "Введение в модуль 4" }
+              - column: { name: item_type, value: "INTRODUCTION" }
+              - column: { name: order_index, valueNumeric: 1 }
+              - column: { name: content, value: "О чём этот модуль и что вы узнаете." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Сон и восстановление мозга')" }
+              - column: { name: title, value: "Теория" }
+              - column: { name: item_type, value: "THEORY" }
+              - column: { name: order_index, valueNumeric: 2 }
+              - column: { name: content, value: "Как сон очищает мозг и восстанавливает память." }
+        - insert:
+            tableName: module_items
+            columns:
+              - column: { name: module_id, valueComputed: "(SELECT id FROM modules WHERE title = 'Сон и восстановление мозга')" }
+              - column: { name: title, value: "Практика" }
+              - column: { name: item_type, value: "PRACTICE" }
+              - column: { name: order_index, valueNumeric: 3 }
+              - column: { name: content, value: "Неделя дневника сна: время отбоя и подъёма." }
