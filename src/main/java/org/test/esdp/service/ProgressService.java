@@ -4,6 +4,8 @@ import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
 
+import java.util.Set;
+
 public interface ProgressService {
 
     void completeItem(Enrollment enrollment, ModuleItem item);
@@ -15,4 +17,7 @@ public interface ProgressService {
     void markOpened(Enrollment enrollment, ModuleItem item);
 
     ModuleItem getNextItem(CourseStructure structure, ModuleItem item);
+
+    Set<Long> getCompletedItemIds(Long enrollmentId);
+
 }
