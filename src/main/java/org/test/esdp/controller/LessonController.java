@@ -1,4 +1,3 @@
-
 package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
@@ -66,6 +65,7 @@ public class LessonController {
 
         Set<Long> completedIds = Set.of();
         boolean canComplete = false;
+        int progressPercent = 0;
 
         if (enrollmentOptional.isPresent()) {
 
@@ -75,6 +75,11 @@ public class LessonController {
 
             completedIds = progressService.getCompletedIds(
                     enrollment.getId()
+            );
+
+            progressPercent = progressService.getProgressPercent(
+                    enrollment,
+                    structure
             );
 
             canComplete = true;
@@ -91,6 +96,7 @@ public class LessonController {
         model.addAttribute("completedIds", completedIds);
         model.addAttribute("nextItem", nextItem);
         model.addAttribute("canComplete", canComplete);
+        model.addAttribute("progressPercent", progressPercent);
 
         return "lesson";
     }
