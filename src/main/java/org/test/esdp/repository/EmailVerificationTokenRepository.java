@@ -10,5 +10,7 @@ public interface EmailVerificationTokenRepository extends JpaRepository<EmailVer
 
     Optional<EmailVerificationToken> findByToken(String token);
 
+    Optional<EmailVerificationToken> findFirstByUserOrderByExpiresAtDesc(User user);
+
     void deleteByUser(User user);
 }
