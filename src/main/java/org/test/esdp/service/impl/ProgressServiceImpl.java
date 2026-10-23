@@ -105,15 +105,20 @@ public class ProgressServiceImpl implements ProgressService {
         return null;
     }
 
-    @Transactional(readOnly = true)
     @Override
-    public Set<Long> getCompletedIds(Long enrollmentId) {
-        return itemCompletionRepository
-                .findByEnrollmentIdAndIsCompletedTrue(enrollmentId)
-                .stream()
-                .map(completion ->
-                        completion.getModuleItem().getId()
-                )
+    @Transactional(readOnly = true)
+    public Set<Long> getCompletedItemIds(Long enrollmentId) {
+        if (enrollmentId == null) {
+            return Set.of();
+        }
+        return itemCompletionRepository.findByEnrollmentIdAndIsCompletedTrue(enrollmentId).stream()
+                .map(completion -> completion.getModuleItem().getId())
                 .collect(Collectors.toSet());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<Long> getCompletedIds(Long enrollmentId) {
+        return getCompletedItemIds(enrollmentId);
     }
 }

@@ -1,6 +1,5 @@
 package org.test.esdp.service;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
@@ -19,6 +18,7 @@ public interface ProgressService {
 
     ModuleItem getNextItem(CourseStructure structure, ModuleItem item);
 
-    @Transactional(readOnly = true)
+    Set<Long> getCompletedItemIds(Long enrollmentId);
+
     Set<Long> getCompletedIds(Long enrollmentId);
 }

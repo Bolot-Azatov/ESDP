@@ -10,4 +10,8 @@ public interface OrderService {
     Order create(User user, Long courseId);
 
     List<Order> getUserOrders(User user);
+
+    List<Order> findAll();
+
+    void markPaid(Long orderId);
 }
