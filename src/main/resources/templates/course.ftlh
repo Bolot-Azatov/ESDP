@@ -38,6 +38,28 @@
                 <#else>
                     <div class="buy-card__cover">Обложка курса</div>
                 </#if>
+
+                <div>
+                    <span class="muted">Стоимость</span>
+                    <div class="buy-card__price">${course.price?string("#,##0")} ${course.currency}</div>
+                    <span class="muted">Доступ на ${course.accessDurationDays} дней</span>
+                </div>
+
+                <#if hasAccess>
+                    <p class="buy-card__status">Курс уже доступен</p>
+                    <a class="btn btn--primary btn--block" href="/cabinet">Перейти к обучению</a>
+                <#elseif currentUser??>
+                    <form method="post" action="/courses/${course.id}/buy">
+                        <#if _csrf??>
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        </#if>
+                        <button class="btn btn--primary btn--block" type="submit">Купить курс</button>
+                    </form>
+                <#else>
+                    <a class="btn btn--primary btn--block" href="/courses/${course.id}/buy">Войти и купить</a>
+                </#if>
+
+                <a class="btn btn--ghost btn--block" href="#program">Смотреть программу</a>
             </aside>
         </div>
     </section>
