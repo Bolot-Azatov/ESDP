@@ -1894,3 +1894,24 @@ html {
 }
 
 
+.lesson-footer {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.lesson-footer form {
+    margin: 0;
+}
+
+.lesson-footer .lesson-next-btn,
+.lesson-footer .lesson-completed-box {
+    margin-left: auto;
+}
+
+.lesson-done {
+    font-weight: 700;
+    color: var(--moss);
+}
+
+
+

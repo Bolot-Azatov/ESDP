@@ -71,8 +71,21 @@
         </#if>
 
         <footer class="lesson-footer">
+            <#if canComplete>
+                <#if completedIds?seq_contains(item.id)>
+                    <span class="lesson-done">✓ Урок завершён</span>
+                <#else>
+                    <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete">
+                        <#if _csrf??>
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        </#if>
+                        <button type="submit" class="btn btn--primary">Завершить урок</button>
+                    </form>
+                </#if>
+            </#if>
+
             <#if nextItem??>
-                <a href="/learn/${structure.course.id}/lessons/${nextItem.id}" class="btn btn--primary lesson-next-btn">
+                <a href="/learn/${structure.course.id}/lessons/${nextItem.id}" class="btn btn-secondary lesson-next-btn">
                     Следующий урок →
                 </a>
             <#else>
