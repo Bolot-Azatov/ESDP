@@ -95,4 +95,41 @@
         </section>
     </#if>
 
+    <section class="section" id="program">
+        <div class="wrap">
+            <div class="section__head section__head--row">
+                <div>
+                    <span class="eyebrow">Программа</span>
+                    <h2 class="h2">${structure.modules?size} модулей курса</h2>
+                </div>
+                <span class="muted">Нажмите на модуль, чтобы увидеть цель</span>
+            </div>
+
+            <div class="accordion">
+                <#list structure.modules as moduleView>
+                    <details class="acc__item" <#if moduleView?is_first>open</#if>>
+                        <summary class="acc__btn">
+                            <span class="acc__num">${moduleView.number}</span>
+                            <span class="acc__title">${moduleView.module.title}</span>
+                            <span class="acc__sign" aria-hidden="true"></span>
+                        </summary>
+                        <#if moduleView.module.goal?has_content>
+                            <div class="acc__panel">${moduleView.module.goal}</div>
+                        </#if>
+                    </details>
+                </#list>
+            </div>
+
+            <h3 class="course-subtitle">В каждом модуле</h3>
+            <div class="chips">
+                <span class="chip">Теория</span>
+                <span class="chip">Практики</span>
+                <span class="chip">Нейроритуалы</span>
+                <span class="chip">Нейротренировки</span>
+                <span class="chip">Диагностика</span>
+                <span class="chip">Материалы</span>
+            </div>
+        </div>
+    </section>
+
 </@l.main>
