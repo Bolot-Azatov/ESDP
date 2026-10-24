@@ -1846,3 +1846,51 @@ html {
     color: var(--mut);
 }
 
+
+.lesson-video iframe {
+    width: 100%;
+}
+
+.lesson-text {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+    .lesson-bar__sep {
+        display: none;
+    }
+
+    .lesson-bar__title {
+        flex-basis: 100%;
+        order: 3;
+    }
+
+    .lesson-bar__progress {
+        flex: 1 1 160px;
+    }
+
+    .learn {
+        padding: 16px 12px 48px;
+    }
+
+    .lesson-main {
+        padding: 20px 16px;
+    }
+
+    .lesson-sidebar {
+        padding: 16px;
+    }
+
+    .lesson-footer,
+    .lesson-completed-box {
+        justify-content: stretch;
+        align-items: stretch;
+    }
+
+    .lesson-next-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+
