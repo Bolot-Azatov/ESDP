@@ -132,4 +132,48 @@
         </div>
     </section>
 
+    <#if course.materialsInfo?has_content || course.curatorInfo?has_content || course.certificateRules?has_content>
+        <section class="section section--soft">
+            <div class="wrap">
+                <#if course.materialsInfo?has_content>
+                    <div class="section__head">
+                        <span class="eyebrow">Состав материалов</span>
+                        <h2 class="h2">Из чего состоит курс</h2>
+                    </div>
+                    <div class="materials">
+                        <#list course.materialsInfo?split("\n") as line>
+                            <#if line?trim?has_content>
+                                <div class="card material">${line?trim}</div>
+                            </#if>
+                        </#list>
+                    </div>
+                </#if>
+
+                <#if course.curatorInfo?has_content>
+                    <div class="curator-band">
+                        <span class="avatar">Куратор</span>
+                        <div class="curator-band__text">
+                            <b>Кураторское сопровождение</b>
+                            <p>${course.curatorInfo}</p>
+                        </div>
+                    </div>
+                </#if>
+
+                <#if course.certificateRules?has_content>
+                    <div class="cert">
+                        <span class="cert__icon" aria-hidden="true">🎓</span>
+                        <div>
+                            <b>Сертификат</b>
+                            <span>${course.certificateRules}</span>
+                        </div>
+                    </div>
+                </#if>
+            </div>
+        </section>
+    </#if>
+
+    <section class="wrap">
+        <p class="disclaimer">Курс носит образовательный характер и не заменяет консультацию врача.</p>
+    </section>
+
 </@l.main>
