@@ -1786,3 +1786,63 @@ html {
         display: block;
     }
 }
+
+
+.goal {
+    display: flex;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--bg);
+}
+
+.goal svg {
+    flex: none;
+    color: var(--moss);
+}
+
+.files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.file {
+    flex: 1 1 260px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--w);
+    border: 1px solid var(--line);
+}
+
+.file:hover {
+    background: var(--mint);
+}
+
+.file__ext {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--moss);
+}
+
+.file span {
+    display: flex;
+    flex-direction: column;
+}
+
+.file small {
+    font-size: 13px;
+    color: var(--mut);
+}
+
