@@ -3,6 +3,11 @@ databaseChangeLog:
       id: 024
       author: Arlen Sherimbaev
       context: dev
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT COUNT(*) FROM modules WHERE title = 'Мозг и тело офисного работника'
       changes:
 
         - insert:

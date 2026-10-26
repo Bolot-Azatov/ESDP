@@ -2,6 +2,12 @@ databaseChangeLog:
   - changeSet:
       id: 021
       author: Arlen Sherimbaev
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: courses
+                columnName: sort_order
       changes:
         - addColumn:
             tableName: courses

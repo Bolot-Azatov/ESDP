@@ -3,6 +3,14 @@ databaseChangeLog:
       id: 025
       author: Arlen Sherimbaev
       context: dev
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT COUNT(*) FROM courses WHERE title = 'Стрессоустойчивый мозг'
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT COUNT(*) FROM categories WHERE title = 'Основные программы'
       changes:
         - insert:
             tableName: courses
