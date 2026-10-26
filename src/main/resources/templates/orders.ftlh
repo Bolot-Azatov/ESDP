@@ -1,4 +1,5 @@
 <#import "macros/cabinet.ftlh" as c>
+<#import "macros/format.ftlh" as f>
 
 <@c.cabinet title="Мои покупки" active="orders">
 
@@ -43,13 +44,11 @@
                             </#if>
                         </td>
                         <td style="padding: 14px 8px; color: var(--color-muted);">
-                            ${order.createdAt.format('dd.MM.yyyy HH:mm')}
+                            ${f.dateTime(order.createdAt)}
                         </td>
                         <td style="padding: 14px 8px;">
-                            <#if order.status == "PAID" && accessEndDates[order.course.id?string]??>
-                                ${accessEndDates[order.course.id?string].format('dd.MM.yyyy')}
-                            <#elseif order.status == "PAID" && accessEndDates[order.course.id]??>
-                                ${accessEndDates[order.course.id].format('dd.MM.yyyy')}
+                            <#if order.status == "PAID" && accessEndDates[order.course.id?c]??>
+                                ${f.date(accessEndDates[order.course.id?c])}
                             <#else>
                                 —
                             </#if>

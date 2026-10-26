@@ -1,4 +1,5 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/format.ftlh" as f>
 
 <@l.main title="Управление заказами">
     <section class="section">
@@ -55,7 +56,7 @@
                                     </#if>
                                 </td>
                                 <td style="padding: 14px 8px; color: var(--color-muted);">
-                                    ${order.createdAt.format('dd.MM.yyyy HH:mm')}
+                                    ${f.dateTime(order.createdAt)}
                                 </td>
                                 <td style="padding: 14px 8px; text-align: right;">
                                     <#if order.status == "PENDING">

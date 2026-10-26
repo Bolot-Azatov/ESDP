@@ -10,6 +10,10 @@ import org.test.esdp.service.AccessService;
 import org.test.esdp.service.OrderService;
 import org.test.esdp.service.UserService;
 
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 @Controller
 @RequiredArgsConstructor
 public class CabinetOrderController {
@@ -22,8 +26,11 @@ public class CabinetOrderController {
     public String myOrders(Authentication authentication, Model model) {
         User user = userService.getByEmail(authentication.getName());
 
+        Map<String, LocalDateTime> accessEndDates = accessService.getAccessEndDates(user).entrySet().stream()
+                .collect(Collectors.toMap(entry -> String.valueOf(entry.getKey()), Map.Entry::getValue));
+
         model.addAttribute("orders", orderService.getUserOrders(user));
-        model.addAttribute("accessEndDates", accessService.getAccessEndDates(user));
+        model.addAttribute("accessEndDates", accessEndDates);
 
         return "orders";
     }
