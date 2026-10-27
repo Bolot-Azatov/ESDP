@@ -1,0 +1,56 @@
+/* Тикет 91.1 — список курсов в админке*/
+
+.courses-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.courses-head .h2 {
+    margin-bottom: 0;
+}
+
+.courses-table-wrap {
+    overflow-x: auto;
+}
+
+.courses-status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.courses-status--on {
+    background: var(--mint);
+    color: var(--moss);
+}
+
+.courses-status--off {
+    background: var(--bg);
+    color: var(--mut);
+    border: 1px solid var(--line);
+}
+
+.courses-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.courses-actions form {
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .courses-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

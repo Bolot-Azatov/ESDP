@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface AdminCourseService {
 
+    List<Course> getAllCourses();
+
     CourseForm toForm(Long courseId);
 
     Course create(CourseForm form);
