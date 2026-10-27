@@ -1,0 +1,35 @@
+package org.test.esdp.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.test.esdp.dto.UserAdminView;
+import org.test.esdp.model.User;
+import org.test.esdp.service.AdminUserService;
+
+import java.util.List;
+
+@Controller
+@RequiredArgsConstructor
+public class AdminUserController {
+
+    private final AdminUserService adminUserService;
+
+    @GetMapping("/admin/users")
+    public String users(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) User.Role role,
+            Model model
+    ) {
+        List<UserAdminView> users = adminUserService.findUsers(q, role);
+
+        model.addAttribute("users", users);
+        model.addAttribute("q", q != null ? q.trim() : "");
+        model.addAttribute("selectedRole", role);
+        model.addAttribute("roles", User.Role.values());
+
+        return "admin/users";
+    }
+}

@@ -1,0 +1,11 @@
+package org.test.esdp.service;
+
+import org.test.esdp.dto.UserAdminView;
+import org.test.esdp.model.User;
+
+import java.util.List;
+
+public interface AdminUserService {
+
+    List<UserAdminView> findUsers(String q, User.Role role);
+}
