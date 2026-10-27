@@ -71,6 +71,27 @@ public class AdminModuleServiceImpl implements AdminModuleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public ModuleForm toModuleForm(Long moduleId) {
+        Module module = getModule(moduleId);
+        ModuleForm form = new ModuleForm();
+        form.setTitle(module.getTitle());
+        form.setGoal(module.getGoal());
+        form.setOrderIndex(module.getOrderIndex());
+        return form;
+    }
+
+    @Override
+    @Transactional
+    public Module updateModule(Long moduleId, ModuleForm form) {
+        Module module = getModule(moduleId);
+        fillModule(module, form);
+        moduleRepository.save(module);
+        log.info("Модуль {} изменён: «{}», номер {}", moduleId, module.getTitle(), module.getOrderIndex());
+        return module;
+    }
+
+    @Override
     @Transactional
     public Module toggleModule(Long moduleId) {
         Module module = getModule(moduleId);

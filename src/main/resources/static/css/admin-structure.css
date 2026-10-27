@@ -131,11 +131,11 @@
     grid-column: 1 / -1;
 }
 
-.adm-form textarea.input {
+.adm-form__grid textarea.input {
     min-height: 110px;
 }
 
-.adm-form select.input {
+.adm-form__grid select.input {
     background: var(--w);
 }
 

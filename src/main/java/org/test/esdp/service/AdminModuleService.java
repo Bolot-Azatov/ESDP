@@ -12,5 +12,7 @@ public interface AdminModuleService {
     Module getModule(Long moduleId);
     int nextModuleNumber(Long courseId);
     Module createModule(Long courseId, ModuleForm form);
+    ModuleForm toModuleForm(Long moduleId);
+    Module updateModule(Long moduleId, ModuleForm form);
     Module toggleModule(Long moduleId);
 }

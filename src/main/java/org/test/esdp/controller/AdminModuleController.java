@@ -46,6 +46,30 @@ public class AdminModuleController {
         return "redirect:/admin/courses/" + courseId + "/modules";
     }
 
+    @GetMapping("/admin/modules/{id}/edit")
+    public String editModule(@PathVariable Long id, Model model) {
+        model.addAttribute("module", adminModuleService.getModule(id));
+        model.addAttribute("moduleForm", adminModuleService.toModuleForm(id));
+        return "admin/module-form";
+    }
+
+    @PostMapping("/admin/modules/{id}")
+    public String updateModule(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("moduleForm") ModuleForm form,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (result.hasErrors()) {
+            model.addAttribute("module", adminModuleService.getModule(id));
+            return "admin/module-form";
+        }
+        Module module = adminModuleService.updateModule(id, form);
+        redirectAttributes.addFlashAttribute("moduleMessage", "Модуль «" + module.getTitle() + "» сохранён");
+        return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
+    }
+
     @PostMapping("/admin/modules/{id}/toggle")
     public String toggleModule(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         Module module = adminModuleService.toggleModule(id);
