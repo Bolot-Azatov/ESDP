@@ -81,4 +81,14 @@ public class CourseServiceImpl implements CourseService {
                 Sort.by("sortOrder", "title")
         );
     }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Course getByIdForAdmin(Long courseId) {
+        return courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Курс не найден"
+                ));
+    }
 }

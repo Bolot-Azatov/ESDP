@@ -5,11 +5,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.EnrollmentAdminView;
+import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
+import org.test.esdp.model.User;
 import org.test.esdp.repository.EnrollmentRepository;
+import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.UserService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +23,8 @@ import java.util.Optional;
 public class EnrollmentServiceImpl implements EnrollmentService {
 
     private final EnrollmentRepository enrollmentRepository;
+    private final UserService userService;
+    private final CourseService courseService;
 
     @Override
     @Transactional(readOnly = true)
@@ -49,4 +56,65 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .map(EnrollmentAdminView::from)
                 .toList();
     }
+
+
+    @Override
+    @Transactional
+    public void grantManual(
+            String email,
+            Long courseId,
+            int days,
+            Enrollment.SourceType source
+    ) {
+
+        if (source == null || source == Enrollment.SourceType.PURCHASE) {
+            throw new IllegalArgumentException("Недопустимый источник доступа");
+        }
+
+        if (days < 1) {
+            throw new IllegalArgumentException("Срок должен быть больше нуля");
+        }
+
+        User user = userService.getByEmail(email.trim().toLowerCase());
+        Course course = courseService.getByIdForAdmin(courseId);
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Optional<Enrollment> existing =
+                enrollmentRepository.findByUserIdAndCourseId(
+                        user.getId(),
+                        course.getId()
+                );
+
+        if (existing.isPresent()) {
+
+            Enrollment enrollment = existing.get();
+
+            LocalDateTime endDate = enrollment.getAccessEndDate();
+
+            LocalDateTime baseDate =
+                    endDate != null && endDate.isAfter(now)
+                            ? endDate
+                            : now;
+
+            enrollment.setAccessEndDate(baseDate.plusDays(days));
+            enrollment.setStatus(Enrollment.Status.ACTIVE);
+
+            enrollmentRepository.save(enrollment);
+
+        } else {
+
+            Enrollment enrollment = Enrollment.builder()
+                    .user(user)
+                    .course(course)
+                    .accessStartDate(now)
+                    .accessEndDate(now.plusDays(days))
+                    .sourceType(source)
+                    .status(Enrollment.Status.ACTIVE)
+                    .build();
+
+            enrollmentRepository.save(enrollment);
+        }
+    }
+
 }

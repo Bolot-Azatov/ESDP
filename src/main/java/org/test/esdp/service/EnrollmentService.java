@@ -15,4 +15,11 @@ public interface EnrollmentService {
     void markOpened(Enrollment enrollment, ModuleItem item);
 
     List<EnrollmentAdminView> findForAdmin(Long courseId);
+
+    void grantManual(
+            String email,
+            Long courseId,
+            int days,
+            Enrollment.SourceType source
+    );
 }

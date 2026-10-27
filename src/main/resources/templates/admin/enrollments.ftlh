@@ -1,3 +1,4 @@
+<#import "/spring.ftl" as spring>
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
 
@@ -10,6 +11,135 @@
                 <span class="eyebrow">Администрирование</span>
                 <h1 class="h2">Доступы к курсам</h1>
             </div>
+
+
+            <div class="card" style="margin-bottom: 24px;">
+
+                <h2>Выдать доступ</h2>
+
+                <#if grantSuccess??>
+                    <div class="alert alert--success">
+                        ${grantSuccess}
+                    </div>
+                </#if>
+
+                <form method="post" action="/admin/enrollments">
+
+                    <#if _csrf??>
+                        <input type="hidden"
+                               name="${_csrf.parameterName}"
+                               value="${_csrf.token}"/>
+                    </#if>
+
+                    <div class="form-group">
+                        <label for="grantEmail">Email ученика</label>
+                        <input class="input"
+                               type="email"
+                               id="grantEmail"
+                               name="email"
+                               value="${grantAccessForm.email!''}"
+                               placeholder="student@example.com"
+                               required>
+
+                        <@spring.bind "grantAccessForm.email"/>
+                        <#list spring.status.errorMessages as error>
+                            <span class="field-error">${error}</span>
+                        </#list>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="grantCourse">Курс</label>
+
+                        <select class="input"
+                                id="grantCourse"
+                                name="courseId"
+                                required>
+
+                            <#list courses as course>
+                                <option value="${course.id?c}"
+                                        data-days="${course.accessDurationDays?c}"
+                                        <#if grantAccessForm.courseId??
+                                && grantAccessForm.courseId == course.id>
+                                selected
+                                        </#if>>
+                                    ${course.title}
+                                </option>
+                            </#list>
+                        </select>
+
+                        <@spring.bind "grantAccessForm.courseId"/>
+                        <#list spring.status.errorMessages as error>
+                            <span class="field-error">${error}</span>
+                        </#list>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="grantDays">Срок доступа (дней)</label>
+
+                        <input class="input"
+                               type="number"
+                               id="grantDays"
+                               name="days"
+                               min="1"
+                               value="<#if grantAccessForm.days??>${grantAccessForm.days?c}</#if>"
+                               required>
+
+                        <@spring.bind "grantAccessForm.days"/>
+                        <#list spring.status.errorMessages as error>
+                            <span class="field-error">${error}</span>
+                        </#list>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="grantSource">Источник доступа</label>
+
+                        <select class="input" id="grantSource" name="sourceType">
+
+                            <option value="MANUAL"
+                                    <#if grantAccessForm.sourceType??
+                                    && grantAccessForm.sourceType == "MANUAL">selected</#if>>
+                                Вручную
+                            </option>
+
+                            <option value="CORPORATE"
+                                    <#if grantAccessForm.sourceType??
+                                    && grantAccessForm.sourceType == "CORPORATE">selected</#if>>
+                                Корпоративный
+                            </option>
+
+                            <option value="GIFT"
+                                    <#if grantAccessForm.sourceType??
+                                    && grantAccessForm.sourceType == "GIFT">selected</#if>>
+                                Подарок
+                            </option>
+
+                        </select>
+
+                        <@spring.bind "grantAccessForm.sourceType"/>
+                        <#list spring.status.errorMessages as error>
+                            <span class="field-error">${error}</span>
+                        </#list>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn--primary"
+                            <#if !courses?has_content>disabled</#if>>
+                        Выдать доступ
+                    </button>
+
+                </form>
+            </div>
+
+            <script>
+                const grantCourse = document.getElementById("grantCourse");
+                const grantDays = document.getElementById("grantDays");
+
+                grantCourse.addEventListener("change", function () {
+                    const selected = this.options[this.selectedIndex];
+                    grantDays.value = selected.dataset.days;
+                });
+            </script>
+
 
             <form method="get"
                   action="/admin/enrollments"
