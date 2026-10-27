@@ -18,9 +18,14 @@
                     ${userRoleUpdated}
                 </div>
             </#if>
-            <#if UserRoleError??>
+            <#if userStatusUpdated??>
+                <div class="alert alert--success" style="margin-bottom: 16px;">
+                    ${userStatusUpdated}
+                </div>
+            </#if>
+            <#if userRoleError??>
                 <div class="alert alert--error" style="margin-bottom: 16px;">
-                    ${UserRoleError}
+                    ${userRoleError}
                 </div>
             </#if>
 
@@ -71,9 +76,9 @@
                             <th style="padding: 12px 10px;">Пользователь</th>
                             <th style="padding: 12px 10px;">Email</th>
                             <th style="padding: 12px 10px;">Телефон</th>
-                            <th style="padding: 12px 10px; min-width: 220px;">Роль</th>
+                            <th style="padding: 12px 10px; min-width: 200px;">Роль</th>
                             <th style="padding: 12px 10px;">Почта</th>
-                            <th style="padding: 12px 10px;">Статус</th>
+                            <th style="padding: 12px 10px; min-width: 160px;">Статус</th>
                             <th style="padding: 12px 10px;">Регистрация</th>
                         </tr>
                         </thead>
@@ -117,11 +122,29 @@
                                     </#if>
                                 </td>
                                 <td style="padding: 12px 10px;">
-                                    <#if u.active>
-                                        <span style="color: var(--moss); font-weight: 600;">Активен</span>
-                                    <#else>
-                                        <span style="color: #C62828; font-weight: 600;">Заблокирован</span>
-                                    </#if>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <#if u.active>
+                                            <span style="color: var(--moss); font-weight: 600;">Активен</span>
+                                            <form method="post" action="/admin/users/${u.id}/toggle-active" style="margin: 0;">
+                                                <#if _csrf??>
+                                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                                </#if>
+                                                <button type="submit" class="btn btn-secondary sm" style="padding: 3px 8px; font-size: 12px; color: #C62828;">
+                                                    Заблокировать
+                                                </button>
+                                            </form>
+                                        <#else>
+                                            <span style="color: #C62828; font-weight: 600;">Блок</span>
+                                            <form method="post" action="/admin/users/${u.id}/toggle-active" style="margin: 0;">
+                                                <#if _csrf??>
+                                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                                </#if>
+                                                <button type="submit" class="btn btn--primary sm" style="padding: 3px 8px; font-size: 12px;">
+                                                    Разблокировать
+                                                </button>
+                                            </form>
+                                        </#if>
+                                    </div>
                                 </td>
                                 <td style="padding: 12px 10px; color: var(--color-muted); white-space: nowrap;">
                                     ${f.dateTime(u.createdAt)}

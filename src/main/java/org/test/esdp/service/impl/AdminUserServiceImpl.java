@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.UserAdminView;
+import org.test.esdp.exception.SelfBlockException;
 import org.test.esdp.exception.SelfRoleChangeException;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
@@ -59,5 +60,28 @@ public class AdminUserServiceImpl implements AdminUserService {
         user.setRole(role);
         userRepository.save(user);
         log.info("Администратор {} изменил роль пользователя {} на {}", adminEmail, user.getEmail(), role);
+    }
+
+    @Override
+    public void toggleActive(Long userId, String adminEmail) {
+
+        User user = userRepository.findById(userId).orElseThrow(
+                () -> {
+                    log.info("Пользователь с id-{} не найден", userId);
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден");
+                }
+        );
+
+        if(user.getEmail().equalsIgnoreCase(adminEmail)) {
+
+            log.warn("Администратор {} попытался заблокировать сам себя", adminEmail);
+            throw new SelfBlockException("Вы не можете заблокировать самого себя");
+        }
+
+        boolean currentStatus = Boolean.TRUE.equals(user.getIsActive());
+        user.setIsActive(!currentStatus);
+        userRepository.save(user);
+        log.info("Администратор {} изменил статус активности пользователя {} на {}", adminEmail, user.getEmail(), !currentStatus);
+
     }
 }

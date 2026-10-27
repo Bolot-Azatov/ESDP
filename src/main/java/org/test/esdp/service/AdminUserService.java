@@ -11,4 +11,6 @@ public interface AdminUserService {
 
     void changeRole(Long userId, User.Role role, String adminEmail);
 
+    void toggleActive(Long userId, String adminEmail);
+
 }
