@@ -1,0 +1,99 @@
+package org.test.esdp.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.dto.PracticeSubmissionView;
+import org.test.esdp.model.Enrollment;
+import org.test.esdp.model.ModuleItem;
+import org.test.esdp.model.PracticeSubmission;
+import org.test.esdp.model.User;
+import org.test.esdp.repository.PracticeSubmissionRepository;
+import org.test.esdp.service.AccessService;
+import org.test.esdp.service.CourseService;
+import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.PracticeService;
+
+import java.util.Objects;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class PracticeServiceImpl implements PracticeService {
+
+    private final PracticeSubmissionRepository practiceSubmissionRepository;
+    private final AccessService accessService;
+    private final CourseService courseService;
+    private final EnrollmentService enrollmentService;
+
+    @Override
+    @Transactional
+    public void submit(User user, Long courseId, Long itemId, String answer) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Пользователь не авторизован");
+        }
+
+        accessService.checkAccess(user, courseId);
+
+        Enrollment enrollment = enrollmentService.findByUserIdAndCourseId(user.getId(), courseId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Зачисление на курс не найдено"));
+
+        ModuleItem item = courseService.getItem(itemId);
+
+        if (!Objects.equals(item.getModule().getCourse().getId(), courseId)
+                || item.getItemType() != ModuleItem.ItemType.PRACTICE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Элемент не является практическим заданием данного курса");
+        }
+
+        String cleanAnswer = answer != null ? answer.trim() : "";
+        if (cleanAnswer.isBlank()) {
+            throw new IllegalArgumentException("Ответ на практическое задание не может быть пустым");
+        }
+
+        Optional<PracticeSubmission> lastSubmissionOpt = practiceSubmissionRepository
+                .findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDesc(enrollment.getId(), itemId);
+
+        if (lastSubmissionOpt.isEmpty()) {
+            PracticeSubmission newSubmission = PracticeSubmission.builder()
+                    .enrollment(enrollment)
+                    .moduleItem(item)
+                    .studentAnswer(cleanAnswer)
+                    .status(PracticeSubmission.ReviewStatus.SUBMITTED)
+                    .build();
+
+            practiceSubmissionRepository.save(newSubmission);
+            log.info("Создан новый ответ на практику {} пользователем {}", itemId, user.getEmail());
+            return;
+        }
+
+        PracticeSubmission existingSubmission = lastSubmissionOpt.get();
+
+        if (existingSubmission.getStatus() == PracticeSubmission.ReviewStatus.APPROVED) {
+            log.info("Практика {} уже зачтена для пользователя {}, повторное сохранение пропущено", itemId, user.getEmail());
+            return;
+        }
+
+        if (existingSubmission.getStatus() == PracticeSubmission.ReviewStatus.SUBMITTED
+                || existingSubmission.getStatus() == PracticeSubmission.ReviewStatus.REVISION_NEEDED) {
+            existingSubmission.setStudentAnswer(cleanAnswer);
+            existingSubmission.setStatus(PracticeSubmission.ReviewStatus.SUBMITTED);
+            practiceSubmissionRepository.save(existingSubmission);
+            log.info("Обновлен ответ на практику {} пользователем {} (статус SUBMITTED)", itemId, user.getEmail());
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<PracticeSubmissionView> getLast(Long enrollmentId, Long itemId) {
+        if (enrollmentId == null || itemId == null) {
+            return Optional.empty();
+        }
+        return practiceSubmissionRepository
+                .findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDesc(enrollmentId, itemId)
+                .map(PracticeSubmissionView::from);
+    }
+}
