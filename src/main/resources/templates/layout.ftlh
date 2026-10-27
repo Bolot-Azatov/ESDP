@@ -6,6 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${title} · Brain Ecology</title>
         <link rel="stylesheet" href="/css/style.css">
+        <link rel="stylesheet" href="/css/side-menu.css">
     </head>
     <body>
     <#if currentUser?? && !currentUser.isEmailVerified>
