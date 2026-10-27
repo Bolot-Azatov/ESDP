@@ -18,9 +18,9 @@
                     ${userRoleUpdated}
                 </div>
             </#if>
-            <#if userRoleError??>
+            <#if UserRoleError??>
                 <div class="alert alert--error" style="margin-bottom: 16px;">
-                    ${userRoleError}
+                    ${UserRoleError}
                 </div>
             </#if>
 

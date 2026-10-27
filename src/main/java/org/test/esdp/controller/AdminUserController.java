@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.UserAdminView;
+import org.test.esdp.exception.SelfRoleChangeException;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AdminUserService;
 
@@ -37,7 +38,7 @@ public class AdminUserController {
         return "admin/users";
     }
 
-    @PostMapping("/admin/user/{id}/role")
+    @PostMapping("/admin/users/{id}/role")
     public String changeRole(
             @PathVariable Long id,
             @RequestParam User.Role role,
@@ -48,7 +49,7 @@ public class AdminUserController {
         try{
             adminUserService.changeRole(id, role, auth.getName());
             redirectAttributes.addFlashAttribute("userRoleUpdated", "Роль пользователя успешно изменена");
-        } catch (IllegalArgumentException ex) {
+        } catch (SelfRoleChangeException ex) {
             redirectAttributes.addFlashAttribute("UserRoleError", ex.getMessage());
         }
 
