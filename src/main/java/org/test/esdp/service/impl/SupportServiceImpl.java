@@ -19,6 +19,9 @@ import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.SupportService;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -128,6 +131,35 @@ public class SupportServiceImpl implements SupportService {
         }
 
         return thread;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SupportThread> getStudentThreads(User student) {
+        if (student == null) {
+            return List.of();
+        }
+        return supportThreadRepository.findByStudentIdOrderByUpdatedAtDesc(student.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SupportThread> getCuratorThreads(User user) {
+        if (user == null) {
+            return List.of();
+        }
+
+        List<SupportThread> threads;
+        if (user.getRole() == User.Role.ADMIN) {
+            threads = new ArrayList<>(supportThreadRepository.findAllByOrderByUpdatedAtDesc());
+        } else {
+            threads = new ArrayList<>(supportThreadRepository.findByCuratorIdOrderByUpdatedAtDesc(user.getId()));
+        }
+
+        // Сначала вопросы, которые ждут ответа; внутри групп порядок по дате сохраняется
+        threads.sort(Comparator.comparing(
+                thread -> thread.getStatus() != SupportThread.ThreadStatus.WAITING_CURATOR));
+        return threads;
     }
 
     private void saveMessage(SupportThread thread, User sender, String text) {
