@@ -53,6 +53,12 @@ public class AdminCourseServiceImpl implements AdminCourseService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Course> getAllCourses() {
+        return courseRepository.findAllByOrderBySortOrderAsc();
+    }
+
+    @Override
     @Transactional
     public Course create(CourseForm form) {
         Course course = new Course();
