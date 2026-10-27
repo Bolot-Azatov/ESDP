@@ -54,3 +54,43 @@
         align-items: stretch;
     }
 }
+
+
+/* Тикет 91.3 — форма курса */
+
+.course-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 860px;
+}
+
+.course-form__title {
+    font-size: 18px;
+    margin: 8px 0 0;
+}
+
+.course-form__hint {
+    color: var(--mut);
+    font-size: 14px;
+    margin: 0;
+}
+
+.course-form__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.course-form__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+}
+
+.course-form__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
