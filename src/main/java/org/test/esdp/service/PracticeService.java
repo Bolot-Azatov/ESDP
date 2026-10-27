@@ -1,0 +1,14 @@
+package org.test.esdp.service;
+
+import org.test.esdp.dto.PracticeSubmissionView;
+import org.test.esdp.model.PracticeSubmission;
+import org.test.esdp.model.User;
+
+import java.util.Optional;
+
+public interface PracticeService {
+
+    void submit(User user, Long courseId, Long itemId, String answer);
+
+    Optional<PracticeSubmissionView> getLast(Long enrollmentId, Long itemId);
+}
