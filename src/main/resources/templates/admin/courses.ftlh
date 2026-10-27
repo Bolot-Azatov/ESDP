@@ -1,4 +1,4 @@
-#91.1 Add admin courses list<#import "../layout.ftlh" as l>
+<#import "../layout.ftlh" as l>
 
 <@l.main title="Курсы">
     <link rel="stylesheet" href="/css/admin-courses.css">
@@ -46,12 +46,12 @@
                                 </td>
                                 <td>
                                     <div class="courses-actions">
-                                        <a href="/admin/courses/${course.id}/edit" class="admin-btn">Редактировать</a>
-                                        <a href="/admin/courses/${course.id}/modules" class="admin-btn">Модули</a>
+                                        <a href="/admin/courses/${course.id?c}/edit" class="admin-btn">Редактировать</a>
+                                        <a href="/admin/courses/${course.id?c}/modules" class="admin-btn">Модули</a>
                                         <#if course.isPublished>
-                                            <a href="/courses/${course.id}" class="admin-btn" target="_blank">На сайте</a>
+                                            <a href="/courses/${course.id?c}" class="admin-btn" target="_blank">На сайте</a>
                                         </#if>
-                                        <form method="post" action="/admin/courses/${course.id}/publish">
+                                        <form method="post" action="/admin/courses/${course.id?c}/publish">
                                             <#if _csrf??>
                                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                             </#if>
