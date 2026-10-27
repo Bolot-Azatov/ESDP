@@ -4,12 +4,28 @@
 <@l.main title="Пользователи">
     <section class="section">
         <div class="wrap">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
                 <div>
                     <span class="eyebrow">Администрирование</span>
                     <h1 class="h2" style="margin-bottom: 0;">Пользователи</h1>
                 </div>
                 <a href="/admin/orders" class="btn btn-secondary sm">Управление заказами</a>
+            </div>
+
+            <!-- Уведомления об операциях -->
+            <#if userRoleUpdated??>
+                <div class="alert alert--success" style="margin-bottom: 16px;">
+                    ${userRoleUpdated}
+                </div>
+            </#if>
+            <#if userRoleError??>
+                <div class="alert alert--error" style="margin-bottom: 16px;">
+                    ${userRoleError}
+                </div>
+            </#if>
+
+            <div style="background: var(--mint); color: var(--moss); padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 20px;">
+                ℹ️ Новая роль вступит в силу после повторного входа пользователя в аккаунт.
             </div>
 
             <!-- Форма поиска и фильтрации -->
@@ -21,7 +37,7 @@
                     </div>
 
                     <div style="flex: 1 1 180px;">
-                        <label for="role" style="font-size: 13px; margin-bottom: 4px;">Роль</label>
+                        <label for="role" style="font-size: 13px; margin-bottom: 4px;">Фильтр роли</label>
                         <select id="role" name="role" class="input" style="margin: 0; min-height: 40px; padding: 6px 12px; background: var(--w);">
                             <option value="">Все роли</option>
                             <#list roles as r>
@@ -45,7 +61,7 @@
                 </div>
             </form>
 
-            <!-- Таблица пользователей через UserAdminView -->
+            <!-- Таблица пользователей -->
             <#if users?has_content>
                 <div class="card" style="overflow-x: auto;">
                     <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
@@ -55,7 +71,7 @@
                             <th style="padding: 12px 10px;">Пользователь</th>
                             <th style="padding: 12px 10px;">Email</th>
                             <th style="padding: 12px 10px;">Телефон</th>
-                            <th style="padding: 12px 10px;">Роль</th>
+                            <th style="padding: 12px 10px; min-width: 220px;">Роль</th>
                             <th style="padding: 12px 10px;">Почта</th>
                             <th style="padding: 12px 10px;">Статус</th>
                             <th style="padding: 12px 10px;">Регистрация</th>
@@ -73,15 +89,25 @@
                                     <#if u.phone?has_content>${u.phone}<#else>—</#if>
                                 </td>
                                 <td style="padding: 12px 10px;">
-                                    <#if u.role == "STUDENT">
-                                        <span class="tag" style="background: var(--bg); font-size: 12px;">Ученик</span>
-                                    <#elseif u.role == "CURATOR">
-                                        <span class="tag" style="background: var(--mint); color: var(--moss); font-size: 12px;">Куратор</span>
-                                    <#elseif u.role == "ADMIN">
-                                        <span class="tag" style="background: #FCEBD0; color: #9A5B00; font-size: 12px; font-weight: 700;">Администратор</span>
-                                    <#else>
-                                        ${u.role}
-                                    </#if>
+                                    <form method="post" action="/admin/users/${u.id}/role" style="display: flex; gap: 6px; align-items: center; margin: 0;">
+                                        <#if _csrf??>
+                                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                        </#if>
+                                        <select name="role" class="input" style="margin: 0; min-height: 32px; padding: 2px 8px; font-size: 13px; background: var(--w); flex: 1;">
+                                            <#list roles as r>
+                                                <option value="${r.name()}" <#if u.role == r>selected</#if>>
+                                                    <#if r == "STUDENT">Ученик
+                                                    <#elseif r == "CURATOR">Куратор
+                                                    <#elseif r == "ADMIN">Администратор
+                                                    <#else>${r.name()}
+                                                    </#if>
+                                                </option>
+                                            </#list>
+                                        </select>
+                                        <button type="submit" class="btn btn-secondary sm" style="padding: 4px 10px; font-size: 12px;">
+                                            OK
+                                        </button>
+                                    </form>
                                 </td>
                                 <td style="padding: 12px 10px;">
                                     <#if u.emailVerified>

@@ -8,4 +8,7 @@ import java.util.List;
 public interface AdminUserService {
 
     List<UserAdminView> findUsers(String q, User.Role role);
+
+    void changeRole(Long userId, User.Role role, String adminEmail);
+
 }

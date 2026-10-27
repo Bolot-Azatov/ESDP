@@ -1,10 +1,14 @@
 package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.UserAdminView;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AdminUserService;
@@ -32,4 +36,25 @@ public class AdminUserController {
 
         return "admin/users";
     }
+
+    @PostMapping("/admin/user/{id}/role")
+    public String changeRole(
+            @PathVariable Long id,
+            @RequestParam User.Role role,
+            Authentication auth,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        try{
+            adminUserService.changeRole(id, role, auth.getName());
+            redirectAttributes.addFlashAttribute("userRoleUpdated", "Роль пользователя успешно изменена");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("UserRoleError", ex.getMessage());
+        }
+
+        return "redirect:/admin/users";
+    }
+
+
+
 }
