@@ -57,6 +57,23 @@
                         </a>
 
 
+                        <#if currentUser.role??>
+
+                            <#if currentUser.role.name() == "ADMIN">
+                                <a href="/admin" class="header-cabinet">
+                                    Админка
+                                </a>
+                            </#if>
+
+                            <#if currentUser.role.name() == "CURATOR"
+                            || currentUser.role.name() == "ADMIN">
+                                <a href="/curator" class="header-cabinet">
+                                    Кабинет куратора
+                                </a>
+                            </#if>
+
+                        </#if>
+
 
                         <form method="post" action="/logout">
                             <#if _csrf??>
