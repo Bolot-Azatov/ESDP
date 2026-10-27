@@ -1,7 +1,7 @@
-<#import "../layout.ftlh" as l>
+<#import "../macros/admin.ftlh" as a>
 <#import "../macros/format.ftlh" as f>
 
-<@l.main title="Пользователи">
+<@a.admin title="Пользователи" active="users">
     <section class="section">
         <div class="wrap">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
@@ -68,32 +68,32 @@
 
             <!-- Таблица пользователей -->
             <#if users?has_content>
-                <div class="card" style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                <div class="card admin-table-wrap">
+                    <table class="admin-table">
                         <thead>
-                        <tr style="border-bottom: 2px solid var(--line);">
-                            <th style="padding: 12px 10px;">ID</th>
-                            <th style="padding: 12px 10px;">Пользователь</th>
-                            <th style="padding: 12px 10px;">Email</th>
-                            <th style="padding: 12px 10px;">Телефон</th>
-                            <th style="padding: 12px 10px; min-width: 200px;">Роль</th>
-                            <th style="padding: 12px 10px;">Почта</th>
-                            <th style="padding: 12px 10px; min-width: 160px;">Статус</th>
-                            <th style="padding: 12px 10px;">Регистрация</th>
+                        <tr>
+                            <th>ID</th>
+                            <th>Пользователь</th>
+                            <th>Email</th>
+                            <th>Телефон</th>
+                            <th style="min-width: 200px;">Роль</th>
+                            <th>Почта</th>
+                            <th style="min-width: 160px;">Статус</th>
+                            <th>Регистрация</th>
                         </tr>
                         </thead>
                         <tbody>
                         <#list users as u>
-                            <tr style="border-bottom: 1px solid var(--line);">
-                                <td style="padding: 12px 10px; color: var(--color-muted);">#${u.id}</td>
-                                <td style="padding: 12px 10px; font-weight: 600;">
+                            <tr>
+                                <td style="color: var(--color-muted);">#${u.id}</td>
+                                <td style="font-weight: 600;">
                                     ${u.firstName} ${u.lastName}
                                 </td>
-                                <td style="padding: 12px 10px;">${u.email}</td>
-                                <td style="padding: 12px 10px; color: var(--color-muted);">
+                                <td>${u.email}</td>
+                                <td style="color: var(--color-muted);">
                                     <#if u.phone?has_content>${u.phone}<#else>—</#if>
                                 </td>
-                                <td style="padding: 12px 10px;">
+                                <td>
                                     <form method="post" action="/admin/users/${u.id}/role" style="display: flex; gap: 6px; align-items: center; margin: 0;">
                                         <#if _csrf??>
                                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
@@ -114,14 +114,14 @@
                                         </button>
                                     </form>
                                 </td>
-                                <td style="padding: 12px 10px;">
+                                <td>
                                     <#if u.emailVerified>
                                         <span style="color: var(--moss); font-weight: 600;">✓ Да</span>
                                     <#else>
                                         <span style="color: var(--color-muted);">Нет</span>
                                     </#if>
                                 </td>
-                                <td style="padding: 12px 10px;">
+                                <td>
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <#if u.active>
                                             <span style="color: var(--moss); font-weight: 600;">Активен</span>
@@ -146,7 +146,7 @@
                                         </#if>
                                     </div>
                                 </td>
-                                <td style="padding: 12px 10px; color: var(--color-muted); white-space: nowrap;">
+                                <td style="color: var(--color-muted); white-space: nowrap;">
                                     ${f.dateTime(u.createdAt)}
                                 </td>
                             </tr>
@@ -162,4 +162,4 @@
             </#if>
         </div>
     </section>
-</@l.main>
+</@a.admin>

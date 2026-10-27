@@ -800,7 +800,6 @@ textarea.input {
     color: #9A5B00;
 }
 
-/* Главная: программы */
 
 .section__head--row {
     max-width: none;
@@ -1112,7 +1111,7 @@ textarea.input {
 html {
     scroll-padding-top: 90px;
 }
-/* ---------- Личный кабинет: оболочка с боковым меню (как в макете cabinet.html) ---------- */
+
 .cab {
     display: flex;
     min-height: 100vh;
@@ -1458,7 +1457,6 @@ html {
     margin-top: auto;
 }
 
-/* ---------- Страница урока: оглавление и контент ---------- */
 .toc {
     display: flex;
     flex-direction: column;
@@ -2107,4 +2105,133 @@ html {
 
 .buy-card form {
     margin: 0;
+}
+
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 100vh;
+    background: var(--bg);
+}
+
+.admin-sidebar {
+    background: var(--w);
+    border-right: 1px solid var(--line);
+    padding: 28px 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.admin-brand {
+    display: block;
+    padding: 0 12px;
+    color: var(--moss);
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.admin-sidebar__caption {
+    margin: 8px 12px 24px;
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-nav__link {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.admin-nav__link:hover { background: var(--bg); }
+.admin-nav__link.is-active {
+    background: var(--mint);
+    color: var(--moss);
+    font-weight: 700;
+}
+
+.admin-nav__back {
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--mut);
+}
+
+.admin-main {
+    min-width: 0;
+    padding: clamp(20px, 3vw, 42px);
+}
+
+.admin-heading { margin-bottom: 26px; }
+.admin-heading h1 { font-size: clamp(26px, 3vw, 34px); }
+.admin-content { max-width: 1400px; }
+.admin-content__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.admin-content__top h2 { margin-bottom: 0; }
+.admin-alert { margin-bottom: 20px; }
+.admin-empty { padding: 48px 20px; text-align: center; color: var(--mut); }
+
+
+.admin-table-wrap { overflow-x: auto; }
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+.admin-table th {
+    padding: 12px 10px;
+    border-bottom: 2px solid var(--line);
+    font-weight: 700;
+    white-space: nowrap;
+}
+.admin-table td {
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+.admin-table__actions { text-align: right; }
+.admin-muted { color: var(--mut); }
+.admin-strong { font-weight: 600; }
+.admin-status { font-weight: 600; white-space: nowrap; }
+.admin-status--pending { color: #97600f; }
+.admin-status--paid { color: var(--moss); }
+.admin-status--cancelled { color: var(--mut); }
+.admin-status--refunded { color: #C62828; }
+.admin-action-form { margin: 0; display: inline-block; }
+.admin-small-btn { padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+
+
+@media (max-width: 800px) {
+    .admin-layout { display: block; }
+    .admin-sidebar {
+        position: static;
+        height: auto;
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 16px;
+    }
+    .admin-sidebar__caption { margin-bottom: 12px; }
+    .admin-nav { flex-direction: row; flex-wrap: wrap; }
+    .admin-nav__link { padding: 8px 10px; font-size: 14px; }
+    .admin-nav__back { margin-top: 0; border-top: 0; }
+    .admin-main { padding: 20px 14px; }
+    .admin-table-wrap { padding: 10px; }
 }
