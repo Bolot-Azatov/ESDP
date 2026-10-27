@@ -3,6 +3,9 @@ package org.test.esdp.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.session.SessionInformation;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,6 +24,7 @@ import java.util.List;
 public class AdminUserServiceImpl implements AdminUserService {
 
     private final UserRepository userRepository;
+    private final SessionRegistry sessionRegistry;
 
     @Override
     @Transactional(readOnly = true)
@@ -60,6 +64,8 @@ public class AdminUserServiceImpl implements AdminUserService {
         user.setRole(role);
         userRepository.save(user);
         log.info("Администратор {} изменил роль пользователя {} на {}", adminEmail, user.getEmail(), role);
+
+        expireUserSessions(user.getEmail());
     }
 
     @Override
@@ -83,5 +89,23 @@ public class AdminUserServiceImpl implements AdminUserService {
         userRepository.save(user);
         log.info("Администратор {} изменил статус активности пользователя {} на {}", adminEmail, user.getEmail(), !currentStatus);
 
+        if (!user.getIsActive()) {
+            expireUserSessions(user.getEmail());
+        }
+
+    }
+
+    private void expireUserSessions(String email) {
+        for (Object principal : sessionRegistry.getAllPrincipals()) {
+            if (principal instanceof UserDetails userDetails) {
+                if (userDetails.getUsername().equalsIgnoreCase(email)) {
+                    List<SessionInformation> sessions = sessionRegistry.getAllSessions(principal, false);
+                    for (SessionInformation session : sessions) {
+                        log.info("Инвалидация сессии ID={} для пользователя {}", session.getSessionId(), email);
+                        session.expireNow();
+                    }
+                }
+            }
+        }
     }
 }
