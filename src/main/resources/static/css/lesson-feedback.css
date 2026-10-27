@@ -1,0 +1,101 @@
+.practice {
+    margin-top: 28px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+}
+
+.practice__title {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.practice__answer {
+    margin-bottom: 16px;
+}
+
+.practice__status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--mint);
+    color: var(--moss);
+}
+
+.practice__status--revision_needed {
+    background: #FCEBD2;
+    color: #9A5B0B;
+}
+
+.practice__status--approved {
+    background: var(--moss);
+    color: var(--w);
+}
+
+.practice__text {
+    margin: 10px 0 0;
+    white-space: pre-line;
+}
+
+.practice__feedback {
+    margin-top: 12px;
+    padding: 12px;
+    border-left: 3px solid var(--amber);
+    background: var(--w);
+}
+
+.practice__feedback p {
+    margin: 4px 0 0;
+    white-space: pre-line;
+}
+
+.practice__form,
+.ask-curator__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.practice__form textarea,
+.ask-curator__form textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.practice__form .btn,
+.ask-curator__form .btn {
+    align-self: flex-start;
+}
+
+/* === 100.2 Вопрос куратору === */
+.ask-curator {
+    margin-top: 28px;
+}
+
+.ask-curator__box summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.ask-curator__box summary::-webkit-details-marker {
+    display: none;
+}
+
+.ask-curator__form {
+    margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+    .practice {
+        padding: 14px;
+    }
+
+    .practice__form .btn,
+    .ask-curator__form .btn {
+        align-self: stretch;
+    }
+}
