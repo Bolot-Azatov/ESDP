@@ -1,0 +1,173 @@
+/* Админка: модули и учебные элементы курса (тикет 92) */
+
+.adm-crumbs {
+    padding: 0 0 16px;
+}
+
+.adm-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.adm-head .h2 {
+    margin-bottom: 0;
+}
+
+.adm-alert {
+    margin-bottom: 16px;
+}
+
+.adm-table-wrap {
+    overflow-x: auto;
+    padding: 0;
+}
+
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.adm-table th {
+    padding: 12px 10px;
+    border-bottom: 2px solid var(--line);
+    white-space: nowrap;
+}
+
+.adm-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+.adm-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.adm-num {
+    width: 1%;
+    color: var(--mut);
+    white-space: nowrap;
+}
+
+.adm-title {
+    font-weight: 600;
+}
+
+.adm-sub {
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.adm-row--off td {
+    background: var(--bg);
+    color: var(--mut);
+}
+
+.adm-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.adm-badge--on {
+    background: var(--mint);
+    color: var(--moss);
+}
+
+.adm-badge--off {
+    background: #EEF2F2;
+    color: var(--mut);
+}
+
+.adm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.adm-actions form {
+    margin: 0;
+}
+
+.btn.adm-btn {
+    padding: 5px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.adm-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--mut);
+}
+
+.adm-form {
+    margin-top: 28px;
+}
+
+.adm-form h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+}
+
+.adm-form__grid {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.adm-form__full {
+    grid-column: 1 / -1;
+}
+
+.adm-form textarea.input {
+    min-height: 110px;
+}
+
+.adm-form select.input {
+    background: var(--w);
+}
+
+.adm-hint {
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.adm-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.adm-check input {
+    margin: 0;
+}
+
+.adm-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (max-width: 640px) {
+    .adm-form__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-actions {
+        justify-content: flex-start;
+    }
+}

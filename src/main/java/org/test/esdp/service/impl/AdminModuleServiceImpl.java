@@ -1,0 +1,95 @@
+package org.test.esdp.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.dto.ModuleForm;
+import org.test.esdp.model.Course;
+import org.test.esdp.model.Module;
+import org.test.esdp.repository.CourseRepository;
+import org.test.esdp.repository.ModuleRepository;
+import org.test.esdp.service.AdminModuleService;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AdminModuleServiceImpl implements AdminModuleService {
+
+    private final CourseRepository courseRepository;
+    private final ModuleRepository moduleRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Course getCourse(Long courseId) {
+        return courseRepository.findById(courseId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Курс не найден")
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Module> getModules(Long courseId) {
+        return moduleRepository.findByCourseIdOrderByOrderIndexAscIdAsc(courseId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Module getModule(Long moduleId) {
+        return moduleRepository.findById(moduleId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Модуль не найден")
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int nextModuleNumber(Long courseId) {
+        int last = 0;
+        for (Module module : moduleRepository.findByCourseIdOrderByOrderIndexAscIdAsc(courseId)) {
+            if (module.getOrderIndex() > last) {
+                last = module.getOrderIndex();
+            }
+        }
+        return last + 1;
+    }
+
+    @Override
+    @Transactional
+    public Module createModule(Long courseId, ModuleForm form) {
+        Course course = getCourse(courseId);
+        Module module = Module.builder()
+                .course(course)
+                .build();
+        fillModule(module, form);
+        Module savedModule = moduleRepository.save(module);
+        log.info("В курс {} добавлен модуль {} «{}»", courseId, savedModule.getId(), savedModule.getTitle());
+        return savedModule;
+    }
+
+    @Override
+    @Transactional
+    public Module toggleModule(Long moduleId) {
+        Module module = getModule(moduleId);
+        module.setIsActive(!Boolean.TRUE.equals(module.getIsActive()));
+        moduleRepository.save(module);
+        log.info("Модуль {} {}", moduleId, module.getIsActive() ? "включён" : "выключен");
+        return module;
+    }
+
+    private void fillModule(Module module, ModuleForm form) {
+        module.setTitle(form.getTitle().trim());
+        module.setGoal(blankToNull(form.getGoal()));
+        module.setOrderIndex(form.getOrderIndex());
+    }
+
+    private String blankToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
+    }
+}
