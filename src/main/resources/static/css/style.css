@@ -294,7 +294,7 @@ input[type="checkbox"] {
     outline-offset: 2px;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1350px) {
     .burger {
         display: inline-flex;
     }
@@ -2234,4 +2234,30 @@ html {
     .admin-nav__back { margin-top: 0; border-top: 0; }
     .admin-main { padding: 20px 14px; }
     .admin-table-wrap { padding: 10px; }
+}
+
+.header-inner {
+    max-width: 1500px;
+    width: 100%;
+    gap: 24px;
+}
+
+.site-header__menu {
+    gap: 20px;
+}
+
+.site-nav {
+    gap: 14px;
+}
+
+.site-nav a {
+    white-space: nowrap;
+}
+
+.header-actions {
+    gap: 12px;
+}
+
+.header-cabinet {
+    white-space: nowrap;
 }
