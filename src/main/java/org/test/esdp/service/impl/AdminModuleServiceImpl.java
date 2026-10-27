@@ -9,7 +9,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.ModuleForm;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
+import org.test.esdp.model.ModuleItem;
 import org.test.esdp.repository.CourseRepository;
+import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.repository.ModuleRepository;
 import org.test.esdp.service.AdminModuleService;
 
@@ -22,6 +24,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
 
     private final CourseRepository courseRepository;
     private final ModuleRepository moduleRepository;
+    private final ModuleItemRepository moduleItemRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -99,6 +102,30 @@ public class AdminModuleServiceImpl implements AdminModuleService {
         moduleRepository.save(module);
         log.info("Модуль {} {}", moduleId, module.getIsActive() ? "включён" : "выключен");
         return module;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ModuleItem> getItems(Long moduleId) {
+        return moduleItemRepository.findByModuleIdOrderByOrderIndexAscIdAsc(moduleId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ModuleItem getItem(Long itemId) {
+        return moduleItemRepository.findById(itemId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Учебный элемент не найден")
+        );
+    }
+
+    @Override
+    @Transactional
+    public ModuleItem toggleItem(Long itemId) {
+        ModuleItem item = getItem(itemId);
+        item.setIsActive(!Boolean.TRUE.equals(item.getIsActive()));
+        moduleItemRepository.save(item);
+        log.info("Учебный элемент {} {}", itemId, item.getIsActive() ? "включён" : "выключен");
+        return item;
     }
 
     private void fillModule(Module module, ModuleForm form) {

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.ModuleForm;
 import org.test.esdp.model.Module;
+import org.test.esdp.model.ModuleItem;
 import org.test.esdp.service.AdminModuleService;
 
 @Controller
@@ -76,6 +77,21 @@ public class AdminModuleController {
         String state = module.getIsActive() ? "включён" : "выключен и скрыт со страницы курса";
         redirectAttributes.addFlashAttribute("moduleMessage", "Модуль «" + module.getTitle() + "» " + state);
         return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
+    }
+
+    @GetMapping("/admin/modules/{moduleId}/items")
+    public String items(@PathVariable Long moduleId, Model model) {
+        model.addAttribute("module", adminModuleService.getModule(moduleId));
+        model.addAttribute("items", adminModuleService.getItems(moduleId));
+        return "admin/items";
+    }
+
+    @PostMapping("/admin/items/{id}/toggle")
+    public String toggleItem(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        ModuleItem item = adminModuleService.toggleItem(id);
+        String state = item.getIsActive() ? "включён" : "выключен и скрыт из урока";
+        redirectAttributes.addFlashAttribute("itemMessage", "Элемент «" + item.getTitle() + "» " + state);
+        return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
     }
 
     private void addModulesPage(Long courseId, Model model) {

@@ -3,6 +3,7 @@ package org.test.esdp.service;
 import org.test.esdp.dto.ModuleForm;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
+import org.test.esdp.model.ModuleItem;
 
 import java.util.List;
 
@@ -15,4 +16,7 @@ public interface AdminModuleService {
     ModuleForm toModuleForm(Long moduleId);
     Module updateModule(Long moduleId, ModuleForm form);
     Module toggleModule(Long moduleId);
+    List<ModuleItem> getItems(Long moduleId);
+    ModuleItem getItem(Long itemId);
+    ModuleItem toggleItem(Long itemId);
 }
