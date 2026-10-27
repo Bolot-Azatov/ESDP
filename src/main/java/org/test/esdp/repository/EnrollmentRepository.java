@@ -9,5 +9,8 @@ import java.util.Optional;
 public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     Optional<Enrollment> findByUserIdAndCourseId(Long userId, Long courseId);
     List<Enrollment> findByUserIdOrderByUpdatedAtDesc(Long userId);
+    List<Enrollment> findAllByOrderByCreatedAtDesc();
+
+    List<Enrollment> findByCourseIdOrderByCreatedAtDesc(Long courseId);
 
 }
