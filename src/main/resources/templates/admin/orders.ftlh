@@ -1,7 +1,7 @@
-<#import "../macros/admin.ftlh" as a>
+<#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
 
-<@a.admin title="Управление заказами" active="orders">
+<@l.main title="Управление заказами">
     <section class="section">
         <div class="wrap">
 
@@ -120,4 +120,4 @@
 
         </div>
     </section>
-</@a.admin>
+</@l.main>

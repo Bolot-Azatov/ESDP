@@ -1,7 +1,7 @@
-<#import "../macros/admin.ftlh" as a>
+<#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
 
-<@a.admin title="Пользователи" active="users">
+<@l.main title="Пользователи">
     <section class="section">
         <div class="wrap">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
@@ -162,4 +162,4 @@
             </#if>
         </div>
     </section>
-</@a.admin>
+</@l.main>

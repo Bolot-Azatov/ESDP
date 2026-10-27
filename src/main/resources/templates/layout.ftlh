@@ -56,6 +56,8 @@
                             Мой кабинет
                         </a>
 
+
+
                         <form method="post" action="/logout">
                             <#if _csrf??>
                                 <input type="hidden"
@@ -85,9 +87,107 @@
     </header>
 
 
+
     <main>
-        <#nested>
+        <#if currentPath?starts_with("/admin") || currentPath?starts_with("/curator")>
+
+            <div class="side-layout">
+
+                <aside class="side-menu">
+
+                    <#if currentPath?starts_with("/admin")>
+
+                        <p class="side-menu__title">
+                            Администрирование
+                        </p>
+
+                        <nav class="side-menu__nav" aria-label="Меню администратора">
+
+                            <a href="/admin"
+                               class="side-menu__link<#if currentPath == '/admin' || currentPath == '/admin/'> is-active</#if>">
+                                Обзор
+                            </a>
+
+                            <a href="/admin/courses"
+                               class="side-menu__link<#if currentPath?starts_with('/admin/courses')> is-active</#if>">
+                                Курсы
+                            </a>
+
+                            <a href="/admin/users"
+                               class="side-menu__link<#if currentPath?starts_with('/admin/users')> is-active</#if>">
+                                Пользователи
+                            </a>
+
+                            <a href="/admin/enrollments"
+                               class="side-menu__link<#if currentPath?starts_with('/admin/enrollments')> is-active</#if>">
+                                Доступы
+                            </a>
+
+                            <a href="/admin/orders"
+                               class="side-menu__link<#if currentPath?starts_with('/admin/orders')> is-active</#if>">
+                                Заказы
+                            </a>
+
+                            <a href="/admin/feedback"
+                               class="side-menu__link<#if currentPath?starts_with('/admin/feedback')> is-active</#if>">
+                                Обращения
+                            </a>
+
+                            <a href="/" class="side-menu__link side-menu__back">
+                                ← На сайт
+                            </a>
+
+                        </nav>
+
+                    <#else>
+
+                        <p class="side-menu__title">
+                            Кабинет куратора
+                        </p>
+
+                        <nav class="side-menu__nav" aria-label="Меню куратора">
+
+                            <a href="/curator"
+                               class="side-menu__link<#if currentPath == '/curator' || currentPath == '/curator/'> is-active</#if>">
+                                Обзор
+                            </a>
+
+                            <a href="/curator/students"
+                               class="side-menu__link<#if currentPath?starts_with('/curator/students')> is-active</#if>">
+                                Мои ученики
+                            </a>
+
+                            <a href="/curator/assignments"
+                               class="side-menu__link<#if currentPath?starts_with('/curator/assignments')> is-active</#if>">
+                                Задания
+                            </a>
+
+                            <a href="/curator/questions"
+                               class="side-menu__link<#if currentPath?starts_with('/curator/questions')> is-active</#if>">
+                                Вопросы
+                            </a>
+
+                            <a href="/" class="side-menu__link side-menu__back">
+                                ← На сайт
+                            </a>
+
+                        </nav>
+
+                    </#if>
+
+                </aside>
+
+                <div class="side-content">
+                    <#nested>
+                </div>
+
+            </div>
+
+        <#else>
+            <#nested>
+        </#if>
     </main>
+
 
     <footer class="site-footer" id="footer">
         <div class="container site-footer__inner">
