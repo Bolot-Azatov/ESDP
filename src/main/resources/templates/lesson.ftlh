@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${item.title} · Brain Ecology</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/lesson-feedback.css">
 </head>
 <body>
 <input type="checkbox" id="toc-check" class="toc-check">
@@ -61,6 +62,52 @@
             </div>
         </#if>
 
+        <#if item.itemType == "PRACTICE" && canComplete>
+            <section class="practice">
+                <h2 class="practice__title">Ваш ответ</h2>
+
+                <#if practiceSent??>
+                    <div class="alert alert--success">Ответ отправлен куратору</div>
+                </#if>
+                <#if practiceError??>
+                    <div class="alert alert--error">${practiceError}</div>
+                </#if>
+
+                <#if submission??>
+                    <#assign statusName = submission.status.name()>
+                    <div class="practice__answer">
+                        <div class="practice__status practice__status--${statusName?lower_case}">
+                            <#if statusName == "SUBMITTED">На проверке
+                            <#elseif statusName == "REVISION_NEEDED">На доработку
+                            <#elseif statusName == "APPROVED">Принято
+                            <#else>${statusName}
+                            </#if>
+                        </div>
+                        <p class="practice__text">${submission.studentAnswer}</p>
+                        <#if submission.curatorFeedback?has_content>
+                            <div class="practice__feedback">
+                                <b>Комментарий куратора:</b>
+                                <p>${submission.curatorFeedback}</p>
+                            </div>
+                        </#if>
+                    </div>
+                </#if>
+
+                <#if !(submission??) || submission.status.name() != "APPROVED">
+                    <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/practice" class="practice__form">
+                        <#if _csrf??>
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        </#if>
+                        <textarea class="input" name="answer" rows="6" required
+                                  placeholder="Напишите ответ на задание">${(submission.studentAnswer)!''}</textarea>
+                        <button type="submit" class="btn btn--primary">
+                            <#if submission??>Отправить новый ответ<#else>Отправить ответ</#if>
+                        </button>
+                    </form>
+                </#if>
+            </section>
+        </#if>
+
         <#if item.attachmentUrl?has_content>
             <div class="files">
                 <a class="file" href="/materials/${item.id}">
@@ -68,6 +115,29 @@
                     <span><b>Скачать материал</b><small>${item.title}</small></span>
                 </a>
             </div>
+        </#if>
+
+        <#if canComplete>
+            <section class="ask-curator">
+                <#if questionSent??>
+                    <div class="alert alert--success">Вопрос отправлен, ответ придёт в раздел «Сообщения»</div>
+                </#if>
+                <#if questionError??>
+                    <div class="alert alert--error">${questionError}</div>
+                </#if>
+
+                <details class="ask-curator__box"<#if questionError??> open</#if>>
+                    <summary class="btn btn-secondary sm">Задать вопрос куратору</summary>
+                    <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/question" class="ask-curator__form">
+                        <#if _csrf??>
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        </#if>
+                        <textarea class="input" name="text" rows="4" required
+                                  placeholder="Что непонятно в этом уроке?"></textarea>
+                        <button type="submit" class="btn btn--primary">Отправить вопрос</button>
+                    </form>
+                </details>
+            </section>
         </#if>
 
         <footer class="lesson-footer">
