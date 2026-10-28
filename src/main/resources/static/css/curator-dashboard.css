@@ -1,0 +1,39 @@
+/* Тикет 96.1 — обзор кабинета куратора */
+
+.curator-dash {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.curator-dash__tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+
+.curator-dash__tile:hover {
+    border-color: var(--moss);
+}
+
+.curator-dash__number {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--moss);
+    line-height: 1;
+}
+
+.curator-dash__label {
+    font-size: 15px;
+    color: var(--mut);
+}
+
+.curator-dash__note {
+    margin-top: 16px;
+    color: var(--mut);
+    font-size: 14px;
+}
