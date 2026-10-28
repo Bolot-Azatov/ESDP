@@ -12,6 +12,11 @@
                 <a href="/curator" class="btn btn-secondary sm">← В кабинет куратора</a>
             </div>
 
+            <#if reviewSuccess??>
+                <div class="alert alert--success" style="margin-bottom: 20px;">
+                    ${reviewSuccess}
+                </div>
+            </#if>
             <!-- Форма фильтрации по статусу -->
             <form method="get" action="/curator/submissions" class="card" style="padding: 16px 20px; margin-bottom: 24px;">
                 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
