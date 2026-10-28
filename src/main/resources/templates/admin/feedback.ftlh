@@ -1,0 +1,49 @@
+<#import "../layout.ftlh" as l>
+<#import "../macros/format.ftlh" as f>
+
+<@l.main title="Обращения">
+    <section class="section">
+        <div class="wrap">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <span class="eyebrow">Администрирование</span>
+                    <h1 class="h2" style="margin-bottom: 0;">Обращения с сайта</h1>
+                </div>
+                <span class="muted">Сообщения из формы на странице «Контакты», новые сверху</span>
+            </div>
+
+            <#if messages?has_content>
+                <div class="card" style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                        <thead>
+                        <tr style="border-bottom: 2px solid var(--line);">
+                            <th style="padding: 12px 10px;">Дата</th>
+                            <th style="padding: 12px 10px;">Имя</th>
+                            <th style="padding: 12px 10px;">Email</th>
+                            <th style="padding: 12px 10px; min-width: 280px;">Сообщение</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <#list messages as m>
+                            <tr style="border-bottom: 1px solid var(--line); vertical-align: top;">
+                                <td style="padding: 12px 10px; color: var(--color-muted); white-space: nowrap;">
+                                    ${f.dateTime(m.createdAt)}
+                                </td>
+                                <td style="padding: 12px 10px; font-weight: 600;">${m.name}</td>
+                                <td style="padding: 12px 10px;">
+                                    <a href="mailto:${m.email}" style="color: var(--moss);">${m.email}</a>
+                                </td>
+                                <td style="padding: 12px 10px; white-space: pre-line;">${m.message}</td>
+                            </tr>
+                        </#list>
+                        </tbody>
+                    </table>
+                </div>
+            <#else>
+                <div class="card" style="text-align: center; padding: 48px 20px;">
+                    <p style="font-size: 18px; color: var(--color-muted);">Обращений пока нет</p>
+                </div>
+            </#if>
+        </div>
+    </section>
+</@l.main>
