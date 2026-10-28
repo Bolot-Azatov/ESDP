@@ -37,3 +37,26 @@
     color: var(--mut);
     font-size: 14px;
 }
+
+/* Тикет 99.1 — список учеников куратора */
+
+.students-table-wrap {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.students-email {
+    font-size: 13px;
+    color: var(--mut);
+}
+
+.students-progress {
+    min-width: 160px;
+}
+
+.students-percent {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--mut);
+}

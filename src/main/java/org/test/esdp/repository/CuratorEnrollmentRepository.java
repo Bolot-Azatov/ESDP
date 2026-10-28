@@ -8,4 +8,6 @@ import java.util.List;
 public interface CuratorEnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     List<Enrollment> findByAssignedCuratorIdOrderByUpdatedAtDesc(Long curatorId);
+
+    List<Enrollment> findAllByOrderByUpdatedAtDesc();
 }
