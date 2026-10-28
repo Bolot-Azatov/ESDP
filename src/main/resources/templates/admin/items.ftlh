@@ -21,6 +21,7 @@
                         <#if !module.isActive>· модуль выключен</#if>
                     </p>
                 </div>
+                <a href="/admin/modules/${module.id?c}/items/new" class="btn btn--primary sm">+ Новый элемент</a>
             </div>
 
             <#if itemMessage??>

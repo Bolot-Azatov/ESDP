@@ -1,6 +1,7 @@
 package org.test.esdp.service;
 
 import org.test.esdp.dto.ModuleForm;
+import org.test.esdp.dto.ModuleItemForm;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
@@ -19,4 +20,8 @@ public interface AdminModuleService {
     List<ModuleItem> getItems(Long moduleId);
     ModuleItem getItem(Long itemId);
     ModuleItem toggleItem(Long itemId);
+    int nextItemNumber(Long moduleId);
+    ModuleItem createItem(Long moduleId, ModuleItemForm form);
+    ModuleItemForm toItemForm(Long itemId);
+    ModuleItem updateItem(Long itemId, ModuleItemForm form);
 }

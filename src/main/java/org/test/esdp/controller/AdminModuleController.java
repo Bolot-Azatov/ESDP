@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.ModuleForm;
+import org.test.esdp.dto.ModuleItemForm;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.service.AdminModuleService;
@@ -92,6 +93,68 @@ public class AdminModuleController {
         String state = item.getIsActive() ? "включён" : "выключен и скрыт из урока";
         redirectAttributes.addFlashAttribute("itemMessage", "Элемент «" + item.getTitle() + "» " + state);
         return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
+    }
+
+    @GetMapping("/admin/modules/{moduleId}/items/new")
+    public String newItem(@PathVariable Long moduleId, Model model) {
+        ModuleItemForm itemForm = new ModuleItemForm();
+        itemForm.setOrderIndex(adminModuleService.nextItemNumber(moduleId));
+        itemForm.setIsMandatory(true);
+        itemForm.setIsActive(true);
+        addItemFormPage(adminModuleService.getModule(moduleId), null, model);
+        model.addAttribute("itemForm", itemForm);
+        return "admin/item-form";
+    }
+
+    @PostMapping("/admin/modules/{moduleId}/items")
+    public String createItem(
+            @PathVariable Long moduleId,
+            @Valid @ModelAttribute("itemForm") ModuleItemForm form,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (result.hasErrors()) {
+            addItemFormPage(adminModuleService.getModule(moduleId), null, model);
+            return "admin/item-form";
+        }
+        ModuleItem item = adminModuleService.createItem(moduleId, form);
+        redirectAttributes.addFlashAttribute("itemMessage", "Элемент «" + item.getTitle() + "» добавлен");
+        return "redirect:/admin/modules/" + moduleId + "/items";
+    }
+
+    @GetMapping("/admin/items/{id}/edit")
+    public String editItem(@PathVariable Long id, Model model) {
+        ModuleItem item = adminModuleService.getItem(id);
+        addItemFormPage(item.getModule(), item, model);
+        model.addAttribute("itemForm", adminModuleService.toItemForm(id));
+        return "admin/item-form";
+    }
+
+    @PostMapping("/admin/items/{id}")
+    public String updateItem(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("itemForm") ModuleItemForm form,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (result.hasErrors()) {
+            ModuleItem item = adminModuleService.getItem(id);
+            addItemFormPage(item.getModule(), item, model);
+            return "admin/item-form";
+        }
+        ModuleItem item = adminModuleService.updateItem(id, form);
+        redirectAttributes.addFlashAttribute("itemMessage", "Элемент «" + item.getTitle() + "» сохранён");
+        return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
+    }
+
+    private void addItemFormPage(Module module, ModuleItem item, Model model) {
+        model.addAttribute("module", module);
+        if (item != null) {
+            model.addAttribute("item", item);
+        }
+        model.addAttribute("itemTypes", ModuleItem.ItemType.values());
     }
 
     private void addModulesPage(Long courseId, Model model) {

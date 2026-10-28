@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.ModuleForm;
+import org.test.esdp.dto.ModuleItemForm;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
@@ -126,6 +127,70 @@ public class AdminModuleServiceImpl implements AdminModuleService {
         moduleItemRepository.save(item);
         log.info("Учебный элемент {} {}", itemId, item.getIsActive() ? "включён" : "выключен");
         return item;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int nextItemNumber(Long moduleId) {
+        int last = 0;
+        for (ModuleItem item : moduleItemRepository.findByModuleIdOrderByOrderIndexAscIdAsc(moduleId)) {
+            if (item.getOrderIndex() > last) {
+                last = item.getOrderIndex();
+            }
+        }
+        return last + 1;
+    }
+
+    @Override
+    @Transactional
+    public ModuleItem createItem(Long moduleId, ModuleItemForm form) {
+        Module module = getModule(moduleId);
+        ModuleItem item = ModuleItem.builder()
+                .module(module)
+                .build();
+        fillItem(item, form);
+        ModuleItem savedItem = moduleItemRepository.save(item);
+        log.info("В модуль {} добавлен элемент {} «{}» ({})",
+                moduleId, savedItem.getId(), savedItem.getTitle(), savedItem.getItemType());
+        return savedItem;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ModuleItemForm toItemForm(Long itemId) {
+        ModuleItem item = getItem(itemId);
+        ModuleItemForm form = new ModuleItemForm();
+        form.setTitle(item.getTitle());
+        form.setItemType(item.getItemType());
+        form.setOrderIndex(item.getOrderIndex());
+        form.setVideoUrl(item.getVideoUrl());
+        form.setContent(item.getContent());
+        form.setAttachmentUrl(item.getAttachmentUrl());
+        form.setIsMandatory(item.getIsMandatory());
+        form.setIsActive(item.getIsActive());
+        return form;
+    }
+
+    @Override
+    @Transactional
+    public ModuleItem updateItem(Long itemId, ModuleItemForm form) {
+        ModuleItem item = getItem(itemId);
+        fillItem(item, form);
+        moduleItemRepository.save(item);
+        log.info("Учебный элемент {} изменён: «{}» ({}), номер {}",
+                itemId, item.getTitle(), item.getItemType(), item.getOrderIndex());
+        return item;
+    }
+
+    private void fillItem(ModuleItem item, ModuleItemForm form) {
+        item.setTitle(form.getTitle().trim());
+        item.setItemType(form.getItemType());
+        item.setOrderIndex(form.getOrderIndex());
+        item.setVideoUrl(blankToNull(form.getVideoUrl()));
+        item.setContent(blankToNull(form.getContent()));
+        item.setAttachmentUrl(blankToNull(form.getAttachmentUrl()));
+        item.setIsMandatory(Boolean.TRUE.equals(form.getIsMandatory()));
+        item.setIsActive(Boolean.TRUE.equals(form.getIsActive()));
     }
 
     private void fillModule(Module module, ModuleForm form) {
