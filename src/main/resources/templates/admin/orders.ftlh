@@ -5,7 +5,9 @@
     <section class="section">
         <div class="wrap">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                <h1 class="h2" style="margin-bottom: 0;">Все заказы</h1>
+                <h1 class="h2" style="margin-bottom: 0;">
+                    <#if selectedStatus??>Заказы: ${f.ruLabel(selectedStatus)?lower_case}<#else>Все заказы</#if>
+                </h1>
                 <span class="muted">Панель администратора</span>
             </div>
 
@@ -14,6 +16,38 @@
                     ${orderPaidSuccess}
                 </div>
             </#if>
+            <#if orderCancelSuccess??>
+                <div class="alert alert--success" style="margin-bottom: 20px;">
+                    ${orderCancelSuccess}
+                </div>
+            </#if>
+            <#if orderError??>
+                <div class="alert alert--error" style="margin-bottom: 20px;">
+                    ${orderError}
+                </div>
+            </#if>
+
+            <form method="get" action="/admin/orders" class="card" style="padding: 16px 20px; margin-bottom: 24px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
+                    <div style="flex: 1 1 220px;">
+                        <label for="status" style="font-size: 13px; margin-bottom: 4px;">Статус заказа</label>
+                        <select id="status" name="status" class="input" style="margin: 0; min-height: 40px; padding: 6px 12px; background: var(--w);">
+                            <option value="">Все статусы</option>
+                            <#list statuses as s>
+                                <option value="${s.name()}" <#if selectedStatus?? && selectedStatus == s>selected</#if>>
+                                    ${f.ruLabel(s)}
+                                </option>
+                            </#list>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn btn--primary" style="padding: 8px 18px; font-size: 14px;">Показать</button>
+                        <#if selectedStatus??>
+                            <a href="/admin/orders" class="btn btn-secondary" style="padding: 8px 14px; font-size: 14px;">Сбросить</a>
+                        </#if>
+                    </div>
+                </div>
+            </form>
 
             <#if orders?has_content>
                 <div class="card" style="overflow-x: auto;">
@@ -58,14 +92,29 @@
                                 <td style="padding: 14px 8px; color: var(--color-muted);">
                                     ${f.dateTime(order.createdAt)}
                                 </td>
-                                <td style="padding: 14px 8px; text-align: right;">
+                                <td style="padding: 14px 8px; text-align: right; white-space: nowrap;">
                                     <#if order.status == "PENDING">
-                                        <form method="post" action="/admin/orders/${order.id}/paid" style="margin: 0; display: inline-block;">
+                                        <form method="post" action="/admin/orders/${order.id?c}/paid" style="margin: 0; display: inline-block;">
                                             <#if _csrf??>
                                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                             </#if>
+                                            <#if selectedStatus??>
+                                                <input type="hidden" name="status" value="${selectedStatus.name()}"/>
+                                            </#if>
                                             <button type="submit" class="btn btn--primary" style="padding: 6px 14px; font-size: 13px;">
                                                 Отметить оплаченным
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/admin/orders/${order.id?c}/cancel" style="margin: 0; display: inline-block;"
+                                              onsubmit="return confirm('Отменить заказ #${order.id?c}? Доступ к курсу выдан не будет.');">
+                                            <#if _csrf??>
+                                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                            </#if>
+                                            <#if selectedStatus??>
+                                                <input type="hidden" name="status" value="${selectedStatus.name()}"/>
+                                            </#if>
+                                            <button type="submit" class="btn btn-secondary" style="padding: 4px 12px; font-size: 13px; color: #C62828;">
+                                                Отменить
                                             </button>
                                         </form>
                                     <#else>
@@ -79,7 +128,9 @@
                 </div>
             <#else>
                 <div class="card" style="text-align: center; padding: 48px 20px;">
-                    <p style="font-size: 18px; color: var(--color-muted);">В системе пока нет заказов</p>
+                    <p style="font-size: 18px; color: var(--color-muted);">
+                        <#if selectedStatus??>Заказов со статусом «${f.ruLabel(selectedStatus)}» нет<#else>В системе пока нет заказов</#if>
+                    </p>
                 </div>
             </#if>
         </div>
