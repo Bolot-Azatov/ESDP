@@ -13,5 +13,9 @@ public interface OrderService {
 
     List<Order> findAll();
 
+    List<Order> findByStatus(Order.OrderStatus status);
+
     void markPaid(Long orderId);
+
+    boolean cancel(Long orderId);
 }

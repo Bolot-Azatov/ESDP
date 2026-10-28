@@ -1,0 +1,208 @@
+package org.test.esdp.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.dto.ModuleForm;
+import org.test.esdp.dto.ModuleItemForm;
+import org.test.esdp.model.Course;
+import org.test.esdp.model.Module;
+import org.test.esdp.model.ModuleItem;
+import org.test.esdp.repository.CourseRepository;
+import org.test.esdp.repository.ModuleItemRepository;
+import org.test.esdp.repository.ModuleRepository;
+import org.test.esdp.service.AdminModuleService;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AdminModuleServiceImpl implements AdminModuleService {
+
+    private final CourseRepository courseRepository;
+    private final ModuleRepository moduleRepository;
+    private final ModuleItemRepository moduleItemRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Course getCourse(Long courseId) {
+        return courseRepository.findById(courseId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Курс не найден")
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Module> getModules(Long courseId) {
+        return moduleRepository.findByCourseIdOrderByOrderIndexAscIdAsc(courseId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Module getModule(Long moduleId) {
+        return moduleRepository.findById(moduleId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Модуль не найден")
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int nextModuleNumber(Long courseId) {
+        int last = 0;
+        for (Module module : moduleRepository.findByCourseIdOrderByOrderIndexAscIdAsc(courseId)) {
+            if (module.getOrderIndex() > last) {
+                last = module.getOrderIndex();
+            }
+        }
+        return last + 1;
+    }
+
+    @Override
+    @Transactional
+    public Module createModule(Long courseId, ModuleForm form) {
+        Course course = getCourse(courseId);
+        Module module = Module.builder()
+                .course(course)
+                .build();
+        fillModule(module, form);
+        Module savedModule = moduleRepository.save(module);
+        log.info("В курс {} добавлен модуль {} «{}»", courseId, savedModule.getId(), savedModule.getTitle());
+        return savedModule;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ModuleForm toModuleForm(Long moduleId) {
+        Module module = getModule(moduleId);
+        ModuleForm form = new ModuleForm();
+        form.setTitle(module.getTitle());
+        form.setGoal(module.getGoal());
+        form.setOrderIndex(module.getOrderIndex());
+        return form;
+    }
+
+    @Override
+    @Transactional
+    public Module updateModule(Long moduleId, ModuleForm form) {
+        Module module = getModule(moduleId);
+        fillModule(module, form);
+        moduleRepository.save(module);
+        log.info("Модуль {} изменён: «{}», номер {}", moduleId, module.getTitle(), module.getOrderIndex());
+        return module;
+    }
+
+    @Override
+    @Transactional
+    public Module toggleModule(Long moduleId) {
+        Module module = getModule(moduleId);
+        module.setIsActive(!Boolean.TRUE.equals(module.getIsActive()));
+        moduleRepository.save(module);
+        log.info("Модуль {} {}", moduleId, module.getIsActive() ? "включён" : "выключен");
+        return module;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ModuleItem> getItems(Long moduleId) {
+        return moduleItemRepository.findByModuleIdOrderByOrderIndexAscIdAsc(moduleId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ModuleItem getItem(Long itemId) {
+        return moduleItemRepository.findById(itemId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Учебный элемент не найден")
+        );
+    }
+
+    @Override
+    @Transactional
+    public ModuleItem toggleItem(Long itemId) {
+        ModuleItem item = getItem(itemId);
+        item.setIsActive(!Boolean.TRUE.equals(item.getIsActive()));
+        moduleItemRepository.save(item);
+        log.info("Учебный элемент {} {}", itemId, item.getIsActive() ? "включён" : "выключен");
+        return item;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int nextItemNumber(Long moduleId) {
+        int last = 0;
+        for (ModuleItem item : moduleItemRepository.findByModuleIdOrderByOrderIndexAscIdAsc(moduleId)) {
+            if (item.getOrderIndex() > last) {
+                last = item.getOrderIndex();
+            }
+        }
+        return last + 1;
+    }
+
+    @Override
+    @Transactional
+    public ModuleItem createItem(Long moduleId, ModuleItemForm form) {
+        Module module = getModule(moduleId);
+        ModuleItem item = ModuleItem.builder()
+                .module(module)
+                .build();
+        fillItem(item, form);
+        ModuleItem savedItem = moduleItemRepository.save(item);
+        log.info("В модуль {} добавлен элемент {} «{}» ({})",
+                moduleId, savedItem.getId(), savedItem.getTitle(), savedItem.getItemType());
+        return savedItem;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ModuleItemForm toItemForm(Long itemId) {
+        ModuleItem item = getItem(itemId);
+        ModuleItemForm form = new ModuleItemForm();
+        form.setTitle(item.getTitle());
+        form.setItemType(item.getItemType());
+        form.setOrderIndex(item.getOrderIndex());
+        form.setVideoUrl(item.getVideoUrl());
+        form.setContent(item.getContent());
+        form.setAttachmentUrl(item.getAttachmentUrl());
+        form.setIsMandatory(item.getIsMandatory());
+        form.setIsActive(item.getIsActive());
+        return form;
+    }
+
+    @Override
+    @Transactional
+    public ModuleItem updateItem(Long itemId, ModuleItemForm form) {
+        ModuleItem item = getItem(itemId);
+        fillItem(item, form);
+        moduleItemRepository.save(item);
+        log.info("Учебный элемент {} изменён: «{}» ({}), номер {}",
+                itemId, item.getTitle(), item.getItemType(), item.getOrderIndex());
+        return item;
+    }
+
+    private void fillItem(ModuleItem item, ModuleItemForm form) {
+        item.setTitle(form.getTitle().trim());
+        item.setItemType(form.getItemType());
+        item.setOrderIndex(form.getOrderIndex());
+        item.setVideoUrl(blankToNull(form.getVideoUrl()));
+        item.setContent(blankToNull(form.getContent()));
+        item.setAttachmentUrl(blankToNull(form.getAttachmentUrl()));
+        item.setIsMandatory(Boolean.TRUE.equals(form.getIsMandatory()));
+        item.setIsActive(Boolean.TRUE.equals(form.getIsActive()));
+    }
+
+    private void fillModule(Module module, ModuleForm form) {
+        module.setTitle(form.getTitle().trim());
+        module.setGoal(blankToNull(form.getGoal()));
+        module.setOrderIndex(form.getOrderIndex());
+    }
+
+    private String blankToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
+    }
+}

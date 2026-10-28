@@ -8,6 +8,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.ModuleView;
@@ -17,7 +19,9 @@ import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.ProgressService;
+import org.test.esdp.service.SupportService;
 import org.test.esdp.service.UserService;
 
 import java.util.Optional;
@@ -32,6 +36,8 @@ public class LessonController {
     private final CourseService courseService;
     private final ProgressService progressService;
     private final EnrollmentService enrollmentService;
+    private final PracticeService practiceService;
+    private final SupportService supportService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
@@ -83,6 +89,11 @@ public class LessonController {
             );
 
             canComplete = true;
+
+            if (item.getItemType() == ModuleItem.ItemType.PRACTICE) {
+                practiceService.getLast(enrollment.getId(), item.getId())
+                        .ifPresent(submission -> model.addAttribute("submission", submission));
+            }
         }
 
         ModuleItem nextItem = progressService.getNextItem(
@@ -133,6 +144,50 @@ public class LessonController {
             Enrollment enrollment = enrollmentOptional.get();
 
             progressService.completeItem(enrollment, item);
+        }
+
+        return "redirect:/learn/" + courseId
+                + "/lessons/" + itemId;
+    }
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/practice")
+    public String submitPractice(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam(required = false) String answer,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        User user = userService.getByEmail(authentication.getName());
+
+        try {
+            practiceService.submit(user, courseId, itemId, answer);
+            redirectAttributes.addFlashAttribute("practiceSent", true);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("practiceError", e.getMessage());
+        }
+
+        return "redirect:/learn/" + courseId
+                + "/lessons/" + itemId;
+    }
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/question")
+    public String askQuestion(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam(required = false) String text,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        User user = userService.getByEmail(authentication.getName());
+
+        try {
+            supportService.createThread(user, courseId, itemId, text);
+            redirectAttributes.addFlashAttribute("questionSent", true);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("questionError", e.getMessage());
         }
 
         return "redirect:/learn/" + courseId

@@ -1,4 +1,4 @@
-<#macro cabinet title="" active="">
+<#macro cabinet title="" active="" css="">
     <!DOCTYPE html>
     <html lang="ru">
     <head>
@@ -6,6 +6,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${title} · Brain Ecology</title>
         <link rel="stylesheet" href="/css/style.css">
+        <#if css?has_content>
+            <link rel="stylesheet" href="/css/${css}">
+        </#if>
     </head>
     <body>
     <div class="cab">
@@ -29,6 +32,10 @@
                 <a href="/cabinet/orders" <#if active == "orders">class="is-active" aria-current="page"</#if>>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
                     Мои покупки
+                </a>
+                <a href="/cabinet/messages" <#if active == "messages">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+                    Сообщения
                 </a>
                 <a href="/cabinet/profile" <#if active == "profile">class="is-active" aria-current="page"</#if>>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>

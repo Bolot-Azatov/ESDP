@@ -77,6 +77,28 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Order> findByStatus(Order.OrderStatus status) {
+        return orderRepository.findByStatusOrderByCreatedAtDesc(status);
+    }
+
+    @Override
+    @Transactional
+    public boolean cancel(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Заказ не найден")
+        );
+        if (order.getStatus() != Order.OrderStatus.PENDING) {
+            log.info("Заказ {} не отменён: отменить можно только PENDING, а статус {}", orderId, order.getStatus());
+            return false;
+        }
+        order.setStatus(Order.OrderStatus.CANCELLED);
+        orderRepository.save(order);
+        log.info("Заказ {} пользователя {} отменён", orderId, order.getUser().getEmail());
+        return true;
+    }
+
+    @Override
     @Transactional
     public void markPaid(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(

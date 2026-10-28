@@ -9,6 +9,8 @@ import org.test.esdp.model.FeedbackMessage;
 import org.test.esdp.repository.FeedbackMessageRepository;
 import org.test.esdp.service.FeedbackService;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -31,5 +33,11 @@ public class FeedbackServiceImpl implements FeedbackService {
 
         feedbackMessageRepository.save(feedbackFormToSave);
         log.info("Сохранено сообщение обратной связи от: {}", cleanEmail);
+    }
+
+    @Override
+    @Transactional
+    public List<FeedbackMessage> findAll() {
+        return feedbackMessageRepository.findAllByOrderByCreatedAtDesc();
     }
 }
