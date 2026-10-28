@@ -6,6 +6,8 @@ import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.model.User;
 
+import java.util.List;
+
 public interface UserService {
 
     public User register(RegisterForm registerForm);
@@ -17,4 +19,10 @@ public interface UserService {
 
     @Transactional
     void changePassword(String email, ChangePasswordForm form);
+
+    List<User> findCurators();
+
+    User getById(Long id);
+
+    List<User> findAllForDashboard();
 }

@@ -1,6 +1,6 @@
 package org.test.esdp.service.impl;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -8,6 +8,8 @@ import org.test.esdp.dto.FeedbackForm;
 import org.test.esdp.model.FeedbackMessage;
 import org.test.esdp.repository.FeedbackMessageRepository;
 import org.test.esdp.service.FeedbackService;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -31,5 +33,11 @@ public class FeedbackServiceImpl implements FeedbackService {
 
         feedbackMessageRepository.save(feedbackFormToSave);
         log.info("Сохранено сообщение обратной связи от: {}", cleanEmail);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<FeedbackMessage> findAllForDashboard() {
+        return feedbackMessageRepository.findAll();
     }
 }

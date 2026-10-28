@@ -117,4 +117,67 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         }
     }
 
+    @Override
+    @Transactional
+    public void toggleBlocked(Long enrollmentId) {
+
+        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Доступ не найден")
+                );
+
+        if (enrollment.getStatus() == Enrollment.Status.ACTIVE) {
+
+            enrollment.setStatus(Enrollment.Status.BLOCKED);
+
+        } else if (enrollment.getStatus() == Enrollment.Status.BLOCKED) {
+
+            enrollment.setStatus(Enrollment.Status.ACTIVE);
+
+        } else {
+
+            throw new IllegalStateException(
+                    "Нельзя переключить статус истёкшего доступа"
+            );
+        }
+
+        enrollmentRepository.save(enrollment);
+    }
+
+
+    @Override
+    @Transactional
+    public void assignCurator(Long enrollmentId, Long curatorId) {
+
+        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Доступ не найден")
+                );
+
+        if (curatorId == null) {
+
+            enrollment.setAssignedCurator(null);
+
+        } else {
+
+            User curator = userService.getById(curatorId);
+
+            if (curator.getRole() != User.Role.CURATOR) {
+                throw new IllegalArgumentException(
+                        "Назначаемый пользователь должен иметь роль CURATOR"
+                );
+            }
+
+            enrollment.setAssignedCurator(curator);
+        }
+
+        enrollmentRepository.save(enrollment);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Enrollment> findAllForDashboard() {
+        return enrollmentRepository.findAll();
+    }
+
 }

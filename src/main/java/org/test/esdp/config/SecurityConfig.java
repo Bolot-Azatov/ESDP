@@ -41,6 +41,7 @@ public class SecurityConfig {
                                 "/error"
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/curator/**").hasAnyRole("CURATOR", "ADMIN")
                         .requestMatchers("/cabinet/**", "/learn/**").authenticated()
                         .anyRequest().authenticated()

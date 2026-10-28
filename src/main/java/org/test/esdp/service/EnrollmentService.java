@@ -22,4 +22,10 @@ public interface EnrollmentService {
             int days,
             Enrollment.SourceType source
     );
+
+    void toggleBlocked(Long enrollmentId);
+
+    void assignCurator(Long enrollmentId, Long curatorId);
+
+    List<Enrollment> findAllForDashboard();
 }

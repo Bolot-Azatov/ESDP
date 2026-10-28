@@ -1,3 +1,4 @@
+
 <#import "/spring.ftl" as spring>
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
@@ -12,16 +13,30 @@
                 <h1 class="h2">Доступы к курсам</h1>
             </div>
 
+            <#if grantSuccess??>
+                <div class="alert alert--success"
+                     style="margin-bottom: 16px;">
+                    ${grantSuccess}
+                </div>
+            </#if>
+
+            <#if enrollmentSuccess??>
+                <div class="alert alert--success"
+                     style="margin-bottom: 16px;">
+                    ${enrollmentSuccess}
+                </div>
+            </#if>
+
+            <#if enrollmentError??>
+                <div class="alert alert--error"
+                     style="margin-bottom: 16px;">
+                    ${enrollmentError}
+                </div>
+            </#if>
 
             <div class="card" style="margin-bottom: 24px;">
 
                 <h2>Выдать доступ</h2>
-
-                <#if grantSuccess??>
-                    <div class="alert alert--success">
-                        ${grantSuccess}
-                    </div>
-                </#if>
 
                 <form method="post" action="/admin/enrollments">
 
@@ -33,6 +48,7 @@
 
                     <div class="form-group">
                         <label for="grantEmail">Email ученика</label>
+
                         <input class="input"
                                type="email"
                                id="grantEmail"
@@ -65,6 +81,7 @@
                                     ${course.title}
                                 </option>
                             </#list>
+
                         </select>
 
                         <@spring.bind "grantAccessForm.courseId"/>
@@ -74,7 +91,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="grantDays">Срок доступа (дней)</label>
+                        <label for="grantDays">
+                            Срок доступа (дней)
+                        </label>
 
                         <input class="input"
                                type="number"
@@ -91,25 +110,35 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="grantSource">Источник доступа</label>
+                        <label for="grantSource">
+                            Источник доступа
+                        </label>
 
-                        <select class="input" id="grantSource" name="sourceType">
+                        <select class="input"
+                                id="grantSource"
+                                name="sourceType">
 
                             <option value="MANUAL"
                                     <#if grantAccessForm.sourceType??
-                                    && grantAccessForm.sourceType == "MANUAL">selected</#if>>
+                            && grantAccessForm.sourceType == "MANUAL">
+                            selected
+                                    </#if>>
                                 Вручную
                             </option>
 
                             <option value="CORPORATE"
                                     <#if grantAccessForm.sourceType??
-                                    && grantAccessForm.sourceType == "CORPORATE">selected</#if>>
+                            && grantAccessForm.sourceType == "CORPORATE">
+                            selected
+                                    </#if>>
                                 Корпоративный
                             </option>
 
                             <option value="GIFT"
                                     <#if grantAccessForm.sourceType??
-                                    && grantAccessForm.sourceType == "GIFT">selected</#if>>
+                            && grantAccessForm.sourceType == "GIFT">
+                            selected
+                                    </#if>>
                                 Подарок
                             </option>
 
@@ -134,12 +163,16 @@
                 const grantCourse = document.getElementById("grantCourse");
                 const grantDays = document.getElementById("grantDays");
 
-                grantCourse.addEventListener("change", function () {
-                    const selected = this.options[this.selectedIndex];
-                    grantDays.value = selected.dataset.days;
-                });
-            </script>
+                if (grantCourse && grantDays) {
+                    grantCourse.addEventListener("change", function () {
+                        const selected = this.options[this.selectedIndex];
 
+                        if (selected) {
+                            grantDays.value = selected.dataset.days || "";
+                        }
+                    });
+                }
+            </script>
 
             <form method="get"
                   action="/admin/enrollments"
@@ -156,7 +189,8 @@
 
                     <#list courses as course>
                         <option value="${course.id?c}"
-                                <#if selectedCourseId?? && selectedCourseId == course.id>
+                                <#if selectedCourseId??
+                        && selectedCourseId == course.id>
                         selected
                                 </#if>>
                             ${course.title}
@@ -173,7 +207,6 @@
                    class="btn btn-secondary">
                     Сбросить
                 </a>
-
             </form>
 
             <#if enrollments?has_content>
@@ -181,6 +214,7 @@
                 <div class="card admin-table-wrap">
 
                     <table class="admin-table">
+
                         <thead>
                         <tr>
                             <th>ID</th>
@@ -196,10 +230,11 @@
                         </thead>
 
                         <tbody>
+
                         <#list enrollments as e>
                             <tr>
 
-                                <td>#${e.id}</td>
+                                <td>#${e.id?c}</td>
 
                                 <td>${e.studentName}</td>
 
@@ -229,28 +264,111 @@
                                     ${f.dateTime(e.accessEndDate)}
                                 </td>
 
+
                                 <td>
+
                                     <#if e.status == "ACTIVE">
-                                        <span style="color: var(--moss); font-weight: 600;">
+                                        <span style="color: var(--moss);
+                                                     font-weight: 600;">
                                             Активен
                                         </span>
+
                                     <#elseif e.status == "BLOCKED">
-                                        <span style="color: #C62828;">
+                                        <span style="color: #C62828;
+                                                     font-weight: 600;">
                                             Заблокирован
                                         </span>
+
                                     <#elseif e.status == "EXPIRED">
                                         <span style="color: var(--color-muted);">
                                             Истёк
                                         </span>
+
                                     <#else>
                                         ${e.status}
                                     </#if>
+
+                                    <#if e.status == "ACTIVE"
+                                    || e.status == "BLOCKED">
+
+                                        <form method="post"
+                                              action="/admin/enrollments/${e.id?c}/toggle"
+                                              style="margin-top: 8px;">
+
+                                            <#if _csrf??>
+                                                <input type="hidden"
+                                                       name="${_csrf.parameterName}"
+                                                       value="${_csrf.token}"/>
+                                            </#if>
+
+                                            <button type="submit"
+                                                    class="btn btn-secondary sm">
+
+                                                <#if e.status == "BLOCKED">
+                                                    Вернуть
+                                                <#else>
+                                                    Заблокировать
+                                                </#if>
+
+                                            </button>
+
+                                        </form>
+
+                                    </#if>
                                 </td>
 
-                                <td>${e.curatorName}</td>
+
+                                <td>
+
+                                    <div style="margin-bottom: 8px;">
+                                        ${e.curatorName}
+                                    </div>
+
+                                    <form method="post"
+                                          action="/admin/enrollments/${e.id?c}/curator">
+
+                                        <#if _csrf??>
+                                            <input type="hidden"
+                                                   name="${_csrf.parameterName}"
+                                                   value="${_csrf.token}"/>
+                                        </#if>
+
+                                        <select name="curatorId"
+                                                class="input"
+                                                style="min-width: 160px;
+                                                       margin-bottom: 8px;">
+
+                                            <option value="">
+                                                Не назначен
+                                            </option>
+
+                                            <#list curators as curator>
+
+                                                <option value="${curator.id?c}"
+                                                        <#if e.curatorId??
+                                                && e.curatorId == curator.id>
+                                                selected
+                                                        </#if>>
+                                                    ${curator.firstName}
+                                                    ${curator.lastName}
+                                                </option>
+
+                                            </#list>
+
+                                        </select>
+
+                                        <button type="submit"
+                                                class="btn btn-secondary sm">
+                                            Назначить
+                                        </button>
+
+                                    </form>
+
+                                </td>
 
                             </tr>
                         </#list>
+
                         </tbody>
                     </table>
 

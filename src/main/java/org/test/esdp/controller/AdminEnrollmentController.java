@@ -14,6 +14,7 @@ import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.UserService;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ public class AdminEnrollmentController {
 
     private final EnrollmentService enrollmentService;
     private final CourseService courseService;
+    private final UserService userService;
 
     @GetMapping("/admin/enrollments")
     public String enrollments(
@@ -101,6 +103,63 @@ public class AdminEnrollmentController {
             }
 
             model.addAttribute("grantAccessForm", form);
+            model.addAttribute("curators", userService.findCurators());
         }
     }
+
+
+    @PostMapping("/admin/enrollments/{id}/toggle")
+    public String toggleAccess(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        try {
+            enrollmentService.toggleBlocked(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "enrollmentSuccess",
+                    "Статус доступа успешно изменён"
+            );
+
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+
+            redirectAttributes.addFlashAttribute(
+                    "enrollmentError",
+                    ex.getMessage()
+            );
+        }
+
+        return "redirect:/admin/enrollments";
+    }
+
+
+    @PostMapping("/admin/enrollments/{id}/curator")
+    public String assignCurator(
+            @PathVariable Long id,
+            @RequestParam(required = false) Long curatorId,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        try {
+            enrollmentService.assignCurator(id, curatorId);
+
+            redirectAttributes.addFlashAttribute(
+                    "enrollmentSuccess",
+                    curatorId == null
+                            ? "Куратор снят"
+                            : "Куратор успешно назначен"
+            );
+
+        } catch (IllegalArgumentException ex) {
+
+            redirectAttributes.addFlashAttribute(
+                    "enrollmentError",
+                    ex.getMessage()
+            );
+        }
+
+        return "redirect:/admin/enrollments";
+    }
+
 }
