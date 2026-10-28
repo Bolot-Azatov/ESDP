@@ -18,6 +18,8 @@ import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.UserService;
 
+import java.util.List;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -103,6 +105,29 @@ public class UserServiceImpl implements UserService {
                 .lastName(registerForm.getLastName().trim())
                 .role(User.Role.STUDENT)
                 .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> findCurators() {
+        return userRepository.findByRoleOrderByCreatedAtDesc(
+                User.Role.CURATOR
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public User getById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Пользователь не найден")
+                );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> findAllForDashboard() {
+        return userRepository.findAll();
     }
 
 }

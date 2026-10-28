@@ -10,4 +10,6 @@ public interface FeedbackService {
     void save(FeedbackForm feedbackForm);
 
     List<FeedbackMessage> findAll();
+
+    List<FeedbackMessage> findAllForDashboard();
 }

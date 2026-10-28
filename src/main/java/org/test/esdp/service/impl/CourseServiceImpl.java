@@ -1,6 +1,7 @@
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,6 +71,24 @@ public class CourseServiceImpl implements CourseService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Учебный элемент не найден"
+                ));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Course> findAllForAdmin() {
+        return courseRepository.findAll(
+                Sort.by("sortOrder", "title")
+        );
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Course getByIdForAdmin(Long courseId) {
+        return courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Курс не найден"
                 ));
     }
 }
