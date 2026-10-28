@@ -7,16 +7,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.PracticeSubmissionView;
+import org.test.esdp.dto.SubmissionRowView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.PracticeSubmission;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.PracticeSubmissionRepository;
+import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.PracticeService;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -29,6 +32,7 @@ public class PracticeServiceImpl implements PracticeService {
     private final AccessService accessService;
     private final CourseService courseService;
     private final EnrollmentService enrollmentService;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional
@@ -96,4 +100,32 @@ public class PracticeServiceImpl implements PracticeService {
                 .findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDesc(enrollmentId, itemId)
                 .map(PracticeSubmissionView::from);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SubmissionRowView> getSubmissionsForCurator(String email, PracticeSubmission.ReviewStatus status) {
+        if (email == null || email.isBlank()) {
+            return List.of();
+        }
+
+        User user = userRepository.findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден"));
+
+        PracticeSubmission.ReviewStatus targetStatus = (status != null)
+                ? status
+                : PracticeSubmission.ReviewStatus.SUBMITTED;
+
+        List<PracticeSubmission> submissions;
+        if (user.getRole() == User.Role.ADMIN) {
+            submissions = practiceSubmissionRepository.findByStatusOrderByCreatedAtAsc(targetStatus);
+        } else {
+            submissions = practiceSubmissionRepository.findByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
+                    user.getId(), targetStatus);
+        }
+
+        return submissions.stream()
+                .map(SubmissionRowView::from)
+                .toList();
+    }
+
 }
