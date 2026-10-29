@@ -1,5 +1,6 @@
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@l.main title="Пользователи">
     <section class="section">
@@ -12,7 +13,6 @@
                 <a href="/admin/orders" class="btn btn-secondary sm">Управление заказами</a>
             </div>
 
-            <!-- Уведомления об операциях -->
             <#if userRoleUpdated??>
                 <div class="alert alert--success" style="margin-bottom: 16px;">
                     ${userRoleUpdated}
@@ -30,10 +30,9 @@
             </#if>
 
             <div style="background: var(--mint); color: var(--moss); padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 20px;">
-                ℹ️ При смене роли или блокировке активные сессии пользователя завершаются немедленно.
+                 При смене роли или блокировке активные сессии пользователя завершаются немедленно.
             </div>
 
-            <!-- Форма поиска и фильтрации -->
             <form method="get" action="/admin/users" class="card" style="padding: 16px 20px; margin-bottom: 24px;">
                 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
                     <div style="flex: 2 1 240px;">
@@ -66,7 +65,6 @@
                 </div>
             </form>
 
-            <!-- Таблица пользователей -->
             <#if users?has_content>
                 <div class="card admin-table-wrap">
                     <table class="admin-table">
@@ -154,6 +152,16 @@
                         </tbody>
                     </table>
                 </div>
+
+                <#assign extra = "">
+                <#if q?has_content>
+                    <#assign extra = extra + "q=" + q?url + "&">
+                </#if>
+                <#if selectedRole??>
+                    <#assign extra = extra + "role=" + selectedRole.name() + "&">
+                </#if>
+                <p style="margin: 16px 0 0; font-size: 14px; color: var(--color-muted);">Всего пользователей: ${page.totalElements?c}</p>
+                <@pg.pager page=page url="/admin/users" extra=extra/>
             <#else>
                 <div class="card" style="text-align: center; padding: 48px 20px;">
                     <p style="font-size: 16px; color: var(--color-muted); margin-bottom: 12px;">Пользователи не найдены</p>
