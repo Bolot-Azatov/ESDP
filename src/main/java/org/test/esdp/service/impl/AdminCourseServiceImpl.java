@@ -105,7 +105,7 @@ public class AdminCourseServiceImpl implements AdminCourseService {
         }
 
         course.setCategory(findCategory(form.getCategoryId()));
-        course.setTitle(form.getTitle().trim());
+        course.setTitle(normalizeTitle(form.getTitle()));
         course.setDescription(emptyToNull(form.getDescription()));
         course.setCoverUrl(emptyToNull(form.getCoverUrl()));
         course.setPrice(form.getPrice());
@@ -145,6 +145,14 @@ public class AdminCourseServiceImpl implements AdminCourseService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Категория не найдена");
         }
         return category.get();
+    }
+
+    private String normalizeTitle(String title) {
+        String result = title.replace("\t", " ").trim();
+        while (result.contains("  ")) {
+            result = result.replace("  ", " ");
+        }
+        return result;
     }
 
     private String emptyToNull(String value) {
