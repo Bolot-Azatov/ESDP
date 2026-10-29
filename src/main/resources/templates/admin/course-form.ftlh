@@ -18,6 +18,8 @@
 
 <@l.main title=pageTitle>
     <link rel="stylesheet" href="/css/admin-courses.css">
+    <link rel="stylesheet" href="/css/content.css">
+    <link rel="stylesheet" href="/css/format-toolbar.css">
 
     <section class="section">
         <div class="wrap">
@@ -58,7 +60,7 @@
 
                 <label class="field">
                     Описание
-                    <textarea class="input" name="description">${(courseForm.description)!''}</textarea>
+                    <textarea class="input" name="description" data-format rows="6">${(courseForm.description)!''}</textarea>
                     <@fieldError "courseForm.description"/>
                 </label>
 
@@ -166,4 +168,5 @@
             </form>
         </div>
     </section>
+    <script src="/js/format-toolbar.js"></script>
 </@l.main>
