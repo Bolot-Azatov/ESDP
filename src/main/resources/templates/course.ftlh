@@ -16,8 +16,9 @@
 
                 <h1>${course.title}</h1>
 
-                <#if course.description?has_content>
-                    <p class="lead">${course.description}</p>
+                <#if descriptionHtml?has_content>
+                    <link rel="stylesheet" href="/css/content.css">
+                    <div class="lead content">${descriptionHtml?no_esc}</div>
                 </#if>
 
                 <#if course.formatInfo?has_content || course.durationInfo?has_content>

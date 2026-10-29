@@ -7,6 +7,7 @@
     <title>${item.title} · Brain Ecology</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/lesson-feedback.css">
+    <link rel="stylesheet" href="/css/content.css">
 </head>
 <body>
 <input type="checkbox" id="toc-check" class="toc-check">
@@ -52,13 +53,9 @@
             </div>
         </#if>
 
-        <#if item.content?has_content>
-            <div class="lesson-text">
-                <#list item.content?split("\n") as p>
-                    <#if p?has_content>
-                        <p>${p}</p>
-                    </#if>
-                </#list>
+        <#if contentHtml?has_content>
+            <div class="lesson-text content">
+                ${contentHtml?no_esc}
             </div>
         </#if>
 
