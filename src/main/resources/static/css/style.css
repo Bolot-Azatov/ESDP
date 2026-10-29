@@ -2261,3 +2261,29 @@ html {
 .header-cabinet {
     white-space: nowrap;
 }
+
+.course-card__title,
+.active-course__title,
+.my-course h2,
+.course-hero h1,
+.crumbs span,
+.lesson-bar__title {
+    overflow-wrap: anywhere;
+}
+
+.course-card__title,
+.active-course__title,
+.my-course h2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+.lesson-bar__title {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
