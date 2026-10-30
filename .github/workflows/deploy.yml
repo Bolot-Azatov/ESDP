@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
-  # 1. Этап проверки и сборки (CI)
   build:
     name: Build Maven Project
     runs-on: ubuntu-latest
@@ -28,10 +30,10 @@ jobs:
       - name: Build with Maven
         run: ./mvnw clean package -DskipTests
 
-  # 2. Этап доставки на сервер (CD)
   deploy:
     name: Deploy to Server
     needs: build
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Execute deployment commands via SSH
