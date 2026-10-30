@@ -1,78 +1,127 @@
+<#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
 
-<@l.main title="О школе">
+<#assign pageTitle><@spring.message "about.page.title"/></#assign>
+
+<@l.main title=pageTitle>
+
     <section class="section" id="mission">
         <div class="wrap split">
+
             <div class="split__head">
-                <span class="eyebrow">Миссия</span>
-                <h2 class="h2">Зачем существует Brain Ecology</h2>
+
+                <span class="eyebrow">
+                    <@spring.message "about.mission.eyebrow"/>
+                </span>
+
+                <h2 class="h2">
+                    <@spring.message "about.mission.title"/>
+                </h2>
+
             </div>
 
             <div class="split__body">
-                <p class="lead">[Текст миссии от заказчика.] Мы помогаем людям понимать, как работает мозг, и бережно внедрять изменения в повседневную жизнь через знания, практику и сопровождение.</p>
+                <p class="lead">
+                    <@spring.message "about.mission.description"/>
+                </p>
             </div>
+
         </div>
     </section>
+
 
     <section class="section section--soft" id="method">
         <div class="wrap">
+
             <div class="section__head">
-                <span class="eyebrow">Методология</span>
-                <h2 class="h2">Brain Ecology Learning System</h2>
-                <p class="lead">[Текст о методологии от заказчика.] Каждый модуль проводит ученика через пять шагов, от диагностики до закрепления результата.</p>
+
+                <span class="eyebrow">
+                    <@spring.message "about.method.eyebrow"/>
+                </span>
+
+                <h2 class="h2">
+                    Brain Ecology Learning System
+                </h2>
+
+                <p class="lead">
+                    <@spring.message "about.method.description"/>
+                </p>
+
             </div>
 
             <ol class="steps">
+
                 <li class="step">
                     <span class="step__num">1</span>
-                    <b>Диагностика</b>
-                    <span>Тесты и опросники в начале модуля</span>
+                    <b><@spring.message "about.method.step1.title"/></b>
+                    <span><@spring.message "about.method.step1.description"/></span>
                 </li>
+
                 <li class="step">
                     <span class="step__num">2</span>
-                    <b>Понимание и обучение</b>
-                    <span>Видео, тексты и иллюстрации</span>
+                    <b><@spring.message "about.method.step2.title"/></b>
+                    <span><@spring.message "about.method.step2.description"/></span>
                 </li>
+
                 <li class="step">
                     <span class="step__num">3</span>
-                    <b>Практика и нейротренировка</b>
-                    <span>Упражнения и когнитивные тренажёры</span>
+                    <b><@spring.message "about.method.step3.title"/></b>
+                    <span><@spring.message "about.method.step3.description"/></span>
                 </li>
+
                 <li class="step">
                     <span class="step__num">4</span>
-                    <b>Нейроритуал</b>
-                    <span>Регулярные действия и новые привычки</span>
+                    <b><@spring.message "about.method.step4.title"/></b>
+                    <span><@spring.message "about.method.step4.description"/></span>
                 </li>
+
                 <li class="step step--dark">
                     <span class="step__num">5</span>
-                    <b>Оценка прогресса</b>
-                    <span>Закрепление и обратная связь куратора</span>
+                    <b><@spring.message "about.method.step5.title"/></b>
+                    <span><@spring.message "about.method.step5.description"/></span>
                 </li>
+
             </ol>
+
         </div>
     </section>
+
 
     <section class="section" id="values">
         <div class="wrap">
+
             <div class="section__head">
-                <span class="eyebrow">Ценности</span>
-                <h2 class="h2">На чём строится обучение</h2>
+
+                <span class="eyebrow">
+                    <@spring.message "about.values.eyebrow"/>
+                </span>
+
+                <h2 class="h2">
+                    <@spring.message "about.values.title"/>
+                </h2>
+
             </div>
 
             <div class="grid grid--3">
+
                 <article class="card">
-                    <h3>Научный подход</h3>
-                    <p>[Текст от заказчика.] Опираемся на исследования о работе мозга, а не на моду.</p>
+                    <h3><@spring.message "about.values.science.title"/></h3>
+                    <p><@spring.message "about.values.science.description"/></p>
                 </article>
+
                 <article class="card">
-                    <h3>Бережность</h3>
-                    <p>[Текст от заказчика.] Изменения вводятся постепенно и в удобном для человека темпе.</p>
+                    <h3><@spring.message "about.values.care.title"/></h3>
+                    <p><@spring.message "about.values.care.description"/></p>
                 </article>
+
                 <article class="card">
-                    <h3>Живое сопровождение</h3>
-                    <p>[Текст от заказчика.] Рядом с учеником всегда есть куратор, который отвечает на вопросы.</p>
+                    <h3><@spring.message "about.values.support.title"/></h3>
+                    <p><@spring.message "about.values.support.description"/></p>
                 </article>
+
             </div>
+
         </div>
     </section>
+
 </@l.main>
