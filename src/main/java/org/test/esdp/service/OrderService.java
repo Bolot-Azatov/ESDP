@@ -1,5 +1,6 @@
 package org.test.esdp.service;
 
+import org.springframework.data.domain.Page;
 import org.test.esdp.model.Order;
 import org.test.esdp.model.User;
 
@@ -13,7 +14,7 @@ public interface OrderService {
 
     List<Order> findAll();
 
-    List<Order> findByStatus(Order.OrderStatus status);
+    Page<Order> findPage(Order.OrderStatus status, int page, int size);
 
     Order getOrder(Long orderId);
 

@@ -2,6 +2,9 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -86,8 +89,20 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Order> findByStatus(Order.OrderStatus status) {
-        return orderRepository.findByStatusOrderByCreatedAtDesc(status);
+    public Page<Order> findPage(Order.OrderStatus status, int page, int size) {
+        Page<Order> orders = loadPage(status, Math.max(page, 0), size);
+        if (orders.getTotalPages() > 0 && orders.getNumber() >= orders.getTotalPages()) {
+            orders = loadPage(status, orders.getTotalPages() - 1, size);
+        }
+        return orders;
+    }
+
+    private Page<Order> loadPage(Order.OrderStatus status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending().and(Sort.by("id").descending()));
+        if (status == null) {
+            return orderRepository.findAll(pageable);
+        }
+        return orderRepository.findByStatus(status, pageable);
     }
 
     @Override
