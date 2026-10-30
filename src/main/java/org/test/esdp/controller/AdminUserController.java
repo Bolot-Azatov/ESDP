@@ -1,6 +1,7 @@
 package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,11 +16,11 @@ import org.test.esdp.exception.SelfRoleChangeException;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AdminUserService;
 
-import java.util.List;
-
 @Controller
 @RequiredArgsConstructor
 public class AdminUserController {
+
+    private static final int PAGE_SIZE = 20;
 
     private final AdminUserService adminUserService;
 
@@ -27,11 +28,13 @@ public class AdminUserController {
     public String users(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) User.Role role,
+            @RequestParam(defaultValue = "0") int page,
             Model model
     ) {
-        List<UserAdminView> users = adminUserService.findUsers(q, role);
+        Page<UserAdminView> usersPage = adminUserService.findUsers(q, role, page, PAGE_SIZE);
 
-        model.addAttribute("users", users);
+        model.addAttribute("page", usersPage);
+        model.addAttribute("users", usersPage.getContent());
         model.addAttribute("q", q != null ? q.trim() : "");
         model.addAttribute("selectedRole", role);
         model.addAttribute("roles", User.Role.values());
@@ -51,7 +54,7 @@ public class AdminUserController {
             adminUserService.changeRole(id, role, authentication.getName());
             redirectAttributes.addFlashAttribute("userRoleUpdated", "Роль пользователя успешно изменена");
         } catch (SelfRoleChangeException ex) {
-            redirectAttributes.addFlashAttribute("UserRoleError", ex.getMessage());
+            redirectAttributes.addFlashAttribute("userRoleError", ex.getMessage());
         }
 
         return "redirect:/admin/users";
@@ -75,7 +78,5 @@ public class AdminUserController {
 
         return "redirect:/admin/users";
     }
-
-
 
 }

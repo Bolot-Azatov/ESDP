@@ -2,6 +2,11 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.core.session.SessionRegistry;
@@ -16,6 +21,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.AdminUserService;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -28,20 +34,38 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserAdminView> findUsers(String q, User.Role role) {
-        List<User> users;
-
-        if (q != null && !q.isBlank()) {
-            users = userRepository.findByEmailContainingIgnoreCaseOrderByCreatedAtDesc(q.trim());
-        } else if (role != null) {
-            users = userRepository.findByRoleOrderByCreatedAtDesc(role);
-        } else {
-            users = userRepository.findAllByOrderByCreatedAtDesc();
+    public Page<UserAdminView> findUsers(String q, User.Role role, int page, int size) {
+        if (page < 0) {
+            page = 0;
         }
 
-        return users.stream()
-                .map(UserAdminView::from)
-                .toList();
+        Page<User> users = loadUsers(q, role, page, size);
+
+        if (users.getTotalPages() > 0 && page >= users.getTotalPages()) {
+            page = users.getTotalPages() - 1;
+            users = loadUsers(q, role, page, size);
+        }
+
+        List<UserAdminView> views = new ArrayList<>();
+        for (User user : users.getContent()) {
+            views.add(UserAdminView.from(user));
+        }
+
+        return new PageImpl<>(views, users.getPageable(), users.getTotalElements());
+    }
+
+    private Page<User> loadUsers(String q, User.Role role, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+
+        if (q != null && !q.isBlank()) {
+            return userRepository.findByEmailContainingIgnoreCase(q.trim(), pageable);
+        }
+
+        if (role != null) {
+            return userRepository.findByRole(role, pageable);
+        }
+
+        return userRepository.findAll(pageable);
     }
 
     @Override
