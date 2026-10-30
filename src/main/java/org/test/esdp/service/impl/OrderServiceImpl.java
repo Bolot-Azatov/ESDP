@@ -91,6 +91,14 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Order getOrder(Long orderId) {
+        return orderRepository.findById(orderId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Заказ не найден")
+        );
+    }
+
+    @Override
     @Transactional
     public boolean cancel(Long orderId) {
         Order order = findOrder(orderId, "отмена");

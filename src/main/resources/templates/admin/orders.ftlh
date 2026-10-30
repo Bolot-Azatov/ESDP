@@ -156,11 +156,9 @@
                                                 Отменить
                                             </button>
                                         </form>
-                                    <#else>
-                                        <span style="color: var(--color-muted); font-size: 13px;">
-                                            —
-                                        </span>
                                     </#if>
+                                    <a href="/admin/orders/${order.id?c}" class="btn btn-secondary"
+                                       style="padding: 4px 12px; font-size: 13px;">История</a>
                                 </td>
                             </tr>
                         </#list>

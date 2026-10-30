@@ -15,6 +15,8 @@ import org.test.esdp.repository.OrderEventRepository;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.OrderEventService;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class OrderEventServiceImpl implements OrderEventService {
@@ -50,6 +52,12 @@ public class OrderEventServiceImpl implements OrderEventService {
     public void recordFailure(Long orderId, String reason) {
         User actor = currentUser();
         PAYMENTS.warn("Заказ #{}: {}, кто: {}", orderId, reason, actor != null ? actor.getEmail() : "система");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderEvent> getHistory(Long orderId) {
+        return orderEventRepository.findByOrderIdOrderByCreatedAtAsc(orderId);
     }
 
     private User currentUser() {

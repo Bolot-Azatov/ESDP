@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.model.Order;
+import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.List;
 public class AdminOrderController {
 
     private final OrderService orderService;
+    private final OrderEventService orderEventService;
 
     @GetMapping("/admin/orders")
     public String orders(@RequestParam(required = false) Order.OrderStatus status, Model model) {
@@ -28,6 +30,13 @@ public class AdminOrderController {
         model.addAttribute("statuses", Order.OrderStatus.values());
         model.addAttribute("selectedStatus", status);
         return "admin/orders";
+    }
+
+    @GetMapping("/admin/orders/{id}")
+    public String orderHistory(@PathVariable Long id, Model model) {
+        model.addAttribute("order", orderService.getOrder(id));
+        model.addAttribute("events", orderEventService.getHistory(id));
+        return "admin/order-history";
     }
 
     @PostMapping("/admin/orders/{id}/paid")
