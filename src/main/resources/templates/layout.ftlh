@@ -534,18 +534,21 @@
 
 </#macro>
 
+
 <#macro auth title="" tab="">
 
     <!DOCTYPE html>
-    <html lang="ru">
+    <html lang="${.lang}">
 
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1">
 
         <title>${title} · Brain Ecology</title>
 
         <link rel="stylesheet" href="/css/style.css">
+        <link rel="stylesheet" href="/css/lang-switch.css">
     </head>
 
     <body>
@@ -560,23 +563,34 @@
 
             <div class="auth__promo">
 
-                <h1>Один аккаунт — для сайта и обучения</h1>
+                <h1>
+                    <@spring.message "auth.layout.heading"/>
+                </h1>
 
                 <p>
-                    Купили курс на сайте — он сразу появится в личном кабинете.
-                    Повторно регистрироваться не нужно.
+                    <@spring.message "auth.layout.description"/>
                 </p>
 
                 <ul class="auth__perks">
-                    <li>Курсы, задания и прогресс в одном месте</li>
-                    <li>Связь с куратором</li>
-                    <li>Обучение продолжается с того места, где вы остановились</li>
+
+                    <li>
+                        <@spring.message "auth.layout.perk1"/>
+                    </li>
+
+                    <li>
+                        <@spring.message "auth.layout.perk2"/>
+                    </li>
+
+                    <li>
+                        <@spring.message "auth.layout.perk3"/>
+                    </li>
+
                 </ul>
 
             </div>
 
             <span class="auth__slogan">
-            Здоровье мозга. Восстановление. Развитие.
+            <@spring.message "auth.layout.slogan"/>
         </span>
 
         </section>
@@ -586,18 +600,47 @@
 
             <div class="auth__card">
 
-                <nav class="tabs" aria-label="Вход или регистрация">
+                <nav class="lang-switch"
+                     aria-label="Language"
+                     style="justify-content: flex-end;
+                        margin-bottom: 16px;">
+
+                    <a href="?lang=ky"
+                       data-lang="ky"
+                       class="lang-switch__link<#if .lang == 'ky'> is-active</#if>">
+                        КЫР
+                    </a>
+
+                    <a href="?lang=ru"
+                       data-lang="ru"
+                       class="lang-switch__link<#if .lang == 'ru'> is-active</#if>">
+                        РУС
+                    </a>
+
+                    <a href="?lang=en"
+                       data-lang="en"
+                       class="lang-switch__link<#if .lang == 'en'> is-active</#if>">
+                        ENG
+                    </a>
+
+                </nav>
+
+                <nav class="tabs" aria-label="Authentication">
 
                     <a href="/login"
                        class="tabs__btn"
                        <#if tab == "login">aria-current="page"</#if>>
-                        Вход
+
+                        <@spring.message "auth.layout.login"/>
+
                     </a>
 
                     <a href="/register"
                        class="tabs__btn"
                        <#if tab == "register">aria-current="page"</#if>>
-                        Регистрация
+
+                        <@spring.message "auth.layout.register"/>
+
                     </a>
 
                 </nav>
@@ -610,7 +653,22 @@
 
     </main>
 
+    <script>
+        document.querySelectorAll(
+            ".lang-switch__link[data-lang]"
+        ).forEach(function (link) {
+
+            const url = new URL(window.location.href);
+
+            url.searchParams.set("lang", link.dataset.lang);
+
+            link.href =
+                url.pathname + url.search + url.hash;
+        });
+    </script>
+
     </body>
     </html>
 
 </#macro>
+
