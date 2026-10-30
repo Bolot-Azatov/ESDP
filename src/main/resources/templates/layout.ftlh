@@ -1,113 +1,282 @@
+
+<#import "/spring.ftl" as spring>
+
+<#macro ui key ru backOffice=false>
+    <#if backOffice>
+        ${ru}
+    <#else>
+        <@spring.message key/>
+    </#if>
+</#macro>
+
+
 <#macro main title="">
+
+    <#local backOffice =
+    (currentPath!"")?starts_with("/admin")
+    || (currentPath!"")?starts_with("/curator")>
+
     <!DOCTYPE html>
-    <html lang="ru">
+    <html lang="<#if backOffice>ru<#else>${.lang}</#if>">
+
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+
         <title>${title} · Brain Ecology</title>
+
         <link rel="stylesheet" href="/css/style.css">
         <link rel="stylesheet" href="/css/side-menu.css">
+        <link rel="stylesheet" href="/css/lang-switch.css">
     </head>
+
     <body>
+
     <#if currentUser?? && !currentUser.isEmailVerified>
+
         <div class="verify-banner">
+
             <#if verificationSent??>
-                <span>Письмо отправлено</span>
+                <span>
+                    <@ui key="verify.sent"
+                    ru="Письмо отправлено"
+                    backOffice=backOffice/>
+                </span>
+
             <#elseif verificationFailed??>
-                <span>Не удалось отправить письмо, попробуйте позже</span>
+                <span>
+                    <@ui key="verify.failed"
+                    ru="Не удалось отправить письмо, попробуйте позже"
+                    backOffice=backOffice/>
+                </span>
+
             <#else>
-                <span>Подтвердите почту, мы отправили письмо на ${currentUser.email}</span>
+                <span>
+                    <@ui key="verify.prompt"
+                    ru="Подтвердите почту, мы отправили письмо на"
+                    backOffice=backOffice/>
+                    ${currentUser.email}
+                </span>
             </#if>
+
             <form method="post" action="/verify/resend">
+
                 <#if _csrf??>
-                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                    <input type="hidden"
+                           name="${_csrf.parameterName}"
+                           value="${_csrf.token}"/>
                 </#if>
-                <button type="submit">Отправить ещё раз</button>
+
+                <button type="submit">
+                    <@ui key="verify.resend"
+                    ru="Отправить ещё раз"
+                    backOffice=backOffice/>
+                </button>
+
             </form>
+
         </div>
     </#if>
 
+
     <header class="site-header">
+
         <div class="wrap header-inner">
 
             <a href="/" class="site-logo">
                 Brain Ecology
             </a>
 
-            <input type="checkbox" id="menu-toggle" class="menu-toggle">
-            <label for="menu-toggle" class="burger" aria-label="Меню">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <input type="checkbox"
+                   id="menu-toggle"
+                   class="menu-toggle">
+
+            <label for="menu-toggle"
+                   class="burger"
+                   aria-label="Меню">
+
+                <svg width="24"
+                     height="24"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+
+                </svg>
             </label>
 
+
             <div class="site-header__menu" id="site-menu">
-                <nav class="site-nav" aria-label="Основное меню">
-                    <a href="/">Главная</a>
-                    <a href="/courses">Курсы</a>
-                    <a href="/about">О школе</a>
-                    <a href="/expert">Эксперт</a>
-                    <a href="/#corporate">Для компаний</a>
-                    <a href="/contacts">Контакты</a>
+
+                <nav class="site-nav"
+                     aria-label="Основное меню">
+
+                    <a href="/">
+                        <@ui key="nav.home"
+                        ru="Главная"
+                        backOffice=backOffice/>
+                    </a>
+
+                    <a href="/courses">
+                        <@ui key="nav.courses"
+                        ru="Курсы"
+                        backOffice=backOffice/>
+                    </a>
+
+                    <a href="/about">
+                        <@ui key="nav.about"
+                        ru="О школе"
+                        backOffice=backOffice/>
+                    </a>
+
+                    <a href="/expert">
+                        <@ui key="nav.expert"
+                        ru="Эксперт"
+                        backOffice=backOffice/>
+                    </a>
+
+                    <a href="/#corporate">
+                        <@ui key="nav.business"
+                        ru="Для компаний"
+                        backOffice=backOffice/>
+                    </a>
+
+                    <a href="/contacts">
+                        <@ui key="nav.contacts"
+                        ru="Контакты"
+                        backOffice=backOffice/>
+                    </a>
+
                 </nav>
 
 
                 <div class="header-actions">
+
+                    <#if !backOffice>
+
+                        <nav class="lang-switch"
+                             aria-label="Language">
+
+                            <a href="?lang=ky"
+                               class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
+                               <#if .lang == 'ky'>aria-current="page"</#if>>
+                                КЫР
+                            </a>
+
+                            <a href="?lang=ru"
+                               class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
+                               <#if .lang == 'ru'>aria-current="page"</#if>>
+                                РУС
+                            </a>
+
+                            <a href="?lang=en"
+                               class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
+                               <#if .lang == 'en'>aria-current="page"</#if>>
+                                ENG
+                            </a>
+
+                        </nav>
+
+                    </#if>
+
+
                     <#if currentUser??>
 
-                        <a href="/cabinet" class="header-cabinet">
-                            Мой кабинет
-                        </a>
+                        <a href="/cabinet"
+                           class="header-cabinet">
 
+                            <@ui key="nav.cabinet"
+                            ru="Мой кабинет"
+                            backOffice=backOffice/>
+                        </a>
 
                         <#if currentUser.role??>
 
                             <#if currentUser.role.name() == "ADMIN">
-                                <a href="/admin" class="header-cabinet">
-                                    Админка
+
+                                <a href="/admin"
+                                   class="header-cabinet">
+
+                                    <@ui key="nav.admin"
+                                    ru="Админка"
+                                    backOffice=backOffice/>
                                 </a>
+
                             </#if>
+
 
                             <#if currentUser.role.name() == "CURATOR"
                             || currentUser.role.name() == "ADMIN">
-                                <a href="/curator" class="header-cabinet">
-                                    Кабинет куратора
+
+                                <a href="/curator"
+                                   class="header-cabinet">
+
+                                    <@ui key="nav.curator"
+                                    ru="Кабинет куратора"
+                                    backOffice=backOffice/>
                                 </a>
+
                             </#if>
 
                         </#if>
 
 
                         <form method="post" action="/logout">
+
                             <#if _csrf??>
                                 <input type="hidden"
                                        name="${_csrf.parameterName}"
                                        value="${_csrf.token}"/>
                             </#if>
-                            <button type="submit" class="btn btn-primary">
-                                Выйти
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <@ui key="nav.logout"
+                                ru="Выйти"
+                                backOffice=backOffice/>
+
                             </button>
+
                         </form>
+
 
                     <#else>
 
-                        <a href="/login" class="btn btn-secondary">
-                            Войти
+                        <a href="/login"
+                           class="btn btn-secondary">
+
+                            <@ui key="nav.login"
+                            ru="Войти"
+                            backOffice=backOffice/>
                         </a>
 
-                        <a href="/register" class="btn btn-primary">
-                            Регистрация
+                        <a href="/register"
+                           class="btn btn-primary">
+
+                            <@ui key="nav.register"
+                            ru="Регистрация"
+                            backOffice=backOffice/>
                         </a>
 
                     </#if>
+
                 </div>
+
             </div>
 
         </div>
+
     </header>
 
 
-
     <main>
-        <#if (currentPath!"")?starts_with("/admin") || (currentPath!"")?starts_with("/curator")>
+
+        <#if backOffice>
 
             <div class="side-layout">
 
@@ -119,7 +288,8 @@
                             Администрирование
                         </p>
 
-                        <nav class="side-menu__nav" aria-label="Меню администратора">
+                        <nav class="side-menu__nav"
+                             aria-label="Меню администратора">
 
                             <a href="/admin"
                                class="side-menu__link<#if (currentPath!"") == '/admin' || (currentPath!"") == '/admin/'> is-active</#if>">
@@ -151,11 +321,13 @@
                                 Обращения
                             </a>
 
-                            <a href="/" class="side-menu__link side-menu__back">
+                            <a href="/"
+                               class="side-menu__link side-menu__back">
                                 ← На сайт
                             </a>
 
                         </nav>
+
 
                     <#else>
 
@@ -163,7 +335,8 @@
                             Кабинет куратора
                         </p>
 
-                        <nav class="side-menu__nav" aria-label="Меню куратора">
+                        <nav class="side-menu__nav"
+                             aria-label="Меню куратора">
 
                             <a href="/curator"
                                class="side-menu__link<#if (currentPath!"") == '/curator' || (currentPath!"") == '/curator/'> is-active</#if>">
@@ -185,7 +358,8 @@
                                 Вопросы
                             </a>
 
-                            <a href="/" class="side-menu__link side-menu__back">
+                            <a href="/"
+                               class="side-menu__link side-menu__back">
                                 ← На сайт
                             </a>
 
@@ -195,6 +369,7 @@
 
                 </aside>
 
+
                 <div class="side-content">
                     <#nested>
                 </div>
@@ -202,87 +377,240 @@
             </div>
 
         <#else>
+
             <#nested>
+
         </#if>
+
     </main>
 
 
     <footer class="site-footer" id="footer">
+
         <div class="container site-footer__inner">
+
             <div class="site-footer__brand">
-                <a class="logo" href="/" aria-label="Brain Ecology">
-                    <svg width="42" height="35" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 30H14C7 30 3 25 5 19C2 14 6 8 12 9C13 4 19 2 23 5C26 2 32 2 35 5C40 4 45 9 43 14C46 18 44 24 39 25C38 29 33 31 29 29"/><path d="M12 9C13 13 17 15 20 13"/><path d="M23 5C22 9 25 12 28 11"/><path d="M35 5C34 9 37 12 40 13"/><path d="M5 19C9 18 12 20 13 24"/><path d="M19 19C23 16 28 20 33 17"/><path d="M29 29C27 26 24 26 22 30C21 33 22 36 24 38"/><path d="M25 33C28 29 33 29 36 31C33 35 28 35 25 33Z" fill="currentColor"/></svg>
-                    <span class="logo__text"><span class="logo__brain">Brain</span><span class="logo__ecology">Ecology</span></span>
+
+                <a class="logo"
+                   href="/"
+                   aria-label="Brain Ecology">
+
+                    <svg width="42"
+                         height="35"
+                         viewBox="0 0 48 40"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2.6"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M22 30H14C7 30 3 25 5 19C2 14 6 8 12 9C13 4 19 2 23 5C26 2 32 2 35 5C40 4 45 9 43 14C46 18 44 24 39 25C38 29 33 31 29 29"/>
+                        <path d="M12 9C13 13 17 15 20 13"/>
+                        <path d="M23 5C22 9 25 12 28 11"/>
+                        <path d="M35 5C34 9 37 12 40 13"/>
+                        <path d="M5 19C9 18 12 20 13 24"/>
+                        <path d="M19 19C23 16 28 20 33 17"/>
+                        <path d="M29 29C27 26 24 26 22 30C21 33 22 36 24 38"/>
+                        <path d="M25 33C28 29 33 29 36 31C33 35 28 35 25 33Z"
+                              fill="currentColor"/>
+
+                    </svg>
+
+                    <span class="logo__text">
+                        <span class="logo__brain">Brain</span>
+                        <span class="logo__ecology">Ecology</span>
+                    </span>
+
                 </a>
-                <p>Здоровье мозга. Восстановление. Развитие.</p>
-                <p>Кыргызстан · Россия</p>
+
+                <p>
+                    <@ui key="footer.tagline"
+                    ru="Здоровье мозга. Восстановление. Развитие."
+                    backOffice=backOffice/>
+                </p>
+
+                <p>
+                    <@ui key="footer.countries"
+                    ru="Кыргызстан · Россия"
+                    backOffice=backOffice/>
+                </p>
+
             </div>
+
+
             <div class="site-footer__col">
-                <b>Школа</b>
-                <a href="/about">О школе</a>
-                <a href="/expert">Об эксперте</a>
-                <a href="/contacts">Контакты</a>
+
+                <b>
+                    <@ui key="footer.school"
+                    ru="Школа"
+                    backOffice=backOffice/>
+                </b>
+
+                <a href="/about">
+                    <@ui key="nav.about"
+                    ru="О школе"
+                    backOffice=backOffice/>
+                </a>
+
+                <a href="/expert">
+                    <@ui key="footer.aboutExpert"
+                    ru="Об эксперте"
+                    backOffice=backOffice/>
+                </a>
+
+                <a href="/contacts">
+                    <@ui key="nav.contacts"
+                    ru="Контакты"
+                    backOffice=backOffice/>
+                </a>
+
             </div>
+
+
             <div class="site-footer__col">
-                <b>Обучение</b>
-                <a href="/courses">Все курсы</a>
-                <a href="/#corporate">Для компаний</a>
-                <a href="/cabinet">Личный кабинет</a>
+
+                <b>
+                    <@ui key="footer.learning"
+                    ru="Обучение"
+                    backOffice=backOffice/>
+                </b>
+
+                <a href="/courses">
+                    <@ui key="footer.allCourses"
+                    ru="Все курсы"
+                    backOffice=backOffice/>
+                </a>
+
+                <a href="/#corporate">
+                    <@ui key="nav.business"
+                    ru="Для компаний"
+                    backOffice=backOffice/>
+                </a>
+
+                <a href="/cabinet">
+                    <@ui key="footer.personalAccount"
+                    ru="Личный кабинет"
+                    backOffice=backOffice/>
+                </a>
+
             </div>
+
+
             <div class="site-footer__col">
-                <b>Документы</b>
-                <a href="/legal/offer">Публичная оферта</a>
-                <a href="/legal/privacy">Политика конфиденциальности</a>
-                <a href="/legal/personal-data">Согласие на обработку данных</a>
+
+                <b>
+                    <@ui key="footer.documents"
+                    ru="Документы"
+                    backOffice=backOffice/>
+                </b>
+
+                <a href="/legal/offer">
+                    <@ui key="footer.publicOffer"
+                    ru="Публичная оферта"
+                    backOffice=backOffice/>
+                </a>
+
+                <a href="/legal/privacy">
+                    <@ui key="footer.privacy"
+                    ru="Политика конфиденциальности"
+                    backOffice=backOffice/>
+                </a>
+
+                <a href="/legal/personal-data">
+                    <@ui key="footer.personalData"
+                    ru="Согласие на обработку данных"
+                    backOffice=backOffice/>
+                </a>
+
             </div>
+
         </div>
+
     </footer>
+
     </body>
     </html>
+
 </#macro>
 
 <#macro auth title="" tab="">
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${title} · Brain Ecology</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-<main class="auth">
 
-    <section class="auth__brand">
-        <a href="/" class="logo logo--light">
-            Brain Ecology
-        </a>
+    <!DOCTYPE html>
+    <html lang="ru">
 
-        <div class="auth__promo">
-            <h1>Один аккаунт — для сайта и обучения</h1>
-            <p>Купили курс на сайте — он сразу появится в личном кабинете. Повторно регистрироваться не нужно.</p>
-            <ul class="auth__perks">
-                <li>Курсы, задания и прогресс в одном месте</li>
-                <li>Связь с куратором</li>
-                <li>Обучение продолжается с того места, где вы остановились</li>
-            </ul>
-        </div>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <span class="auth__slogan">Здоровье мозга. Восстановление. Развитие.</span>
-    </section>
+        <title>${title} · Brain Ecology</title>
 
-    <section class="auth__form-wrap">
-        <div class="auth__card">
-            <nav class="tabs" aria-label="Вход или регистрация">
-                <a href="/login" class="tabs__btn" <#if tab == "login">aria-current="page"</#if>>Вход</a>
-                <a href="/register" class="tabs__btn" <#if tab == "register">aria-current="page"</#if>>Регистрация</a>
-            </nav>
+        <link rel="stylesheet" href="/css/style.css">
+    </head>
 
-            <#nested>
-        </div>
-    </section>
+    <body>
 
-</main>
-</body>
-</html>
+    <main class="auth">
+
+        <section class="auth__brand">
+
+            <a href="/" class="logo logo--light">
+                Brain Ecology
+            </a>
+
+            <div class="auth__promo">
+
+                <h1>Один аккаунт — для сайта и обучения</h1>
+
+                <p>
+                    Купили курс на сайте — он сразу появится в личном кабинете.
+                    Повторно регистрироваться не нужно.
+                </p>
+
+                <ul class="auth__perks">
+                    <li>Курсы, задания и прогресс в одном месте</li>
+                    <li>Связь с куратором</li>
+                    <li>Обучение продолжается с того места, где вы остановились</li>
+                </ul>
+
+            </div>
+
+            <span class="auth__slogan">
+            Здоровье мозга. Восстановление. Развитие.
+        </span>
+
+        </section>
+
+
+        <section class="auth__form-wrap">
+
+            <div class="auth__card">
+
+                <nav class="tabs" aria-label="Вход или регистрация">
+
+                    <a href="/login"
+                       class="tabs__btn"
+                       <#if tab == "login">aria-current="page"</#if>>
+                        Вход
+                    </a>
+
+                    <a href="/register"
+                       class="tabs__btn"
+                       <#if tab == "register">aria-current="page"</#if>>
+                        Регистрация
+                    </a>
+
+                </nav>
+
+                <#nested>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    </body>
+    </html>
+
 </#macro>
