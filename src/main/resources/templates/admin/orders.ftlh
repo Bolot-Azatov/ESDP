@@ -1,5 +1,6 @@
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@l.main title="Управление заказами">
     <section class="section">
@@ -129,6 +130,9 @@
                                             <#if selectedStatus??>
                                                 <input type="hidden" name="status" value="${selectedStatus.name()}"/>
                                             </#if>
+                                            <#if page.number gt 0>
+                                                <input type="hidden" name="page" value="${page.number?c}"/>
+                                            </#if>
 
                                             <button type="submit"
                                                     class="btn btn--primary"
@@ -149,6 +153,9 @@
                                             <#if selectedStatus??>
                                                 <input type="hidden" name="status" value="${selectedStatus.name()}"/>
                                             </#if>
+                                            <#if page.number gt 0>
+                                                <input type="hidden" name="page" value="${page.number?c}"/>
+                                            </#if>
 
                                             <button type="submit"
                                                     class="btn btn-secondary"
@@ -156,17 +163,22 @@
                                                 Отменить
                                             </button>
                                         </form>
-                                    <#else>
-                                        <span style="color: var(--color-muted); font-size: 13px;">
-                                            —
-                                        </span>
                                     </#if>
+                                    <a href="/admin/orders/${order.id?c}" class="btn btn-secondary"
+                                       style="padding: 4px 12px; font-size: 13px;">История</a>
                                 </td>
                             </tr>
                         </#list>
                         </tbody>
                     </table>
                 </div>
+
+                <#assign extra = "">
+                <#if selectedStatus??>
+                    <#assign extra = "status=" + selectedStatus.name() + "&">
+                </#if>
+                <p style="margin: 16px 0 0; font-size: 14px; color: var(--color-muted);">Всего заказов: ${page.totalElements?c}</p>
+                <@pg.pager page=page url="/admin/orders" extra=extra/>
             <#else>
                 <div class="card" style="text-align: center; padding: 48px 20px;">
                     <p style="font-size: 18px; color: var(--color-muted);">

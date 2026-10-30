@@ -37,6 +37,8 @@
     "PAID": "Оплачен",
     "CANCELLED": "Отменён",
     "REFUNDED": "Возврат",
+    "CREATED": "Создан",
+    "ACCESS_GRANTED": "Доступ выдан",
 
     "OPEN": "Открыт",
     "WAITING_CURATOR": "Ждёт ответа",

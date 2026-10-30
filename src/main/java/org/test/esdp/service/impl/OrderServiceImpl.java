@@ -2,6 +2,9 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -10,13 +13,16 @@ import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.Order;
+import org.test.esdp.model.OrderEvent;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.OrderRepository;
+import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,9 +31,12 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
 
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
     private final OrderRepository orderRepository;
     private final CourseRepository courseRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final OrderEventService orderEventService;
 
     @Override
     @Transactional
@@ -58,6 +67,8 @@ public class OrderServiceImpl implements OrderService {
 
         Order savedOrder = orderRepository.save(order);
         log.info("Создан заказ {} (PENDING) для пользователя {}", savedOrder.getId(), user.getEmail());
+        orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
+                "Курс «" + course.getTitle() + "», сумма " + savedOrder.getAmount() + " " + savedOrder.getCurrency());
         return savedOrder;
     }
 
@@ -78,40 +89,62 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Order> findByStatus(Order.OrderStatus status) {
-        return orderRepository.findByStatusOrderByCreatedAtDesc(status);
+    public Page<Order> findPage(Order.OrderStatus status, int page, int size) {
+        Page<Order> orders = loadPage(status, Math.max(page, 0), size);
+        if (orders.getTotalPages() > 0 && orders.getNumber() >= orders.getTotalPages()) {
+            orders = loadPage(status, orders.getTotalPages() - 1, size);
+        }
+        return orders;
+    }
+
+    private Page<Order> loadPage(Order.OrderStatus status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending().and(Sort.by("id").descending()));
+        if (status == null) {
+            return orderRepository.findAll(pageable);
+        }
+        return orderRepository.findByStatus(status, pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Order getOrder(Long orderId) {
+        return orderRepository.findById(orderId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Заказ не найден")
+        );
     }
 
     @Override
     @Transactional
     public boolean cancel(Long orderId) {
-        Order order = orderRepository.findById(orderId).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Заказ не найден")
-        );
+        Order order = findOrder(orderId, "отмена");
         if (order.getStatus() != Order.OrderStatus.PENDING) {
-            log.info("Заказ {} не отменён: отменить можно только PENDING, а статус {}", orderId, order.getStatus());
+            log.warn("Заказ {} не отменён: отменить можно только PENDING, а статус {}", orderId, order.getStatus());
+            orderEventService.recordFailure(orderId, "отмена отклонена, статус " + order.getStatus());
             return false;
         }
         order.setStatus(Order.OrderStatus.CANCELLED);
         orderRepository.save(order);
         log.info("Заказ {} пользователя {} отменён", orderId, order.getUser().getEmail());
+        orderEventService.record(order, OrderEvent.Action.CANCELLED,
+                Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, null);
         return true;
     }
 
     @Override
     @Transactional
     public void markPaid(Long orderId) {
-        Order order = orderRepository.findById(orderId).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Заказ не найден")
-        );
+        Order order = findOrder(orderId, "оплата");
 
         if (order.getStatus() != Order.OrderStatus.PENDING) {
-            log.info("Заказ {} уже обработан со статусом {}", orderId, order.getStatus());
+            log.warn("Заказ {} уже обработан со статусом {}", orderId, order.getStatus());
+            orderEventService.recordFailure(orderId, "оплата отклонена, статус " + order.getStatus());
             return;
         }
 
         order.setStatus(Order.OrderStatus.PAID);
         orderRepository.save(order);
+        orderEventService.record(order, OrderEvent.Action.PAID, Order.OrderStatus.PENDING, Order.OrderStatus.PAID,
+                "Сумма " + order.getAmount() + " " + order.getCurrency());
 
         User user = order.getUser();
         Course course = order.getCourse();
@@ -130,6 +163,8 @@ public class OrderServiceImpl implements OrderService {
                     .build();
             enrollmentRepository.save(enrollment);
             log.info("Выдан новый доступ к курсу {} для пользователя {}", course.getId(), user.getEmail());
+            orderEventService.record(order, OrderEvent.Action.ACCESS_GRANTED, null, null,
+                    "Новый доступ до " + enrollment.getAccessEndDate().format(DATE));
         } else {
             Enrollment enrollment = enrollmentOpt.get();
             LocalDateTime baseDate = enrollment.getAccessEndDate() != null && enrollment.getAccessEndDate().isAfter(now)
@@ -139,6 +174,16 @@ public class OrderServiceImpl implements OrderService {
             enrollment.setStatus(Enrollment.Status.ACTIVE);
             enrollmentRepository.save(enrollment);
             log.info("Продлён доступ к курсу {} для пользователя {} до {}", course.getId(), user.getEmail(), enrollment.getAccessEndDate());
+            orderEventService.record(order, OrderEvent.Action.ACCESS_GRANTED, null, null,
+                    "Доступ продлён до " + enrollment.getAccessEndDate().format(DATE));
         }
+    }
+
+    private Order findOrder(Long orderId, String action) {
+        return orderRepository.findById(orderId).orElseThrow(() -> {
+            log.warn("Заказ {} не найден ({})", orderId, action);
+            orderEventService.recordFailure(orderId, action + ": заказ не найден");
+            return new ResponseStatusException(HttpStatus.NOT_FOUND, "Заказ не найден");
+        });
     }
 }

@@ -1,5 +1,6 @@
 package org.test.esdp.service;
 
+import org.springframework.data.domain.Page;
 import org.test.esdp.dto.FeedbackForm;
 import org.test.esdp.model.FeedbackMessage;
 
@@ -9,7 +10,7 @@ public interface FeedbackService {
 
     void save(FeedbackForm feedbackForm);
 
-    List<FeedbackMessage> findAll();
+    Page<FeedbackMessage> findPage(int page, int size);
 
     List<FeedbackMessage> findAllForDashboard();
 }
