@@ -15,6 +15,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
+import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.UserService;
 
 @Controller
@@ -25,6 +26,7 @@ public class CatalogController {
     private final CourseService courseService;
     private final AccessService accessService;
     private final UserService userService;
+    private final MarkdownService markdownService;
 
     @GetMapping("/courses")
     public String courses(Model model) {
@@ -48,6 +50,7 @@ public class CatalogController {
         }
 
         model.addAttribute("course", course);
+        model.addAttribute("descriptionHtml", markdownService.toHtml(course.getDescription()));
         model.addAttribute("structure", structure);
         model.addAttribute("hasAccess", hasAccess);
         return "course";

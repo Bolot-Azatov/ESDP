@@ -5,6 +5,8 @@
 <#assign isNew = !(item??)>
 <@l.main title=isNew?then("Новый учебный элемент", "Редактирование элемента")>
     <link rel="stylesheet" href="/css/admin-structure.css">
+    <link rel="stylesheet" href="/css/content.css">
+    <link rel="stylesheet" href="/css/format-toolbar.css">
     <section class="section">
         <div class="wrap">
             <#assign course = module.course>
@@ -71,8 +73,9 @@
 
                     <label class="field adm-form__full">
                         Текст
-                        <textarea class="input" name="content" rows="10">${itemForm.content!''}</textarea>
-                        <span class="adm-hint">Каждый абзац с новой строки.</span>
+                        <textarea class="input" name="content" rows="10" data-format>${itemForm.content!''}</textarea>
+                        <span class="adm-hint">Абзацы разделяйте пустой строкой. Жирный, список, заголовок и ссылку можно сделать кнопками над полем.</span>
+                        <span class="adm-hint" data-hint-for="DIAGNOSTIC" hidden>Для диагностики: каждый вопрос с новой строки, ответы — шкала 0–3.</span>
                     </label>
 
                     <label class="field adm-form__full">
@@ -111,4 +114,5 @@
             </form>
         </div>
     </section>
+    <script src="/js/format-toolbar.js"></script>
 </@l.main>

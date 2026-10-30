@@ -19,6 +19,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.SupportService;
@@ -38,6 +39,7 @@ public class LessonController {
     private final EnrollmentService enrollmentService;
     private final PracticeService practiceService;
     private final SupportService supportService;
+    private final MarkdownService markdownService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
@@ -103,6 +105,7 @@ public class LessonController {
 
         model.addAttribute("structure", structure);
         model.addAttribute("item", item);
+        model.addAttribute("contentHtml", markdownService.toHtml(item.getContent()));
         model.addAttribute("module", module);
         model.addAttribute("completedIds", completedIds);
         model.addAttribute("nextItem", nextItem);
