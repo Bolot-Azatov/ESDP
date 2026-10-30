@@ -1,0 +1,54 @@
+databaseChangeLog:
+  - changeSet:
+      id: "034"
+      author: Erdar
+      changes:
+        - createTable:
+            tableName: order_events
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: order_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_order_events_order
+                    references: orders(id)
+              - column:
+                  name: action
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: old_status
+                  type: varchar(20)
+              - column:
+                  name: new_status
+                  type: varchar(20)
+              - column:
+                  name: actor_user_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_order_events_actor
+                    references: users(id)
+              - column:
+                  name: comment
+                  type: varchar(500)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: order_events
+            indexName: idx_order_events_order
+            columns:
+              - column:
+                  name: order_id
