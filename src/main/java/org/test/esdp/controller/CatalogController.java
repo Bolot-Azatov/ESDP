@@ -18,6 +18,10 @@ import org.test.esdp.service.CourseService;
 import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.UserService;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 @Controller
 @RequiredArgsConstructor
 public class CatalogController {
@@ -30,7 +34,16 @@ public class CatalogController {
 
     @GetMapping("/courses")
     public String courses(Model model) {
-        model.addAttribute("courses", courseRepository.findByIsPublishedTrueOrderBySortOrderAsc());
+        List<Course> courses = courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
+
+        // Описание в карточке — без markdown-разметки (без ** и ##)
+        Map<String, String> cardTexts = new HashMap<>();
+        for (Course course : courses) {
+            cardTexts.put(String.valueOf(course.getId()), markdownService.toPlainText(course.getDescription()));
+        }
+
+        model.addAttribute("courses", courses);
+        model.addAttribute("cardTexts", cardTexts);
         return "courses";
     }
 

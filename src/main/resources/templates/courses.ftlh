@@ -8,7 +8,7 @@
                 <div class="grid grid--2">
                     <#list courses as course>
                         <#assign cover = (course.coverUrl?has_content)?then(course.coverUrl, "/css/images/expert-placeholder.svg")>
-                        <#assign text = course.description!"">
+                        <#assign text = cardTexts[course.id?c]!"">
                         <#assign activeModules = course.modules?filter(m -> m.isActive)?size>
 
                         <div class="course-card ${(course?index % 2 == 0)?then('course-card--blue', 'course-card--mint')}">
