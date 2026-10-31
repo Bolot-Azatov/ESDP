@@ -1,5 +1,6 @@
 package org.test.esdp.service;
 
+import org.springframework.data.domain.Page;
 import org.test.esdp.dto.CourseForm;
 import org.test.esdp.model.Category;
 import org.test.esdp.model.Course;
@@ -8,7 +9,7 @@ import java.util.List;
 
 public interface AdminCourseService {
 
-    List<Course> getAllCourses();
+    Page<Course> getCourses(int page, int size);
 
     CourseForm toForm(Long courseId);
 
