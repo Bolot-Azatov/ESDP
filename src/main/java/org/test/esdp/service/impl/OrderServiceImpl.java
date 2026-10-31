@@ -83,6 +83,24 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
+    public Page<Order> getUserOrders(User user, int page, int size) {
+        if (user == null) {
+            return Page.empty();
+        }
+        Page<Order> orders = loadUserPage(user.getId(), Math.max(page, 0), size);
+        if (orders.getTotalPages() > 0 && orders.getNumber() >= orders.getTotalPages()) {
+            orders = loadUserPage(user.getId(), orders.getTotalPages() - 1, size);
+        }
+        return orders;
+    }
+
+    private Page<Order> loadUserPage(Long userId, int page, int size) {
+        return orderRepository.findByUserId(userId,
+                PageRequest.of(page, size, Sort.by("createdAt").descending().and(Sort.by("id").descending())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Order> findAll() {
         return orderRepository.findAllByOrderByCreatedAtDesc();
     }

@@ -1,9 +1,8 @@
 package org.test.esdp.service;
 
+import org.springframework.data.domain.Page;
 import org.test.esdp.model.SupportThread;
 import org.test.esdp.model.User;
-
-import java.util.List;
 
 public interface SupportService {
 
@@ -15,7 +14,7 @@ public interface SupportService {
 
     SupportThread getForUser(Long threadId, User user);
 
-    List<SupportThread> getStudentThreads(User student);
+    Page<SupportThread> getStudentThreads(User student, int page, int size);
 
-    List<SupportThread> getCuratorThreads(User user);
+    Page<SupportThread> getCuratorThreads(User user, int page, int size);
 }

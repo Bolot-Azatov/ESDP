@@ -1,12 +1,13 @@
 <#import "layout.ftlh" as l>
-<@l.main title="Курс недоступен">
+<#import "macros/cabinet.ftlh" as c>
+<@l.main title=c.t("lesson.unavailable.title")>
     <section class="section">
         <div class="wrap">
-            <h1 class="h2">Курс недоступен</h1>
-            <p>Доступ не куплен или закончился.</p>
+            <h1 class="h2">${c.t("lesson.unavailable.title")}</h1>
+            <p>${c.t("lesson.unavailable.text")}</p>
             <p>
-                <a href="/courses/${courseId}" class="btn btn--primary">Перейти к курсу</a>
-                <a href="/courses" class="btn">Все курсы</a>
+                <a href="/courses/${courseId}" class="btn btn--primary">${c.t("lesson.unavailable.toCourse")}</a>
+                <a href="/courses" class="btn">${c.t("lesson.unavailable.allCourses")}</a>
             </p>
         </div>
     </section>
