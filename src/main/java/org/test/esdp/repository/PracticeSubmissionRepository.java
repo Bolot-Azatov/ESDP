@@ -1,5 +1,7 @@
 package org.test.esdp.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.test.esdp.model.PracticeSubmission;
 
@@ -24,5 +26,16 @@ public interface PracticeSubmissionRepository extends JpaRepository<PracticeSubm
 
     List<PracticeSubmission> findByEnrollmentIdOrderByCreatedAtDesc(
             Long enrollmentId
+    );
+
+    Page<PracticeSubmission> findByStatus(
+            PracticeSubmission.ReviewStatus status,
+            Pageable pageable
+    );
+
+    Page<PracticeSubmission> findByEnrollmentAssignedCuratorIdAndStatus(
+            Long curatorId,
+            PracticeSubmission.ReviewStatus status,
+            Pageable pageable
     );
 }

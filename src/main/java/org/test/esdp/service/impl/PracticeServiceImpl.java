@@ -2,6 +2,11 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +26,7 @@ import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.PracticeService;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -105,29 +111,46 @@ public class PracticeServiceImpl implements PracticeService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SubmissionRowView> getSubmissionsForCurator(String email, PracticeSubmission.ReviewStatus status) {
+    public Page<SubmissionRowView> getSubmissionsForCurator(String email, PracticeSubmission.ReviewStatus status, int page, int size) {
         if (email == null || email.isBlank()) {
-            return List.of();
+            return Page.empty();
         }
 
         User user = userRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден"));
 
-        PracticeSubmission.ReviewStatus targetStatus = (status != null)
-                ? status
-                : PracticeSubmission.ReviewStatus.SUBMITTED;
-
-        List<PracticeSubmission> submissions;
-        if (user.getRole() == User.Role.ADMIN) {
-            submissions = practiceSubmissionRepository.findByStatusOrderByCreatedAtAsc(targetStatus);
-        } else {
-            submissions = practiceSubmissionRepository.findByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
-                    user.getId(), targetStatus);
+        PracticeSubmission.ReviewStatus targetStatus = status;
+        if (targetStatus == null) {
+            targetStatus = PracticeSubmission.ReviewStatus.SUBMITTED;
         }
 
-        return submissions.stream()
-                .map(SubmissionRowView::from)
-                .toList();
+        if (page < 0) {
+            page = 0;
+        }
+
+        Page<PracticeSubmission> submissions = loadSubmissions(user, targetStatus, page, size);
+
+        if (submissions.getTotalPages() > 0 && page >= submissions.getTotalPages()) {
+            page = submissions.getTotalPages() - 1;
+            submissions = loadSubmissions(user, targetStatus, page, size);
+        }
+
+        List<SubmissionRowView> rows = new ArrayList<>();
+        for (PracticeSubmission submission : submissions.getContent()) {
+            rows.add(SubmissionRowView.from(submission));
+        }
+
+        return new PageImpl<>(rows, submissions.getPageable(), submissions.getTotalElements());
+    }
+
+    private Page<PracticeSubmission> loadSubmissions(User user, PracticeSubmission.ReviewStatus status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").ascending());
+
+        if (user.getRole() == User.Role.ADMIN) {
+            return practiceSubmissionRepository.findByStatus(status, pageable);
+        }
+
+        return practiceSubmissionRepository.findByEnrollmentAssignedCuratorIdAndStatus(user.getId(), status, pageable);
     }
 
     @Override
