@@ -2,6 +2,7 @@ package org.test.esdp.service.impl;
 
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
+import org.commonmark.renderer.text.TextContentRenderer;
 import org.springframework.stereotype.Service;
 import org.test.esdp.service.MarkdownService;
 
@@ -19,11 +20,21 @@ public class MarkdownServiceImpl implements MarkdownService {
             .softbreak("<br>\n")
             .build();
 
+    private final TextContentRenderer textRenderer = TextContentRenderer.builder().build();
+
     @Override
     public String toHtml(String text) {
         if (text == null || text.isBlank()) {
             return "";
         }
         return renderer.render(parser.parse(text));
+    }
+
+    @Override
+    public String toPlainText(String text) {
+        if (text == null || text.isBlank()) {
+            return "";
+        }
+        return textRenderer.render(parser.parse(text)).replaceAll("\\s+", " ").trim();
     }
 }

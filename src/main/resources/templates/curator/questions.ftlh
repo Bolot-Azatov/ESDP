@@ -1,6 +1,7 @@
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
 <#import "../macros/thread.ftlh" as t>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@l.main title="Вопросы">
     <link rel="stylesheet" href="/css/messages.css">
@@ -22,6 +23,7 @@
                         </a>
                     </#list>
                 </div>
+                <@pg.pager page=page url="/curator/questions"/>
             <#else>
                 <div class="card msg-empty">
                     <p>Вопросов от учеников пока нет.</p>

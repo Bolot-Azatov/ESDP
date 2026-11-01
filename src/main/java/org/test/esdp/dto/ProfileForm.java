@@ -10,20 +10,20 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ProfileForm {
 
-    @NotBlank(message = "Введите имя")
+    @NotBlank(message = "{cabinet.profile.name.required}")
     @Size(min = 2, max = 100,
-            message = "Имя должно содержать от 2 до 100 символов")
+            message = "{cabinet.profile.name.size}")
     private String name;
 
-    @NotBlank(message = "Введите фамилию")
+    @NotBlank(message = "{cabinet.profile.lastName.required}")
     @Size(min = 1, max = 100,
-            message = "Фамилия должна содержать от 1 до 100 символов")
+            message = "{cabinet.profile.lastName.size}")
     private String lastName;
 
     @Size(max = 30)
     @Pattern(
             regexp = "^[0-9+()\\-\\s]*$",
-            message = "Телефон может содержать только цифры, +, скобки и дефис"
+            message = "{cabinet.profile.phone.pattern}"
     )
     private String phone;
 }

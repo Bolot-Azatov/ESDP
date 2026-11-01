@@ -1,6 +1,7 @@
 package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.test.esdp.model.SupportThread;
 import org.test.esdp.model.User;
 import org.test.esdp.service.SupportService;
 import org.test.esdp.service.UserService;
@@ -17,14 +19,22 @@ import org.test.esdp.service.UserService;
 @RequiredArgsConstructor
 public class CabinetMessageController {
 
+    private static final int PAGE_SIZE = 20;
+
     private final SupportService supportService;
     private final UserService userService;
 
     @GetMapping("/cabinet/messages")
-    public String messages(Authentication authentication, Model model) {
+    public String messages(
+            @RequestParam(defaultValue = "0") int page,
+            Authentication authentication,
+            Model model
+    ) {
         User user = userService.getByEmail(authentication.getName());
 
-        model.addAttribute("threads", supportService.getStudentThreads(user));
+        Page<SupportThread> threadsPage = supportService.getStudentThreads(user, page, PAGE_SIZE);
+        model.addAttribute("threads", threadsPage.getContent());
+        model.addAttribute("page", threadsPage);
 
         return "messages";
     }

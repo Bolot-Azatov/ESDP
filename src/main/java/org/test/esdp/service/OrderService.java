@@ -12,6 +12,8 @@ public interface OrderService {
 
     List<Order> getUserOrders(User user);
 
+    Page<Order> getUserOrders(User user, int page, int size);
+
     List<Order> findAll();
 
     Page<Order> findPage(Order.OrderStatus status, int page, int size);

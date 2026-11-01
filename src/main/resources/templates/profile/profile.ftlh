@@ -1,27 +1,27 @@
 <#import "/spring.ftl" as spring>
 <#import "../macros/cabinet.ftlh" as c>
 
-<@c.cabinet title="Профиль" active="profile">
+<@c.cabinet title=c.t("cabinet.profile.title") active="profile">
     <div>
-        <p><strong>Имя:</strong> ${profileUser.firstName}</p>
-        <p><strong>Фамилия:</strong> ${profileUser.lastName}</p>
-        <p><strong>Email:</strong> ${profileUser.email}</p>
+        <p><strong>${c.t("cabinet.profile.name")}:</strong> ${profileUser.firstName}</p>
+        <p><strong>${c.t("cabinet.profile.lastName")}:</strong> ${profileUser.lastName}</p>
+        <p><strong>${c.t("cabinet.profile.email")}:</strong> ${profileUser.email}</p>
 
-        <p><strong>Телефон:</strong>
+        <p><strong>${c.t("cabinet.profile.phone")}:</strong>
             <#if profileUser.phone?has_content>
                 ${profileUser.phone}
             <#else>
-                не указан
+                ${c.t("cabinet.profile.noPhone")}
             </#if>
         </p>
     </div>
 
     <hr>
 
-    <h3>Редактирование профиля</h3>
+    <h3>${c.t("cabinet.profile.edit")}</h3>
 
     <#if profileSaved?? && profileSaved>
-        <p style="color: green;">Профиль обновлён</p>
+        <p style="color: green;">${c.t("cabinet.profile.saved")}</p>
     </#if>
 
     <form method="post" action="/cabinet/profile">
@@ -31,7 +31,7 @@
                value="${_csrf.token}">
 
         <div>
-            <label for="name">Имя</label>
+            <label for="name">${c.t("cabinet.profile.name")}</label>
 
             <@spring.bind "profileForm.name"/>
             <input type="text"
@@ -45,7 +45,7 @@
         </div>
 
         <div>
-            <label for="lastName">Фамилия</label>
+            <label for="lastName">${c.t("cabinet.profile.lastName")}</label>
 
             <@spring.bind "profileForm.lastName"/>
             <input type="text"
@@ -59,7 +59,7 @@
         </div>
 
         <div>
-            <label for="phone">Телефон</label>
+            <label for="phone">${c.t("cabinet.profile.phone")}</label>
 
             <@spring.bind "profileForm.phone"/>
             <input type="text"
@@ -72,16 +72,16 @@
             </#list>
         </div>
 
-        <button type="submit" class="btn btn--primary">Сохранить</button>
+        <button type="submit" class="btn btn--primary">${c.t("cabinet.profile.save")}</button>
     </form>
 
 
     <hr>
 
-    <h3>Смена пароля</h3>
+    <h3>${c.t("cabinet.profile.passwordTitle")}</h3>
 
     <#if passwordChanged?? && passwordChanged>
-        <p style="color: green;">Пароль изменён</p>
+        <p style="color: green;">${c.t("cabinet.profile.passwordChanged")}</p>
     </#if>
 
     <form method="post" action="/cabinet/profile/password">
@@ -91,7 +91,7 @@
                value="${_csrf.token}">
 
         <div>
-            <label for="oldPassword">Текущий пароль</label>
+            <label for="oldPassword">${c.t("cabinet.profile.oldPassword")}</label>
 
             <@spring.bind "changePasswordForm.oldPassword"/>
 
@@ -106,7 +106,7 @@
         </div>
 
         <div>
-            <label for="newPassword">Новый пароль</label>
+            <label for="newPassword">${c.t("cabinet.profile.newPassword")}</label>
 
             <@spring.bind "changePasswordForm.newPassword"/>
 
@@ -121,7 +121,7 @@
         </div>
 
         <div>
-            <label for="confirmPassword">Повторите новый пароль</label>
+            <label for="confirmPassword">${c.t("cabinet.profile.confirmPassword")}</label>
 
             <@spring.bind "changePasswordForm.confirmPassword"/>
 
@@ -135,7 +135,7 @@
             </#list>
         </div>
 
-        <button type="submit" class="btn btn--primary">Сменить пароль</button>
+        <button type="submit" class="btn btn--primary">${c.t("cabinet.profile.changePassword")}</button>
 
     </form>
 

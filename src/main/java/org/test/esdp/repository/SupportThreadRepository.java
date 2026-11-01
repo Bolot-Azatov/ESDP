@@ -1,17 +1,28 @@
 package org.test.esdp.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.test.esdp.model.SupportThread;
-
-import java.util.List;
 
 public interface SupportThreadRepository extends JpaRepository<SupportThread, Long> {
 
-    List<SupportThread> findByStudentIdOrderByUpdatedAtDesc(Long studentId);
+    Page<SupportThread> findByStudentIdOrderByUpdatedAtDescIdDesc(Long studentId, Pageable pageable);
 
-    List<SupportThread> findByCuratorIdOrderByUpdatedAtDesc(Long curatorId);
+    // Сначала вопросы, которые ждут ответа куратора, потом остальные по дате
+    @Query(value = "select t from SupportThread t where t.curator.id = :curatorId "
+            + "order by case when t.status = :first then 0 else 1 end, t.updatedAt desc, t.id desc",
+            countQuery = "select count(t) from SupportThread t where t.curator.id = :curatorId")
+    Page<SupportThread> findCuratorPage(@Param("curatorId") Long curatorId,
+                                        @Param("first") SupportThread.ThreadStatus first,
+                                        Pageable pageable);
 
-    List<SupportThread> findAllByOrderByUpdatedAtDesc();
+    @Query(value = "select t from SupportThread t "
+            + "order by case when t.status = :first then 0 else 1 end, t.updatedAt desc, t.id desc",
+            countQuery = "select count(t) from SupportThread t")
+    Page<SupportThread> findAllPage(@Param("first") SupportThread.ThreadStatus first, Pageable pageable);
 
     long countByCuratorIdAndStatus(Long curatorId, SupportThread.ThreadStatus status);
 }
