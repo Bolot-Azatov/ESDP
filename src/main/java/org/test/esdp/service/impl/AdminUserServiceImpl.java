@@ -57,7 +57,13 @@ public class AdminUserServiceImpl implements AdminUserService {
     private Page<User> loadUsers(String q, User.Role role, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
-        if (q != null && !q.isBlank()) {
+        boolean hasQuery = q != null && !q.isBlank();
+
+        if (hasQuery && role != null) {
+            return userRepository.findByEmailContainingIgnoreCaseAndRole(q.trim(), role, pageable);
+        }
+
+        if (hasQuery) {
             return userRepository.findByEmailContainingIgnoreCase(q.trim(), pageable);
         }
 
