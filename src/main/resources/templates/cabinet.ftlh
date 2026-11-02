@@ -7,7 +7,7 @@
             <h2>${c.t("cabinet.home.learning")}</h2>
             <p class="active-course__hint">${c.t("cabinet.home.hint")}</p>
 
-            <h3 class="active-course__title">${course.title}</h3>
+            <h3 class="active-course__title">${courseTitle}</h3>
             <#if lastItem??>
                 <p class="active-course__module">${c.t("cabinet.home.module", moduleNumber, moduleCount)}</p>
             </#if>

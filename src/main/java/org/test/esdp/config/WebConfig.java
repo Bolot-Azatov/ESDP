@@ -13,6 +13,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new LanguageSwitchInterceptor());
         registry.addInterceptor(emailVerifiedInterceptor)
                 .addPathPatterns("/cabinet/**", "/learn/**", "/materials/**", "/curator/**", "/admin/**");
     }

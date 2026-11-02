@@ -1,5 +1,6 @@
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/admin-form.ftlh" as af>
 
 <@l.main title="Элементы модуля">
     <link rel="stylesheet" href="/css/admin-structure.css">
@@ -38,6 +39,7 @@
                             <th>Название</th>
                             <th>Обязательный</th>
                             <th>Видео</th>
+                            <th>Перевод</th>
                             <th>Статус</th>
                             <th></th>
                         </tr>
@@ -50,6 +52,9 @@
                                 <td class="adm-title">${item.title}</td>
                                 <td><#if item.isMandatory>Да<#else>Нет</#if></td>
                                 <td><#if item.videoUrl?has_content>Есть<#else>—</#if></td>
+                                <td>
+                                    <@af.translationLinks statuses=translationStatuses[item.id?c] baseUrl="/admin/items/${item.id?c}/translations/"/>
+                                </td>
                                 <td>
                                     <#if item.isActive>
                                         <span class="adm-badge adm-badge--on">Включён</span>

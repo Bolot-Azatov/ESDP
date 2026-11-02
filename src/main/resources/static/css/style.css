@@ -2287,3 +2287,48 @@ html {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.lang-switch {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    width: fit-content;
+}
+
+.cab-side .lang-switch {
+    margin: 16px 10px 0;
+}
+
+.lang-switch__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mut);
+    text-decoration: none;
+}
+
+.lang-switch__item:hover {
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.lang-switch__item.is-active {
+    background: var(--mint);
+    color: var(--moss);
+}
+
+.lesson-lang-note {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--mut);
+    font-size: 14px;
+}

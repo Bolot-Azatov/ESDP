@@ -12,15 +12,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.ModuleForm;
 import org.test.esdp.dto.ModuleItemForm;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.service.AdminModuleService;
+import org.test.esdp.service.AdminTranslationService;
 
 @Controller
 @RequiredArgsConstructor
 public class AdminModuleController {
 
     private final AdminModuleService adminModuleService;
+    private final AdminTranslationService adminTranslationService;
 
     @GetMapping("/admin/courses/{courseId}/modules")
     public String modules(@PathVariable Long courseId, Model model) {
@@ -84,6 +87,8 @@ public class AdminModuleController {
     public String items(@PathVariable Long moduleId, Model model) {
         model.addAttribute("module", adminModuleService.getModule(moduleId));
         model.addAttribute("items", adminModuleService.getItems(moduleId));
+        model.addAttribute("languages", ContentLanguage.translations());
+        model.addAttribute("translationStatuses", adminTranslationService.getItemStatuses(moduleId));
         return "admin/items";
     }
 
@@ -160,5 +165,8 @@ public class AdminModuleController {
     private void addModulesPage(Long courseId, Model model) {
         model.addAttribute("course", adminModuleService.getCourse(courseId));
         model.addAttribute("modules", adminModuleService.getModules(courseId));
+        model.addAttribute("languages", ContentLanguage.translations());
+        model.addAttribute("courseTranslationStatuses", adminTranslationService.getCourseStatuses(courseId));
+        model.addAttribute("translationStatuses", adminTranslationService.getModuleStatuses(courseId));
     }
 }

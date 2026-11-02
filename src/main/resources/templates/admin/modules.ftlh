@@ -14,6 +14,10 @@
                     <span class="eyebrow">Администрирование</span>
                     <h1 class="h2">Модули курса</h1>
                     <p class="muted">${course.title}</p>
+                    <div class="adm-course-langs">
+                        <span class="adm-sub">Перевод курса:</span>
+                        <@af.translationLinks statuses=courseTranslationStatuses baseUrl="/admin/courses/${course.id?c}/translations/"/>
+                    </div>
                 </div>
                 <#if course.isPublished>
                     <a href="/courses/${course.id?c}" class="btn btn-secondary sm" target="_blank">Курс на сайте</a>
@@ -32,6 +36,7 @@
                             <th>№</th>
                             <th>Модуль</th>
                             <th>Элементов</th>
+                            <th>Перевод</th>
                             <th>Статус</th>
                             <th></th>
                         </tr>
@@ -47,6 +52,9 @@
                                     </#if>
                                 </td>
                                 <td>${module.items?size}</td>
+                                <td>
+                                    <@af.translationLinks statuses=translationStatuses[module.id?c] baseUrl="/admin/modules/${module.id?c}/translations/"/>
+                                </td>
                                 <td>
                                     <#if module.isActive>
                                         <span class="adm-badge adm-badge--on">Включён</span>
