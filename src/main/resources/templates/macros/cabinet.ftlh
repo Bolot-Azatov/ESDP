@@ -12,7 +12,7 @@
 </#function>
 
 <#macro langSwitch>
-    <nav class="lang-switch" aria-label="${t("cabinet.lang.aria")}">
+    <nav class="lang-switch lang-switch--pill" aria-label="${t("cabinet.lang.aria")}">
         <#list {"ru": "Русский", "ky": "Кыргызча", "en": "English"} as code, name>
             <a href="?lang=${code}" lang="${code}" title="${name}"
                class="lang-switch__item<#if lang() == code> is-active</#if>"<#if lang() == code> aria-current="true"</#if>>${code?upper_case}</a>

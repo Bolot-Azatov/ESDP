@@ -2288,7 +2288,7 @@ html {
     text-overflow: ellipsis;
 }
 
-.lang-switch {
+.lang-switch.lang-switch--pill {
     display: flex;
     gap: 4px;
     padding: 4px;

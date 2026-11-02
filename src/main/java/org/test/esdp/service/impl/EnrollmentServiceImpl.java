@@ -2,6 +2,9 @@
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.EnrollmentAdminView;
@@ -22,14 +25,22 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class EnrollmentServiceImpl implements EnrollmentService {
 
+    private static final int PAGE_SIZE = 1;
+
     private final EnrollmentRepository enrollmentRepository;
     private final UserService userService;
     private final CourseService courseService;
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Enrollment> findByUserIdAndCourseId(Long userId, Long courseId) {
-        return enrollmentRepository.findByUserIdAndCourseId(userId, courseId);
+    public Optional<Enrollment> findByUserIdAndCourseId(
+            Long userId,
+            Long courseId
+    ) {
+        return enrollmentRepository.findByUserIdAndCourseId(
+                userId,
+                courseId
+        );
     }
 
     @Override
@@ -46,10 +57,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         List<Enrollment> enrollments;
 
         if (courseId == null) {
-            enrollments = enrollmentRepository.findAllByOrderByCreatedAtDesc();
+            enrollments =
+                    enrollmentRepository.findAllByOrderByCreatedAtDesc();
         } else {
-            enrollments = enrollmentRepository
-                    .findByCourseIdOrderByCreatedAtDesc(courseId);
+            enrollments =
+                    enrollmentRepository.findByCourseIdOrderByCreatedAtDesc(
+                            courseId
+                    );
         }
 
         return enrollments.stream()
@@ -57,6 +71,58 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Page<EnrollmentAdminView> findForAdmin(
+            Long courseId,
+            int requestedPage
+    ) {
+
+        Page<Enrollment> firstPage = loadEnrollmentPage(
+                courseId,
+                PageRequest.of(0, PAGE_SIZE)
+        );
+
+        int lastPage = Math.max(
+                0,
+                firstPage.getTotalPages() - 1
+        );
+
+        int safePage = Math.max(
+                0,
+                Math.min(requestedPage, lastPage)
+        );
+
+        Page<Enrollment> enrollmentPage;
+
+        if (safePage == 0) {
+            enrollmentPage = firstPage;
+        } else {
+            enrollmentPage = loadEnrollmentPage(
+                    courseId,
+                    PageRequest.of(safePage, PAGE_SIZE)
+            );
+        }
+
+        return enrollmentPage.map(EnrollmentAdminView::from);
+    }
+
+    private Page<Enrollment> loadEnrollmentPage(
+            Long courseId,
+            Pageable pageable
+    ) {
+
+        if (courseId == null) {
+            return enrollmentRepository
+                    .findAllByOrderByCreatedAtDesc(pageable);
+        }
+
+        return enrollmentRepository
+                .findByCourseIdOrderByCreatedAtDesc(
+                        courseId,
+                        pageable
+                );
+    }
 
     @Override
     @Transactional
@@ -67,15 +133,24 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             Enrollment.SourceType source
     ) {
 
-        if (source == null || source == Enrollment.SourceType.PURCHASE) {
-            throw new IllegalArgumentException("Недопустимый источник доступа");
+        if (source == null
+                || source == Enrollment.SourceType.PURCHASE) {
+
+            throw new IllegalArgumentException(
+                    "Недопустимый источник доступа"
+            );
         }
 
         if (days < 1) {
-            throw new IllegalArgumentException("Срок должен быть больше нуля");
+            throw new IllegalArgumentException(
+                    "Срок должен быть больше нуля"
+            );
         }
 
-        User user = userService.getByEmail(email.trim().toLowerCase());
+        User user = userService.getByEmail(
+                email.trim().toLowerCase()
+        );
+
         Course course = courseService.getByIdForAdmin(courseId);
 
         LocalDateTime now = LocalDateTime.now();
@@ -90,14 +165,18 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
             Enrollment enrollment = existing.get();
 
-            LocalDateTime endDate = enrollment.getAccessEndDate();
+            LocalDateTime endDate =
+                    enrollment.getAccessEndDate();
 
             LocalDateTime baseDate =
                     endDate != null && endDate.isAfter(now)
                             ? endDate
                             : now;
 
-            enrollment.setAccessEndDate(baseDate.plusDays(days));
+            enrollment.setAccessEndDate(
+                    baseDate.plusDays(days)
+            );
+
             enrollment.setStatus(Enrollment.Status.ACTIVE);
 
             enrollmentRepository.save(enrollment);
@@ -144,7 +223,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         enrollmentRepository.save(enrollment);
     }
 
-
     @Override
     @Transactional
     public void assignCurator(Long enrollmentId, Long curatorId) {
@@ -163,6 +241,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             User curator = userService.getById(curatorId);
 
             if (curator.getRole() != User.Role.CURATOR) {
+
                 throw new IllegalArgumentException(
                         "Назначаемый пользователь должен иметь роль CURATOR"
                 );
@@ -179,5 +258,4 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public List<Enrollment> findAllForDashboard() {
         return enrollmentRepository.findAll();
     }
-
 }
