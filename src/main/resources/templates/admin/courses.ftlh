@@ -1,4 +1,5 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@l.main title="Курсы">
     <link rel="stylesheet" href="/css/admin-courses.css">
@@ -68,6 +69,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                <@pg.pager page=page url="/admin/courses" extra=""/>
             <#else>
                 <div class="card">Курсов пока нет. Нажмите «+ Новый курс», чтобы добавить первый.</div>
             </#if>

@@ -1,12 +1,14 @@
 <#import "macros/lesson.ftlh" as ln>
+<#import "macros/cabinet.ftlh" as c>
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="${c.lang()}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${item.title} · Brain Ecology</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/lesson-feedback.css">
+    <link rel="stylesheet" href="/css/content.css">
 </head>
 <body>
 <input type="checkbox" id="toc-check" class="toc-check">
@@ -15,7 +17,7 @@
     <div class="lesson-bar__inner">
         <a class="lesson-bar__back" href="/cabinet">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-            В кабинет
+            ${c.t("lesson.back")}
         </a>
         <span class="lesson-bar__sep" aria-hidden="true"></span>
         <span class="lesson-bar__title">${structure.course.title}</span>
@@ -23,26 +25,26 @@
             <div class="bar"><i style="width:${progressPercent}%"></i></div>
             <span>${progressPercent}%</span>
         </div>
-        <label for="toc-check" class="btn btn-secondary sm toc-toggle">Программа курса</label>
+        <label for="toc-check" class="btn btn-secondary sm toc-toggle">${c.t("lesson.program")}</label>
     </div>
 </header>
 
 <div class="learn lesson-layout">
     <aside class="lesson-sidebar card">
-        <div class="toc__label">Программа · ${structure.modules?size} модулей</div>
+        <div class="toc__label">${c.t("lesson.modules", structure.modules?size)}</div>
         <@ln.lessonNav structure=structure currentItem=item completedIds=completedIds/>
     </aside>
 
     <main class="lesson lesson-main card">
         <header class="lesson-header">
-            <span class="eyebrow">Модуль ${module.number}. ${module.module.title}</span>
+            <span class="eyebrow">${c.t("lesson.module", module.number, module.module.title)}</span>
             <h1 class="h2">${item.title}</h1>
         </header>
 
         <#if module.module.goal?has_content>
             <div class="goal">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
-                <span><b>Цель модуля:</b> ${module.module.goal}</span>
+                <span><b>${c.t("lesson.goal")}</b> ${module.module.goal}</span>
             </div>
         </#if>
 
@@ -52,22 +54,18 @@
             </div>
         </#if>
 
-        <#if item.content?has_content>
-            <div class="lesson-text">
-                <#list item.content?split("\n") as p>
-                    <#if p?has_content>
-                        <p>${p}</p>
-                    </#if>
-                </#list>
+        <#if contentHtml?has_content>
+            <div class="lesson-text content">
+                ${contentHtml?no_esc}
             </div>
         </#if>
 
         <#if item.itemType == "PRACTICE" && canComplete>
             <section class="practice">
-                <h2 class="practice__title">Ваш ответ</h2>
+                <h2 class="practice__title">${c.t("lesson.practice.title")}</h2>
 
                 <#if practiceSent??>
-                    <div class="alert alert--success">Ответ отправлен куратору</div>
+                    <div class="alert alert--success">${c.t("lesson.practice.sent")}</div>
                 </#if>
                 <#if practiceError??>
                     <div class="alert alert--error">${practiceError}</div>
@@ -77,16 +75,12 @@
                     <#assign statusName = submission.status.name()>
                     <div class="practice__answer">
                         <div class="practice__status practice__status--${statusName?lower_case}">
-                            <#if statusName == "SUBMITTED">На проверке
-                            <#elseif statusName == "REVISION_NEEDED">На доработку
-                            <#elseif statusName == "APPROVED">Принято
-                            <#else>${statusName}
-                            </#if>
+                            ${c.t("lesson.practice.status." + statusName)}
                         </div>
                         <p class="practice__text">${submission.studentAnswer}</p>
                         <#if submission.curatorFeedback?has_content>
                             <div class="practice__feedback">
-                                <b>Комментарий куратора:</b>
+                                <b>${c.t("lesson.practice.comment")}</b>
                                 <p>${submission.curatorFeedback}</p>
                             </div>
                         </#if>
@@ -99,9 +93,9 @@
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                         </#if>
                         <textarea class="input" name="answer" rows="6" required
-                                  placeholder="Напишите ответ на задание">${(submission.studentAnswer)!''}</textarea>
+                                  placeholder="${c.t("lesson.practice.placeholder")}">${(submission.studentAnswer)!''}</textarea>
                         <button type="submit" class="btn btn--primary">
-                            <#if submission??>Отправить новый ответ<#else>Отправить ответ</#if>
+                            <#if submission??>${c.t("lesson.practice.resend")}<#else>${c.t("lesson.practice.send")}</#if>
                         </button>
                     </form>
                 </#if>
@@ -112,7 +106,7 @@
             <div class="files">
                 <a class="file" href="/materials/${item.id}">
                     <span class="file__ext">PDF</span>
-                    <span><b>Скачать материал</b><small>${item.title}</small></span>
+                    <span><b>${c.t("lesson.material")}</b><small>${item.title}</small></span>
                 </a>
             </div>
         </#if>
@@ -120,21 +114,21 @@
         <#if canComplete>
             <section class="ask-curator">
                 <#if questionSent??>
-                    <div class="alert alert--success">Вопрос отправлен, ответ придёт в раздел «Сообщения»</div>
+                    <div class="alert alert--success">${c.t("lesson.question.sent")}</div>
                 </#if>
                 <#if questionError??>
                     <div class="alert alert--error">${questionError}</div>
                 </#if>
 
                 <details class="ask-curator__box"<#if questionError??> open</#if>>
-                    <summary class="btn btn-secondary sm">Задать вопрос куратору</summary>
+                    <summary class="btn btn-secondary sm">${c.t("lesson.question.ask")}</summary>
                     <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/question" class="ask-curator__form">
                         <#if _csrf??>
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                         </#if>
                         <textarea class="input" name="text" rows="4" required
-                                  placeholder="Что непонятно в этом уроке?"></textarea>
-                        <button type="submit" class="btn btn--primary">Отправить вопрос</button>
+                                  placeholder="${c.t("lesson.question.placeholder")}"></textarea>
+                        <button type="submit" class="btn btn--primary">${c.t("lesson.question.send")}</button>
                     </form>
                 </details>
             </section>
@@ -143,25 +137,25 @@
         <footer class="lesson-footer">
             <#if canComplete>
                 <#if completedIds?seq_contains(item.id)>
-                    <span class="lesson-done">✓ Урок завершён</span>
+                    <span class="lesson-done">${c.t("lesson.done")}</span>
                 <#else>
                     <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete">
                         <#if _csrf??>
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                         </#if>
-                        <button type="submit" class="btn btn--primary">Завершить урок</button>
+                        <button type="submit" class="btn btn--primary">${c.t("lesson.complete")}</button>
                     </form>
                 </#if>
             </#if>
 
             <#if nextItem??>
                 <a href="/learn/${structure.course.id}/lessons/${nextItem.id}" class="btn btn-secondary lesson-next-btn">
-                    Следующий урок →
+                    ${c.t("lesson.next")}
                 </a>
             <#else>
                 <div class="lesson-completed-box">
-                    <span class="lesson-completed-msg">Вы прошли все уроки курса</span>
-                    <a href="/cabinet" class="btn btn-secondary sm">В личный кабинет</a>
+                    <span class="lesson-completed-msg">${c.t("lesson.allDone")}</span>
+                    <a href="/cabinet" class="btn btn-secondary sm">${c.t("lesson.toCabinet")}</a>
                 </div>
             </#if>
         </footer>

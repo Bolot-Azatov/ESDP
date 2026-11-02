@@ -1,0 +1,43 @@
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 24px 0 0;
+}
+
+.pager__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--w);
+    color: var(--ink);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.pager__link:hover {
+    border-color: var(--moss);
+}
+
+.pager__link--active {
+    background: var(--moss);
+    border-color: var(--moss);
+    color: var(--w);
+    font-weight: 600;
+}
+
+.pager__link--off {
+    opacity: 0.4;
+}
+
+.pager__dots {
+    padding: 0 4px;
+    color: var(--mut);
+}

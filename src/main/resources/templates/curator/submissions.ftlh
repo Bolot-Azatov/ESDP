@@ -1,5 +1,6 @@
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@l.main title="Задания на проверку">
     <section class="section">
@@ -17,7 +18,7 @@
                     ${reviewSuccess}
                 </div>
             </#if>
-            <!-- Форма фильтрации по статусу -->
+
             <form method="get" action="/curator/submissions" class="card" style="padding: 16px 20px; margin-bottom: 24px;">
                 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
                     <div style="flex: 1 1 240px;">
@@ -91,6 +92,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                <@pg.pager page=page url="/curator/submissions" extra="status=" + selectedStatus.name() + "&"/>
             <#else>
                 <div class="card" style="text-align: center; padding: 48px 20px;">
                     <p style="font-size: 16px; color: var(--color-muted); margin-bottom: 0;">

@@ -2,6 +2,9 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,8 +57,19 @@ public class AdminCourseServiceImpl implements AdminCourseService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Course> getAllCourses() {
-        return courseRepository.findAllByOrderBySortOrderAsc();
+    public Page<Course> getCourses(int page, int size) {
+        if (page < 0) {
+            page = 0;
+        }
+
+        Page<Course> courses = courseRepository.findAll(PageRequest.of(page, size, Sort.by("sortOrder").ascending()));
+
+        if (courses.getTotalPages() > 0 && page >= courses.getTotalPages()) {
+            page = courses.getTotalPages() - 1;
+            courses = courseRepository.findAll(PageRequest.of(page, size, Sort.by("sortOrder").ascending()));
+        }
+
+        return courses;
     }
 
     @Override
@@ -105,7 +119,7 @@ public class AdminCourseServiceImpl implements AdminCourseService {
         }
 
         course.setCategory(findCategory(form.getCategoryId()));
-        course.setTitle(form.getTitle().trim());
+        course.setTitle(normalizeTitle(form.getTitle()));
         course.setDescription(emptyToNull(form.getDescription()));
         course.setCoverUrl(emptyToNull(form.getCoverUrl()));
         course.setPrice(form.getPrice());
@@ -145,6 +159,14 @@ public class AdminCourseServiceImpl implements AdminCourseService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Категория не найдена");
         }
         return category.get();
+    }
+
+    private String normalizeTitle(String title) {
+        String result = title.replace("\t", " ").trim();
+        while (result.contains("  ")) {
+            result = result.replace("  ", " ");
+        }
+        return result;
     }
 
     private String emptyToNull(String value) {

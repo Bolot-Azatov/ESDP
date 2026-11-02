@@ -2,6 +2,8 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,11 +21,9 @@ import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.SupportService;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.IntFunction;
 
 @Service
 @RequiredArgsConstructor
@@ -135,31 +135,35 @@ public class SupportServiceImpl implements SupportService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SupportThread> getStudentThreads(User student) {
+    public Page<SupportThread> getStudentThreads(User student, int page, int size) {
         if (student == null) {
-            return List.of();
+            return Page.empty();
         }
-        return supportThreadRepository.findByStudentIdOrderByUpdatedAtDesc(student.getId());
+        return loadClamped(p -> supportThreadRepository.findByStudentIdOrderByUpdatedAtDescIdDesc(
+                student.getId(), PageRequest.of(p, size)), page);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<SupportThread> getCuratorThreads(User user) {
+    public Page<SupportThread> getCuratorThreads(User user, int page, int size) {
         if (user == null) {
-            return List.of();
+            return Page.empty();
         }
-
-        List<SupportThread> threads;
+        SupportThread.ThreadStatus first = SupportThread.ThreadStatus.WAITING_CURATOR;
         if (user.getRole() == User.Role.ADMIN) {
-            threads = new ArrayList<>(supportThreadRepository.findAllByOrderByUpdatedAtDesc());
-        } else {
-            threads = new ArrayList<>(supportThreadRepository.findByCuratorIdOrderByUpdatedAtDesc(user.getId()));
+            return loadClamped(p -> supportThreadRepository.findAllPage(first, PageRequest.of(p, size)), page);
         }
+        return loadClamped(p -> supportThreadRepository.findCuratorPage(
+                user.getId(), first, PageRequest.of(p, size)), page);
+    }
 
-        // Сначала вопросы, которые ждут ответа; внутри групп порядок по дате сохраняется
-        threads.sort(Comparator.comparing(
-                thread -> thread.getStatus() != SupportThread.ThreadStatus.WAITING_CURATOR));
-        return threads;
+    // Номер страницы меньше 0 -> первая, больше последней -> последняя
+    private Page<SupportThread> loadClamped(IntFunction<Page<SupportThread>> loader, int page) {
+        Page<SupportThread> result = loader.apply(Math.max(page, 0));
+        if (result.getTotalPages() > 0 && result.getNumber() >= result.getTotalPages()) {
+            result = loader.apply(result.getTotalPages() - 1);
+        }
+        return result;
     }
 
     private void saveMessage(SupportThread thread, User sender, String text) {

@@ -1,5 +1,6 @@
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@l.main title="Мои ученики">
     <link rel="stylesheet" href="/css/curator-students.css">
@@ -50,6 +51,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                <@pg.pager page=page url="/curator/students" extra=""/>
             <#else>
                 <div class="card">Вам пока не назначили учеников</div>
             </#if>

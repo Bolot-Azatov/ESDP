@@ -1,5 +1,6 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "/macros/pagination.ftlh" as pg>
 
 <#assign pageTitle><@spring.message "catalog.page.title"/></#assign>
 
@@ -12,18 +13,18 @@
                 <@spring.message "catalog.page.title"/>
             </h1>
 
-            <#if courses?has_content>
+            <#if page.content?has_content>
 
                 <div class="grid grid--2">
 
-                    <#list courses as course>
+                    <#list page.content as course>
 
                         <#assign cover = (course.coverUrl?has_content)?then(
                         course.coverUrl,
                         "/css/images/expert-placeholder.svg"
                         )>
 
-                        <#assign text = course.description!"">
+                        <#assign text = cardTexts[course.id?c]!"">
 
                         <#assign activeModules =
                         course.modules?filter(m -> m.isActive)?size>
@@ -67,7 +68,8 @@
                                     <@spring.message "catalog.card.details"/>
 
                                     <span class="round-arrow">
-                                        <svg width="18" height="18"
+                                        <svg width="18"
+                                             height="18"
                                              viewBox="0 0 24 24"
                                              fill="none"
                                              stroke="currentColor"
@@ -78,6 +80,7 @@
                                             <path d="M7 17L17 7M9 7h8v8"/>
                                         </svg>
                                     </span>
+
                                 </a>
 
                             </div>
@@ -87,10 +90,18 @@
 
                 </div>
 
+                <@pg.pager
+                page=page
+                url="/courses"
+                extra=""
+                />
+
             <#else>
+
                 <p>
                     <@spring.message "catalog.page.empty"/>
                 </p>
+
             </#if>
 
         </div>

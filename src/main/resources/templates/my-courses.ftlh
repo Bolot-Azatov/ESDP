@@ -1,6 +1,6 @@
 <#import "macros/cabinet.ftlh" as c>
 
-<@c.cabinet title="Мои курсы" active="courses">
+<@c.cabinet title=c.t("cabinet.menu.courses") active="courses">
 
     <#if courses?has_content>
         <div class="my-courses">
@@ -11,13 +11,13 @@
                     <div class="big-bar" role="progressbar" aria-valuenow="${item.percent?c}" aria-valuemin="0" aria-valuemax="100">
                         <div class="big-bar__fill" style="width: ${item.percent?c}%"></div>
                     </div>
-                    <p class="my-course__meta">${item.percent}% программы завершено</p>
-                    <p class="my-course__meta">Доступ до ${item.accessEndDateText}</p>
+                    <p class="my-course__meta">${c.t("cabinet.progress", item.percent)}</p>
+                    <p class="my-course__meta">${c.t("cabinet.courses.access", item.accessEndDateText)}</p>
 
                     <#if item.lastItem??>
-                        <a href="/learn/${item.course.id?c}/lessons/${item.lastItem.id?c}" class="btn btn--primary">Открыть</a>
+                        <a href="/learn/${item.course.id?c}/lessons/${item.lastItem.id?c}" class="btn btn--primary">${c.t("cabinet.courses.open")}</a>
                     <#else>
-                        <p class="my-course__meta">Материалы курса скоро появятся</p>
+                        <p class="my-course__meta">${c.t("cabinet.materials.soon")}</p>
                     </#if>
                 </section>
             </#list>
@@ -25,9 +25,9 @@
     <#else>
         <div class="card" style="text-align: center; padding: 48px 20px;">
             <p style="font-size: 18px; margin-bottom: 20px; color: var(--color-muted);">
-                У вас пока нет курсов
+                ${c.t("cabinet.courses.empty")}
             </p>
-            <a href="/courses" class="btn btn--primary">Посмотреть программы</a>
+            <a href="/courses" class="btn btn--primary">${c.t("cabinet.courses.browse")}</a>
         </div>
     </#if>
 

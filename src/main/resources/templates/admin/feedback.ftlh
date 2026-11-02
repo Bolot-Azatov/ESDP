@@ -1,5 +1,6 @@
 <#import "../layout.ftlh" as l>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@l.main title="Обращения">
     <section class="section">
@@ -39,6 +40,9 @@
                         </tbody>
                     </table>
                 </div>
+
+                <p style="margin: 16px 0 0; font-size: 14px; color: var(--color-muted);">Всего обращений: ${page.totalElements?c}</p>
+                <@pg.pager page=page url="/admin/feedback"/>
             <#else>
                 <div class="card" style="text-align: center; padding: 48px 20px;">
                     <p style="font-size: 18px; color: var(--color-muted);">Обращений пока нет</p>

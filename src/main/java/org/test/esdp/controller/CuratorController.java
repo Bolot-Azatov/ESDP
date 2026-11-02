@@ -1,11 +1,14 @@
 package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.test.esdp.dto.StudentRow;
 import org.test.esdp.model.User;
 import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.CuratorStudentService;
@@ -14,6 +17,8 @@ import org.test.esdp.service.UserService;
 @Controller
 @RequiredArgsConstructor
 public class CuratorController {
+
+    private static final int PAGE_SIZE = 20;
 
     private final CuratorDashboardService curatorDashboardService;
     private final CuratorStudentService curatorStudentService;
@@ -27,9 +32,16 @@ public class CuratorController {
     }
 
     @GetMapping("/curator/students")
-    public String students(Authentication authentication, Model model) {
+    public String students(
+            @RequestParam(defaultValue = "0") int page,
+            Authentication authentication,
+            Model model
+    ) {
         User user = userService.getByEmail(authentication.getName());
-        model.addAttribute("students", curatorStudentService.getStudents(user));
+        Page<StudentRow> studentsPage = curatorStudentService.getStudents(user, page, PAGE_SIZE);
+
+        model.addAttribute("page", studentsPage);
+        model.addAttribute("students", studentsPage.getContent());
         model.addAttribute("isAdmin", user.getRole() == User.Role.ADMIN);
         return "curator/students";
     }

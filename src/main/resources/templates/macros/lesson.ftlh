@@ -1,5 +1,7 @@
+<#import "cabinet.ftlh" as c>
+
 <#macro lessonNav structure currentItem completedIds>
-    <nav class="toc" aria-label="Содержание курса">
+    <nav class="toc" aria-label="${c.t('lesson.program')}">
         <#list structure.modules as m>
             <#assign isModCurrent = m.items?filter(i -> i.id == currentItem.id)?has_content>
             <#assign mandatoryItems = m.items?filter(i -> i.isMandatory)>

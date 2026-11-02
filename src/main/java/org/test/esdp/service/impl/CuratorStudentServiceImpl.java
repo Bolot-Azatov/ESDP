@@ -2,6 +2,11 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,18 +44,22 @@ public class CuratorStudentServiceImpl implements CuratorStudentService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<StudentRow> getStudents(User user) {
-        List<Enrollment> enrollments;
-        if (user.getRole() == User.Role.ADMIN) {
-            enrollments = curatorEnrollmentRepository.findAllByOrderByUpdatedAtDesc();
-        } else {
-            enrollments = curatorEnrollmentRepository.findByAssignedCuratorIdOrderByUpdatedAtDesc(user.getId());
+    public Page<StudentRow> getStudents(User user, int page, int size) {
+        if (page < 0) {
+            page = 0;
+        }
+
+        Page<Enrollment> enrollments = loadEnrollments(user, page, size);
+
+        if (enrollments.getTotalPages() > 0 && page >= enrollments.getTotalPages()) {
+            page = enrollments.getTotalPages() - 1;
+            enrollments = loadEnrollments(user, page, size);
         }
 
         Map<Long, CourseStructure> structures = new HashMap<>();
         List<StudentRow> rows = new ArrayList<>();
 
-        for (Enrollment enrollment : enrollments) {
+        for (Enrollment enrollment : enrollments.getContent()) {
             Long courseId = enrollment.getCourse().getId();
             CourseStructure structure = structures.get(courseId);
             if (structure == null) {
@@ -81,7 +90,17 @@ public class CuratorStudentServiceImpl implements CuratorStudentService {
             ));
         }
 
-        return rows;
+        return new PageImpl<>(rows, enrollments.getPageable(), enrollments.getTotalElements());
+    }
+
+    private Page<Enrollment> loadEnrollments(User user, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("updatedAt").descending());
+
+        if (user.getRole() == User.Role.ADMIN) {
+            return curatorEnrollmentRepository.findAll(pageable);
+        }
+
+        return curatorEnrollmentRepository.findByAssignedCuratorId(user.getId(), pageable);
     }
 
     @Override

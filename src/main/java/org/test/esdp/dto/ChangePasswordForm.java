@@ -10,17 +10,17 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ChangePasswordForm {
 
-    @NotBlank(message = "Введите текущий пароль")
+    @NotBlank(message = "{cabinet.profile.oldPassword.required}")
     private String oldPassword;
 
     @NotBlank
     @Size(
             min = 8,
             max = 72,
-            message = "Пароль должен содержать от 8 до 72 символов"
+            message = "{cabinet.profile.newPassword.size}"
     )
     private String newPassword;
 
-    @NotBlank(message = "Подтвердите пароль")
+    @NotBlank(message = "{cabinet.profile.confirmPassword.required}")
     private String confirmPassword;
 }
