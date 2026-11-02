@@ -2288,7 +2288,7 @@ html {
     text-overflow: ellipsis;
 }
 
-.lang-switch {
+.cab-lang {
     display: flex;
     gap: 4px;
     padding: 4px;
@@ -2297,19 +2297,11 @@ html {
     width: fit-content;
 }
 
-.cab-side .lang-switch {
+.cab-side .cab-lang {
     margin: 16px 10px 0;
 }
 
-.side-menu .side-menu__lang-title {
-    margin: 24px 12px 8px;
-}
-
-.side-menu .lang-switch {
-    margin: 0 12px;
-}
-
-.lang-switch__item {
+.cab-lang__item {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2323,12 +2315,12 @@ html {
     text-decoration: none;
 }
 
-.lang-switch__item:hover {
+.cab-lang__item:hover {
     background: var(--bg);
     color: var(--ink);
 }
 
-.lang-switch__item.is-active {
+.cab-lang__item.is-active {
     background: var(--mint);
     color: var(--moss);
 }

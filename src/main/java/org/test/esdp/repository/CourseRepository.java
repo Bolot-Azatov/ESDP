@@ -1,5 +1,8 @@
+
 package org.test.esdp.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.test.esdp.model.Course;
 
@@ -13,4 +16,8 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     Optional<Course> findByIdAndIsPublishedTrue(Long id);
 
     List<Course> findAllByOrderBySortOrderAsc();
+
+    Page<Course> findByIsPublishedTrueOrderBySortOrderAsc(
+            Pageable pageable
+    );
 }

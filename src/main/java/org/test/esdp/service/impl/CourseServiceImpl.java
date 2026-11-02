@@ -1,6 +1,8 @@
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,7 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final ModuleItemRepository moduleItemRepository;
+    private static final int CATALOG_PAGE_SIZE = 1;
 
     @Override
     @Transactional(readOnly = true)
@@ -91,4 +94,34 @@ public class CourseServiceImpl implements CourseService {
                         "Курс не найден"
                 ));
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Course> findPublishedPage(int requestedPage) {
+
+        Page<Course> firstPage =
+                courseRepository.findByIsPublishedTrueOrderBySortOrderAsc(
+                        PageRequest.of(0, CATALOG_PAGE_SIZE)
+                );
+
+        int lastPage = Math.max(
+                0,
+                firstPage.getTotalPages() - 1
+        );
+
+        int safePage = Math.max(
+                0,
+                Math.min(requestedPage, lastPage)
+        );
+
+        if (safePage == 0) {
+            return firstPage;
+        }
+
+        return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc(
+                PageRequest.of(safePage, CATALOG_PAGE_SIZE)
+        );
+    }
+
 }

@@ -1,37 +1,59 @@
+
 package org.test.esdp.dto;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class RegisterForm {
 
-    @NotBlank(message = "Введите имя")
-    @Size(min = 2, max = 100, message = "Имя должно содержать от 2 до 100 символов")
+    @NotBlank(message = "{auth.register.name.required}")
+    @Size(
+            min = 2,
+            max = 100,
+            message = "{auth.register.name.size}"
+    )
     private String name;
 
-    @NotBlank(message = "Введите фамилию")
-    @Size(min = 1, max = 100, message = "Фамилия должна содержать от 1 до 100 символов")
+    @NotBlank(message = "{auth.register.lastName.required}")
+    @Size(
+            min = 1,
+            max = 100,
+            message = "{auth.register.lastName.size}"
+    )
     private String lastName;
 
-    @NotBlank(message = "Введите email")
-    @Email(message = "Введите корректный email")
-    @Size(max = 100, message = "Email должен быть не длиннее 100 символов")
+    @NotBlank(message = "{auth.register.email.required}")
+    @Email(message = "{auth.register.email.invalid}")
+    @Size(
+            max = 100,
+            message = "{auth.register.email.size}"
+    )
     private String email;
 
-    @NotBlank(message = "Введите пароль")
-    @Size(min = 8, max = 72, message = "Пароль должен содержать от 8 до 72 символов")
+    @NotBlank(message = "{auth.register.password.required}")
+    @Size(
+            min = 8,
+            max = 72,
+            message = "{auth.register.password.size}"
+    )
     private String password;
 
-    @NotBlank(message = "Подтвердите пароль")
-    @Size(min = 8, max = 72, message = "Подтверждение пароля должно содержать от 8 до 72 символов")
+    @NotBlank(message = "{auth.register.confirm.required}")
+    @Size(
+            min = 8,
+            max = 72,
+            message = "{auth.register.confirm.size}"
+    )
     private String confirmPassword;
 
-    @AssertTrue(message = "Нам необходимо ваше соглашение на обработку данных")
+    @AssertTrue(message = "{auth.register.agreement.required}")
     private boolean agreement;
 }

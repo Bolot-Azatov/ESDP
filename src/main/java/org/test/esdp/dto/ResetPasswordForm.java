@@ -1,8 +1,11 @@
+
 package org.test.esdp.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
@@ -11,11 +14,19 @@ public class ResetPasswordForm {
 
     private String token;
 
-    @NotBlank(message = "Введите пароль")
-    @Size(min = 8, max = 72, message = "Пароль должен содержать от 8 до 72 символов")
+    @NotBlank(message = "{auth.reset.password.required}")
+    @Size(
+            min = 8,
+            max = 72,
+            message = "{auth.reset.password.size}"
+    )
     private String password;
 
-    @NotBlank(message = "Подтвердите пароль")
-    @Size(min = 8, max = 72, message = "Пароль должен содержать от 8 до 72 символов")
+    @NotBlank(message = "{auth.reset.confirm.required}")
+    @Size(
+            min = 8,
+            max = 72,
+            message = "{auth.reset.confirm.size}"
+    )
     private String confirmPassword;
 }

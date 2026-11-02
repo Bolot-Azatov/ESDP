@@ -2,6 +2,7 @@
 <#import "../layout.ftlh" as l>
 <#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@l.main title=c.t("admin.enrollments.pageTitle")>
 
@@ -209,7 +210,8 @@
                 </a>
             </form>
 
-            <#if enrollments?has_content>
+
+            <#if page.content?has_content>
 
                 <div class="card admin-table-wrap">
 
@@ -231,7 +233,7 @@
 
                         <tbody>
 
-                        <#list enrollments as e>
+                        <#list page.content as e>
                             <tr>
 
                                 <td>#${e.id?c}</td>
@@ -254,28 +256,32 @@
                                     ${f.dateTime(e.accessEndDate)}
                                 </td>
 
-
                                 <td>
 
                                     <#if e.status == "ACTIVE">
+
                                         <span style="color: var(--moss);
                                                      font-weight: 600;">
                                             ${f.label(e.status)}
                                         </span>
 
                                     <#elseif e.status == "BLOCKED">
+
                                         <span style="color: #C62828;
                                                      font-weight: 600;">
                                             ${f.label(e.status)}
                                         </span>
 
                                     <#elseif e.status == "EXPIRED">
+
                                         <span style="color: var(--color-muted);">
                                             ${f.label(e.status)}
                                         </span>
 
                                     <#else>
+
                                         ${e.status}
+
                                     </#if>
 
                                     <#if e.status == "ACTIVE"
@@ -305,8 +311,8 @@
                                         </form>
 
                                     </#if>
-                                </td>
 
+                                </td>
 
                                 <td>
 
@@ -339,8 +345,10 @@
                                                 && e.curatorId == curator.id>
                                                 selected
                                                         </#if>>
+
                                                     ${curator.firstName}
                                                     ${curator.lastName}
+
                                                 </option>
 
                                             </#list>
@@ -363,6 +371,20 @@
                     </table>
 
                 </div>
+
+
+                <#assign extra = "">
+
+                <#if selectedCourseId??>
+                    <#assign extra = "courseId=" + selectedCourseId?c + "&">
+                </#if>
+
+
+                <@pg.pager
+                page=page
+                url="/admin/enrollments"
+                extra=extra
+                />
 
             <#else>
 

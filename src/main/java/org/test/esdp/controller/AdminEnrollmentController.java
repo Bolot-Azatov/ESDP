@@ -1,4 +1,3 @@
-
 package org.test.esdp.controller;
 
 import jakarta.validation.Valid;
@@ -31,9 +30,12 @@ public class AdminEnrollmentController {
     @GetMapping("/admin/enrollments")
     public String enrollments(
             @RequestParam(required = false) Long courseId,
+            @RequestParam(defaultValue = "0") int page,
             Model model
     ) {
-        fillPage(model, courseId);
+
+        fillPage(model, courseId, page);
+
         return "admin/enrollments";
     }
 
@@ -46,20 +48,26 @@ public class AdminEnrollmentController {
     ) {
 
         if (!result.hasErrors()) {
+
             try {
+
                 enrollmentService.grantManual(
                         form.getEmail(),
                         form.getCourseId(),
                         form.getDays(),
                         form.getSourceType()
                 );
+
             } catch (UsernameNotFoundException ex) {
+
                 result.rejectValue(
                         "email",
                         "user.notFound",
                         "Пользователь с таким email не найден"
                 );
+
             } catch (IllegalArgumentException ex) {
+
                 result.rejectValue(
                         "sourceType",
                         "source.invalid",
@@ -69,7 +77,9 @@ public class AdminEnrollmentController {
         }
 
         if (result.hasErrors()) {
-            fillPage(model, null);
+
+            fillPage(model, null, 0);
+
             return "admin/enrollments";
         }
 
@@ -81,34 +91,53 @@ public class AdminEnrollmentController {
         return "redirect:/admin/enrollments";
     }
 
-    private void fillPage(Model model, Long courseId) {
+    private void fillPage(
+            Model model,
+            Long courseId,
+            int requestedPage
+    ) {
 
-        List<Course> courses = courseService.findAllForAdmin();
+        List<Course> courses =
+                courseService.findAllForAdmin();
 
         model.addAttribute(
-                "enrollments",
-                enrollmentService.findForAdmin(courseId)
+                "page",
+                enrollmentService.findForAdmin(
+                        courseId,
+                        requestedPage
+                )
         );
 
         model.addAttribute("courses", courses);
         model.addAttribute("selectedCourseId", courseId);
         model.addAttribute("curators", userService.findCurators());
 
+        model.addAttribute(
+                "curators",
+                userService.findCurators()
+        );
+
         if (!model.containsAttribute("grantAccessForm")) {
 
             GrantAccessForm form = new GrantAccessForm();
-            form.setSourceType(Enrollment.SourceType.MANUAL);
+
+            form.setSourceType(
+                    Enrollment.SourceType.MANUAL
+            );
 
             if (!courses.isEmpty()) {
+
                 Course firstCourse = courses.get(0);
+
                 form.setCourseId(firstCourse.getId());
-                form.setDays(firstCourse.getAccessDurationDays());
+                form.setDays(
+                        firstCourse.getAccessDurationDays()
+                );
             }
 
             model.addAttribute("grantAccessForm", form);
         }
     }
-
 
     @PostMapping("/admin/enrollments/{id}/toggle")
     public String toggleAccess(
@@ -117,6 +146,7 @@ public class AdminEnrollmentController {
     ) {
 
         try {
+
             enrollmentService.toggleBlocked(id);
 
             redirectAttributes.addFlashAttribute(
@@ -142,7 +172,6 @@ public class AdminEnrollmentController {
         return "redirect:/admin/enrollments";
     }
 
-
     @PostMapping("/admin/enrollments/{id}/curator")
     public String assignCurator(
             @PathVariable Long id,
@@ -151,6 +180,7 @@ public class AdminEnrollmentController {
     ) {
 
         try {
+
             enrollmentService.assignCurator(id, curatorId);
 
             redirectAttributes.addFlashAttribute(
@@ -170,5 +200,4 @@ public class AdminEnrollmentController {
 
         return "redirect:/admin/enrollments";
     }
-
 }

@@ -1,19 +1,49 @@
+
+<#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
 
-<@l.auth title="Подтверждение почты" tab="">
+<#assign pageTitle><@spring.message "auth.verifyResult.title"/></#assign>
+
+<@l.auth title=pageTitle tab="">
+
     <div class="tab-panel">
+
         <#if verified>
-            <h2>Почта подтверждена</h2>
 
-            <div class="alert alert--success">Ваш email успешно подтверждён.</div>
+            <h2>
+                <@spring.message "auth.verifyResult.successTitle"/>
+            </h2>
 
-            <a href="/login" class="btn btn--primary btn--block">Войти</a>
+            <div class="alert alert--success">
+                <@spring.message "auth.verifyResult.success"/>
+            </div>
+
+            <a href="/login"
+               class="btn btn--primary btn--block">
+
+                <@spring.message "auth.login.submit"/>
+
+            </a>
+
         <#else>
-            <h2>Ссылка недействительна или устарела</h2>
 
-            <div class="alert alert--error">Войдите в аккаунт и запросите письмо повторно.</div>
+            <h2>
+                <@spring.message "auth.verifyResult.invalidTitle"/>
+            </h2>
 
-            <a href="/login" class="btn btn--primary btn--block">Войти</a>
+            <div class="alert alert--error">
+                <@spring.message "auth.verifyResult.invalid"/>
+            </div>
+
+            <a href="/login"
+               class="btn btn--primary btn--block">
+
+                <@spring.message "auth.login.submit"/>
+
+            </a>
+
         </#if>
+
     </div>
+
 </@l.auth>
