@@ -1,13 +1,24 @@
+<#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
 
-<@l.auth title="Проверьте почту" tab="">
+<#assign pageTitle><@spring.message "auth.forgotSent.title"/></#assign>
+
+<@l.auth title=pageTitle tab="">
+
     <div class="tab-panel">
-        <h2>Проверьте почту</h2>
+
+        <h2>
+            <@spring.message "auth.forgotSent.title"/>
+        </h2>
 
         <div class="alert alert--success">
-            Если такой email зарегистрирован, мы отправили на него письмо со ссылкой. Проверьте почту.
+            <@spring.message "auth.forgotSent.description"/>
         </div>
 
-        <a href="/login" class="back-link">Вернуться ко входу</a>
+        <a href="/login" class="back-link">
+            <@spring.message "auth.forgot.back"/>
+        </a>
+
     </div>
+
 </@l.auth>

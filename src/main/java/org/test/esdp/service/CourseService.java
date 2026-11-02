@@ -1,5 +1,6 @@
 package org.test.esdp.service;
 
+import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.model.Course;
@@ -17,4 +18,6 @@ public interface CourseService {
 
     @Transactional(readOnly = true)
     Course getByIdForAdmin(Long courseId);
+
+    Page<Course> findPublishedPage(int requestedPage);
 }

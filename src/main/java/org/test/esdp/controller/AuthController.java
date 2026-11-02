@@ -55,12 +55,16 @@ public class AuthController {
         try{
             userService.register(registerForm);
         } catch (EmailAlreadyExistsException ex) {
-            bindingResult.rejectValue
-                    ("email", "email.exists", "Пользователь с таким email уже зарегистрирован");
+            bindingResult.rejectValue(
+                    "email",
+                    "auth.register.email.exists"
+            );
             return "register";
         } catch (PasswordMismatchException ex) {
-            bindingResult.rejectValue
-                    ("confirmPassword", "password.mismatch", "Пароли не совпадают");
+            bindingResult.rejectValue(
+                    "confirmPassword",
+                    "auth.password.mismatch"
+            );
             return "register";
         }
 
@@ -91,7 +95,7 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public String forgotPassword(@RequestParam(required = false) String email, Model model) {
         if (email == null || email.isBlank()) {
-            model.addAttribute("emailError", "Введите email");
+            model.addAttribute("emailError", true);
             return "forgot-password";
         }
 
@@ -129,8 +133,14 @@ public class AuthController {
             return "reset-password";
         }
 
-        if (!resetPasswordForm.getPassword().equals(resetPasswordForm.getConfirmPassword())) {
-            bindingResult.rejectValue("confirmPassword", "password.mismatch", "Пароли не совпадают");
+        if (!resetPasswordForm.getPassword()
+                .equals(resetPasswordForm.getConfirmPassword())) {
+
+            bindingResult.rejectValue(
+                    "confirmPassword",
+                    "auth.password.mismatch"
+            );
+
             return "reset-password";
         }
 

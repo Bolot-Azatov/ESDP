@@ -33,12 +33,12 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     @Transactional(readOnly = true)
     public AdminDashboardStats getStats() {
 
-        long totalUsers = 0;
-        long totalStudents = 0;
-        long pendingOrders = 0;
-        long paidOrders = 0;
-        long activeEnrollments = 0;
-        long feedbackLast7Days = 0;
+        int totalUsers = 0;
+        int totalStudents = 0;
+        int pendingOrders = 0;
+        int paidOrders = 0;
+        int activeEnrollments = 0;
+        int feedbackLast7Days = 0;
 
         Map<String, BigDecimal> revenueByCurrency = new TreeMap<>();
 

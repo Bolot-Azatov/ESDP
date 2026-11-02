@@ -1,31 +1,79 @@
+
+<#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
 
-<@l.auth title="Подтвердите почту" tab="">
+<#assign pageTitle><@spring.message "auth.verify.title"/></#assign>
+
+<@l.auth title=pageTitle tab="">
+
     <div class="tab-panel">
-        <h2>Подтвердите почту</h2>
+
+        <h2>
+            <@spring.message "auth.verify.title"/>
+        </h2>
 
         <#if verificationSent??>
-            <div class="alert alert--success">Письмо отправлено. Если его нет во «Входящих», проверьте папку «Спам».</div>
+
+            <div class="alert alert--success">
+                <@spring.message "auth.verify.sent"/>
+            </div>
+
         <#elseif verificationFailed??>
-            <div class="alert alert--error">Не удалось отправить письмо, попробуйте позже.</div>
+
+            <div class="alert alert--error">
+                <@spring.message "auth.verify.failed"/>
+            </div>
+
         <#elseif resendSecondsLeft??>
-            <div class="alert alert--error">Письмо уже отправлено. Повторно отправить можно через ${resendSecondsLeft} сек.</div>
+
+            <div class="alert alert--error">
+                <@spring.message "auth.verify.waitStart"/>
+                ${resendSecondsLeft}
+                <@spring.message "auth.verify.waitEnd"/>
+            </div>
+
         </#if>
 
-        <p>Мы отправили письмо со ссылкой на ${currentUser.email}. Перейдите по ней, чтобы открыть личный кабинет.</p>
+        <p>
+            <@spring.message "auth.verify.instructionsStart"/>
+            ${currentUser.email}.
+            <@spring.message "auth.verify.instructionsEnd"/>
+        </p>
 
         <form method="post" action="/verify/resend">
+
             <#if _csrf??>
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                <input type="hidden"
+                       name="${_csrf.parameterName}"
+                       value="${_csrf.token}"/>
             </#if>
-            <button type="submit" class="btn btn--primary btn--block">Отправить письмо ещё раз</button>
+
+            <button type="submit"
+                    class="btn btn--primary btn--block">
+
+                <@spring.message "auth.verify.resend"/>
+
+            </button>
+
         </form>
 
         <form method="post" action="/logout">
+
             <#if _csrf??>
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                <input type="hidden"
+                       name="${_csrf.parameterName}"
+                       value="${_csrf.token}"/>
             </#if>
-            <button type="submit" class="btn btn-secondary btn--block">Выйти</button>
+
+            <button type="submit"
+                    class="btn btn-secondary btn--block">
+
+                <@spring.message "auth.verify.logout"/>
+
+            </button>
+
         </form>
+
     </div>
+
 </@l.auth>
