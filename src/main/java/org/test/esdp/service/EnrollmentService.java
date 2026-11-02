@@ -1,6 +1,7 @@
 
 package org.test.esdp.service;
 
+import org.springframework.data.domain.Page;
 import org.test.esdp.dto.EnrollmentAdminView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
@@ -28,4 +29,9 @@ public interface EnrollmentService {
     void assignCurator(Long enrollmentId, Long curatorId);
 
     List<Enrollment> findAllForDashboard();
+
+    Page<EnrollmentAdminView> findForAdmin(
+            Long courseId,
+            int requestedPage
+    );
 }
