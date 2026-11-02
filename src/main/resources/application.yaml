@@ -27,7 +27,7 @@ spring:
     contexts: ${LIQUIBASE_CONTEXTS:prod}
 
   messages:
-    basename: messages/cabinet
+    basename: messages/cabinet,messages/admin
     fallback-to-system-locale: false
 
   mail:

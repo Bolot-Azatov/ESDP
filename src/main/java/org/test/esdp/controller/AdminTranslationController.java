@@ -2,6 +2,7 @@ package org.test.esdp.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,6 +32,7 @@ public class AdminTranslationController {
 
     private final AdminTranslationService adminTranslationService;
     private final AdminModuleService adminModuleService;
+    private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/courses/{id}/translations/{lang}")
     public String courseForm(@PathVariable Long id, @PathVariable String lang, Model model) {
@@ -55,7 +57,7 @@ public class AdminTranslationController {
             return "admin/translation-form";
         }
         TranslationStatus status = adminTranslationService.saveCourse(id, language, form);
-        redirectAttributes.addFlashAttribute("moduleMessage", savedMessage("Перевод курса", language, status));
+        redirectAttributes.addFlashAttribute("moduleMessage", savedMessage("course", adminModuleService.getCourse(id).getTitle(), language, status));
         return "redirect:/admin/courses/" + id + "/modules";
     }
 
@@ -63,7 +65,7 @@ public class AdminTranslationController {
     public String deleteCourse(@PathVariable Long id, @PathVariable String lang, RedirectAttributes redirectAttributes) {
         ContentLanguage language = language(lang);
         adminTranslationService.deleteCourse(id, language);
-        redirectAttributes.addFlashAttribute("moduleMessage", "Перевод курса (" + language.getLabel() + ") удалён");
+        redirectAttributes.addFlashAttribute("moduleMessage", deletedMessage("course", adminModuleService.getCourse(id).getTitle(), language));
         return "redirect:/admin/courses/" + id + "/modules";
     }
 
@@ -91,7 +93,7 @@ public class AdminTranslationController {
         }
         TranslationStatus status = adminTranslationService.saveModule(id, language, form);
         Module module = adminModuleService.getModule(id);
-        redirectAttributes.addFlashAttribute("moduleMessage", savedMessage("Перевод модуля «" + module.getTitle() + "»", language, status));
+        redirectAttributes.addFlashAttribute("moduleMessage", savedMessage("module", module.getTitle(), language, status));
         return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
     }
 
@@ -101,7 +103,7 @@ public class AdminTranslationController {
         adminTranslationService.deleteModule(id, language);
         Module module = adminModuleService.getModule(id);
         redirectAttributes.addFlashAttribute("moduleMessage",
-                "Перевод модуля «" + module.getTitle() + "» (" + language.getLabel() + ") удалён");
+                deletedMessage("module", module.getTitle(), language));
         return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
     }
 
@@ -129,7 +131,7 @@ public class AdminTranslationController {
         }
         TranslationStatus status = adminTranslationService.saveItem(id, language, form);
         ModuleItem item = adminModuleService.getItem(id);
-        redirectAttributes.addFlashAttribute("itemMessage", savedMessage("Перевод элемента «" + item.getTitle() + "»", language, status));
+        redirectAttributes.addFlashAttribute("itemMessage", savedMessage("item", item.getTitle(), language, status));
         return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
     }
 
@@ -139,7 +141,7 @@ public class AdminTranslationController {
         adminTranslationService.deleteItem(id, language);
         ModuleItem item = adminModuleService.getItem(id);
         redirectAttributes.addFlashAttribute("itemMessage",
-                "Перевод элемента «" + item.getTitle() + "» (" + language.getLabel() + ") удалён");
+                deletedMessage("item", item.getTitle(), language));
         return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
     }
 
@@ -154,13 +156,14 @@ public class AdminTranslationController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Язык перевода не найден"));
     }
 
-    private String savedMessage(String what, ContentLanguage language, TranslationStatus status) {
-        String state = switch (status) {
-            case READY -> "заполнен полностью, ученики видят его на языке «" + language.getLabel() + "»";
-            case PARTIAL -> "заполнен не полностью, пока ученики видят русскую версию";
-            case NONE -> "пустой, ученики видят русскую версию";
-        };
-        return what + " (" + language.getLabel() + ") сохранён: " + state;
+    private String savedMessage(String kind, String title, ContentLanguage language, TranslationStatus status) {
+        String state = messages.getMessage("admin.translation.state." + kind + "." + status.name(),
+                new Object[]{language.getLabel()});
+        return messages.getMessage("admin.translation.saved." + kind, new Object[]{title, language.getLabel(), state});
+    }
+
+    private String deletedMessage(String kind, String title, ContentLanguage language) {
+        return messages.getMessage("admin.translation.deleted." + kind, new Object[]{title, language.getLabel()});
     }
 
     private void addCoursePage(Long courseId, ContentLanguage language, Model model) {
@@ -170,6 +173,8 @@ public class AdminTranslationController {
         model.addAttribute("language", language);
         model.addAttribute("action", "/admin/courses/" + courseId + "/translations/" + language.getCode());
         model.addAttribute("backUrl", "/admin/courses/" + courseId + "/modules");
+        model.addAttribute("editUrl", "/admin/courses/" + courseId + "/edit");
+        model.addAttribute("statuses", adminTranslationService.getCourseStatuses(courseId));
     }
 
     private void addModulePage(Long moduleId, ContentLanguage language, Model model) {
@@ -180,6 +185,9 @@ public class AdminTranslationController {
         model.addAttribute("language", language);
         model.addAttribute("action", "/admin/modules/" + moduleId + "/translations/" + language.getCode());
         model.addAttribute("backUrl", "/admin/courses/" + module.getCourse().getId() + "/modules");
+        model.addAttribute("editUrl", "/admin/modules/" + moduleId + "/edit");
+        model.addAttribute("statuses",
+                adminTranslationService.getModuleStatuses(module.getCourse().getId()).get(String.valueOf(moduleId)));
     }
 
     private void addItemPage(Long itemId, ContentLanguage language, Model model) {
@@ -191,5 +199,8 @@ public class AdminTranslationController {
         model.addAttribute("language", language);
         model.addAttribute("action", "/admin/items/" + itemId + "/translations/" + language.getCode());
         model.addAttribute("backUrl", "/admin/modules/" + item.getModule().getId() + "/items");
+        model.addAttribute("editUrl", "/admin/items/" + itemId + "/edit");
+        model.addAttribute("statuses",
+                adminTranslationService.getItemStatuses(item.getModule().getId()).get(String.valueOf(itemId)));
     }
 }

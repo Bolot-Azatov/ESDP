@@ -217,6 +217,30 @@
     gap: 6px;
 }
 
+.adm-versions {
+    margin-bottom: 16px;
+}
+
+.adm-versions .adm-lang {
+    margin-left: 4px;
+}
+
+.adm-legend {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--mut);
+    font-size: 13px;
+}
+
+.adm-legend .adm-lang {
+    min-width: 92px;
+    margin: 0 6px 0 0;
+    text-align: center;
+}
+
 .adm-note {
     margin-bottom: 16px;
     color: var(--mut);

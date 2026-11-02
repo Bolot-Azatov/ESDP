@@ -11,4 +11,5 @@ public class ItemText {
     private String content;
     private String videoUrl;
     private String attachmentUrl;
+    private boolean translated;
 }

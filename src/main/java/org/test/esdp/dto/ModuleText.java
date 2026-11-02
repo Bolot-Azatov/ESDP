@@ -9,5 +9,4 @@ public class ModuleText {
 
     private String title;
     private String goal;
-    private boolean translated;
 }

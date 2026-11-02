@@ -23,4 +23,28 @@ public class CourseTranslation extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(columnDefinition = "TEXT")
+    private String audience;
+
+    @Column(columnDefinition = "TEXT")
+    private String problems;
+
+    @Column(columnDefinition = "TEXT")
+    private String results;
+
+    @Column(name = "format_info")
+    private String formatInfo;
+
+    @Column(name = "duration_info")
+    private String durationInfo;
+
+    @Column(name = "materials_info", columnDefinition = "TEXT")
+    private String materialsInfo;
+
+    @Column(name = "curator_info", columnDefinition = "TEXT")
+    private String curatorInfo;
+
+    @Column(name = "certificate_rules", columnDefinition = "TEXT")
+    private String certificateRules;
 }

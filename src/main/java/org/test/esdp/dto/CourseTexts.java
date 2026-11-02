@@ -31,13 +31,14 @@ public class CourseTexts {
 
     public ModuleText module(Module module) {
         ModuleText text = modules.get(module.getId());
-        return text != null ? text : new ModuleText(module.getTitle(), module.getGoal(), language.isBase());
+        return text != null ? text : new ModuleText(module.getTitle(), module.getGoal());
     }
 
     public ItemText item(ModuleItem item) {
         ItemText text = items.get(item.getId());
         return text != null
                 ? text
-                : new ItemText(item.getTitle(), item.getContent(), item.getVideoUrl(), item.getAttachmentUrl());
+                : new ItemText(item.getTitle(), item.getContent(), item.getVideoUrl(), item.getAttachmentUrl(),
+                        language.isBase());
     }
 }

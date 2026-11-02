@@ -52,6 +52,14 @@ public class AdminTranslationServiceImpl implements AdminTranslationService {
         courseTranslationRepository.findByCourseIdAndLang(courseId, language.getCode()).ifPresent(translation -> {
             form.setTitle(translation.getTitle());
             form.setDescription(translation.getDescription());
+            form.setAudience(translation.getAudience());
+            form.setProblems(translation.getProblems());
+            form.setResults(translation.getResults());
+            form.setFormatInfo(translation.getFormatInfo());
+            form.setDurationInfo(translation.getDurationInfo());
+            form.setMaterialsInfo(translation.getMaterialsInfo());
+            form.setCuratorInfo(translation.getCuratorInfo());
+            form.setCertificateRules(translation.getCertificateRules());
         });
         return form;
     }
@@ -60,21 +68,26 @@ public class AdminTranslationServiceImpl implements AdminTranslationService {
     @Transactional
     public TranslationStatus saveCourse(Long courseId, ContentLanguage language, CourseTranslationForm form) {
         Course course = getCourse(courseId);
-        String title = clean(form.getTitle());
-        String description = clean(form.getDescription());
+        CourseTranslation translation = courseTranslationRepository
+                .findByCourseIdAndLang(courseId, language.getCode())
+                .orElseGet(() -> CourseTranslation.builder().course(course).lang(language.getCode()).build());
+        translation.setTitle(clean(form.getTitle()));
+        translation.setDescription(clean(form.getDescription()));
+        translation.setAudience(clean(form.getAudience()));
+        translation.setProblems(clean(form.getProblems()));
+        translation.setResults(clean(form.getResults()));
+        translation.setFormatInfo(clean(form.getFormatInfo()));
+        translation.setDurationInfo(clean(form.getDurationInfo()));
+        translation.setMaterialsInfo(clean(form.getMaterialsInfo()));
+        translation.setCuratorInfo(clean(form.getCuratorInfo()));
+        translation.setCertificateRules(clean(form.getCertificateRules()));
 
-        if (title == null && description == null) {
+        if (!hasAnyText(translation)) {
             deleteCourse(courseId, language);
             return TranslationStatus.NONE;
         }
 
-        CourseTranslation translation = courseTranslationRepository
-                .findByCourseIdAndLang(courseId, language.getCode())
-                .orElseGet(() -> CourseTranslation.builder().course(course).lang(language.getCode()).build());
-        translation.setTitle(title);
-        translation.setDescription(description);
         courseTranslationRepository.save(translation);
-
         return courseStatus(course, translation);
     }
 
@@ -253,9 +266,7 @@ public class AdminTranslationServiceImpl implements AdminTranslationService {
         if (TranslationRules.isComplete(course, translation)) {
             return TranslationStatus.READY;
         }
-        return translation != null && (hasText(translation.getTitle()) || hasText(translation.getDescription()))
-                ? TranslationStatus.PARTIAL
-                : TranslationStatus.NONE;
+        return hasAnyText(translation) ? TranslationStatus.PARTIAL : TranslationStatus.NONE;
     }
 
     private TranslationStatus itemStatus(ModuleItem item, ModuleItemTranslation translation) {
@@ -263,6 +274,15 @@ public class AdminTranslationServiceImpl implements AdminTranslationService {
             return TranslationStatus.READY;
         }
         return hasAnyText(translation) ? TranslationStatus.PARTIAL : TranslationStatus.NONE;
+    }
+
+    private boolean hasAnyText(CourseTranslation translation) {
+        return translation != null
+                && (hasText(translation.getTitle()) || hasText(translation.getDescription())
+                || hasText(translation.getAudience()) || hasText(translation.getProblems())
+                || hasText(translation.getResults()) || hasText(translation.getFormatInfo())
+                || hasText(translation.getDurationInfo()) || hasText(translation.getMaterialsInfo())
+                || hasText(translation.getCuratorInfo()) || hasText(translation.getCertificateRules()));
     }
 
     private boolean hasAnyText(ModuleTranslation translation) {

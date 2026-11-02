@@ -42,7 +42,7 @@
             <h1 class="h2">${itemText.title}</h1>
         </header>
 
-        <#if !moduleText.translated>
+        <#if !itemText.translated>
             <div class="lesson-lang-note">${c.t("lesson.notTranslated")}</div>
         </#if>
 

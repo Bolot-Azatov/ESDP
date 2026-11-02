@@ -1,28 +1,29 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/format.ftlh" as f>
 <#import "../macros/admin-form.ftlh" as af>
 
-<@l.main title="Элементы модуля">
+<@l.main title=c.t("admin.items.title")>
     <link rel="stylesheet" href="/css/admin-structure.css">
     <section class="section">
         <div class="wrap">
             <#assign course = module.course>
             <nav class="crumbs adm-crumbs">
-                <a href="/admin/courses">Курсы</a> /
+                <a href="/admin/courses">${c.t("admin.menu.courses")}</a> /
                 <a href="/admin/courses/${course.id?c}/modules">${course.title}</a> /
                 ${module.title}
             </nav>
 
             <div class="adm-head">
                 <div>
-                    <span class="eyebrow">Администрирование</span>
-                    <h1 class="h2">Элементы модуля</h1>
+                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
+                    <h1 class="h2">${c.t("admin.items.title")}</h1>
                     <p class="muted">
-                        Модуль ${module.orderIndex?c}. ${module.title}
-                        <#if !module.isActive>· модуль выключен</#if>
+                        ${c.t("admin.items.module", module.orderIndex?c, module.title)}
+                        <#if !module.isActive>· ${c.t("admin.items.moduleOff")}</#if>
                     </p>
                 </div>
-                <a href="/admin/modules/${module.id?c}/items/new" class="btn btn--primary sm">+ Новый элемент</a>
+                <a href="/admin/modules/${module.id?c}/items/new" class="btn btn--primary sm">${c.t("admin.items.new")}</a>
             </div>
 
             <#if itemMessage??>
@@ -35,12 +36,12 @@
                         <thead>
                         <tr>
                             <th>№</th>
-                            <th>Тип</th>
-                            <th>Название</th>
-                            <th>Обязательный</th>
-                            <th>Видео</th>
-                            <th>Перевод</th>
-                            <th>Статус</th>
+                            <th>${c.t("admin.items.col.type")}</th>
+                            <th>${c.t("admin.title")}</th>
+                            <th>${c.t("admin.items.col.mandatory")}</th>
+                            <th>${c.t("admin.items.col.video")}</th>
+                            <th>${c.t("admin.translation")}</th>
+                            <th>${c.t("admin.status")}</th>
                             <th></th>
                         </tr>
                         </thead>
@@ -48,29 +49,29 @@
                         <#list items as item>
                             <tr <#if !item.isActive>class="adm-row--off"</#if>>
                                 <td class="adm-num">${item.orderIndex?c}</td>
-                                <td>${f.ruLabel(item.itemType)}</td>
+                                <td>${f.label(item.itemType)}</td>
                                 <td class="adm-title">${item.title}</td>
-                                <td><#if item.isMandatory>Да<#else>Нет</#if></td>
-                                <td><#if item.videoUrl?has_content>Есть<#else>—</#if></td>
+                                <td><#if item.isMandatory>${c.t("admin.yes")}<#else>${c.t("admin.no")}</#if></td>
+                                <td><#if item.videoUrl?has_content>${c.t("admin.items.hasVideo")}<#else>—</#if></td>
                                 <td>
                                     <@af.translationLinks statuses=translationStatuses[item.id?c] baseUrl="/admin/items/${item.id?c}/translations/"/>
                                 </td>
                                 <td>
                                     <#if item.isActive>
-                                        <span class="adm-badge adm-badge--on">Включён</span>
+                                        <span class="adm-badge adm-badge--on">${c.t("admin.enabled")}</span>
                                     <#else>
-                                        <span class="adm-badge adm-badge--off">Выключен</span>
+                                        <span class="adm-badge adm-badge--off">${c.t("admin.disabled")}</span>
                                     </#if>
                                 </td>
                                 <td>
                                     <div class="adm-actions">
-                                        <a href="/admin/items/${item.id?c}/edit" class="btn btn-secondary adm-btn">Редактировать</a>
+                                        <a href="/admin/items/${item.id?c}/edit" class="btn btn-secondary adm-btn">${c.t("admin.edit")}</a>
                                         <form method="post" action="/admin/items/${item.id?c}/toggle">
                                             <#if _csrf??>
                                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                             </#if>
                                             <button type="submit" class="btn adm-btn <#if item.isActive>btn-secondary</#if>">
-                                                <#if item.isActive>Выключить<#else>Включить</#if>
+                                                <#if item.isActive>${c.t("admin.disable")}<#else>${c.t("admin.enable")}</#if>
                                             </button>
                                         </form>
                                     </div>
@@ -81,7 +82,7 @@
                     </table>
                 </div>
             <#else>
-                <div class="card adm-empty">В этом модуле пока нет учебных элементов.</div>
+                <div class="card adm-empty">${c.t("admin.items.empty")}</div>
             </#if>
         </div>
     </section>

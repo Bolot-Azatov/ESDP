@@ -3,6 +3,7 @@ package org.test.esdp.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,6 +26,7 @@ public class AdminEnrollmentController {
     private final EnrollmentService enrollmentService;
     private final CourseService courseService;
     private final UserService userService;
+    private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/enrollments")
     public String enrollments(
@@ -73,7 +75,7 @@ public class AdminEnrollmentController {
 
         redirectAttributes.addFlashAttribute(
                 "grantSuccess",
-                "Доступ успешно выдан или продлён"
+                messages.getMessage("admin.enrollments.granted")
         );
 
         return "redirect:/admin/enrollments";
@@ -90,6 +92,7 @@ public class AdminEnrollmentController {
 
         model.addAttribute("courses", courses);
         model.addAttribute("selectedCourseId", courseId);
+        model.addAttribute("curators", userService.findCurators());
 
         if (!model.containsAttribute("grantAccessForm")) {
 
@@ -103,7 +106,6 @@ public class AdminEnrollmentController {
             }
 
             model.addAttribute("grantAccessForm", form);
-            model.addAttribute("curators", userService.findCurators());
         }
     }
 
@@ -119,14 +121,21 @@ public class AdminEnrollmentController {
 
             redirectAttributes.addFlashAttribute(
                     "enrollmentSuccess",
-                    "Статус доступа успешно изменён"
+                    messages.getMessage("admin.enrollments.toggled")
             );
 
-        } catch (IllegalArgumentException | IllegalStateException ex) {
+        } catch (IllegalArgumentException ex) {
 
             redirectAttributes.addFlashAttribute(
                     "enrollmentError",
-                    ex.getMessage()
+                    messages.getMessage("admin.enrollments.error.notFound")
+            );
+
+        } catch (IllegalStateException ex) {
+
+            redirectAttributes.addFlashAttribute(
+                    "enrollmentError",
+                    messages.getMessage("admin.enrollments.error.expired")
             );
         }
 
@@ -146,16 +155,16 @@ public class AdminEnrollmentController {
 
             redirectAttributes.addFlashAttribute(
                     "enrollmentSuccess",
-                    curatorId == null
-                            ? "Куратор снят"
-                            : "Куратор успешно назначен"
+                    messages.getMessage(curatorId == null
+                            ? "admin.enrollments.curatorRemoved"
+                            : "admin.enrollments.curatorAssigned")
             );
 
         } catch (IllegalArgumentException ex) {
 
             redirectAttributes.addFlashAttribute(
                     "enrollmentError",
-                    ex.getMessage()
+                    messages.getMessage("admin.enrollments.error.curator")
             );
         }
 

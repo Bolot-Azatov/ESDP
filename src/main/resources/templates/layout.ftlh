@@ -1,6 +1,8 @@
+<#import "macros/cabinet.ftlh" as c>
+
 <#macro main title="">
     <!DOCTYPE html>
-    <html lang="ru">
+    <html lang="<#if (currentPath!"")?starts_with("/admin")>${c.lang()}<#else>ru</#if>">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -116,46 +118,52 @@
                     <#if (currentPath!"")?starts_with("/admin")>
 
                         <p class="side-menu__title">
-                            Администрирование
+                            ${c.t("admin.menu.title")}
                         </p>
 
-                        <nav class="side-menu__nav" aria-label="Меню администратора">
+                        <nav class="side-menu__nav" aria-label="${c.t("admin.menu.aria")}">
 
                             <a href="/admin"
                                class="side-menu__link<#if (currentPath!"") == '/admin' || (currentPath!"") == '/admin/'> is-active</#if>">
-                                Обзор
+                                ${c.t("admin.menu.dashboard")}
                             </a>
 
                             <a href="/admin/courses"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/courses')> is-active</#if>">
-                                Курсы
+                                ${c.t("admin.menu.courses")}
                             </a>
 
                             <a href="/admin/users"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/users')> is-active</#if>">
-                                Пользователи
+                                ${c.t("admin.menu.users")}
                             </a>
 
                             <a href="/admin/enrollments"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/enrollments')> is-active</#if>">
-                                Доступы
+                                ${c.t("admin.menu.enrollments")}
                             </a>
 
                             <a href="/admin/orders"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/orders')> is-active</#if>">
-                                Заказы
+                                ${c.t("admin.menu.orders")}
                             </a>
 
                             <a href="/admin/feedback"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/feedback')> is-active</#if>">
-                                Обращения
+                                ${c.t("admin.menu.feedback")}
                             </a>
 
                             <a href="/" class="side-menu__link side-menu__back">
-                                ← На сайт
+                                ${c.t("admin.menu.back")}
                             </a>
 
                         </nav>
+
+                        <p class="side-menu__title side-menu__lang-title">
+                            ${c.t("admin.menu.uiLang")}
+                        </p>
+
+                        <@c.langSwitch/>
 
                     <#else>
 

@@ -50,3 +50,8 @@
     <#local key = value?string>
     <#return ruLabels[key]!key>
 </#function>
+
+<#function label value>
+    <#local key = value?string>
+    <#return springMacroRequestContext.getMessage("enum." + key, ruLabels[key]!key)>
+</#function>

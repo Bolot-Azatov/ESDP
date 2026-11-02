@@ -7,9 +7,27 @@ import lombok.Data;
 @Data
 public class CourseTranslationForm {
 
-    @Size(max = 255, message = "Название не длиннее 255 символов")
-    @Pattern(regexp = "[^<>*_#`\\r\\n]*", message = "Название — обычный текст без форматирования: нельзя использовать < > * _ # ` и переносы строк")
+    @Size(max = 255, message = "{admin.validation.title.size}")
+    @Pattern(regexp = "[^<>*_#`\\r\\n]*", message = "{admin.validation.title.plain}")
     private String title;
 
     private String description;
+
+    private String audience;
+
+    private String problems;
+
+    private String results;
+
+    @Size(max = 255, message = "{admin.validation.format.size}")
+    private String formatInfo;
+
+    @Size(max = 255, message = "{admin.validation.duration.size}")
+    private String durationInfo;
+
+    private String materialsInfo;
+
+    private String curatorInfo;
+
+    private String certificateRules;
 }

@@ -26,7 +26,19 @@ public final class TranslationRules {
     public static boolean isComplete(Course course, CourseTranslation translation) {
         return translation != null
                 && hasText(translation.getTitle())
-                && (!hasText(course.getDescription()) || hasText(translation.getDescription()));
+                && covers(course.getDescription(), translation.getDescription())
+                && covers(course.getAudience(), translation.getAudience())
+                && covers(course.getProblems(), translation.getProblems())
+                && covers(course.getResults(), translation.getResults())
+                && covers(course.getFormatInfo(), translation.getFormatInfo())
+                && covers(course.getDurationInfo(), translation.getDurationInfo())
+                && covers(course.getMaterialsInfo(), translation.getMaterialsInfo())
+                && covers(course.getCuratorInfo(), translation.getCuratorInfo())
+                && covers(course.getCertificateRules(), translation.getCertificateRules());
+    }
+
+    private static boolean covers(String base, String translated) {
+        return !hasText(base) || hasText(translated);
     }
 
     public static boolean isComplete(ModuleItem item, ModuleItemTranslation translation) {

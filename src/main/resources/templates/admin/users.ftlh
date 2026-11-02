@@ -1,16 +1,17 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/format.ftlh" as f>
 <#import "../macros/pagination.ftlh" as pg>
 
-<@l.main title="Пользователи">
+<@l.main title=c.t("admin.menu.users")>
     <section class="section">
         <div class="wrap">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
                 <div>
-                    <span class="eyebrow">Администрирование</span>
-                    <h1 class="h2" style="margin-bottom: 0;">Пользователи</h1>
+                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
+                    <h1 class="h2" style="margin-bottom: 0;">${c.t("admin.menu.users")}</h1>
                 </div>
-                <a href="/admin/orders" class="btn btn-secondary sm">Управление заказами</a>
+                <a href="/admin/orders" class="btn btn-secondary sm">${c.t("admin.users.orders")}</a>
             </div>
 
             <#if userRoleUpdated??>
@@ -30,36 +31,32 @@
             </#if>
 
             <div style="background: var(--mint); color: var(--moss); padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 20px;">
-                 При смене роли или блокировке активные сессии пользователя завершаются немедленно.
+                 ${c.t("admin.users.sessionNote")}
             </div>
 
             <form method="get" action="/admin/users" class="card" style="padding: 16px 20px; margin-bottom: 24px;">
                 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
                     <div style="flex: 2 1 240px;">
-                        <label for="q" style="font-size: 13px; margin-bottom: 4px;">Поиск по email</label>
-                        <input class="input" type="text" id="q" name="q" value="${q!''}" placeholder="Введите часть email..." style="margin: 0; min-height: 40px; padding: 6px 12px;">
+                        <label for="q" style="font-size: 13px; margin-bottom: 4px;">${c.t("admin.users.search")}</label>
+                        <input class="input" type="text" id="q" name="q" value="${q!''}" placeholder="${c.t("admin.users.searchPlaceholder")}" style="margin: 0; min-height: 40px; padding: 6px 12px;">
                     </div>
 
                     <div style="flex: 1 1 180px;">
-                        <label for="role" style="font-size: 13px; margin-bottom: 4px;">Фильтр роли</label>
+                        <label for="role" style="font-size: 13px; margin-bottom: 4px;">${c.t("admin.users.roleFilter")}</label>
                         <select id="role" name="role" class="input" style="margin: 0; min-height: 40px; padding: 6px 12px; background: var(--w);">
-                            <option value="">Все роли</option>
+                            <option value="">${c.t("admin.users.allRoles")}</option>
                             <#list roles as r>
                                 <option value="${r.name()}" <#if selectedRole?? && selectedRole == r>selected</#if>>
-                                    <#if r == "STUDENT">Ученик
-                                    <#elseif r == "CURATOR">Куратор
-                                    <#elseif r == "ADMIN">Администратор
-                                    <#else>${r.name()}
-                                    </#if>
+                                    ${f.label(r)}
                                 </option>
                             </#list>
                         </select>
                     </div>
 
                     <div style="display: flex; gap: 8px;">
-                        <button type="submit" class="btn btn--primary" style="padding: 8px 18px; font-size: 14px;">Найти</button>
+                        <button type="submit" class="btn btn--primary" style="padding: 8px 18px; font-size: 14px;">${c.t("admin.users.find")}</button>
                         <#if (q?has_content) || selectedRole??>
-                            <a href="/admin/users" class="btn btn-secondary" style="padding: 8px 14px; font-size: 14px;">Сбросить</a>
+                            <a href="/admin/users" class="btn btn-secondary" style="padding: 8px 14px; font-size: 14px;">${c.t("admin.reset")}</a>
                         </#if>
                     </div>
                 </div>
@@ -71,13 +68,13 @@
                         <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Пользователь</th>
+                            <th>${c.t("admin.users.col.user")}</th>
                             <th>Email</th>
-                            <th>Телефон</th>
-                            <th style="min-width: 200px;">Роль</th>
-                            <th>Почта</th>
-                            <th style="min-width: 160px;">Статус</th>
-                            <th>Регистрация</th>
+                            <th>${c.t("admin.users.col.phone")}</th>
+                            <th style="min-width: 200px;">${c.t("admin.users.col.role")}</th>
+                            <th>${c.t("admin.users.col.mail")}</th>
+                            <th style="min-width: 160px;">${c.t("admin.status")}</th>
+                            <th>${c.t("admin.users.col.registered")}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -99,11 +96,7 @@
                                         <select name="role" class="input" style="margin: 0; min-height: 32px; padding: 2px 8px; font-size: 13px; background: var(--w); flex: 1;">
                                             <#list roles as r>
                                                 <option value="${r.name()}" <#if u.role == r>selected</#if>>
-                                                    <#if r == "STUDENT">Ученик
-                                                    <#elseif r == "CURATOR">Куратор
-                                                    <#elseif r == "ADMIN">Администратор
-                                                    <#else>${r.name()}
-                                                    </#if>
+                                                    ${f.label(r)}
                                                 </option>
                                             </#list>
                                         </select>
@@ -114,31 +107,31 @@
                                 </td>
                                 <td>
                                     <#if u.emailVerified>
-                                        <span style="color: var(--moss); font-weight: 600;">✓ Да</span>
+                                        <span style="color: var(--moss); font-weight: 600;">✓ ${c.t("admin.yes")}</span>
                                     <#else>
-                                        <span style="color: var(--color-muted);">Нет</span>
+                                        <span style="color: var(--color-muted);">${c.t("admin.no")}</span>
                                     </#if>
                                 </td>
                                 <td>
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <#if u.active>
-                                            <span style="color: var(--moss); font-weight: 600;">Активен</span>
+                                            <span style="color: var(--moss); font-weight: 600;">${c.t("admin.users.active")}</span>
                                             <form method="post" action="/admin/users/${u.id}/toggle-active" style="margin: 0;">
                                                 <#if _csrf??>
                                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                                 </#if>
                                                 <button type="submit" class="btn btn-secondary sm" style="padding: 3px 8px; font-size: 12px; color: #C62828;">
-                                                    Заблокировать
+                                                    ${c.t("admin.block")}
                                                 </button>
                                             </form>
                                         <#else>
-                                            <span style="color: #C62828; font-weight: 600;">Блок</span>
+                                            <span style="color: #C62828; font-weight: 600;">${c.t("admin.users.blocked")}</span>
                                             <form method="post" action="/admin/users/${u.id}/toggle-active" style="margin: 0;">
                                                 <#if _csrf??>
                                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                                 </#if>
                                                 <button type="submit" class="btn btn--primary sm" style="padding: 3px 8px; font-size: 12px;">
-                                                    Разблокировать
+                                                    ${c.t("admin.users.unblock")}
                                                 </button>
                                             </form>
                                         </#if>
@@ -160,12 +153,12 @@
                 <#if selectedRole??>
                     <#assign extra = extra + "role=" + selectedRole.name() + "&">
                 </#if>
-                <p style="margin: 16px 0 0; font-size: 14px; color: var(--color-muted);">Всего пользователей: ${page.totalElements?c}</p>
+                <p style="margin: 16px 0 0; font-size: 14px; color: var(--color-muted);">${c.t("admin.users.total", page.totalElements?c)}</p>
                 <@pg.pager page=page url="/admin/users" extra=extra/>
             <#else>
                 <div class="card" style="text-align: center; padding: 48px 20px;">
-                    <p style="font-size: 16px; color: var(--color-muted); margin-bottom: 12px;">Пользователи не найдены</p>
-                    <a href="/admin/users" class="btn btn-secondary sm">Сбросить фильтры</a>
+                    <p style="font-size: 16px; color: var(--color-muted); margin-bottom: 12px;">${c.t("admin.users.empty")}</p>
+                    <a href="/admin/users" class="btn btn-secondary sm">${c.t("admin.users.resetFilters")}</a>
                 </div>
             </#if>
         </div>

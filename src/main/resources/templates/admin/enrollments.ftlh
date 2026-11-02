@@ -1,16 +1,16 @@
-
 <#import "/spring.ftl" as spring>
 <#import "../layout.ftlh" as l>
+<#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/format.ftlh" as f>
 
-<@l.main title="Управление доступами">
+<@l.main title=c.t("admin.enrollments.pageTitle")>
 
     <section class="section">
         <div class="wrap">
 
             <div style="margin-bottom: 24px;">
-                <span class="eyebrow">Администрирование</span>
-                <h1 class="h2">Доступы к курсам</h1>
+                <span class="eyebrow">${c.t("admin.eyebrow")}</span>
+                <h1 class="h2">${c.t("admin.enrollments.title")}</h1>
             </div>
 
             <#if grantSuccess??>
@@ -36,7 +36,7 @@
 
             <div class="card" style="margin-bottom: 24px;">
 
-                <h2>Выдать доступ</h2>
+                <h2>${c.t("admin.enrollments.grant")}</h2>
 
                 <form method="post" action="/admin/enrollments">
 
@@ -47,7 +47,7 @@
                     </#if>
 
                     <div class="form-group">
-                        <label for="grantEmail">Email ученика</label>
+                        <label for="grantEmail">${c.t("admin.enrollments.studentEmail")}</label>
 
                         <input class="input"
                                type="email"
@@ -64,7 +64,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="grantCourse">Курс</label>
+                        <label for="grantCourse">${c.t("admin.course")}</label>
 
                         <select class="input"
                                 id="grantCourse"
@@ -92,7 +92,7 @@
 
                     <div class="form-group">
                         <label for="grantDays">
-                            Срок доступа (дней)
+                            ${c.t("admin.enrollments.days")}
                         </label>
 
                         <input class="input"
@@ -111,7 +111,7 @@
 
                     <div class="form-group">
                         <label for="grantSource">
-                            Источник доступа
+                            ${c.t("admin.enrollments.source")}
                         </label>
 
                         <select class="input"
@@ -123,7 +123,7 @@
                             && grantAccessForm.sourceType == "MANUAL">
                             selected
                                     </#if>>
-                                Вручную
+                                ${f.label("MANUAL")}
                             </option>
 
                             <option value="CORPORATE"
@@ -131,7 +131,7 @@
                             && grantAccessForm.sourceType == "CORPORATE">
                             selected
                                     </#if>>
-                                Корпоративный
+                                ${f.label("CORPORATE")}
                             </option>
 
                             <option value="GIFT"
@@ -139,7 +139,7 @@
                             && grantAccessForm.sourceType == "GIFT">
                             selected
                                     </#if>>
-                                Подарок
+                                ${f.label("GIFT")}
                             </option>
 
                         </select>
@@ -153,7 +153,7 @@
                     <button type="submit"
                             class="btn btn--primary"
                             <#if !courses?has_content>disabled</#if>>
-                        Выдать доступ
+                        ${c.t("admin.enrollments.grant")}
                     </button>
 
                 </form>
@@ -179,13 +179,13 @@
                   class="card"
                   style="margin-bottom: 24px;">
 
-                <label for="courseId">Фильтр по курсу</label>
+                <label for="courseId">${c.t("admin.enrollments.filter")}</label>
 
                 <select id="courseId"
                         name="courseId"
                         class="input">
 
-                    <option value="">Все курсы</option>
+                    <option value="">${c.t("admin.enrollments.allCourses")}</option>
 
                     <#list courses as course>
                         <option value="${course.id?c}"
@@ -200,12 +200,12 @@
                 </select>
 
                 <button type="submit" class="btn btn--primary">
-                    Показать
+                    ${c.t("admin.show")}
                 </button>
 
                 <a href="/admin/enrollments"
                    class="btn btn-secondary">
-                    Сбросить
+                    ${c.t("admin.reset")}
                 </a>
             </form>
 
@@ -218,14 +218,14 @@
                         <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Ученик</th>
+                            <th>${c.t("admin.student")}</th>
                             <th>Email</th>
-                            <th>Курс</th>
-                            <th>Источник</th>
-                            <th>Начало</th>
-                            <th>Окончание</th>
-                            <th>Статус</th>
-                            <th>Куратор</th>
+                            <th>${c.t("admin.course")}</th>
+                            <th>${c.t("admin.enrollments.col.source")}</th>
+                            <th>${c.t("admin.enrollments.col.start")}</th>
+                            <th>${c.t("admin.enrollments.col.end")}</th>
+                            <th>${c.t("admin.status")}</th>
+                            <th>${c.t("admin.enrollments.col.curator")}</th>
                         </tr>
                         </thead>
 
@@ -243,17 +243,7 @@
                                 <td>${e.courseTitle}</td>
 
                                 <td>
-                                    <#if e.sourceType == "PURCHASE">
-                                        Покупка
-                                    <#elseif e.sourceType == "CORPORATE">
-                                        Корпоративный
-                                    <#elseif e.sourceType == "GIFT">
-                                        Подарок
-                                    <#elseif e.sourceType == "MANUAL">
-                                        Вручную
-                                    <#else>
-                                        ${e.sourceType}
-                                    </#if>
+                                    ${f.label(e.sourceType)}
                                 </td>
 
                                 <td>
@@ -270,18 +260,18 @@
                                     <#if e.status == "ACTIVE">
                                         <span style="color: var(--moss);
                                                      font-weight: 600;">
-                                            Активен
+                                            ${f.label(e.status)}
                                         </span>
 
                                     <#elseif e.status == "BLOCKED">
                                         <span style="color: #C62828;
                                                      font-weight: 600;">
-                                            Заблокирован
+                                            ${f.label(e.status)}
                                         </span>
 
                                     <#elseif e.status == "EXPIRED">
                                         <span style="color: var(--color-muted);">
-                                            Истёк
+                                            ${f.label(e.status)}
                                         </span>
 
                                     <#else>
@@ -305,9 +295,9 @@
                                                     class="btn btn-secondary sm">
 
                                                 <#if e.status == "BLOCKED">
-                                                    Вернуть
+                                                    ${c.t("admin.enrollments.restore")}
                                                 <#else>
-                                                    Заблокировать
+                                                    ${c.t("admin.block")}
                                                 </#if>
 
                                             </button>
@@ -339,7 +329,7 @@
                                                        margin-bottom: 8px;">
 
                                             <option value="">
-                                                Не назначен
+                                                ${c.t("admin.enrollments.noCurator")}
                                             </option>
 
                                             <#list curators as curator>
@@ -359,7 +349,7 @@
 
                                         <button type="submit"
                                                 class="btn btn-secondary sm">
-                                            Назначить
+                                            ${c.t("admin.enrollments.assign")}
                                         </button>
 
                                     </form>
@@ -377,7 +367,7 @@
             <#else>
 
                 <div class="card" style="text-align: center;">
-                    <p>Доступы к курсам не найдены</p>
+                    <p>${c.t("admin.enrollments.empty")}</p>
                 </div>
 
             </#if>

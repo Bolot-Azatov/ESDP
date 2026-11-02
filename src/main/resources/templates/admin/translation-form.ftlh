@@ -1,30 +1,37 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/admin-form.ftlh" as af>
 
 <#macro original value>
     <#if value?has_content>
         <details class="adm-original">
-            <summary>Русская версия</summary>
+            <summary>${c.t("admin.translation.original")}</summary>
             <div class="adm-original__text">${value}</div>
         </details>
     <#else>
-        <span class="adm-hint">В русской версии пусто.</span>
+        <span class="adm-hint">${c.t("admin.translation.originalEmpty")}</span>
     </#if>
 </#macro>
 
+<#macro textArea name label base>
+    <label class="field adm-form__full">
+        ${c.t(label)}
+        <textarea class="input" name="${name}" rows="4">${translationForm[name]!''}</textarea>
+        <@original value=base/>
+    </label>
+</#macro>
+
 <#if kind == "course">
-    <#assign heading = "Перевод курса">
     <#assign baseUrl = "/admin/courses/" + course.id?c + "/translations/">
     <#assign originalTitle = course.title>
 <#elseif kind == "module">
-    <#assign heading = "Перевод модуля">
     <#assign baseUrl = "/admin/modules/" + module.id?c + "/translations/">
     <#assign originalTitle = module.title>
 <#else>
-    <#assign heading = "Перевод элемента">
     <#assign baseUrl = "/admin/items/" + item.id?c + "/translations/">
     <#assign originalTitle = item.title>
 </#if>
+<#assign heading = c.t("admin.translation.heading." + kind)>
 
 <@l.main title=heading>
     <link rel="stylesheet" href="/css/admin-structure.css">
@@ -33,7 +40,7 @@
     <section class="section">
         <div class="wrap">
             <nav class="crumbs adm-crumbs">
-                <a href="/admin/courses">Курсы</a> /
+                <a href="/admin/courses">${c.t("admin.menu.courses")}</a> /
                 <a href="/admin/courses/${course.id?c}/modules">${course.title}</a> /
                 <#if kind == "item">
                     <a href="/admin/modules/${module.id?c}/items">${module.title}</a> /
@@ -46,31 +53,16 @@
 
             <div class="adm-head">
                 <div>
-                    <span class="eyebrow">Администрирование</span>
+                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
                     <h1 class="h2">${heading}: ${language.label}</h1>
                     <p class="muted">${originalTitle}</p>
                 </div>
-                <div class="adm-lang-tabs">
-                    <#list languages as lang>
-                        <a href="${baseUrl}${lang.code}"
-                           class="btn adm-btn <#if lang.code == language.code>btn--primary<#else>btn-secondary</#if>">${lang.label}</a>
-                    </#list>
-                </div>
             </div>
 
+            <@af.versionTabs current=language.code editUrl=editUrl translationsUrl=baseUrl statuses=statuses kind=kind/>
+
             <div class="card adm-note">
-                <#if kind == "course">
-                    Ученики увидят перевод, когда заполнено название и описание (если описание есть в русской версии).
-                    До этого показывается русский вариант.
-                <#elseif kind == "module">
-                    Модуль показывается на этом языке, только когда переведены его название, цель (если она есть
-                    в русской версии) и все включённые элементы. Пока чего-то не хватает, ученики видят весь модуль на русском.
-                <#else>
-                    Элемент переведён, когда заполнены название и текст (если текст есть в русской версии).
-                    Модуль появится на этом языке, когда будут переведены все его элементы.
-                    Пустые поля видео и PDF берутся из русской версии.
-                </#if>
-                Можно сохранять частично и дописывать позже.
+                ${c.t("admin.translation.note.partial")}
             </div>
 
             <form method="post" action="${action}" class="card">
@@ -80,7 +72,7 @@
 
                 <div class="adm-form__grid">
                     <label class="field adm-form__full">
-                        Название
+                        ${c.t("admin.title")}
                         <input class="input" type="text" name="title" maxlength="255" value="${translationForm.title!''}">
                         <@af.errors "translationForm.title"/>
                         <@original value=originalTitle/>
@@ -88,37 +80,64 @@
 
                     <#if kind == "course">
                         <label class="field adm-form__full">
-                            Описание
+                            ${c.t("admin.description")}
                             <textarea class="input" name="description" rows="8" data-format>${translationForm.description!''}</textarea>
                             <@original value=course.description!''/>
                         </label>
+
+                        <div class="adm-form__full">
+                            <h2>${c.t("admin.courseForm.page")}</h2>
+                            <p class="adm-hint">${c.t("admin.courseForm.pageHint")}</p>
+                        </div>
+
+                        <@textArea name="audience" label="admin.courseForm.audience" base=course.audience!''/>
+                        <@textArea name="problems" label="admin.courseForm.problems" base=course.problems!''/>
+                        <@textArea name="results" label="admin.courseForm.results" base=course.results!''/>
+
+                        <label class="field">
+                            ${c.t("admin.courseForm.format")}
+                            <input class="input" type="text" name="formatInfo" maxlength="255" value="${translationForm.formatInfo!''}">
+                            <@af.errors "translationForm.formatInfo"/>
+                            <@original value=course.formatInfo!''/>
+                        </label>
+
+                        <label class="field">
+                            ${c.t("admin.courseForm.duration")}
+                            <input class="input" type="text" name="durationInfo" maxlength="255" value="${translationForm.durationInfo!''}">
+                            <@af.errors "translationForm.durationInfo"/>
+                            <@original value=course.durationInfo!''/>
+                        </label>
+
+                        <@textArea name="materialsInfo" label="admin.courseForm.materials" base=course.materialsInfo!''/>
+                        <@textArea name="curatorInfo" label="admin.courseForm.curator" base=course.curatorInfo!''/>
+                        <@textArea name="certificateRules" label="admin.courseForm.certificate" base=course.certificateRules!''/>
                     <#elseif kind == "module">
                         <label class="field adm-form__full">
-                            Цель модуля
+                            ${c.t("admin.modules.goal")}
                             <textarea class="input" name="goal" rows="3">${translationForm.goal!''}</textarea>
                             <@original value=module.goal!''/>
                         </label>
                     <#else>
                         <label class="field adm-form__full">
-                            Ссылка на видео
+                            ${c.t("admin.videoUrl")}
                             <input class="input" type="text" name="videoUrl" maxlength="255" value="${translationForm.videoUrl!''}"
                                    placeholder="https://www.youtube.com/embed/...">
-                            <span class="adm-hint">Пусто — показывается видео из русской версии.</span>
+                            <span class="adm-hint">${c.t("admin.translation.videoHint")}</span>
                             <@af.errors "translationForm.videoUrl"/>
                             <@original value=item.videoUrl!''/>
                         </label>
 
                         <label class="field adm-form__full">
-                            Текст
+                            ${c.t("admin.content")}
                             <textarea class="input" name="content" rows="10" data-format>${translationForm.content!''}</textarea>
                             <@original value=item.content!''/>
                         </label>
 
                         <label class="field adm-form__full">
-                            Файл PDF
+                            ${c.t("admin.pdf")}
                             <input class="input" type="text" name="attachmentUrl" maxlength="255"
                                    value="${translationForm.attachmentUrl!''}" placeholder="test-ky.pdf">
-                            <span class="adm-hint">Имя файла в папке загрузок. Пусто — ученик скачивает файл из русской версии.</span>
+                            <span class="adm-hint">${c.t("admin.translation.pdfHint")}</span>
                             <@af.errors "translationForm.attachmentUrl"/>
                             <@original value=item.attachmentUrl!''/>
                         </label>
@@ -126,8 +145,8 @@
                 </div>
 
                 <div class="adm-form__actions">
-                    <button type="submit" class="btn btn--primary">Сохранить перевод</button>
-                    <a href="${backUrl}" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn--primary">${c.t("admin.translation.save")}</button>
+                    <a href="${backUrl}" class="btn btn-secondary">${c.t("admin.cancel")}</a>
                 </div>
             </form>
 
@@ -135,9 +154,9 @@
                 <#if _csrf??>
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 </#if>
-                <button type="submit" class="btn btn-secondary adm-btn">Удалить перевод</button>
+                <button type="submit" class="btn btn-secondary adm-btn">${c.t("admin.translation.delete")}</button>
             </form>
         </div>
     </section>
-    <script src="/js/format-toolbar.js"></script>
+    <@af.formatToolbar/>
 </@l.main>

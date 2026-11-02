@@ -2301,6 +2301,14 @@ html {
     margin: 16px 10px 0;
 }
 
+.side-menu .side-menu__lang-title {
+    margin: 24px 12px 8px;
+}
+
+.side-menu .lang-switch {
+    margin: 0 12px;
+}
+
 .lang-switch__item {
     display: inline-flex;
     align-items: center;
