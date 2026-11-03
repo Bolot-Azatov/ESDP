@@ -90,7 +90,8 @@ public class LocaleConfig implements WebMvcConfigurer {
                 "classpath:messages/common",
                 "classpath:messages/public",
                 "classpath:messages/auth",
-                "classpath:messages/cabinet"
+                "classpath:messages/cabinet",
+                "classpath:messages/admin"
         );
 
         source.setDefaultEncoding("UTF-8");

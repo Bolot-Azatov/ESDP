@@ -1,4 +1,3 @@
-
 <#import "/spring.ftl" as spring>
 
 <#macro ui key ru backOffice=false>
@@ -16,8 +15,10 @@
     (currentPath!"")?starts_with("/admin")
     || (currentPath!"")?starts_with("/curator")>
 
+    <#local ruOnly = (currentPath!"")?starts_with("/curator")>
+
     <!DOCTYPE html>
-    <html lang="<#if backOffice>ru<#else>${.lang}</#if>">
+    <html lang="<#if ruOnly>ru<#else>${.lang}</#if>">
 
     <head>
         <meta charset="UTF-8">
@@ -40,21 +41,21 @@
                 <span>
                     <@ui key="verify.sent"
                     ru="Письмо отправлено"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </span>
 
             <#elseif verificationFailed??>
                 <span>
                     <@ui key="verify.failed"
                     ru="Не удалось отправить письмо, попробуйте позже"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </span>
 
             <#else>
                 <span>
                     <@ui key="verify.prompt"
                     ru="Подтвердите почту, мы отправили письмо на"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                     ${currentUser.email}
                 </span>
             </#if>
@@ -70,7 +71,7 @@
                 <button type="submit">
                     <@ui key="verify.resend"
                     ru="Отправить ещё раз"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </button>
 
             </form>
@@ -118,37 +119,37 @@
                     <a href="/">
                         <@ui key="nav.home"
                         ru="Главная"
-                        backOffice=backOffice/>
+                        backOffice=ruOnly/>
                     </a>
 
                     <a href="/courses">
                         <@ui key="nav.courses"
                         ru="Курсы"
-                        backOffice=backOffice/>
+                        backOffice=ruOnly/>
                     </a>
 
                     <a href="/about">
                         <@ui key="nav.about"
                         ru="О школе"
-                        backOffice=backOffice/>
+                        backOffice=ruOnly/>
                     </a>
 
                     <a href="/expert">
                         <@ui key="nav.expert"
                         ru="Эксперт"
-                        backOffice=backOffice/>
+                        backOffice=ruOnly/>
                     </a>
 
                     <a href="/#corporate">
                         <@ui key="nav.business"
                         ru="Для компаний"
-                        backOffice=backOffice/>
+                        backOffice=ruOnly/>
                     </a>
 
                     <a href="/contacts">
                         <@ui key="nav.contacts"
                         ru="Контакты"
-                        backOffice=backOffice/>
+                        backOffice=ruOnly/>
                     </a>
 
                 </nav>
@@ -156,24 +157,27 @@
 
                 <div class="header-actions">
 
-                    <#if !backOffice>
+                    <#if !ruOnly>
 
                         <nav class="lang-switch"
                              aria-label="Language">
 
                             <a href="?lang=ky"
+                               data-lang="ky"
                                class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
                                <#if .lang == 'ky'>aria-current="page"</#if>>
                                 КЫР
                             </a>
 
                             <a href="?lang=ru"
+                               data-lang="ru"
                                class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
                                <#if .lang == 'ru'>aria-current="page"</#if>>
                                 РУС
                             </a>
 
                             <a href="?lang=en"
+                               data-lang="en"
                                class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
                                <#if .lang == 'en'>aria-current="page"</#if>>
                                 ENG
@@ -191,7 +195,7 @@
 
                             <@ui key="nav.cabinet"
                             ru="Мой кабинет"
-                            backOffice=backOffice/>
+                            backOffice=ruOnly/>
                         </a>
 
                         <#if currentUser.role??>
@@ -203,7 +207,7 @@
 
                                     <@ui key="nav.admin"
                                     ru="Админка"
-                                    backOffice=backOffice/>
+                                    backOffice=ruOnly/>
                                 </a>
 
                             </#if>
@@ -217,7 +221,7 @@
 
                                     <@ui key="nav.curator"
                                     ru="Кабинет куратора"
-                                    backOffice=backOffice/>
+                                    backOffice=ruOnly/>
                                 </a>
 
                             </#if>
@@ -238,7 +242,7 @@
 
                                 <@ui key="nav.logout"
                                 ru="Выйти"
-                                backOffice=backOffice/>
+                                backOffice=ruOnly/>
 
                             </button>
 
@@ -252,7 +256,7 @@
 
                             <@ui key="nav.login"
                             ru="Войти"
-                            backOffice=backOffice/>
+                            backOffice=ruOnly/>
                         </a>
 
                         <a href="/register"
@@ -260,7 +264,7 @@
 
                             <@ui key="nav.register"
                             ru="Регистрация"
-                            backOffice=backOffice/>
+                            backOffice=ruOnly/>
                         </a>
 
                     </#if>
@@ -285,45 +289,45 @@
                     <#if (currentPath!"")?starts_with("/admin")>
 
                         <p class="side-menu__title">
-                            Администрирование
+                            <@spring.message "admin.menu.title"/>
                         </p>
 
                         <nav class="side-menu__nav"
-                             aria-label="Меню администратора">
+                             aria-label="<@spring.message "admin.menu.aria"/>">
 
                             <a href="/admin"
                                class="side-menu__link<#if (currentPath!"") == '/admin' || (currentPath!"") == '/admin/'> is-active</#if>">
-                                Обзор
+                                <@spring.message "admin.menu.dashboard"/>
                             </a>
 
                             <a href="/admin/courses"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/courses')> is-active</#if>">
-                                Курсы
+                                <@spring.message "admin.menu.courses"/>
                             </a>
 
                             <a href="/admin/users"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/users')> is-active</#if>">
-                                Пользователи
+                                <@spring.message "admin.menu.users"/>
                             </a>
 
                             <a href="/admin/enrollments"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/enrollments')> is-active</#if>">
-                                Доступы
+                                <@spring.message "admin.menu.enrollments"/>
                             </a>
 
                             <a href="/admin/orders"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/orders')> is-active</#if>">
-                                Заказы
+                                <@spring.message "admin.menu.orders"/>
                             </a>
 
                             <a href="/admin/feedback"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/feedback')> is-active</#if>">
-                                Обращения
+                                <@spring.message "admin.menu.feedback"/>
                             </a>
 
                             <a href="/"
                                class="side-menu__link side-menu__back">
-                                ← На сайт
+                                <@spring.message "admin.menu.toSite"/>
                             </a>
 
                         </nav>
@@ -427,13 +431,13 @@
                 <p>
                     <@ui key="footer.tagline"
                     ru="Здоровье мозга. Восстановление. Развитие."
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </p>
 
                 <p>
                     <@ui key="footer.countries"
                     ru="Кыргызстан · Россия"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </p>
 
             </div>
@@ -444,25 +448,25 @@
                 <b>
                     <@ui key="footer.school"
                     ru="Школа"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </b>
 
                 <a href="/about">
                     <@ui key="nav.about"
                     ru="О школе"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
                 <a href="/expert">
                     <@ui key="footer.aboutExpert"
                     ru="Об эксперте"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
                 <a href="/contacts">
                     <@ui key="nav.contacts"
                     ru="Контакты"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
             </div>
@@ -473,25 +477,25 @@
                 <b>
                     <@ui key="footer.learning"
                     ru="Обучение"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </b>
 
                 <a href="/courses">
                     <@ui key="footer.allCourses"
                     ru="Все курсы"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
                 <a href="/#corporate">
                     <@ui key="nav.business"
                     ru="Для компаний"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
                 <a href="/cabinet">
                     <@ui key="footer.personalAccount"
                     ru="Личный кабинет"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
             </div>
@@ -502,25 +506,25 @@
                 <b>
                     <@ui key="footer.documents"
                     ru="Документы"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </b>
 
                 <a href="/legal/offer">
                     <@ui key="footer.publicOffer"
                     ru="Публичная оферта"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
                 <a href="/legal/privacy">
                     <@ui key="footer.privacy"
                     ru="Политика конфиденциальности"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
                 <a href="/legal/personal-data">
                     <@ui key="footer.personalData"
                     ru="Согласие на обработку данных"
-                    backOffice=backOffice/>
+                    backOffice=ruOnly/>
                 </a>
 
             </div>
@@ -528,6 +532,20 @@
         </div>
 
     </footer>
+
+    <script>
+        document.querySelectorAll(
+            ".lang-switch__link[data-lang]"
+        ).forEach(function (link) {
+
+            const url = new URL(window.location.href);
+
+            url.searchParams.set("lang", link.dataset.lang);
+
+            link.href =
+                url.pathname + url.search + url.hash;
+        });
+    </script>
 
     </body>
     </html>
@@ -671,4 +689,3 @@
     </html>
 
 </#macro>
-
