@@ -1,14 +1,15 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/i18n.ftlh" as i>
 <#import "../macros/format.ftlh" as f>
 <#import "../macros/thread.ftlh" as t>
 <#import "../macros/pagination.ftlh" as pg>
 
-<@l.main title="Вопросы">
+<@l.main title=i.t("curator.questions.pageTitle")>
     <link rel="stylesheet" href="/css/messages.css">
     <section class="section">
         <div class="wrap">
-            <span class="eyebrow">Кабинет куратора</span>
-            <h1 class="h2">Вопросы учеников</h1>
+            <span class="eyebrow">${i.t("curator.eyebrow")}</span>
+            <h1 class="h2">${i.t("curator.questions.title")}</h1>
 
             <#if threads?has_content>
                 <div class="card msg-list">
@@ -26,7 +27,7 @@
                 <@pg.pager page=page url="/curator/questions"/>
             <#else>
                 <div class="card msg-empty">
-                    <p>Вопросов от учеников пока нет.</p>
+                    <p>${i.t("curator.questions.empty")}</p>
                 </div>
             </#if>
         </div>

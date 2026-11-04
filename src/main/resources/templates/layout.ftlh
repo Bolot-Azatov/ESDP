@@ -12,9 +12,11 @@
 
 <#macro main title="">
 
-    <#local backOffice =
-    (currentPath!"")?starts_with("/admin")
-    || (currentPath!"")?starts_with("/curator")>
+    <#-- Боковое меню — в админке и кабинете куратора.
+         Админка остаётся на русском, кабинет куратора переводится (124.1). -->
+    <#local curatorArea = (currentPath!"")?starts_with("/curator")>
+    <#local backOffice = (currentPath!"")?starts_with("/admin")>
+    <#local sideLayout = backOffice || curatorArea>
 
     <!DOCTYPE html>
     <html lang="<#if backOffice>ru<#else>${.lang}</#if>">
@@ -276,7 +278,7 @@
 
     <main>
 
-        <#if backOffice>
+        <#if sideLayout>
 
             <div class="side-layout">
 
@@ -332,35 +334,35 @@
                     <#else>
 
                         <p class="side-menu__title">
-                            Кабинет куратора
+                            <@spring.message "curator.menu.title"/>
                         </p>
 
                         <nav class="side-menu__nav"
-                             aria-label="Меню куратора">
+                             aria-label="<@spring.message "curator.menu.aria"/>">
 
                             <a href="/curator"
                                class="side-menu__link<#if (currentPath!"") == '/curator' || (currentPath!"") == '/curator/'> is-active</#if>">
-                                Обзор
+                                <@spring.message "curator.menu.dashboard"/>
                             </a>
 
                             <a href="/curator/students"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/curator/students')> is-active</#if>">
-                                Мои ученики
+                                <@spring.message "curator.menu.students"/>
                             </a>
 
                             <a href="/curator/submissions"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/curator/submissions')> is-active</#if>">
-                                Задания
+                                <@spring.message "curator.menu.submissions"/>
                             </a>
 
                             <a href="/curator/questions"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/curator/questions')> is-active</#if>">
-                                Вопросы
+                                <@spring.message "curator.menu.questions"/>
                             </a>
 
                             <a href="/"
                                class="side-menu__link side-menu__back">
-                                ← На сайт
+                                <@spring.message "curator.menu.toSite"/>
                             </a>
 
                         </nav>
