@@ -23,9 +23,12 @@ spring:
     suffix: .ftlh
     charset: UTF-8
     expose-request-attributes: true
+    settings:
+      # id и другие числа выводятся без пробелов-разделителей (1234, а не 1 234), ?c больше не нужен
+      number_format: computer
 
   messages:
-    basename: messages/common,messages/public,messages/auth,messages/cabinet
+    basename: messages/common,messages/public,messages/auth,messages/cabinet,messages/curator
     encoding: UTF-8
     fallback-to-system-locale: false
 

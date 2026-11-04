@@ -79,7 +79,8 @@ public class SupportServiceImpl implements SupportService {
         SupportThread thread = getForUser(threadId, sender);
 
         if (thread.getStatus() == SupportThread.ThreadStatus.CLOSED) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Вопрос закрыт, писать в него нельзя");
+            // Контроллер покажет это сообщение над формой, а не страницу ошибки 400
+            throw new IllegalArgumentException("Вопрос закрыт, писать в него нельзя");
         }
 
         String cleanText = clean(text);
