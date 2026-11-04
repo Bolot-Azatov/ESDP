@@ -1,6 +1,7 @@
 package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -23,6 +24,7 @@ public class AdminUserController {
     private static final int PAGE_SIZE = 20;
 
     private final AdminUserService adminUserService;
+    private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/users")
     public String users(
@@ -52,9 +54,9 @@ public class AdminUserController {
 
         try{
             adminUserService.changeRole(id, role, authentication.getName());
-            redirectAttributes.addFlashAttribute("userRoleUpdated", "Роль пользователя успешно изменена");
+            redirectAttributes.addFlashAttribute("userRoleUpdated", messages.getMessage("admin.users.roleChanged"));
         } catch (SelfRoleChangeException ex) {
-            redirectAttributes.addFlashAttribute("userRoleError", ex.getMessage());
+            redirectAttributes.addFlashAttribute("userRoleError", messages.getMessage("admin.users.error.selfRole"));
         }
 
         return "redirect:/admin/users";
@@ -70,10 +72,10 @@ public class AdminUserController {
 
         try{
             adminUserService.toggleActive(id, authentication.getName());
-            redirectAttributes.addFlashAttribute("userStatusUpdated", "Статус пользователя успешно обновлен");
+            redirectAttributes.addFlashAttribute("userStatusUpdated", messages.getMessage("admin.users.statusChanged"));
 
         } catch (SelfBlockException ex) {
-            redirectAttributes.addFlashAttribute("userRoleError", ex.getMessage());
+            redirectAttributes.addFlashAttribute("userRoleError", messages.getMessage("admin.users.error.selfBlock"));
         }
 
         return "redirect:/admin/users";

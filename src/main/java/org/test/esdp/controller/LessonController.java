@@ -12,11 +12,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.CourseTexts;
+import org.test.esdp.dto.ItemText;
 import org.test.esdp.dto.ModuleView;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
+import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.MarkdownService;
@@ -25,6 +29,7 @@ import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.SupportService;
 import org.test.esdp.service.UserService;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -40,12 +45,14 @@ public class LessonController {
     private final PracticeService practiceService;
     private final SupportService supportService;
     private final MarkdownService markdownService;
+    private final ContentTranslationService contentTranslationService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
             @PathVariable Long courseId,
             @PathVariable Long itemId,
             Authentication authentication,
+            Locale locale,
             Model model
     ) {
 
@@ -103,9 +110,15 @@ public class LessonController {
                 item
         );
 
+        CourseTexts texts = contentTranslationService.getTexts(structure, ContentLanguage.from(locale));
+        ItemText itemText = texts.item(item);
+
         model.addAttribute("structure", structure);
         model.addAttribute("item", item);
-        model.addAttribute("contentHtml", markdownService.toHtml(item.getContent()));
+        model.addAttribute("tx", texts);
+        model.addAttribute("itemText", itemText);
+        model.addAttribute("moduleText", texts.module(module.getModule()));
+        model.addAttribute("contentHtml", markdownService.toHtml(itemText.getContent()));
         model.addAttribute("module", module);
         model.addAttribute("completedIds", completedIds);
         model.addAttribute("nextItem", nextItem);

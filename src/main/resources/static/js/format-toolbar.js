@@ -1,6 +1,12 @@
 // 119.2 Панель форматирования над textarea с атрибутом data-format
 (function () {
 
+    var text = (document.currentScript && document.currentScript.dataset) || {};
+
+    function t(key, fallback) {
+        return text[key] || fallback;
+    }
+
     // Обернуть выделенный текст: **жирный**, *курсив*
     function wrap(area, before, after, placeholder) {
         var start = area.selectionStart;
@@ -26,11 +32,11 @@
     }
 
     function link(area) {
-        var url = prompt('Адрес ссылки (https://...)', 'https://');
+        var url = prompt(t('linkPrompt', 'Адрес ссылки (https://...)'), 'https://');
         if (!url) {
             return;
         }
-        wrap(area, '[', '](' + url + ')', 'текст ссылки');
+        wrap(area, '[', '](' + url + ')', t('linkSample', 'текст ссылки'));
     }
 
     function preview(area, box) {
@@ -48,11 +54,11 @@
         fetch('/admin/markdown/preview', { method: 'POST', body: body })
             .then(function (response) { return response.text(); })
             .then(function (html) {
-                box.innerHTML = html || '<p class="fmt-preview__empty">Текст пустой</p>';
+                box.innerHTML = html || '<p class="fmt-preview__empty">' + t('previewEmpty', 'Текст пустой') + '</p>';
                 box.hidden = false;
             })
             .catch(function () {
-                box.textContent = 'Не удалось показать предпросмотр';
+                box.textContent = t('previewError', 'Не удалось показать предпросмотр');
                 box.hidden = false;
             });
     }
@@ -85,12 +91,12 @@
         box.hidden = true;
 
         bar.append(
-            button('Ж', 'Жирный', function () { wrap(area, '**', '**', 'жирный текст'); }),
-            button('К', 'Курсив', function () { wrap(area, '*', '*', 'курсив'); }),
-            button('Заголовок', 'Заголовок', function () { prefixLines(area, '## ', 'Заголовок'); }),
-            button('Список', 'Список', function () { prefixLines(area, '- ', 'пункт списка'); }),
-            button('Ссылка', 'Ссылка', function () { link(area); }),
-            button('Предпросмотр', 'Показать, как будет на сайте', function () { preview(area, box); })
+            button(t('bold', 'Ж'), t('boldTitle', 'Жирный'), function () { wrap(area, '**', '**', t('boldSample', 'жирный текст')); }),
+            button(t('italic', 'К'), t('italicTitle', 'Курсив'), function () { wrap(area, '*', '*', t('italicSample', 'курсив')); }),
+            button(t('heading', 'Заголовок'), t('heading', 'Заголовок'), function () { prefixLines(area, '## ', t('headingSample', 'Заголовок')); }),
+            button(t('list', 'Список'), t('list', 'Список'), function () { prefixLines(area, '- ', t('listSample', 'пункт списка')); }),
+            button(t('link', 'Ссылка'), t('link', 'Ссылка'), function () { link(area); }),
+            button(t('preview', 'Предпросмотр'), t('previewTitle', 'Показать, как будет на сайте'), function () { preview(area, box); })
         );
 
         area.before(bar);

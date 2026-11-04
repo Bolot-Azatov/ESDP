@@ -1,5 +1,6 @@
 package org.test.esdp.service.impl;
 
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 import org.test.esdp.exception.InvalidTokenException;
 import org.test.esdp.exception.ResendTooSoonException;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.EmailVerificationToken;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.EmailVerificationTokenRepository;
@@ -20,6 +22,7 @@ import org.test.esdp.service.UserService;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -33,6 +36,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     private final EmailVerificationTokenRepository tokenRepository;
     private final EmailService emailService;
     private final UserRepository userRepository;
+    private final MessageSource messageSource;
 
     @Value("${app.base-url}")
     private String baseUrl;
@@ -52,14 +56,10 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         log.info("Сгенерирован токен подтверждения для пользователя {}: {}", user.getEmail(), token);
 
         String link = baseUrl + "/verify?token=" + token;
-        String subject = "Подтвердите почту на сайте BrainEcology";
-        String text = String.format(
-                "Здравствуйте, %s!\n\n" + "Для подтверждения регистрации на платформе Brain Ecology перейдите по ссылке:\n" +
-                        "%s\n\n" +
-                        "Ссылка действует 24 часа.",
-                user.getFirstName(),
-                link
-        );
+        Locale locale = ContentLanguage.localeOf(user.getLanguage());
+        String subject = messageSource.getMessage("mail.verify.subject", null, locale);
+        String text = messageSource.getMessage("mail.verify.text",
+                new Object[]{user.getFirstName(), link}, locale);
 
         try {
             emailService.send(user.getEmail(), subject, text);

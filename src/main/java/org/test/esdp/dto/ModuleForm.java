@@ -11,13 +11,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ModuleForm {
 
-    @NotBlank(message = "Введите название модуля")
-    @Size(max = 255, message = "Название не длиннее 255 символов")
+    @NotBlank(message = "{admin.validation.module.title.required}")
+    @Size(max = 255, message = "{admin.validation.title.size}")
     private String title;
 
     private String goal;
 
-    @NotNull(message = "Укажите порядковый номер")
-    @Min(value = 1, message = "Номер должен быть не меньше 1")
+    @NotNull(message = "{admin.validation.orderIndex.required}")
+    @Min(value = 1, message = "{admin.validation.orderIndex.min}")
     private Integer orderIndex;
 }

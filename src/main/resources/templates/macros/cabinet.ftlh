@@ -11,6 +11,15 @@
     <#return springMacroRequestContext.locale.language>
 </#function>
 
+<#macro langSwitch>
+    <nav class="cab-lang" aria-label="${t("cabinet.lang.aria")}">
+        <#list {"ru": "Русский", "ky": "Кыргызча", "en": "English"} as code, name>
+            <a href="?lang=${code}" lang="${code}" title="${name}"
+               class="cab-lang__item<#if lang() == code> is-active</#if>"<#if lang() == code> aria-current="true"</#if>>${code?upper_case}</a>
+        </#list>
+    </nav>
+</#macro>
+
 <#macro cabinet title="" active="" css="">
     <!DOCTYPE html>
     <html lang="${lang()}">
@@ -55,6 +64,8 @@
                     ${t("cabinet.menu.profile")}
                 </a>
             </nav>
+
+            <@langSwitch/>
 
             <form class="cab-side__logout" method="post" action="/logout">
                 <#if _csrf??>

@@ -2,6 +2,7 @@ package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,6 +24,7 @@ public class AdminOrderController {
 
     private final OrderService orderService;
     private final OrderEventService orderEventService;
+    private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/orders")
     public String orders(
@@ -53,7 +55,7 @@ public class AdminOrderController {
             RedirectAttributes redirectAttributes
     ) {
         orderService.markPaid(id);
-        redirectAttributes.addFlashAttribute("orderPaidSuccess", "Заказ #" + id + " отмечен оплаченным, доступ выдан");
+        redirectAttributes.addFlashAttribute("orderPaidSuccess", messages.getMessage("admin.orders.paid", new Object[]{String.valueOf(id)}));
         return redirectToOrders(status, page);
     }
 
@@ -65,9 +67,9 @@ public class AdminOrderController {
             RedirectAttributes redirectAttributes
     ) {
         if (orderService.cancel(id)) {
-            redirectAttributes.addFlashAttribute("orderCancelSuccess", "Заказ #" + id + " отменён, доступ не выдаётся");
+            redirectAttributes.addFlashAttribute("orderCancelSuccess", messages.getMessage("admin.orders.cancelled", new Object[]{String.valueOf(id)}));
         } else {
-            redirectAttributes.addFlashAttribute("orderError", "Заказ #" + id + " уже обработан, отменить можно только заказ, который ждёт оплаты");
+            redirectAttributes.addFlashAttribute("orderError", messages.getMessage("admin.orders.error.processed", new Object[]{String.valueOf(id)}));
         }
         return redirectToOrders(status, page);
     }

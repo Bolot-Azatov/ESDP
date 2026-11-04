@@ -1,6 +1,6 @@
 <#import "cabinet.ftlh" as c>
 
-<#macro lessonNav structure currentItem completedIds>
+<#macro lessonNav structure currentItem completedIds tx>
     <nav class="toc" aria-label="${c.t('lesson.program')}">
         <#list structure.modules as m>
             <#assign isModCurrent = m.items?filter(i -> i.id == currentItem.id)?has_content>
@@ -10,7 +10,7 @@
             <div class="toc__group">
                 <a class="toc__mod <#if isModCurrent>is-current</#if> <#if isModDone>is-done</#if>" href="#">
                     <span class="toc__num"><#if isModDone>✓<#else>${m.number}</#if></span>
-                    <span class="toc__mod-title">${m.module.title}</span>
+                    <span class="toc__mod-title">${tx.module(m.module).title}</span>
                 </a>
 
                 <ul class="toc__lessons">
@@ -20,9 +20,9 @@
 
                         <li>
                             <a class="toc__lesson <#if isLessonDone>is-done</#if> <#if isLessonCurrent>is-current</#if>"
-                               href="/learn/${structure.course.id}/lessons/${i.id}">
+                               href="/learn/${structure.course.id?c}/lessons/${i.id?c}">
                                 <span class="toc__dot" aria-hidden="true"></span>
-                                <span class="toc__lesson-title">${i.title}</span>
+                                <span class="toc__lesson-title">${tx.item(i).title}</span>
                             </a>
                         </li>
                     </#list>

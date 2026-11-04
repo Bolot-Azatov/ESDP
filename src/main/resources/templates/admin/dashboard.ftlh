@@ -1,13 +1,14 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/cabinet.ftlh" as c>
 
-<@l.main title="Админка">
+<@l.main title=c.t("admin.dashboard.pageTitle")>
 
     <section class="section">
         <div class="wrap">
 
-            <span class="eyebrow">Администрирование</span>
+            <span class="eyebrow">${c.t("admin.eyebrow")}</span>
 
-            <h1 class="h2">Обзор школы</h1>
+            <h1 class="h2">${c.t("admin.dashboard.title")}</h1>
 
             <div class="grid"
                  style="grid-template-columns:
@@ -15,32 +16,32 @@
                         margin-top: 24px;">
 
                 <div class="card">
-                    <p class="muted">Всего пользователей</p>
+                    <p class="muted">${c.t("admin.dashboard.totalUsers")}</p>
                     <h2>${stats.totalUsers?c}</h2>
                 </div>
 
                 <div class="card">
-                    <p class="muted">Учеников</p>
+                    <p class="muted">${c.t("admin.dashboard.students")}</p>
                     <h2>${stats.totalStudents?c}</h2>
                 </div>
 
                 <div class="card">
-                    <p class="muted">Ожидают оплаты</p>
+                    <p class="muted">${c.t("admin.dashboard.pendingOrders")}</p>
                     <h2>${stats.pendingOrders?c}</h2>
                 </div>
 
                 <div class="card">
-                    <p class="muted">Оплачено заказов</p>
+                    <p class="muted">${c.t("admin.dashboard.paidOrders")}</p>
                     <h2>${stats.paidOrders?c}</h2>
                 </div>
 
                 <div class="card">
-                    <p class="muted">Активных доступов</p>
+                    <p class="muted">${c.t("admin.dashboard.activeEnrollments")}</p>
                     <h2>${stats.activeEnrollments?c}</h2>
                 </div>
 
                 <div class="card">
-                    <p class="muted">Обращений за 7 дней</p>
+                    <p class="muted">${c.t("admin.dashboard.feedbackWeek")}</p>
                     <h2>${stats.feedbackLast7Days?c}</h2>
                 </div>
 
@@ -48,7 +49,7 @@
 
             <div class="card" style="margin-top: 24px;">
 
-                <h2>Выручка по оплаченным заказам</h2>
+                <h2>${c.t("admin.dashboard.revenue")}</h2>
 
                 <#if stats.revenueByCurrency?has_content>
 
@@ -72,7 +73,7 @@
                 <#else>
 
                     <p class="muted">
-                        Оплаченных заказов пока нет
+                        ${c.t("admin.dashboard.noRevenue")}
                     </p>
 
                 </#if>

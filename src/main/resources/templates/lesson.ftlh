@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${item.title} · Brain Ecology</title>
+    <title>${itemText.title} · Brain Ecology</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/lesson-feedback.css">
     <link rel="stylesheet" href="/css/content.css">
@@ -20,11 +20,12 @@
             ${c.t("lesson.back")}
         </a>
         <span class="lesson-bar__sep" aria-hidden="true"></span>
-        <span class="lesson-bar__title">${structure.course.title}</span>
+        <span class="lesson-bar__title">${tx.courseTitle}</span>
         <div class="lesson-bar__progress">
             <div class="bar"><i style="width:${progressPercent}%"></i></div>
             <span>${progressPercent}%</span>
         </div>
+        <@c.langSwitch/>
         <label for="toc-check" class="btn btn-secondary sm toc-toggle">${c.t("lesson.program")}</label>
     </div>
 </header>
@@ -32,25 +33,29 @@
 <div class="learn lesson-layout">
     <aside class="lesson-sidebar card">
         <div class="toc__label">${c.t("lesson.modules", structure.modules?size)}</div>
-        <@ln.lessonNav structure=structure currentItem=item completedIds=completedIds/>
+        <@ln.lessonNav structure=structure currentItem=item completedIds=completedIds tx=tx/>
     </aside>
 
     <main class="lesson lesson-main card">
         <header class="lesson-header">
-            <span class="eyebrow">${c.t("lesson.module", module.number, module.module.title)}</span>
-            <h1 class="h2">${item.title}</h1>
+            <span class="eyebrow">${c.t("lesson.module", module.number, moduleText.title)}</span>
+            <h1 class="h2">${itemText.title}</h1>
         </header>
 
-        <#if module.module.goal?has_content>
+        <#if !itemText.translated>
+            <div class="lesson-lang-note">${c.t("lesson.notTranslated")}</div>
+        </#if>
+
+        <#if moduleText.goal?has_content>
             <div class="goal">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
-                <span><b>${c.t("lesson.goal")}</b> ${module.module.goal}</span>
+                <span><b>${c.t("lesson.goal")}</b> ${moduleText.goal}</span>
             </div>
         </#if>
 
-        <#if item.videoUrl?has_content>
+        <#if itemText.videoUrl?has_content>
             <div class="lesson-video">
-                <iframe src="${item.videoUrl}" allowfullscreen></iframe>
+                <iframe src="${itemText.videoUrl}" allowfullscreen></iframe>
             </div>
         </#if>
 
@@ -102,11 +107,11 @@
             </section>
         </#if>
 
-        <#if item.attachmentUrl?has_content>
+        <#if itemText.attachmentUrl?has_content>
             <div class="files">
-                <a class="file" href="/materials/${item.id}">
+                <a class="file" href="/materials/${item.id?c}">
                     <span class="file__ext">PDF</span>
-                    <span><b>${c.t("lesson.material")}</b><small>${item.title}</small></span>
+                    <span><b>${c.t("lesson.material")}</b><small>${itemText.title}</small></span>
                 </a>
             </div>
         </#if>

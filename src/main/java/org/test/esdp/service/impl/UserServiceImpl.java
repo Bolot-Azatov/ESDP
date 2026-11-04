@@ -3,6 +3,7 @@ package org.test.esdp.service.impl;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +14,7 @@ import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.exception.WrongPasswordException;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailVerificationService;
@@ -95,6 +97,15 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(form.getNewPassword()));
     }
 
+    @Transactional
+    @Override
+    public void updateLanguage(String email, String language) {
+        ContentLanguage.of(language).ifPresent(contentLanguage ->
+                userRepository.findByEmail(email).ifPresent(user -> {
+                    user.setLanguage(contentLanguage.getCode());
+                    userRepository.save(user);
+                }));
+    }
 
 
     private User fromDtoToEntity(RegisterForm registerForm, String email) {
@@ -104,6 +115,7 @@ public class UserServiceImpl implements UserService {
                 .firstName(registerForm.getName().trim())
                 .lastName(registerForm.getLastName().trim())
                 .role(User.Role.STUDENT)
+                .language(ContentLanguage.from(LocaleContextHolder.getLocale()).getCode())
                 .build();
     }
 
