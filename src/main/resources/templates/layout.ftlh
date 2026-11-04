@@ -18,6 +18,7 @@
     (currentPath!"")?starts_with("/admin")
     || ruOnly>
 
+
     <!DOCTYPE html>
     <html lang="<#if ruOnly>ru<#else>${.lang}</#if>">
 
@@ -164,18 +165,21 @@
                              aria-label="Language">
 
                             <a href="?lang=ky"
+                               data-lang="ky"
                                class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
                                <#if .lang == 'ky'>aria-current="page"</#if>>
                                 КЫР
                             </a>
 
                             <a href="?lang=ru"
+                               data-lang="ru"
                                class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
                                <#if .lang == 'ru'>aria-current="page"</#if>>
                                 РУС
                             </a>
 
                             <a href="?lang=en"
+                               data-lang="en"
                                class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
                                <#if .lang == 'en'>aria-current="page"</#if>>
                                 ENG
@@ -528,6 +532,20 @@
 
     </footer>
 
+    <script>
+        document.querySelectorAll(
+            ".lang-switch__link[data-lang]"
+        ).forEach(function (link) {
+
+            const url = new URL(window.location.href);
+
+            url.searchParams.set("lang", link.dataset.lang);
+
+            link.href =
+                url.pathname + url.search + url.hash;
+        });
+    </script>
+
     </body>
     </html>
 
@@ -670,4 +688,3 @@
     </html>
 
 </#macro>
-
