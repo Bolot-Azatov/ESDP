@@ -157,7 +157,7 @@
 
                 <div class="header-actions">
 
-                    <#if !ruOnly>
+
 
                         <nav class="lang-switch"
                              aria-label="Language">
@@ -184,8 +184,6 @@
                             </a>
 
                         </nav>
-
-                    </#if>
 
 
                     <#if currentUser??>
