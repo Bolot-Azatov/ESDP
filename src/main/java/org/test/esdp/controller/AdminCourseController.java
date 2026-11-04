@@ -2,6 +2,7 @@ package org.test.esdp.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,8 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.CourseForm;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.service.AdminCourseService;
+import org.test.esdp.service.AdminTranslationService;
 
 @Controller
 @RequiredArgsConstructor
@@ -23,6 +26,8 @@ public class AdminCourseController {
     private static final int PAGE_SIZE = 20;
 
     private final AdminCourseService adminCourseService;
+    private final AdminTranslationService adminTranslationService;
+    private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/courses")
     public String courses(@RequestParam(defaultValue = "0") int page, Model model) {
@@ -35,7 +40,7 @@ public class AdminCourseController {
     @PostMapping("/admin/courses/{id}/publish")
     public String togglePublish(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         adminCourseService.togglePublish(id);
-        redirectAttributes.addFlashAttribute("courseMessage", "Статус публикации курса изменён");
+        redirectAttributes.addFlashAttribute("courseMessage", messages.getMessage("admin.courses.publishToggled"));
         return "redirect:/admin/courses";
     }
 
@@ -49,7 +54,7 @@ public class AdminCourseController {
     @GetMapping("/admin/courses/{id}/edit")
     public String editCourse(@PathVariable Long id, Model model) {
         model.addAttribute("courseForm", adminCourseService.toForm(id));
-        model.addAttribute("courseId", id);
+        addEditData(id, model);
         addFormData(model);
         return "admin/course-form";
     }
@@ -65,7 +70,7 @@ public class AdminCourseController {
         }
 
         adminCourseService.create(courseForm);
-        redirectAttributes.addFlashAttribute("courseMessage", "Курс сохранён");
+        redirectAttributes.addFlashAttribute("courseMessage", messages.getMessage("admin.courses.saved"));
         return "redirect:/admin/courses";
     }
 
@@ -76,14 +81,20 @@ public class AdminCourseController {
                                Model model,
                                RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("courseId", id);
+            addEditData(id, model);
             addFormData(model);
             return "admin/course-form";
         }
 
         adminCourseService.update(id, courseForm);
-        redirectAttributes.addFlashAttribute("courseMessage", "Курс сохранён");
-        return "redirect:/admin/courses";
+        redirectAttributes.addFlashAttribute("versionMessage", messages.getMessage("admin.courses.saved"));
+        return "redirect:/admin/courses/" + id + "/edit";
+    }
+
+    private void addEditData(Long courseId, Model model) {
+        model.addAttribute("courseId", courseId);
+        model.addAttribute("languages", ContentLanguage.translations());
+        model.addAttribute("courseTranslationStatuses", adminTranslationService.getCourseStatuses(courseId));
     }
 
     private void addFormData(Model model) {

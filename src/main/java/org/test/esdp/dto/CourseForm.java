@@ -15,34 +15,34 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class CourseForm {
 
-    @NotNull(message = "Выберите категорию")
+    @NotNull(message = "{admin.validation.category.required}")
     private Long categoryId;
 
-    @NotBlank(message = "Введите название курса")
-    @Size(max = 255, message = "Название не длиннее 255 символов")
-    @Pattern(regexp = "[^<>*_#`\\r\\n]*", message = "Название — обычный текст без форматирования: нельзя использовать < > * _ # ` и переносы строк")
+    @NotBlank(message = "{admin.validation.course.title.required}")
+    @Size(max = 255, message = "{admin.validation.title.size}")
+    @Pattern(regexp = "[^<>*_#`\\r\\n]*", message = "{admin.validation.title.plain}")
     private String title;
 
     private String description;
 
-    @Size(max = 255, message = "Ссылка на обложку не длиннее 255 символов")
+    @Size(max = 255, message = "{admin.validation.cover.size}")
     private String coverUrl;
 
-    @NotNull(message = "Введите цену")
-    @DecimalMin(value = "0", message = "Цена не может быть отрицательной")
+    @NotNull(message = "{admin.validation.price.required}")
+    @DecimalMin(value = "0", message = "{admin.validation.price.min}")
     private BigDecimal price;
 
-    @NotBlank(message = "Выберите валюту")
-    @Pattern(regexp = "KGS|RUB|USD", message = "Валюта должна быть KGS, RUB или USD")
+    @NotBlank(message = "{admin.validation.currency.required}")
+    @Pattern(regexp = "KGS|RUB|USD", message = "{admin.validation.currency.pattern}")
     private String currency = "KGS";
 
-    @NotNull(message = "Введите срок доступа")
-    @Min(value = 1, message = "Срок доступа — минимум 1 день")
+    @NotNull(message = "{admin.validation.access.required}")
+    @Min(value = 1, message = "{admin.validation.access.min}")
     private Integer accessDurationDays;
 
     private Boolean isPublished = false;
 
-    @Min(value = 0, message = "Порядок не может быть отрицательным")
+    @Min(value = 0, message = "{admin.validation.sortOrder.min}")
     private Integer sortOrder = 0;
 
     private String audience;
@@ -51,10 +51,10 @@ public class CourseForm {
 
     private String results;
 
-    @Size(max = 255, message = "Формат не длиннее 255 символов")
+    @Size(max = 255, message = "{admin.validation.format.size}")
     private String formatInfo;
 
-    @Size(max = 255, message = "Продолжительность не длиннее 255 символов")
+    @Size(max = 255, message = "{admin.validation.duration.size}")
     private String durationInfo;
 
     private String materialsInfo;

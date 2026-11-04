@@ -1,3 +1,4 @@
+<#import "macros/cabinet.ftlh" as c>
 <#import "/spring.ftl" as spring>
 
 <#macro ui key ru backOffice=false>
@@ -11,11 +12,12 @@
 
 <#macro main title="">
 
+    <#local ruOnly = (currentPath!"")?starts_with("/curator")>
+
     <#local backOffice =
     (currentPath!"")?starts_with("/admin")
-    || (currentPath!"")?starts_with("/curator")>
+    || ruOnly>
 
-    <#local ruOnly = (currentPath!"")?starts_with("/curator")>
 
     <!DOCTYPE html>
     <html lang="<#if ruOnly>ru<#else>${.lang}</#if>">
@@ -289,49 +291,46 @@
                     <#if (currentPath!"")?starts_with("/admin")>
 
                         <p class="side-menu__title">
-                            <@spring.message "admin.menu.title"/>
+                            ${c.t("admin.menu.title")}
                         </p>
 
-                        <nav class="side-menu__nav"
-                             aria-label="<@spring.message "admin.menu.aria"/>">
+                        <nav class="side-menu__nav" aria-label="${c.t("admin.menu.aria")}">
 
                             <a href="/admin"
                                class="side-menu__link<#if (currentPath!"") == '/admin' || (currentPath!"") == '/admin/'> is-active</#if>">
-                                <@spring.message "admin.menu.dashboard"/>
+                                ${c.t("admin.menu.dashboard")}
                             </a>
 
                             <a href="/admin/courses"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/courses')> is-active</#if>">
-                                <@spring.message "admin.menu.courses"/>
+                                ${c.t("admin.menu.courses")}
                             </a>
 
                             <a href="/admin/users"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/users')> is-active</#if>">
-                                <@spring.message "admin.menu.users"/>
+                                ${c.t("admin.menu.users")}
                             </a>
 
                             <a href="/admin/enrollments"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/enrollments')> is-active</#if>">
-                                <@spring.message "admin.menu.enrollments"/>
+                                ${c.t("admin.menu.enrollments")}
                             </a>
 
                             <a href="/admin/orders"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/orders')> is-active</#if>">
-                                <@spring.message "admin.menu.orders"/>
+                                ${c.t("admin.menu.orders")}
                             </a>
 
                             <a href="/admin/feedback"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/feedback')> is-active</#if>">
-                                <@spring.message "admin.menu.feedback"/>
+                                ${c.t("admin.menu.feedback")}
                             </a>
 
-                            <a href="/"
-                               class="side-menu__link side-menu__back">
-                                <@spring.message "admin.menu.toSite"/>
+                            <a href="/" class="side-menu__link side-menu__back">
+                                ${c.t("admin.menu.back")}
                             </a>
 
                         </nav>
-
 
                     <#else>
 

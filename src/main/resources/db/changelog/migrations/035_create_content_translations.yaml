@@ -1,0 +1,139 @@
+databaseChangeLog:
+  - changeSet:
+      id: "035"
+      author: Erdar
+      changes:
+        - createTable:
+            tableName: course_translations
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: course_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_course_translations_course
+                    references: courses(id)
+                    deleteCascade: true
+              - column:
+                  name: lang
+                  type: varchar(5)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: varchar(255)
+              - column:
+                  name: description
+                  type: text
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addUniqueConstraint:
+            tableName: course_translations
+            columnNames: course_id, lang
+            constraintName: uk_course_translations_course_lang
+
+        - createTable:
+            tableName: module_translations
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: module_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_module_translations_module
+                    references: modules(id)
+                    deleteCascade: true
+              - column:
+                  name: lang
+                  type: varchar(5)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: varchar(255)
+              - column:
+                  name: goal
+                  type: text
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addUniqueConstraint:
+            tableName: module_translations
+            columnNames: module_id, lang
+            constraintName: uk_module_translations_module_lang
+
+        - createTable:
+            tableName: module_item_translations
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: module_item_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_module_item_translations_item
+                    references: module_items(id)
+                    deleteCascade: true
+              - column:
+                  name: lang
+                  type: varchar(5)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: varchar(255)
+              - column:
+                  name: content
+                  type: text
+              - column:
+                  name: video_url
+                  type: varchar(255)
+              - column:
+                  name: attachment_url
+                  type: varchar(255)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addUniqueConstraint:
+            tableName: module_item_translations
+            columnNames: module_item_id, lang
+            constraintName: uk_module_item_translations_item_lang

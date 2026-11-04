@@ -2,6 +2,7 @@ package org.test.esdp.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -12,15 +13,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.ModuleForm;
 import org.test.esdp.dto.ModuleItemForm;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.service.AdminModuleService;
+import org.test.esdp.service.AdminTranslationService;
 
 @Controller
 @RequiredArgsConstructor
 public class AdminModuleController {
 
     private final AdminModuleService adminModuleService;
+    private final AdminTranslationService adminTranslationService;
+    private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/courses/{courseId}/modules")
     public String modules(@PathVariable Long courseId, Model model) {
@@ -44,13 +49,13 @@ public class AdminModuleController {
             return "admin/modules";
         }
         Module module = adminModuleService.createModule(courseId, form);
-        redirectAttributes.addFlashAttribute("moduleMessage", "Модуль «" + module.getTitle() + "» добавлен");
+        redirectAttributes.addFlashAttribute("moduleMessage", messages.getMessage("admin.modules.added", new Object[]{module.getTitle()}));
         return "redirect:/admin/courses/" + courseId + "/modules";
     }
 
     @GetMapping("/admin/modules/{id}/edit")
     public String editModule(@PathVariable Long id, Model model) {
-        model.addAttribute("module", adminModuleService.getModule(id));
+        addModuleFormPage(id, model);
         model.addAttribute("moduleForm", adminModuleService.toModuleForm(id));
         return "admin/module-form";
     }
@@ -64,19 +69,19 @@ public class AdminModuleController {
             RedirectAttributes redirectAttributes
     ) {
         if (result.hasErrors()) {
-            model.addAttribute("module", adminModuleService.getModule(id));
+            addModuleFormPage(id, model);
             return "admin/module-form";
         }
         Module module = adminModuleService.updateModule(id, form);
-        redirectAttributes.addFlashAttribute("moduleMessage", "Модуль «" + module.getTitle() + "» сохранён");
-        return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
+        redirectAttributes.addFlashAttribute("versionMessage", messages.getMessage("admin.modules.saved", new Object[]{module.getTitle()}));
+        return "redirect:/admin/modules/" + id + "/edit";
     }
 
     @PostMapping("/admin/modules/{id}/toggle")
     public String toggleModule(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         Module module = adminModuleService.toggleModule(id);
-        String state = module.getIsActive() ? "включён" : "выключен и скрыт со страницы курса";
-        redirectAttributes.addFlashAttribute("moduleMessage", "Модуль «" + module.getTitle() + "» " + state);
+        String code = module.getIsActive() ? "admin.modules.enabled" : "admin.modules.disabled";
+        redirectAttributes.addFlashAttribute("moduleMessage", messages.getMessage(code, new Object[]{module.getTitle()}));
         return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
     }
 
@@ -84,14 +89,16 @@ public class AdminModuleController {
     public String items(@PathVariable Long moduleId, Model model) {
         model.addAttribute("module", adminModuleService.getModule(moduleId));
         model.addAttribute("items", adminModuleService.getItems(moduleId));
+        model.addAttribute("languages", ContentLanguage.translations());
+        model.addAttribute("translationStatuses", adminTranslationService.getItemStatuses(moduleId));
         return "admin/items";
     }
 
     @PostMapping("/admin/items/{id}/toggle")
     public String toggleItem(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         ModuleItem item = adminModuleService.toggleItem(id);
-        String state = item.getIsActive() ? "включён" : "выключен и скрыт из урока";
-        redirectAttributes.addFlashAttribute("itemMessage", "Элемент «" + item.getTitle() + "» " + state);
+        String code = item.getIsActive() ? "admin.items.enabled" : "admin.items.disabled";
+        redirectAttributes.addFlashAttribute("itemMessage", messages.getMessage(code, new Object[]{item.getTitle()}));
         return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
     }
 
@@ -119,7 +126,7 @@ public class AdminModuleController {
             return "admin/item-form";
         }
         ModuleItem item = adminModuleService.createItem(moduleId, form);
-        redirectAttributes.addFlashAttribute("itemMessage", "Элемент «" + item.getTitle() + "» добавлен");
+        redirectAttributes.addFlashAttribute("itemMessage", messages.getMessage("admin.items.added", new Object[]{item.getTitle()}));
         return "redirect:/admin/modules/" + moduleId + "/items";
     }
 
@@ -145,20 +152,34 @@ public class AdminModuleController {
             return "admin/item-form";
         }
         ModuleItem item = adminModuleService.updateItem(id, form);
-        redirectAttributes.addFlashAttribute("itemMessage", "Элемент «" + item.getTitle() + "» сохранён");
-        return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
+        redirectAttributes.addFlashAttribute("versionMessage", messages.getMessage("admin.items.saved", new Object[]{item.getTitle()}));
+        return "redirect:/admin/items/" + id + "/edit";
     }
 
     private void addItemFormPage(Module module, ModuleItem item, Model model) {
         model.addAttribute("module", module);
         if (item != null) {
             model.addAttribute("item", item);
+            model.addAttribute("languages", ContentLanguage.translations());
+            model.addAttribute("translationStatuses",
+                    adminTranslationService.getItemStatuses(module.getId()).get(String.valueOf(item.getId())));
         }
         model.addAttribute("itemTypes", ModuleItem.ItemType.values());
+    }
+
+    private void addModuleFormPage(Long moduleId, Model model) {
+        Module module = adminModuleService.getModule(moduleId);
+        model.addAttribute("module", module);
+        model.addAttribute("languages", ContentLanguage.translations());
+        model.addAttribute("translationStatuses",
+                adminTranslationService.getModuleStatuses(module.getCourse().getId()).get(String.valueOf(moduleId)));
     }
 
     private void addModulesPage(Long courseId, Model model) {
         model.addAttribute("course", adminModuleService.getCourse(courseId));
         model.addAttribute("modules", adminModuleService.getModules(courseId));
+        model.addAttribute("languages", ContentLanguage.translations());
+        model.addAttribute("courseTranslationStatuses", adminTranslationService.getCourseStatuses(courseId));
+        model.addAttribute("translationStatuses", adminTranslationService.getModuleStatuses(courseId));
     }
 }

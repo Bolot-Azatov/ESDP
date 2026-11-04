@@ -32,7 +32,7 @@
                         <div class="course-card ${(course?index % 2 == 0)?then('course-card--blue', 'course-card--mint')}">
 
                             <img src="${cover}"
-                                 alt="${course.title}"
+                                 alt="${cardTitles[course.id?c]}"
                                  style="width:100%; height:200px; object-fit:cover; border-radius:16px;">
 
                             <span class="tags">
@@ -44,7 +44,7 @@
 
                             <div>
                                 <span class="course-card__title">
-                                    ${course.title}
+                                    ${cardTitles[course.id?c]}
                                 </span>
 
                                 <span class="course-card__text">

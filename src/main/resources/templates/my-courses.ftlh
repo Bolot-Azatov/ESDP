@@ -6,7 +6,7 @@
         <div class="my-courses">
             <#list courses as item>
                 <section class="card my-course">
-                    <h2>${item.course.title}</h2>
+                    <h2>${item.title}</h2>
 
                     <div class="big-bar" role="progressbar" aria-valuenow="${item.percent?c}" aria-valuemin="0" aria-valuemax="100">
                         <div class="big-bar__fill" style="width: ${item.percent?c}%"></div>
