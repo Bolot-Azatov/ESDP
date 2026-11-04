@@ -19,6 +19,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${title} · Brain Ecology</title>
         <link rel="stylesheet" href="/css/style.css">
+        <link rel="stylesheet" href="/css/practices.css">
         <#if css?has_content>
             <link rel="stylesheet" href="/css/${css}">
         </#if>
@@ -45,6 +46,13 @@
                 <a href="/cabinet/orders" <#if active == "orders">class="is-active" aria-current="page"</#if>>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
                     ${t("cabinet.menu.orders")}
+                </a>
+                <a href="/cabinet/practices" <#if active == "practices">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M7 5H5v15h14V5h-2"/><path d="M9 13l2 2 4-4"/></svg>
+                    ${t("cabinet.menu.practices")}
+                    <#if (unviewedFeedbackCount!0) gt 0>
+                        <span class="cab-badge" data-feedback-badge>${unviewedFeedbackCount}</span>
+                    </#if>
                 </a>
                 <a href="/cabinet/messages" <#if active == "messages">class="is-active" aria-current="page"</#if>>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>

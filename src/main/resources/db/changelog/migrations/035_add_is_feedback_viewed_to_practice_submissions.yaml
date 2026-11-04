@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: "035"
+      author: Ozodbek
+      changes:
+        - addColumn:
+            tableName: practice_submissions
+            columns:
+              - column:
+                  name: is_feedback_viewed
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
