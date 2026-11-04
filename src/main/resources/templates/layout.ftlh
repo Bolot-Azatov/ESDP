@@ -1,12 +1,10 @@
 <#import "macros/cabinet.ftlh" as c>
 <#import "/spring.ftl" as spring>
 
+<#-- Общие элементы сайта переводятся и внутри /admin.
+     Сохраняем аргументы для совместимости с существующими вызовами. -->
 <#macro ui key ru backOffice=false>
-    <#if backOffice>
-        ${ru}
-    <#else>
-        <@spring.message key/>
-    </#if>
+    <@spring.message key/>
 </#macro>
 
 
@@ -18,7 +16,7 @@
     <#local sideLayout = ruOnly || curatorArea>
 
     <!DOCTYPE html>
-    <html lang="<#if ruOnly>ru<#else>${.lang}</#if>">
+    <html lang="${.lang}">
 
     <head>
         <meta charset="UTF-8">
@@ -159,31 +157,31 @@
 
 
 
-                        <nav class="lang-switch"
-                             aria-label="Language">
+                    <nav class="lang-switch"
+                         aria-label="Language">
 
-                            <a href="?lang=ky"
-                               data-lang="ky"
-                               class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
-                               <#if .lang == 'ky'>aria-current="page"</#if>>
-                                КЫР
-                            </a>
+                        <a href="?lang=ky"
+                           data-lang="ky"
+                           class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
+                           <#if .lang == 'ky'>aria-current="page"</#if>>
+                            КЫР
+                        </a>
 
-                            <a href="?lang=ru"
-                               data-lang="ru"
-                               class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
-                               <#if .lang == 'ru'>aria-current="page"</#if>>
-                                РУС
-                            </a>
+                        <a href="?lang=ru"
+                           data-lang="ru"
+                           class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
+                           <#if .lang == 'ru'>aria-current="page"</#if>>
+                            РУС
+                        </a>
 
-                            <a href="?lang=en"
-                               data-lang="en"
-                               class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
-                               <#if .lang == 'en'>aria-current="page"</#if>>
-                                ENG
-                            </a>
+                        <a href="?lang=en"
+                           data-lang="en"
+                           class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
+                           <#if .lang == 'en'>aria-current="page"</#if>>
+                            ENG
+                        </a>
 
-                        </nav>
+                    </nav>
 
 
                     <#if currentUser??>
