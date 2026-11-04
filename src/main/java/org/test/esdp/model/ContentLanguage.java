@@ -32,6 +32,14 @@ public enum ContentLanguage {
         return this == BASE;
     }
 
+    public Locale toLocale() {
+        return Locale.forLanguageTag(code);
+    }
+
+    public static Locale localeOf(String code) {
+        return of(code).orElse(BASE).toLocale();
+    }
+
     public static Optional<ContentLanguage> of(String code) {
         return Arrays.stream(values())
                 .filter(language -> language.code.equalsIgnoreCase(code))

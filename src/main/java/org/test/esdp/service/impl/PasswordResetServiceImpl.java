@@ -3,9 +3,11 @@ package org.test.esdp.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.PasswordResetToken;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.PasswordResetTokenRepository;
@@ -16,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.test.esdp.exception.InvalidTokenException;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,6 +31,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final UserRepository userRepository;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
+    private final MessageSource messageSource;
 
     @Value("${app.base-url}")
     private String baseUrl;
@@ -59,15 +63,10 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         log.info("Создан токен сброса пароля для пользователя {}", user.getEmail());
 
         String link = baseUrl + "/reset-password?token=" + token;
-        String subject = "Восстановление пароля Brain Ecology";
-        String text = String.format(
-                "Здравствуйте, %s!\n\n" +
-                        "Чтобы задать новый пароль, перейдите по ссылке:\n" +
-                        "%s\n\n" +
-                        "Ссылка действует 1 час. Если вы не запрашивали сброс, просто проигнорируйте письмо.",
-                user.getFirstName(),
-                link
-        );
+        Locale locale = ContentLanguage.localeOf(user.getLanguage());
+        String subject = messageSource.getMessage("mail.reset.subject", null, locale);
+        String text = messageSource.getMessage("mail.reset.text",
+                new Object[]{user.getFirstName(), link}, locale);
 
         try {
             emailService.send(user.getEmail(), subject, text);
