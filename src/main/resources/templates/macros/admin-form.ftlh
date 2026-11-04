@@ -40,6 +40,10 @@
             </#list>
         </ul>
     </div>
+    <#if versionMessage??>
+        <div class="alert alert--success adm-alert">${versionMessage}</div>
+    </#if>
+    <script src="/js/unsaved-guard.js" defer></script>
 </#macro>
 
 <#macro baseNote isNew=false>

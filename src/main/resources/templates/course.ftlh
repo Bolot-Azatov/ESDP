@@ -1,7 +1,7 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
 
-<@l.main title=course.title>
+<@l.main title=text.title>
 
     <section class="wrap">
 
@@ -15,7 +15,7 @@
                 <@spring.message "course.crumbs.courses"/>
             </a> /
 
-            <span>${course.title}</span>
+            <span>${text.title}</span>
         </nav>
 
         <div class="course-hero">
@@ -40,33 +40,33 @@
 
                 </span>
 
-                <h1>${course.title}</h1>
+                <h1>${text.title}</h1>
 
                 <#if descriptionHtml?has_content>
                     <link rel="stylesheet" href="/css/content.css">
                     <div class="lead content">${descriptionHtml?no_esc}</div>
                 </#if>
 
-                <#if course.formatInfo?has_content
-                || course.durationInfo?has_content>
+                <#if text.formatInfo?has_content
+                || text.durationInfo?has_content>
 
                     <div class="facts">
 
-                        <#if course.formatInfo?has_content>
+                        <#if text.formatInfo?has_content>
                             <div class="fact">
                                 <span>
                                     <@spring.message "course.facts.format"/>
                                 </span>
-                                <b>${course.formatInfo}</b>
+                                <b>${text.formatInfo}</b>
                             </div>
                         </#if>
 
-                        <#if course.durationInfo?has_content>
+                        <#if text.durationInfo?has_content>
                             <div class="fact">
                                 <span>
                                     <@spring.message "course.facts.duration"/>
                                 </span>
-                                <b>${course.durationInfo}</b>
+                                <b>${text.durationInfo}</b>
                             </div>
                         </#if>
 
@@ -82,7 +82,7 @@
 
                     <img class="buy-card__cover"
                          src="${course.coverUrl}"
-                         alt="${course.title}">
+                         alt="${text.title}">
 
                 <#else>
 
@@ -166,12 +166,12 @@
 
 
 <#-- Для кого курс и какие проблемы решает -->
-    <#if course.audience?has_content || course.problems?has_content>
+    <#if text.audience?has_content || text.problems?has_content>
 
         <section class="section">
             <div class="wrap">
 
-                <#if course.audience?has_content>
+                <#if text.audience?has_content>
 
                     <div class="section__head">
 
@@ -189,7 +189,7 @@
 
                         <#assign n = 0>
 
-                        <#list course.audience?split("\n") as line>
+                        <#list text.audience?split("\n") as line>
 
                             <#if line?trim?has_content>
 
@@ -208,7 +208,7 @@
 
                 </#if>
 
-                <#if course.problems?has_content>
+                <#if text.problems?has_content>
 
                     <h3 class="course-subtitle">
                         <@spring.message "course.problems.title"/>
@@ -216,7 +216,7 @@
 
                     <div class="chips">
 
-                        <#list course.problems?split("\n") as line>
+                        <#list text.problems?split("\n") as line>
 
                             <#if line?trim?has_content>
                                 <span class="chip">${line?trim}</span>
@@ -235,7 +235,7 @@
 
 
 <#-- Результаты обучения -->
-    <#if course.results?has_content>
+    <#if text.results?has_content>
 
         <section class="section section--soft">
 
@@ -257,7 +257,7 @@
 
                     <ul class="checklist">
 
-                        <#list course.results?split("\n") as line>
+                        <#list text.results?split("\n") as line>
 
                             <#if line?trim?has_content>
                                 <li>✓ ${line?trim}</li>
@@ -316,7 +316,7 @@
                             </span>
 
                             <span class="acc__title">
-                                ${moduleView.module.title}
+                                ${tx.module(moduleView.module).title}
                             </span>
 
                             <span class="acc__sign"
@@ -324,10 +324,10 @@
 
                         </summary>
 
-                        <#if moduleView.module.goal?has_content>
+                        <#if tx.module(moduleView.module).goal?has_content>
 
                             <div class="acc__panel">
-                                ${moduleView.module.goal}
+                                ${tx.module(moduleView.module).goal}
                             </div>
 
                         </#if>
@@ -376,15 +376,15 @@
 
 
 <#-- Материалы, куратор и сертификат -->
-    <#if course.materialsInfo?has_content
-    || course.curatorInfo?has_content
-    || course.certificateRules?has_content>
+    <#if text.materialsInfo?has_content
+    || text.curatorInfo?has_content
+    || text.certificateRules?has_content>
 
         <section class="section section--soft">
 
             <div class="wrap">
 
-                <#if course.materialsInfo?has_content>
+                <#if text.materialsInfo?has_content>
 
                     <div class="section__head">
 
@@ -400,7 +400,7 @@
 
                     <div class="materials">
 
-                        <#list course.materialsInfo?split("\n") as line>
+                        <#list text.materialsInfo?split("\n") as line>
 
                             <#if line?trim?has_content>
                                 <div class="card material">
@@ -415,7 +415,7 @@
                 </#if>
 
 
-                <#if course.curatorInfo?has_content>
+                <#if text.curatorInfo?has_content>
 
                     <div class="curator-band">
 
@@ -429,7 +429,7 @@
                                 <@spring.message "course.curator.title"/>
                             </b>
 
-                            <p>${course.curatorInfo}</p>
+                            <p>${text.curatorInfo}</p>
 
                         </div>
 
@@ -438,7 +438,7 @@
                 </#if>
 
 
-                <#if course.certificateRules?has_content>
+                <#if text.certificateRules?has_content>
 
                     <div class="cert">
 
@@ -451,7 +451,7 @@
                                 <@spring.message "course.certificate.title"/>
                             </b>
 
-                            <span>${course.certificateRules}</span>
+                            <span>${text.certificateRules}</span>
 
                         </div>
 

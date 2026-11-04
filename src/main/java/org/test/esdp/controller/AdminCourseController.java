@@ -87,8 +87,8 @@ public class AdminCourseController {
         }
 
         adminCourseService.update(id, courseForm);
-        redirectAttributes.addFlashAttribute("courseMessage", messages.getMessage("admin.courses.saved"));
-        return "redirect:/admin/courses";
+        redirectAttributes.addFlashAttribute("versionMessage", messages.getMessage("admin.courses.saved"));
+        return "redirect:/admin/courses/" + id + "/edit";
     }
 
     private void addEditData(Long courseId, Model model) {

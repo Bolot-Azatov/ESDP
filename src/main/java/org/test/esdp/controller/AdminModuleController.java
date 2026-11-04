@@ -73,8 +73,8 @@ public class AdminModuleController {
             return "admin/module-form";
         }
         Module module = adminModuleService.updateModule(id, form);
-        redirectAttributes.addFlashAttribute("moduleMessage", messages.getMessage("admin.modules.saved", new Object[]{module.getTitle()}));
-        return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
+        redirectAttributes.addFlashAttribute("versionMessage", messages.getMessage("admin.modules.saved", new Object[]{module.getTitle()}));
+        return "redirect:/admin/modules/" + id + "/edit";
     }
 
     @PostMapping("/admin/modules/{id}/toggle")
@@ -152,8 +152,8 @@ public class AdminModuleController {
             return "admin/item-form";
         }
         ModuleItem item = adminModuleService.updateItem(id, form);
-        redirectAttributes.addFlashAttribute("itemMessage", messages.getMessage("admin.items.saved", new Object[]{item.getTitle()}));
-        return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
+        redirectAttributes.addFlashAttribute("versionMessage", messages.getMessage("admin.items.saved", new Object[]{item.getTitle()}));
+        return "redirect:/admin/items/" + id + "/edit";
     }
 
     private void addItemFormPage(Module module, ModuleItem item, Model model) {

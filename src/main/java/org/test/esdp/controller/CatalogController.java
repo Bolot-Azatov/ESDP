@@ -12,14 +12,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.CourseText;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
+import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.UserService;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 @Controller
@@ -30,29 +34,42 @@ public class CatalogController {
     private final AccessService accessService;
     private final UserService userService;
     private final MarkdownService markdownService;
+    private final ContentTranslationService contentTranslationService;
 
     @GetMapping("/courses")
     public String courses(
             @RequestParam(defaultValue = "0") int page,
+            Locale locale,
             Model model
     ) {
 
         Page<Course> coursePage =
                 courseService.findPublishedPage(page);
 
+        Map<Long, CourseText> texts = contentTranslationService.getCourseTexts(
+                coursePage.getContent(),
+                ContentLanguage.from(locale)
+        );
+
+        Map<String, String> cardTitles = new HashMap<>();
         Map<String, String> cardTexts = new HashMap<>();
 
         for (Course course : coursePage.getContent()) {
 
+            CourseText text = texts.get(course.getId());
+
+            cardTitles.put(String.valueOf(course.getId()), text.getTitle());
+
             cardTexts.put(
                     String.valueOf(course.getId()),
                     markdownService.toPlainText(
-                            course.getDescription()
+                            text.getDescription()
                     )
             );
         }
 
         model.addAttribute("page", coursePage);
+        model.addAttribute("cardTitles", cardTitles);
         model.addAttribute("cardTexts", cardTexts);
 
         return "courses";
@@ -62,6 +79,7 @@ public class CatalogController {
     public String course(
             @PathVariable Long id,
             Authentication authentication,
+            Locale locale,
             Model model
     ) {
 
@@ -88,11 +106,16 @@ public class CatalogController {
             hasAccess = accessService.hasAccess(user, id);
         }
 
+        ContentLanguage language = ContentLanguage.from(locale);
+        CourseText text = contentTranslationService.getCourseText(course, language);
+
         model.addAttribute("course", course);
+        model.addAttribute("text", text);
+        model.addAttribute("tx", contentTranslationService.getTexts(structure, language));
 
         model.addAttribute(
                 "descriptionHtml",
-                markdownService.toHtml(course.getDescription())
+                markdownService.toHtml(text.getDescription())
         );
 
         model.addAttribute("structure", structure);

@@ -57,16 +57,16 @@ public class AdminTranslationController {
             return "admin/translation-form";
         }
         TranslationStatus status = adminTranslationService.saveCourse(id, language, form);
-        redirectAttributes.addFlashAttribute("moduleMessage", savedMessage("course", adminModuleService.getCourse(id).getTitle(), language, status));
-        return "redirect:/admin/courses/" + id + "/modules";
+        redirectAttributes.addFlashAttribute("versionMessage", savedMessage("course", adminModuleService.getCourse(id).getTitle(), language, status));
+        return "redirect:/admin/courses/" + id + "/translations/" + language.getCode();
     }
 
     @PostMapping("/admin/courses/{id}/translations/{lang}/delete")
     public String deleteCourse(@PathVariable Long id, @PathVariable String lang, RedirectAttributes redirectAttributes) {
         ContentLanguage language = language(lang);
         adminTranslationService.deleteCourse(id, language);
-        redirectAttributes.addFlashAttribute("moduleMessage", deletedMessage("course", adminModuleService.getCourse(id).getTitle(), language));
-        return "redirect:/admin/courses/" + id + "/modules";
+        redirectAttributes.addFlashAttribute("versionMessage", deletedMessage("course", adminModuleService.getCourse(id).getTitle(), language));
+        return "redirect:/admin/courses/" + id + "/translations/" + language.getCode();
     }
 
     @GetMapping("/admin/modules/{id}/translations/{lang}")
@@ -93,8 +93,8 @@ public class AdminTranslationController {
         }
         TranslationStatus status = adminTranslationService.saveModule(id, language, form);
         Module module = adminModuleService.getModule(id);
-        redirectAttributes.addFlashAttribute("moduleMessage", savedMessage("module", module.getTitle(), language, status));
-        return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
+        redirectAttributes.addFlashAttribute("versionMessage", savedMessage("module", module.getTitle(), language, status));
+        return "redirect:/admin/modules/" + id + "/translations/" + language.getCode();
     }
 
     @PostMapping("/admin/modules/{id}/translations/{lang}/delete")
@@ -102,9 +102,9 @@ public class AdminTranslationController {
         ContentLanguage language = language(lang);
         adminTranslationService.deleteModule(id, language);
         Module module = adminModuleService.getModule(id);
-        redirectAttributes.addFlashAttribute("moduleMessage",
+        redirectAttributes.addFlashAttribute("versionMessage",
                 deletedMessage("module", module.getTitle(), language));
-        return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
+        return "redirect:/admin/modules/" + id + "/translations/" + language.getCode();
     }
 
     @GetMapping("/admin/items/{id}/translations/{lang}")
@@ -131,8 +131,8 @@ public class AdminTranslationController {
         }
         TranslationStatus status = adminTranslationService.saveItem(id, language, form);
         ModuleItem item = adminModuleService.getItem(id);
-        redirectAttributes.addFlashAttribute("itemMessage", savedMessage("item", item.getTitle(), language, status));
-        return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
+        redirectAttributes.addFlashAttribute("versionMessage", savedMessage("item", item.getTitle(), language, status));
+        return "redirect:/admin/items/" + id + "/translations/" + language.getCode();
     }
 
     @PostMapping("/admin/items/{id}/translations/{lang}/delete")
@@ -140,9 +140,9 @@ public class AdminTranslationController {
         ContentLanguage language = language(lang);
         adminTranslationService.deleteItem(id, language);
         ModuleItem item = adminModuleService.getItem(id);
-        redirectAttributes.addFlashAttribute("itemMessage",
+        redirectAttributes.addFlashAttribute("versionMessage",
                 deletedMessage("item", item.getTitle(), language));
-        return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
+        return "redirect:/admin/items/" + id + "/translations/" + language.getCode();
     }
 
     @ModelAttribute("languages")
