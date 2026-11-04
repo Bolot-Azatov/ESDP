@@ -1,22 +1,27 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/admin-form.ftlh" as af>
 
-<@l.main title="Модули курса">
+<@l.main title=c.t("admin.modules.title")>
     <link rel="stylesheet" href="/css/admin-structure.css">
     <section class="section">
         <div class="wrap">
             <nav class="crumbs adm-crumbs">
-                <a href="/admin/courses">Курсы</a> / ${course.title}
+                <a href="/admin/courses">${c.t("admin.menu.courses")}</a> / ${course.title}
             </nav>
 
             <div class="adm-head">
                 <div>
-                    <span class="eyebrow">Администрирование</span>
-                    <h1 class="h2">Модули курса</h1>
+                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
+                    <h1 class="h2">${c.t("admin.modules.title")}</h1>
                     <p class="muted">${course.title}</p>
+                    <div class="adm-course-langs">
+                        <span class="adm-sub">${c.t("admin.modules.courseTranslation")}</span>
+                        <@af.translationLinks statuses=courseTranslationStatuses baseUrl="/admin/courses/${course.id?c}/translations/"/>
+                    </div>
                 </div>
                 <#if course.isPublished>
-                    <a href="/courses/${course.id?c}" class="btn btn-secondary sm" target="_blank">Курс на сайте</a>
+                    <a href="/courses/${course.id?c}" class="btn btn-secondary sm" target="_blank">${c.t("admin.modules.onSite")}</a>
                 </#if>
             </div>
 
@@ -30,9 +35,10 @@
                         <thead>
                         <tr>
                             <th>№</th>
-                            <th>Модуль</th>
-                            <th>Элементов</th>
-                            <th>Статус</th>
+                            <th>${c.t("admin.modules.col.module")}</th>
+                            <th>${c.t("admin.modules.col.items")}</th>
+                            <th>${c.t("admin.translation")}</th>
+                            <th>${c.t("admin.status")}</th>
                             <th></th>
                         </tr>
                         </thead>
@@ -48,22 +54,25 @@
                                 </td>
                                 <td>${module.items?size}</td>
                                 <td>
+                                    <@af.translationLinks statuses=translationStatuses[module.id?c] baseUrl="/admin/modules/${module.id?c}/translations/"/>
+                                </td>
+                                <td>
                                     <#if module.isActive>
-                                        <span class="adm-badge adm-badge--on">Включён</span>
+                                        <span class="adm-badge adm-badge--on">${c.t("admin.enabled")}</span>
                                     <#else>
-                                        <span class="adm-badge adm-badge--off">Выключен</span>
+                                        <span class="adm-badge adm-badge--off">${c.t("admin.disabled")}</span>
                                     </#if>
                                 </td>
                                 <td>
                                     <div class="adm-actions">
-                                        <a href="/admin/modules/${module.id?c}/edit" class="btn btn-secondary adm-btn">Редактировать</a>
-                                        <a href="/admin/modules/${module.id?c}/items" class="btn btn-secondary adm-btn">Элементы</a>
+                                        <a href="/admin/modules/${module.id?c}/edit" class="btn btn-secondary adm-btn">${c.t("admin.edit")}</a>
+                                        <a href="/admin/modules/${module.id?c}/items" class="btn btn-secondary adm-btn">${c.t("admin.modules.items")}</a>
                                         <form method="post" action="/admin/modules/${module.id?c}/toggle">
                                             <#if _csrf??>
                                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                             </#if>
                                             <button type="submit" class="btn adm-btn <#if module.isActive>btn-secondary</#if>">
-                                                <#if module.isActive>Выключить<#else>Включить</#if>
+                                                <#if module.isActive>${c.t("admin.disable")}<#else>${c.t("admin.enable")}</#if>
                                             </button>
                                         </form>
                                     </div>
@@ -74,37 +83,37 @@
                     </table>
                 </div>
             <#else>
-                <div class="card adm-empty">В этом курсе пока нет модулей. Добавьте первый ниже.</div>
+                <div class="card adm-empty">${c.t("admin.modules.empty")}</div>
             </#if>
 
             <form method="post" action="/admin/courses/${course.id?c}/modules" class="card adm-form">
                 <#if _csrf??>
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 </#if>
-                <h2>Добавить модуль</h2>
+                <h2>${c.t("admin.modules.add")}</h2>
 
                 <div class="adm-form__grid">
                     <label class="field">
-                        Название
+                        ${c.t("admin.title")}
                         <input class="input" type="text" name="title" maxlength="255" value="${moduleForm.title!''}">
                         <@af.errors "moduleForm.title"/>
                     </label>
 
                     <label class="field">
-                        Порядковый номер
+                        ${c.t("admin.orderIndex")}
                         <input class="input" type="number" name="orderIndex" min="1"
                                value="<#if moduleForm.orderIndex??>${moduleForm.orderIndex?c}</#if>">
                         <@af.errors "moduleForm.orderIndex"/>
                     </label>
 
                     <label class="field adm-form__full">
-                        Цель модуля
+                        ${c.t("admin.modules.goal")}
                         <textarea class="input" name="goal" rows="3">${moduleForm.goal!''}</textarea>
-                        <span class="adm-hint">Показывается в программе курса под названием модуля.</span>
+                        <span class="adm-hint">${c.t("admin.modules.goalHint")}</span>
                     </label>
                 </div>
 
-                <button type="submit" class="btn btn--primary">Добавить модуль</button>
+                <button type="submit" class="btn btn--primary">${c.t("admin.modules.add")}</button>
             </form>
         </div>
     </section>

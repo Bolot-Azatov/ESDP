@@ -20,6 +20,8 @@ public interface UserService {
     @Transactional
     void changePassword(String email, ChangePasswordForm form);
 
+    void updateLanguage(String email, String language);
+
     List<User> findCurators();
 
     User getById(Long id);

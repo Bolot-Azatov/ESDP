@@ -15,6 +15,7 @@ public class MyCourseView {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private Course course;
+    private String title;
     private int percent;
     private LocalDateTime accessEndDate;
     private ModuleItem lastItem;

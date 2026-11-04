@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: "037"
+      author: Erdar
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: language
+                  type: varchar(10)
+                  defaultValue: ru
+                  constraints:
+                    nullable: false

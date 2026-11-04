@@ -42,6 +42,10 @@ public class User extends BaseEntity{
     @Builder.Default
     private Boolean isActive = true;
 
+    @Column(name = "language", nullable = false, length = 10)
+    @Builder.Default
+    private String language = "ru";
+
     public enum Role {
         STUDENT,
         CURATOR,

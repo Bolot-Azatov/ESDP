@@ -11,17 +11,17 @@ import org.test.esdp.model.Enrollment;
 @Data
 public class GrantAccessForm {
 
-    @NotBlank(message = "Введите email ученика")
-    @Email(message = "Некорректный email")
+    @NotBlank(message = "{admin.validation.grant.email.required}")
+    @Email(message = "{admin.validation.grant.email.invalid}")
     private String email;
 
-    @NotNull(message = "Выберите курс")
+    @NotNull(message = "{admin.validation.grant.course.required}")
     private Long courseId;
 
-    @NotNull(message = "Укажите срок доступа")
-    @Min(value = 1, message = "Срок должен быть не меньше 1 дня")
+    @NotNull(message = "{admin.validation.grant.days.required}")
+    @Min(value = 1, message = "{admin.validation.grant.days.min}")
     private Integer days;
 
-    @NotNull(message = "Выберите источник доступа")
+    @NotNull(message = "{admin.validation.grant.source.required}")
     private Enrollment.SourceType sourceType;
 }
