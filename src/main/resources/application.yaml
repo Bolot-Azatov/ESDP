@@ -25,7 +25,7 @@ spring:
     expose-request-attributes: true
 
   messages:
-    basename: messages/common,messages/public,messages/auth,messages/cabinet,messages/admin
+    basename: messages/common,messages/public,messages/auth,messages/cabinet,messages/curator,messages/admin
     encoding: UTF-8
     fallback-to-system-locale: false
 

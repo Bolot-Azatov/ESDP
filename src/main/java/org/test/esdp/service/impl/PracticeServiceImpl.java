@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.PracticeSubmissionDetailView;
 import org.test.esdp.dto.PracticeSubmissionView;
+import org.test.esdp.dto.StudentPracticeRowView;
+import org.test.esdp.dto.StudentPracticeStatsView;
 import org.test.esdp.dto.SubmissionRowView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
@@ -195,9 +197,116 @@ public class PracticeServiceImpl implements PracticeService {
         submission.setCuratorFeedback(cleanFeedback.isBlank() ? null : cleanFeedback);
         submission.setReviewedBy(curator);
         submission.setReviewedAt(LocalDateTime.now());
+        // У ученика в меню появится отметка о новой рецензии (128.5)
+        submission.setFeedbackViewed(false);
 
         practiceSubmissionRepository.save(submission);
         log.info("Куратор {} проверил задание {} со статусом {}", curator.getEmail(), id, newStatus);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<StudentPracticeRowView> getStudentPractices(User user, Long courseId,
+                                                            PracticeSubmission.ReviewStatus status,
+                                                            int page, int size) {
+        if (user == null || !hasCourseAccess(user, courseId)) {
+            return Page.empty();
+        }
+
+        Page<PracticeSubmission> submissions = loadStudentPractices(user, courseId, status, Math.max(page, 0), size);
+        if (submissions.getTotalPages() > 0 && submissions.getNumber() >= submissions.getTotalPages()) {
+            submissions = loadStudentPractices(user, courseId, status, submissions.getTotalPages() - 1, size);
+        }
+        return submissions.map(StudentPracticeRowView::from);
+    }
+
+    private Page<PracticeSubmission> loadStudentPractices(User user, Long courseId,
+                                                          PracticeSubmission.ReviewStatus status,
+                                                          int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending().and(Sort.by("id").descending()));
+        return practiceSubmissionRepository.findStudentPractices(user.getId(), courseId, status, pageable);
+    }
+
+    // Фильтр по курсу работает только для курсов, к которым у ученика есть активный доступ
+    private boolean hasCourseAccess(User user, Long courseId) {
+        if (courseId == null) {
+            return true;
+        }
+        return accessService.getActiveEnrollments(user).stream()
+                .anyMatch(e -> Objects.equals(e.getCourse().getId(), courseId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StudentPracticeRowView getStudentPracticeDetail(Long submissionId, User user) {
+        return StudentPracticeRowView.from(findOwnSubmission(submissionId, user));
+    }
+
+    @Override
+    @Transactional
+    public void markFeedbackAsViewed(Long submissionId, User user) {
+        PracticeSubmission submission = findOwnSubmission(submissionId, user);
+        if (!submission.isFeedbackViewed()) {
+            submission.setFeedbackViewed(true);
+            practiceSubmissionRepository.save(submission);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countUnviewedFeedback(User user) {
+        if (user == null) {
+            return 0;
+        }
+        return practiceSubmissionRepository.countByEnrollmentUserIdAndFeedbackViewedFalse(user.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StudentPracticeStatsView getStudentStats(User user, Long courseId) {
+        long submitted = 0;
+        long revision = 0;
+        long approved = 0;
+        long total = 0;
+
+        if (user != null && hasCourseAccess(user, courseId)) {
+            for (Object[] row : practiceSubmissionRepository.countStudentPracticesByStatus(user.getId(), courseId)) {
+                PracticeSubmission.ReviewStatus status = (PracticeSubmission.ReviewStatus) row[0];
+                long count = ((Number) row[1]).longValue();
+                total += count;
+                if (status == PracticeSubmission.ReviewStatus.SUBMITTED) {
+                    submitted = count;
+                } else if (status == PracticeSubmission.ReviewStatus.REVISION_NEEDED) {
+                    revision = count;
+                } else if (status == PracticeSubmission.ReviewStatus.APPROVED) {
+                    approved = count;
+                }
+            }
+        }
+
+        return StudentPracticeStatsView.builder()
+                .totalCount(total)
+                .submittedCount(submitted)
+                .revisionNeededCount(revision)
+                .approvedCount(approved)
+                .build();
+    }
+
+    // Ученик может открыть только свою работу, чужая — 403 (128.4)
+    private PracticeSubmission findOwnSubmission(Long submissionId, User user) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Пользователь не авторизован");
+        }
+
+        PracticeSubmission submission = practiceSubmissionRepository.findById(submissionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Задание не найдено"));
+
+        User owner = submission.getEnrollment().getUser();
+        if (!Objects.equals(owner.getId(), user.getId())) {
+            log.warn("Отказ в доступе: пользователь {} попытался открыть чужую практику {}", user.getEmail(), submissionId);
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Это не ваша работа");
+        }
+        return submission;
     }
 
     private PracticeSubmission findSubmissionAndCheckCuratorAccess(Long id, User curator) {

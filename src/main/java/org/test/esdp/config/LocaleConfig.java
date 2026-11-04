@@ -122,6 +122,7 @@ public class LocaleConfig implements WebMvcConfigurer {
                 "classpath:messages/public",
                 "classpath:messages/auth",
                 "classpath:messages/cabinet",
+                "classpath:messages/curator",
                 "classpath:messages/admin"
         );
 

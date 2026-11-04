@@ -1,67 +1,64 @@
 <#import "../layout.ftlh" as l>
+<#import "../macros/i18n.ftlh" as i>
 <#import "../macros/format.ftlh" as f>
 
-<@l.main title="Карточка ученика">
+<@l.main title=i.t("curator.card.title")>
     <link rel="stylesheet" href="/css/curator-students.css">
 
     <section class="section">
         <div class="wrap">
-            <a href="/curator/students" class="admin-btn">← К списку учеников</a>
+            <a href="/curator/students" class="admin-btn">${i.t("curator.card.back")}</a>
 
             <div class="card student-card__head">
-                <span class="eyebrow">Карточка ученика</span>
+                <span class="eyebrow">${i.t("curator.card.title")}</span>
                 <h1 class="h2">${card.studentName}</h1>
                 <p class="students-email">
-                    ${card.studentEmail}<#if card.studentPhone?has_content> · ${card.studentPhone}</#if>
+                    ${card.studentEmail} · <#if card.studentPhone?has_content>${card.studentPhone}<#else>${i.t("curator.card.noPhone")}</#if>
                 </p>
 
-                <p><strong>Курс:</strong> ${card.courseTitle}</p>
+                <p><strong>${i.t("curator.card.course")}</strong> ${card.courseTitle}</p>
 
                 <div class="big-bar" role="progressbar" aria-valuenow="${card.percent?c}" aria-valuemin="0" aria-valuemax="100">
                     <div class="big-bar__fill" style="width: ${card.percent?c}%"></div>
                 </div>
-                <p class="students-percent">${card.percent}% программы завершено</p>
+                <p class="students-percent">${i.t("curator.card.progress", card.percent)}</p>
 
                 <p class="students-email">
-                    Доступ до ${f.date(card.accessEndDate)} ·
-                    <#if card.status == "ACTIVE">Активен
-                    <#elseif card.status == "EXPIRED">Истёк
-                    <#elseif card.status == "BLOCKED">Заблокирован
-                    <#else>${card.status}
-                    </#if>
+                    ${i.t("curator.card.accessEnd", f.date(card.accessEndDate))} ·
+                    ${i.t("curator.access.status." + card.status)}
                 </p>
             </div>
 
-            <h2 class="student-card__title">Программа курса</h2>
+            <h2 class="student-card__title">${i.t("curator.card.program")}</h2>
             <#list card.modules as m>
                 <div class="card student-card__module">
-                    <h3>Модуль ${m.number}. ${m.module.title}</h3>
+                    <h3>${i.t("curator.card.module", m.number, m.module.title)}</h3>
                     <#if m.items?has_content>
                         <ul class="student-card__items">
                             <#list m.items as item>
                                 <#if card.completedItemIds?seq_contains(item.id)>
                                     <li class="student-card__item student-card__item--done">✓ ${item.title}</li>
                                 <#else>
-                                    <li class="student-card__item">○ ${item.title}<#if !(item.isMandatory!true)> (необязательный)</#if></li>
+                                    <li class="student-card__item">○ ${item.title}<#if !(item.isMandatory!true)> ${i.t("curator.card.optional")}</#if></li>
                                 </#if>
                             </#list>
                         </ul>
                     <#else>
-                        <p class="students-email">В модуле пока нет уроков</p>
+                        <p class="students-email">${i.t("curator.card.emptyModule")}</p>
                     </#if>
                 </div>
             </#list>
 
-            <h2 class="student-card__title">Ответы на практики</h2>
+            <h2 class="student-card__title">${i.t("curator.card.practices")}</h2>
             <#if card.submissions?has_content>
                 <div class="card students-table-wrap">
                     <table class="admin-table">
                         <thead>
                         <tr>
-                            <th>Задание</th>
-                            <th>Дата</th>
-                            <th>Статус</th>
-                            <th></th>
+                            <th>${i.t("curator.card.task")}</th>
+                            <th>${i.t("curator.card.date")}</th>
+                            <th>${i.t("curator.card.status")}</th>
+                            <th>${i.t("curator.card.action")}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -70,20 +67,16 @@
                                 <td>${s.itemTitle}</td>
                                 <td>${f.dateTime(s.createdAt)}</td>
                                 <td>
-                                    <#if s.status == "SUBMITTED">На проверке
-                                    <#elseif s.status == "REVISION_NEEDED">На доработку
-                                    <#elseif s.status == "APPROVED">Принято
-                                    <#else>${s.status}
-                                    </#if>
+                                    ${i.t("curator.review.status." + s.status)}
                                 </td>
-                                <td><a href="/curator/submissions/${s.id?c}" class="admin-btn">Открыть</a></td>
+                                <td><a href="/curator/submissions/${s.id?c}" class="admin-btn">${i.t("curator.card.open")}</a></td>
                             </tr>
                         </#list>
                         </tbody>
                     </table>
                 </div>
             <#else>
-                <div class="card">Ученик ещё не отправлял ответов на практики</div>
+                <div class="card">${i.t("curator.card.noPractices")}</div>
             </#if>
         </div>
     </section>

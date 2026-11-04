@@ -43,6 +43,11 @@ public class PracticeSubmission extends BaseEntity {
     @Column(name = "reviewed_at")
     private LocalDateTime reviewedAt;
 
+    // false — куратор оставил рецензию, а ученик её ещё не открыл (128.5)
+    @Column(name = "is_feedback_viewed", nullable = false)
+    @Builder.Default
+    private boolean feedbackViewed = true;
+
     public enum ReviewStatus {
         SUBMITTED,
         REVISION_NEEDED,
