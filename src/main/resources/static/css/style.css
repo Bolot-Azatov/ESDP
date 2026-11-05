@@ -832,14 +832,7 @@ textarea.input {
     padding: 32px 28px;
     border-radius: 24px;
     border: 1px solid var(--line);
-}
-
-.course-card--blue {
-    background: var(--mint);
-}
-
-.course-card--mint {
-    background: #FCEBD0;
+    background: var(--w);
 }
 
 .course-card__title {
@@ -889,6 +882,10 @@ textarea.input {
     border-radius: 999px;
     font-size: 14px;
     font-weight: 600;
+}
+
+.course-card .tag {
+    border: 1px solid var(--line);
 }
 
 .round-arrow {
@@ -2332,3 +2329,4 @@ html {
     color: var(--mut);
     font-size: 14px;
 }
+

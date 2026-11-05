@@ -190,7 +190,7 @@
 
             <div class="grid grid--2">
 
-                <div class="course-card course-card--blue">
+                <div class="course-card">
 
                     <span class="tags">
                         <span class="tag">
@@ -243,7 +243,7 @@
                 </div>
 
 
-                <div class="course-card course-card--mint">
+                <div class="course-card">
 
                     <span class="tags">
                         <span class="tag">

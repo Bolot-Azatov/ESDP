@@ -156,34 +156,6 @@
                 <div class="header-actions">
 
 
-
-                    <nav class="lang-switch"
-                         aria-label="Language">
-
-                        <a href="?lang=ky"
-                           data-lang="ky"
-                           class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
-                           <#if .lang == 'ky'>aria-current="page"</#if>>
-                            КЫР
-                        </a>
-
-                        <a href="?lang=ru"
-                           data-lang="ru"
-                           class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
-                           <#if .lang == 'ru'>aria-current="page"</#if>>
-                            РУС
-                        </a>
-
-                        <a href="?lang=en"
-                           data-lang="en"
-                           class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
-                           <#if .lang == 'en'>aria-current="page"</#if>>
-                            ENG
-                        </a>
-
-                    </nav>
-
-
                     <#if currentUser??>
 
                         <a href="/cabinet"
@@ -264,6 +236,32 @@
                         </a>
 
                     </#if>
+
+                    <nav class="lang-switch"
+                         aria-label="Language">
+
+                        <a href="?lang=ky"
+                           data-lang="ky"
+                           class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
+                           <#if .lang == 'ky'>aria-current="page"</#if>>
+                            КЫР
+                        </a>
+
+                        <a href="?lang=ru"
+                           data-lang="ru"
+                           class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
+                           <#if .lang == 'ru'>aria-current="page"</#if>>
+                            РУС
+                        </a>
+
+                        <a href="?lang=en"
+                           data-lang="en"
+                           class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
+                           <#if .lang == 'en'>aria-current="page"</#if>>
+                            ENG
+                        </a>
+
+                    </nav>
 
                 </div>
 
