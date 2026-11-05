@@ -62,16 +62,14 @@ public class AdminEnrollmentController {
 
                 result.rejectValue(
                         "email",
-                        "user.notFound",
-                        "Пользователь с таким email не найден"
+                        "user.notFound"
                 );
 
             } catch (IllegalArgumentException ex) {
 
                 result.rejectValue(
                         "sourceType",
-                        "source.invalid",
-                        ex.getMessage()
+                        "source.invalid"
                 );
             }
         }

@@ -1,0 +1,92 @@
+package org.test.esdp.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.test.esdp.dto.CorporateRequestForm;
+import org.test.esdp.model.CorporateRequest;
+import org.test.esdp.model.Course;
+import org.test.esdp.repository.CorporateRequestRepository;
+import org.test.esdp.repository.CourseRepository;
+import org.test.esdp.service.CorporateRequestService;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class CorporateRequestServiceImpl implements CorporateRequestService {
+
+    private final CorporateRequestRepository corporateRequestRepository;
+    private final CourseRepository courseRepository;
+
+    @Override
+    @Transactional
+    public void createRequest(CorporateRequestForm form) {
+        if (form.getHoneypot() != null && !form.getHoneypot().isBlank()) {
+            log.warn("Корпоративная заявка отклонена: заполнено поле-ловушка");
+            return;
+        }
+
+        Course course = null;
+        if (form.getCourseId() != null) {
+            course = courseRepository.findById(form.getCourseId()).orElse(null);
+        }
+
+        CorporateRequest request = CorporateRequest.builder()
+                .companyName(form.getCompanyName().trim())
+                .contactName(form.getContactName().trim())
+                .email(form.getEmail().trim().toLowerCase())
+                .phone(clean(form.getPhone()))
+                .employeesCount(form.getEmployeesCount())
+                .course(course)
+                .message(clean(form.getMessage()))
+                .status(CorporateRequest.Status.NEW)
+                .build();
+
+        corporateRequestRepository.save(request);
+        log.info("Сохранена корпоративная заявка от компании: {}", request.getCompanyName());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Course> getCourses() {
+        return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CorporateRequest> getRequests(CorporateRequest.Status status, int page, int size) {
+        if (page < 0) {
+            page = 0;
+        }
+
+        Page<CorporateRequest> requests = loadPage(status, page, size);
+
+        if (requests.getTotalPages() > 0 && requests.getNumber() >= requests.getTotalPages()) {
+            requests = loadPage(status, requests.getTotalPages() - 1, size);
+        }
+
+        return requests;
+    }
+
+    private Page<CorporateRequest> loadPage(CorporateRequest.Status status, int page, int size) {
+        PageRequest pageRequest = PageRequest.of(page, size);
+
+        if (status == null) {
+            return corporateRequestRepository.findAllByOrderByCreatedAtDescIdDesc(pageRequest);
+        }
+
+        return corporateRequestRepository.findByStatusOrderByCreatedAtDescIdDesc(status, pageRequest);
+    }
+
+    private String clean(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
+    }
+}

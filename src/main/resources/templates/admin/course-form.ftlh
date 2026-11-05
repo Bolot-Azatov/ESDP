@@ -138,13 +138,13 @@
                 <div class="course-form__row">
                     <label class="field">
                         ${c.t("admin.courseForm.format")}
-                        <input class="input" type="text" name="formatInfo" value="${(courseForm.formatInfo)!''}" placeholder="Онлайн, в своём темпе">
+                              <input class="input" type="text" name="formatInfo" value="${(courseForm.formatInfo)!''}" placeholder="${c.t("admin.courseForm.formatPlaceholder")}">
                         <@fieldError "courseForm.formatInfo"/>
                     </label>
 
                     <label class="field">
                         ${c.t("admin.courseForm.duration")}
-                        <input class="input" type="text" name="durationInfo" value="${(courseForm.durationInfo)!''}" placeholder="12 недель">
+                                                <input class="input" type="text" name="durationInfo" value="${(courseForm.durationInfo)!''}" placeholder="${c.t("admin.courseForm.durationPlaceholder")}">
                         <@fieldError "courseForm.durationInfo"/>
                     </label>
                 </div>
