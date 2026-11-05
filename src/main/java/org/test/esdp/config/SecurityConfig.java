@@ -35,6 +35,7 @@ public class SecurityConfig {
                                 "/contacts",
                                 "/about",
                                 "/expert",
+                                "/corporate",
                                 "/legal/**",
                                 "/courses",
                                 "/courses/*",
