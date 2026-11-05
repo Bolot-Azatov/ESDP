@@ -23,13 +23,11 @@
                         course.coverUrl,
                         "/css/images/expert-placeholder.svg"
                         )>
-
                         <#assign text = cardTexts[course.id?c]!"">
-
                         <#assign activeModules =
                         course.modules?filter(m -> m.isActive)?size>
 
-                        <div class="course-card ${(course?index % 2 == 0)?then('course-card--blue', 'course-card--mint')}">
+                        <div class="course-card">
 
                             <img src="${cover}"
                                  alt="${cardTitles[course.id?c]}"
@@ -97,11 +95,9 @@
                 />
 
             <#else>
-
                 <p>
                     <@spring.message "catalog.page.empty"/>
                 </p>
-
             </#if>
 
         </div>
