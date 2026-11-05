@@ -2,6 +2,8 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.CorporateRequestForm;
@@ -53,6 +55,32 @@ public class CorporateRequestServiceImpl implements CorporateRequestService {
     @Transactional(readOnly = true)
     public List<Course> getCourses() {
         return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CorporateRequest> getRequests(CorporateRequest.Status status, int page, int size) {
+        if (page < 0) {
+            page = 0;
+        }
+
+        Page<CorporateRequest> requests = loadPage(status, page, size);
+
+        if (requests.getTotalPages() > 0 && requests.getNumber() >= requests.getTotalPages()) {
+            requests = loadPage(status, requests.getTotalPages() - 1, size);
+        }
+
+        return requests;
+    }
+
+    private Page<CorporateRequest> loadPage(CorporateRequest.Status status, int page, int size) {
+        PageRequest pageRequest = PageRequest.of(page, size);
+
+        if (status == null) {
+            return corporateRequestRepository.findAllByOrderByCreatedAtDescIdDesc(pageRequest);
+        }
+
+        return corporateRequestRepository.findByStatusOrderByCreatedAtDescIdDesc(status, pageRequest);
     }
 
     private String clean(String value) {

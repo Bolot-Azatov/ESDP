@@ -8,4 +8,8 @@ import org.test.esdp.model.CorporateRequest;
 public interface CorporateRequestRepository extends JpaRepository<CorporateRequest, Long> {
 
     Page<CorporateRequest> findByStatus(CorporateRequest.Status status, Pageable pageable);
+
+    Page<CorporateRequest> findAllByOrderByCreatedAtDescIdDesc(Pageable pageable);
+
+    Page<CorporateRequest> findByStatusOrderByCreatedAtDescIdDesc(CorporateRequest.Status status, Pageable pageable);
 }

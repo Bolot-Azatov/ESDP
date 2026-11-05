@@ -320,6 +320,11 @@
                                 ${c.t("admin.menu.feedback")}
                             </a>
 
+                             <a href="/admin/corporate-requests"
+                               class="side-menu__link<#if (currentPath!"")?starts_with('/admin/corporate-requests')> is-active</#if>">
+                                ${c.t("admin.menu.corporate")}
+                             </a>
+
                             <a href="/" class="side-menu__link side-menu__back">
                                 ${c.t("admin.menu.back")}
                             </a>
