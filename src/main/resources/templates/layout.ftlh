@@ -138,10 +138,8 @@
                         backOffice=ruOnly/>
                     </a>
 
-                    <a href="/#corporate">
-                        <@ui key="nav.business"
-                        ru="Для компаний"
-                        backOffice=ruOnly/>
+                    <a href="/corporate">
+                        <@ui key="nav.business" ru="Для компаний" backOffice=ruOnly/>
                     </a>
 
                     <a href="/contacts">
@@ -482,10 +480,8 @@
                     backOffice=ruOnly/>
                 </a>
 
-                <a href="/#corporate">
-                    <@ui key="nav.business"
-                    ru="Для компаний"
-                    backOffice=ruOnly/>
+                <a href="/corporate">
+                    <@ui key="nav.business" ru="Для компаний" backOffice=ruOnly/>
                 </a>
 
                 <a href="/cabinet">

@@ -15,4 +15,9 @@ public class AboutController {
     public String expert() {
         return "expert";
     }
+
+    @GetMapping("/corporate")
+    public String corporate() {
+        return "corporate";
+    }
 }

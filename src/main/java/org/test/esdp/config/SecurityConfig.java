@@ -36,6 +36,7 @@ public class SecurityConfig {
                                 "/corporate-request",
                                 "/about",
                                 "/expert",
+                                "/corporate",
                                 "/legal/**",
                                 "/courses",
                                 "/courses/*",
