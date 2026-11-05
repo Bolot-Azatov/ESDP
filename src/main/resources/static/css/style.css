@@ -436,6 +436,11 @@ input[type="checkbox"] {
     gap: 40px;
 }
 
+.auth__brand .logo {
+    align-self: flex-start;
+    width: fit-content;
+}
+
 .auth__brand h1 {
     font-size: clamp(1.8rem, 4vw, 2.6rem);
 }
@@ -501,6 +506,10 @@ input[type="checkbox"] {
 
 .logo--light {
     color: var(--w);
+}
+
+.logo--light:hover {
+    color: var(--amber);
 }
 
 .tabs {
