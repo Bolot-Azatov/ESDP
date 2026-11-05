@@ -471,6 +471,8 @@
     </section>
 
 
+    <link rel="stylesheet" href="/css/corporate.css">
+
     <section class="section" id="corporate">
 
         <div class="wrap">
@@ -507,11 +509,139 @@
                         <@spring.message "home.corporate.feature3"/>
                     </span>
 
-                    <a href="/contacts"
-                       class="btn btn--primary btn--block">
+                </div>
 
-                        <@spring.message "home.corporate.button"/>
-                    </a>
+                <div class="corp-form-wrap">
+
+                    <h3 class="corp-form__title">
+                        <@spring.message "home.corporate.form.title"/>
+                    </h3>
+
+                    <#if corporateSent?? && corporateSent>
+                        <div class="alert alert--success">
+                            <@spring.message "home.corporate.form.success"/>
+                        </div>
+                    </#if>
+
+                    <form class="corp-form"
+                          method="post"
+                          action="/corporate-request#corporate">
+
+                        <#if _csrf??>
+                            <input type="hidden"
+                                   name="${_csrf.parameterName}"
+                                   value="${_csrf.token}"/>
+                        </#if>
+
+                        <label class="field">
+                            <@spring.message "home.corporate.form.company"/>
+                            <input class="input"
+                                   type="text"
+                                   name="companyName"
+                                   maxlength="255"
+                                   value="${(corporateRequestForm.companyName)!''}">
+                            <@spring.bind "corporateRequestForm.companyName"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
+                        </label>
+
+                        <label class="field">
+                            <@spring.message "home.corporate.form.contact"/>
+                            <input class="input"
+                                   type="text"
+                                   name="contactName"
+                                   maxlength="100"
+                                   value="${(corporateRequestForm.contactName)!''}">
+                            <@spring.bind "corporateRequestForm.contactName"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
+                        </label>
+
+                        <label class="field">
+                            Email
+                            <input class="input"
+                                   type="email"
+                                   name="email"
+                                   maxlength="100"
+                                   value="${(corporateRequestForm.email)!''}"
+                                   placeholder="hr@company.kg">
+                            <@spring.bind "corporateRequestForm.email"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
+                        </label>
+
+                        <label class="field">
+                            <@spring.message "home.corporate.form.phone"/>
+                            <input class="input"
+                                   type="tel"
+                                   name="phone"
+                                   maxlength="30"
+                                   value="${(corporateRequestForm.phone)!''}"
+                                   placeholder="+996 555 123 456">
+                            <@spring.bind "corporateRequestForm.phone"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
+                        </label>
+
+                        <label class="field">
+                            <@spring.message "home.corporate.form.employees"/>
+                            <input class="input"
+                                   type="number"
+                                   name="employeesCount"
+                                   min="1"
+                                   value="<#if corporateRequestForm.employeesCount??>${corporateRequestForm.employeesCount?c}</#if>">
+                            <@spring.bind "corporateRequestForm.employeesCount"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
+                        </label>
+
+                        <label class="field">
+                            <@spring.message "home.corporate.form.course"/>
+                            <select class="input" name="courseId">
+                                <option value=""><@spring.message "home.corporate.form.courseAny"/></option>
+                                <#list corporateCourses as course>
+                                    <option value="${course.id?c}"
+                                            <#if corporateRequestForm.courseId?? && corporateRequestForm.courseId == course.id>selected</#if>>
+                                        ${course.title}
+                                    </option>
+                                </#list>
+                            </select>
+                        </label>
+
+                        <label class="field corp-form__full">
+                            <@spring.message "home.corporate.form.message"/>
+                            <textarea class="input"
+                                      name="message"
+                                      maxlength="1000"
+                                      rows="4">${(corporateRequestForm.message)!''}</textarea>
+                            <@spring.bind "corporateRequestForm.message"/>
+                            <#list spring.status.errorMessages as error>
+                                <span class="field-error">${error}</span>
+                            </#list>
+                        </label>
+
+                        <div class="corp-form__trap" aria-hidden="true">
+                            <label>
+                                Website
+                                <input type="text"
+                                       name="honeypot"
+                                       tabindex="-1"
+                                       autocomplete="off"
+                                       value="">
+                            </label>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn--primary corp-form__full">
+                            <@spring.message "home.corporate.button"/>
+                        </button>
+
+                    </form>
 
                 </div>
 
@@ -519,5 +649,6 @@
 
         </div>
     </section>
+
 
 </@l.main>
