@@ -154,34 +154,6 @@
                 <div class="header-actions">
 
 
-
-                    <nav class="lang-switch"
-                         aria-label="Language">
-
-                        <a href="?lang=ky"
-                           data-lang="ky"
-                           class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
-                           <#if .lang == 'ky'>aria-current="page"</#if>>
-                            КЫР
-                        </a>
-
-                        <a href="?lang=ru"
-                           data-lang="ru"
-                           class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
-                           <#if .lang == 'ru'>aria-current="page"</#if>>
-                            РУС
-                        </a>
-
-                        <a href="?lang=en"
-                           data-lang="en"
-                           class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
-                           <#if .lang == 'en'>aria-current="page"</#if>>
-                            ENG
-                        </a>
-
-                    </nav>
-
-
                     <#if currentUser??>
 
                         <a href="/cabinet"
@@ -263,6 +235,32 @@
 
                     </#if>
 
+                    <nav class="lang-switch"
+                         aria-label="Language">
+
+                        <a href="?lang=ky"
+                           data-lang="ky"
+                           class="lang-switch__link<#if .lang == 'ky'> is-active</#if>"
+                           <#if .lang == 'ky'>aria-current="page"</#if>>
+                            КЫР
+                        </a>
+
+                        <a href="?lang=ru"
+                           data-lang="ru"
+                           class="lang-switch__link<#if .lang == 'ru'> is-active</#if>"
+                           <#if .lang == 'ru'>aria-current="page"</#if>>
+                            РУС
+                        </a>
+
+                        <a href="?lang=en"
+                           data-lang="en"
+                           class="lang-switch__link<#if .lang == 'en'> is-active</#if>"
+                           <#if .lang == 'en'>aria-current="page"</#if>>
+                            ENG
+                        </a>
+
+                    </nav>
+
                 </div>
 
             </div>
@@ -317,6 +315,11 @@
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/feedback')> is-active</#if>">
                                 ${c.t("admin.menu.feedback")}
                             </a>
+
+                             <a href="/admin/corporate-requests"
+                               class="side-menu__link<#if (currentPath!"")?starts_with('/admin/corporate-requests')> is-active</#if>">
+                                ${c.t("admin.menu.corporate")}
+                             </a>
 
                             <a href="/" class="side-menu__link side-menu__back">
                                 ${c.t("admin.menu.back")}

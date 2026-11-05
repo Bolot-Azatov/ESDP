@@ -33,6 +33,7 @@ public class SecurityConfig {
                                 "/forgot-password",
                                 "/reset-password",
                                 "/contacts",
+                                "/corporate-request",
                                 "/about",
                                 "/expert",
                                 "/corporate",
