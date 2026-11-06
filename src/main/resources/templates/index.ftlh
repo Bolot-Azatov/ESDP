@@ -111,52 +111,34 @@
             <div class="grid grid--3">
 
                 <article class="card feature">
-                    <span class="feature__icon dot--blue">
-                        <svg width="28" height="28" viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor"
-                             stroke-width="2"
-                             stroke-linecap="round"
-                             stroke-linejoin="round"
-                             aria-hidden="true">
-                            <path d="M3 12a9 9 0 1 0 3-6.7"/>
-                            <path d="M3 4v5h5"/>
-                        </svg>
-                    </span>
-
+    <span class="feature__icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7"/>
+            <path d="M3 4v5h5"/>
+        </svg>
+    </span>
                     <h3><@spring.message "home.directions.recovery.title"/></h3>
                     <p><@spring.message "home.directions.recovery.description"/></p>
                 </article>
 
                 <article class="card feature">
-                    <span class="feature__icon dot--mint">
-                        <svg width="28" height="28" viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor"
-                             stroke-width="2"
-                             stroke-linecap="round"
-                             stroke-linejoin="round"
-                             aria-hidden="true">
-                            <path d="M5 20c0-8 6-14 15-15-1 9-7 15-15 15z"/>
-                            <path d="M5 20l7-7"/>
-                        </svg>
-                    </span>
-
+    <span class="feature__icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 20c0-8 6-14 15-15-1 9-7 15-15 15z"/>
+            <path d="M5 20l7-7"/>
+        </svg>
+    </span>
                     <h3><@spring.message "home.directions.wellness.title"/></h3>
                     <p><@spring.message "home.directions.wellness.description"/></p>
                 </article>
 
                 <article class="card feature">
-                    <span class="feature__icon dot--sun">
-                        <svg width="28" height="28" viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor"
-                             stroke-width="2"
-                             stroke-linecap="round"
-                             stroke-linejoin="round"
-                             aria-hidden="true">
-                            <path d="M4 18l6-6 4 4 6-8"/>
-                            <path d="M14 8h6v6"/>
-                        </svg>
-                    </span>
-
+    <span class="feature__icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 18l6-6 4 4 6-8"/>
+            <path d="M14 8h6v6"/>
+        </svg>
+    </span>
                     <h3><@spring.message "home.directions.development.title"/></h3>
                     <p><@spring.message "home.directions.development.description"/></p>
                 </article>
@@ -448,19 +430,17 @@
             </div>
 
             <div class="grid grid--3">
-
-                <div class="result result--blue">
+                <div class="result">
                     <@spring.message "home.results.result1"/>
                 </div>
 
-                <div class="result result--mint">
+                <div class="result">
                     <@spring.message "home.results.result2"/>
                 </div>
 
-                <div class="result result--sun">
+                <div class="result">
                     <@spring.message "home.results.result3"/>
                 </div>
-
             </div>
 
             <p class="note">
