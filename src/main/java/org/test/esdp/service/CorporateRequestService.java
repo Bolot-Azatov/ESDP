@@ -14,4 +14,6 @@ public interface CorporateRequestService {
     List<Course> getCourses();
 
     Page<CorporateRequest> getRequests(CorporateRequest.Status status, int page, int size);
+
+    void updateStatus(Long requestId, CorporateRequest.Status newStatus);
 }
