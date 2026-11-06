@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.DiagnosticSubmissionRowView;
 import org.test.esdp.dto.StudentCardView;
 import org.test.esdp.dto.StudentRow;
 import org.test.esdp.dto.SubmissionRow;
@@ -20,6 +21,7 @@ import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.PracticeSubmission;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.CuratorEnrollmentRepository;
+import org.test.esdp.repository.DiagnosticSubmissionRepository;
 import org.test.esdp.repository.PracticeSubmissionRepository;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.CuratorStudentService;
@@ -41,6 +43,7 @@ public class CuratorStudentServiceImpl implements CuratorStudentService {
     private final CourseService courseService;
     private final ProgressService progressService;
     private final PracticeSubmissionRepository practiceSubmissionRepository;
+    private final DiagnosticSubmissionRepository diagnosticSubmissionRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -139,6 +142,12 @@ public class CuratorStudentServiceImpl implements CuratorStudentService {
 
         User student = enrollment.getUser();
 
+        List<DiagnosticSubmissionRowView> diagnosticSubmissions = diagnosticSubmissionRepository
+                .findHistory(student.getId(), enrollment.getCourse().getId())
+                .stream()
+                .map(DiagnosticSubmissionRowView::from)
+                .toList();
+
         return new StudentCardView(
                 student.getFirstName() + " " + student.getLastName(),
                 student.getEmail(),
@@ -149,7 +158,8 @@ public class CuratorStudentServiceImpl implements CuratorStudentService {
                 enrollment.getStatus(),
                 structure.getModules(),
                 completedItemIds,
-                submissions
+                submissions,
+                diagnosticSubmissions
         );
     }
 }

@@ -30,4 +30,6 @@ public class StudentCardView {
     private List<Long> completedItemIds;
 
     private List<SubmissionRow> submissions;
+
+    private List<DiagnosticSubmissionRowView> diagnosticSubmissions;
 }
