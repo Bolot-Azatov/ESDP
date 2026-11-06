@@ -16,6 +16,7 @@ import org.test.esdp.dto.DiagnosticQuestion;
 import org.test.esdp.dto.ModuleView;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
+import org.test.esdp.model.DiagnosticLevel;
 import org.test.esdp.model.DiagnosticSubmission;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.Module;
@@ -121,6 +122,15 @@ class DiagnosticServiceImplTest {
     void emptyContentGivesNoQuestions() {
         assertTrue(diagnosticService.parseQuestions(null).isEmpty());
         assertTrue(diagnosticService.parseQuestions(" \n \n").isEmpty());
+    }
+
+    @Test
+    void levelFollowsPercentOfMaxScore() {
+        assertEquals(DiagnosticLevel.LOW, DiagnosticLevel.of(4, 12));
+        assertEquals(DiagnosticLevel.MODERATE, DiagnosticLevel.of(5, 12));
+        assertEquals(DiagnosticLevel.MODERATE, DiagnosticLevel.of(8, 12));
+        assertEquals(DiagnosticLevel.HIGH, DiagnosticLevel.of(9, 12));
+        assertEquals(DiagnosticLevel.LOW, DiagnosticLevel.of(0, 0));
     }
 
     @Test

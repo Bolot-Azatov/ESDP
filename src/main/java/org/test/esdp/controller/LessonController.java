@@ -55,6 +55,7 @@ public class LessonController {
     public String getLesson(
             @PathVariable Long courseId,
             @PathVariable Long itemId,
+            @RequestParam(defaultValue = "false") boolean retake,
             Authentication authentication,
             Locale locale,
             Model model
@@ -119,6 +120,7 @@ public class LessonController {
 
         if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
             model.addAttribute("diagnostic", diagnosticService.buildTest(item, itemText, user));
+            model.addAttribute("retake", retake);
         }
 
         model.addAttribute("structure", structure);
@@ -211,6 +213,8 @@ public class LessonController {
             diagnosticService.submitTest(user, courseId, itemId, answersFrom(params));
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("diagnosticError", e.getMessage());
+            return "redirect:/learn/" + courseId
+                    + "/lessons/" + itemId + "?retake=true";
         }
 
         return "redirect:/learn/" + courseId

@@ -30,6 +30,7 @@ import org.test.esdp.service.ProgressService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.StringJoiner;
 import java.util.regex.Pattern;
 
@@ -68,10 +69,21 @@ public class DiagnosticServiceImpl implements DiagnosticService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public DiagnosticTestView buildTest(ModuleItem item, ItemText text, User user) {
         List<DiagnosticQuestion> questions = parseQuestions(text.getContent());
+
+        Optional<DiagnosticSubmission> last = diagnosticSubmissionRepository
+                .findFirstByUserIdAndModuleItemIdOrderByCreatedAtDescIdDesc(user.getId(), item.getId());
+
+        if (last.isPresent()) {
+            DiagnosticSubmission submission = last.get();
+            return new DiagnosticTestView(item.getId(), text.getTitle(), questions,
+                    submission.getTotalScore(), submission.getMaxScore(), true, submission.getLevel());
+        }
+
         return new DiagnosticTestView(item.getId(), text.getTitle(), questions,
-                null, questions.size() * MAX_OPTION_SCORE, false);
+                null, questions.size() * MAX_OPTION_SCORE, false, null);
     }
 
     @Override

@@ -3,7 +3,19 @@
         <div class="alert alert--error">${diagnosticError}</div>
     </#if>
 
-    <#if diagnostic.questions?has_content>
+    <#if diagnostic.completed && !retake>
+        <div class="diagnostic__result diagnostic__result--${diagnostic.level?lower_case}">
+            <h2 class="diagnostic__title">${c.t("diagnostic.result.title")}</h2>
+            <p class="diagnostic__score">${c.t("diagnostic.result.score", diagnostic.userScore, diagnostic.maxScore)}</p>
+            <div class="diagnostic__level">
+                <span class="diagnostic-level diagnostic-level--${diagnostic.level?lower_case}">${c.t("diagnostic.level." + diagnostic.level)}</span>
+                <p>${c.t("diagnostic.level." + diagnostic.level + ".text")}</p>
+            </div>
+            <#if canComplete && diagnostic.questions?has_content>
+                <a href="/learn/${structure.course.id}/lessons/${item.id}?retake=true" class="btn btn-secondary">${c.t("diagnostic.retake")}</a>
+            </#if>
+        </div>
+    <#elseif diagnostic.questions?has_content>
         <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/diagnostic" class="diagnostic__form">
             <#if _csrf??>
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
@@ -28,6 +40,9 @@
             <#if canComplete>
                 <div class="diagnostic__actions">
                     <button type="submit" class="btn btn--primary">${c.t("diagnostic.submit")}</button>
+                    <#if diagnostic.completed>
+                        <a href="/learn/${structure.course.id}/lessons/${item.id}" class="btn btn-secondary">${c.t("diagnostic.cancel")}</a>
+                    </#if>
                 </div>
             </#if>
         </form>
