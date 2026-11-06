@@ -20,4 +20,6 @@ public interface CourseService {
     Course getByIdForAdmin(Long courseId);
 
     Page<Course> findPublishedPage(int requestedPage);
+
+    List<Course> findPublishedCourses();
 }

@@ -171,112 +171,56 @@
             </div>
 
             <div class="grid grid--2">
+                <#if courses?has_content>
+                    <#list courses as course>
+                        <#assign activeModules = course.modules?filter(m -> m.isActive)?size>
+                        <div class="course-card">
+                <span class="tags">
+                    <span class="tag">
+                        <@spring.message "course.hero.course"/> ${course.sortOrder}
+                    </span>
+                    <span class="tag">
+                        ${activeModules} <@spring.message "catalog.card.modules"/>
+                    </span>
+                    <span class="tag">
+                        <@spring.message "home.programs.curator"/>
+                    </span>
+                </span>
 
-                <div class="course-card">
+                            <div>
+                    <span class="course-card__title">
+                        ${cardTitles[course.id?c]!course.title}
+                    </span>
+                                <span class="course-card__text">
+                        ${cardTexts[course.id?c]!course.description!''}
+                    </span>
+                            </div>
 
-                    <span class="tags">
-                        <span class="tag">
-                            <@spring.message "home.programs.course1.label"/>
-                        </span>
-                        <span class="tag">
-                            <@spring.message "home.programs.modules"/>
-                        </span>
-                        <span class="tag">
-                            <@spring.message "home.programs.curator"/>
-                        </span>
+                            <div class="course-card__foot">
+                    <span class="course-card__price">
+                        ${course.price?string("#,##0")} ${course.currency}
                     </span>
 
-                    <div>
-                        <span class="course-card__title">
-                            <@spring.message "home.programs.course1.title"/>
+                                <a href="/courses/${course.id?c}"
+                                   class="btn btn--primary course-card__btn">
+                                    <@spring.message "home.programs.details"/>
+                                    <span class="round-arrow">
+                            <svg width="18" height="18"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2.4"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <path d="M7 17L17 7M9 7h8v8"/>
+                            </svg>
                         </span>
-                        <span class="course-card__text">
-                            <@spring.message "home.programs.course1.description"/>
-                        </span>
-                    </div>
-
-                    <div class="course-card__foot">
-
-                        <span class="course-card__price">
-                            <@spring.message "home.programs.price"/>
-                        </span>
-
-                        <a href="/courses"
-                           class="btn btn--primary course-card__btn">
-
-                            <@spring.message "home.programs.details"/>
-
-                            <span class="round-arrow">
-                                <svg width="18" height="18"
-                                     viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="2.4"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-                                    <path d="M7 17L17 7M9 7h8v8"/>
-                                </svg>
-                            </span>
-                        </a>
-
-                    </div>
-
-                </div>
-
-
-                <div class="course-card">
-
-                    <span class="tags">
-                        <span class="tag">
-                            <@spring.message "home.programs.course2.label"/>
-                        </span>
-                        <span class="tag">
-                            <@spring.message "home.programs.modules"/>
-                        </span>
-                        <span class="tag">
-                            <@spring.message "home.programs.curator"/>
-                        </span>
-                    </span>
-
-                    <div>
-                        <span class="course-card__title">
-                            <@spring.message "home.programs.course2.title"/>
-                        </span>
-                        <span class="course-card__text">
-                            <@spring.message "home.programs.course2.description"/>
-                        </span>
-                    </div>
-
-                    <div class="course-card__foot">
-
-                        <span class="course-card__price">
-                            <@spring.message "home.programs.price"/>
-                        </span>
-
-                        <a href="/courses"
-                           class="btn btn--primary course-card__btn">
-
-                            <@spring.message "home.programs.details"/>
-
-                            <span class="round-arrow">
-                                <svg width="18" height="18"
-                                     viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="2.4"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-                                    <path d="M7 17L17 7M9 7h8v8"/>
-                                </svg>
-                            </span>
-                        </a>
-
-                    </div>
-
-                </div>
-
+                                </a>
+                            </div>
+                        </div>
+                    </#list>
+                </#if>
             </div>
 
         </div>
