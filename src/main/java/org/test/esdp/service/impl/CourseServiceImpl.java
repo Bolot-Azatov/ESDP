@@ -27,7 +27,7 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final ModuleItemRepository moduleItemRepository;
-    private static final int CATALOG_PAGE_SIZE = 1;
+    private static final int CATALOG_PAGE_SIZE = 12;
 
     @Override
     @Transactional(readOnly = true)
