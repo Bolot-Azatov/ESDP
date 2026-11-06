@@ -148,7 +148,7 @@
             <#if canComplete>
                 <#if completedIds?seq_contains(item.id)>
                     <span class="lesson-done">${c.t("lesson.done")}</span>
-                <#else>
+                <#elseif !(diagnostic??) || !diagnostic.questions?has_content>
                     <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete">
                         <#if _csrf??>
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>

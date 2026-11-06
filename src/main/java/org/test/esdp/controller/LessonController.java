@@ -30,7 +30,9 @@ import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.SupportService;
 import org.test.esdp.service.UserService;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -192,6 +194,38 @@ public class LessonController {
 
         return "redirect:/learn/" + courseId
                 + "/lessons/" + itemId;
+    }
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/diagnostic")
+    public String submitDiagnostic(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam Map<String, String> params,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        User user = userService.getByEmail(authentication.getName());
+
+        try {
+            diagnosticService.submitTest(user, courseId, itemId, answersFrom(params));
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("diagnosticError", e.getMessage());
+        }
+
+        return "redirect:/learn/" + courseId
+                + "/lessons/" + itemId;
+    }
+
+    private Map<Integer, Integer> answersFrom(Map<String, String> params) {
+        Map<Integer, Integer> answers = new HashMap<>();
+        params.forEach((name, value) -> {
+            if (name.matches("q\\d{1,4}")) {
+                answers.put(Integer.parseInt(name.substring(1)),
+                        value.matches("\\d") ? Integer.parseInt(value) : -1);
+            }
+        });
+        return answers;
     }
 
     @PostMapping("/learn/{courseId}/lessons/{itemId}/question")

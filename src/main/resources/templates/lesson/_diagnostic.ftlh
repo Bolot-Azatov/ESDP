@@ -1,4 +1,8 @@
 <section class="diagnostic">
+    <#if diagnosticError??>
+        <div class="alert alert--error">${diagnosticError}</div>
+    </#if>
+
     <#if diagnostic.questions?has_content>
         <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/diagnostic" class="diagnostic__form">
             <#if _csrf??>
