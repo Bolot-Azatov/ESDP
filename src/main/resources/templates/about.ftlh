@@ -75,7 +75,7 @@
                     <span><@spring.message "about.method.step4.description"/></span>
                 </li>
 
-                <li class="step step--dark">
+                <li class="step">
                     <span class="step__num">5</span>
                     <b><@spring.message "about.method.step5.title"/></b>
                     <span><@spring.message "about.method.step5.description"/></span>
