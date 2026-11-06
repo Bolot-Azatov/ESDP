@@ -22,6 +22,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
+import org.test.esdp.service.DiagnosticService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.PracticeService;
@@ -46,6 +47,7 @@ public class LessonController {
     private final SupportService supportService;
     private final MarkdownService markdownService;
     private final ContentTranslationService contentTranslationService;
+    private final DiagnosticService diagnosticService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
@@ -112,6 +114,10 @@ public class LessonController {
 
         CourseTexts texts = contentTranslationService.getTexts(structure, ContentLanguage.from(locale));
         ItemText itemText = texts.item(item);
+
+        if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
+            model.addAttribute("diagnostic", diagnosticService.buildTest(item, itemText, user));
+        }
 
         model.addAttribute("structure", structure);
         model.addAttribute("item", item);
