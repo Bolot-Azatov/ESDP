@@ -528,7 +528,7 @@
                             <@spring.message "home.corporate.form.course"/>
                             <select class="input" name="courseId">
                                 <option value=""><@spring.message "home.corporate.form.courseAny"/></option>
-                                <#list corporateCourses as course>
+                                <#list (corporateCourses!courses![]) as course>
                                     <option value="${course.id?c}"
                                             <#if corporateRequestForm.courseId?? && corporateRequestForm.courseId == course.id>selected</#if>>
                                         ${course.title}

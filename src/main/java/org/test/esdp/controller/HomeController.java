@@ -1,9 +1,12 @@
 package org.test.esdp.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.test.esdp.dto.CorporateRequestForm;
 import org.test.esdp.dto.CourseText;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
@@ -25,7 +28,13 @@ public class HomeController {
     private final MarkdownService markdownService;
 
     @GetMapping("/")
-    public String index(Locale locale, Model model) {
+    public String index(HttpServletRequest request, Locale locale, Model model) {
+        request.getSession();
+        CsrfToken csrf = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+        if (csrf != null) {
+            csrf.getToken();
+        }
+
         List<Course> courses = courseService.findPublishedCourses();
 
         Map<Long, CourseText> texts = contentTranslationService.getCourseTexts(
@@ -47,6 +56,11 @@ public class HomeController {
         model.addAttribute("courses", courses);
         model.addAttribute("cardTitles", cardTitles);
         model.addAttribute("cardTexts", cardTexts);
+        model.addAttribute("corporateCourses", courses);
+
+        if (!model.containsAttribute("corporateRequestForm")) {
+            model.addAttribute("corporateRequestForm", new CorporateRequestForm());
+        }
 
         return "index";
     }
