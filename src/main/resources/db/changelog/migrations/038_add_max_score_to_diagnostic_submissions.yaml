@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: "038"
+      author: Erdar
+      changes:
+        - addColumn:
+            tableName: diagnostic_submissions
+            columns:
+              - column:
+                  name: max_score
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: diagnostic_submissions
+            indexName: idx_diagnostic_submissions_user_item
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: module_item_id

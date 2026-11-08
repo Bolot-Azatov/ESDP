@@ -26,4 +26,11 @@ public class DiagnosticSubmission extends BaseEntity {
 
     @Column(name = "answers_payload", columnDefinition = "TEXT")
     private String answersPayload;
+
+    @Column(name = "max_score", nullable = false)
+    private Integer maxScore;
+
+    public DiagnosticLevel getLevel() {
+        return DiagnosticLevel.of(totalScore, maxScore);
+    }
 }

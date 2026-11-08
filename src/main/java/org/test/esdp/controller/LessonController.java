@@ -22,6 +22,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
+import org.test.esdp.service.DiagnosticService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.PracticeService;
@@ -29,7 +30,9 @@ import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.SupportService;
 import org.test.esdp.service.UserService;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -46,11 +49,13 @@ public class LessonController {
     private final SupportService supportService;
     private final MarkdownService markdownService;
     private final ContentTranslationService contentTranslationService;
+    private final DiagnosticService diagnosticService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
             @PathVariable Long courseId,
             @PathVariable Long itemId,
+            @RequestParam(defaultValue = "false") boolean retake,
             Authentication authentication,
             Locale locale,
             Model model
@@ -112,6 +117,11 @@ public class LessonController {
 
         CourseTexts texts = contentTranslationService.getTexts(structure, ContentLanguage.from(locale));
         ItemText itemText = texts.item(item);
+
+        if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
+            model.addAttribute("diagnostic", diagnosticService.buildTest(item, itemText, user));
+            model.addAttribute("retake", retake);
+        }
 
         model.addAttribute("structure", structure);
         model.addAttribute("item", item);
@@ -186,6 +196,40 @@ public class LessonController {
 
         return "redirect:/learn/" + courseId
                 + "/lessons/" + itemId;
+    }
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/diagnostic")
+    public String submitDiagnostic(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam Map<String, String> params,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        User user = userService.getByEmail(authentication.getName());
+
+        try {
+            diagnosticService.submitTest(user, courseId, itemId, answersFrom(params));
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("diagnosticError", e.getMessage());
+            return "redirect:/learn/" + courseId
+                    + "/lessons/" + itemId + "?retake=true";
+        }
+
+        return "redirect:/learn/" + courseId
+                + "/lessons/" + itemId;
+    }
+
+    private Map<Integer, Integer> answersFrom(Map<String, String> params) {
+        Map<Integer, Integer> answers = new HashMap<>();
+        params.forEach((name, value) -> {
+            if (name.matches("q\\d{1,4}")) {
+                answers.put(Integer.parseInt(name.substring(1)),
+                        value.matches("\\d") ? Integer.parseInt(value) : -1);
+            }
+        });
+        return answers;
     }
 
     @PostMapping("/learn/{courseId}/lessons/{itemId}/question")

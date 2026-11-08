@@ -4,6 +4,7 @@
 
 <@l.main title=i.t("curator.card.title")>
     <link rel="stylesheet" href="/css/curator-students.css">
+    <link rel="stylesheet" href="/css/diagnostic.css">
 
     <section class="section">
         <div class="wrap">
@@ -78,6 +79,8 @@
             <#else>
                 <div class="card">${i.t("curator.card.noPractices")}</div>
             </#if>
+
+            <#include "_diagnostics.ftlh">
         </div>
     </section>
 </@l.main>
