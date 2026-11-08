@@ -73,6 +73,33 @@ public class CorporateRequestServiceImpl implements CorporateRequestService {
         return requests;
     }
 
+    @Override
+    @Transactional
+    public void updateStatus(Long requestId, CorporateRequest.Status newStatus) {
+        CorporateRequest request = corporateRequestRepository.findById(requestId).orElse(null);
+        if (request == null) {
+            throw new IllegalArgumentException("Заявка не найдена");
+        }
+
+        CorporateRequest.Status currentStatus = request.getStatus();
+        boolean allowed = false;
+
+        if (currentStatus == CorporateRequest.Status.NEW && newStatus == CorporateRequest.Status.IN_PROGRESS) {
+            allowed = true;
+        }
+        if (currentStatus == CorporateRequest.Status.IN_PROGRESS && newStatus == CorporateRequest.Status.DONE) {
+            allowed = true;
+        }
+
+        if (!allowed) {
+            throw new IllegalArgumentException("Недопустимый переход статуса: " + currentStatus + " -> " + newStatus);
+        }
+
+        request.setStatus(newStatus);
+        corporateRequestRepository.save(request);
+        log.info("Статус корпоративной заявки #{} изменён: {} -> {}", requestId, currentStatus, newStatus);
+    }
+
     private Page<CorporateRequest> loadPage(CorporateRequest.Status status, int page, int size) {
         PageRequest pageRequest = PageRequest.of(page, size);
 

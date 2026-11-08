@@ -27,7 +27,7 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final ModuleItemRepository moduleItemRepository;
-    private static final int CATALOG_PAGE_SIZE = 1;
+    private static final int CATALOG_PAGE_SIZE = 12;
 
     @Override
     @Transactional(readOnly = true)
@@ -122,6 +122,12 @@ public class CourseServiceImpl implements CourseService {
         return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc(
                 PageRequest.of(safePage, CATALOG_PAGE_SIZE)
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Course> findPublishedCourses() {
+        return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
     }
 
 }

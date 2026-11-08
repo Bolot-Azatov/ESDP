@@ -14,6 +14,13 @@
                 <span class="muted">${c.t("admin.corporate.hint")}</span>
             </div>
 
+            <#if corporateSuccess??>
+                <div class="alert alert--success" style="margin-bottom: 16px;">${c.t(corporateSuccess, requestNumber!"")}</div>
+            </#if>
+            <#if corporateError??>
+                <div class="alert alert--error" style="margin-bottom: 16px;">${c.t(corporateError, requestNumber!"")}</div>
+            </#if>
+
             <form method="get" action="/admin/corporate-requests" class="card" style="padding: 16px 20px; margin-bottom: 24px;">
                 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
                     <div style="flex: 1 1 220px;">
@@ -81,7 +88,29 @@
                                     <#if r.course??>${r.course.title}<#else>—</#if>
                                 </td>
                                 <td style="padding: 12px 10px; white-space: nowrap;">
-                                    ${c.t("admin.corporate.status." + r.status.name())}
+                                    <div style="font-weight: 600; margin-bottom: 8px;">
+                                        ${c.t("admin.corporate.status." + r.status.name())}
+                                    </div>
+                                    <#if r.status != "DONE">
+                                        <form method="post" action="/admin/corporate-requests/${r.id?c}/status"
+                                              style="display: flex; gap: 6px; align-items: center;">
+                                            <#if _csrf??>
+                                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                            </#if>
+                                            <#if selectedStatus??>
+                                                <input type="hidden" name="status" value="${selectedStatus.name()}"/>
+                                            </#if>
+                                            <input type="hidden" name="page" value="${page.number?c}"/>
+                                            <select name="newStatus" class="input" style="margin: 0; min-height: 34px; padding: 4px 8px; font-size: 13px;">
+                                                <#list statuses as s>
+                                                    <option value="${s.name()}" <#if r.status == s>selected</#if>>
+                                                        ${c.t("admin.corporate.status." + s.name())}
+                                                    </option>
+                                                </#list>
+                                            </select>
+                                            <button type="submit" class="btn btn-secondary" style="padding: 4px 12px; font-size: 13px;">${c.t("admin.save")}</button>
+                                        </form>
+                                    </#if>
                                 </td>
                             </tr>
                         </#list>
