@@ -124,4 +124,10 @@ public class CourseServiceImpl implements CourseService {
         );
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<Course> findPublishedCourses() {
+        return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
+    }
+
 }
