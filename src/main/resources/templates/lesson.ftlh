@@ -108,6 +108,46 @@
             </section>
         </#if>
 
+        <#if item.itemType == "NEURO_RITUAL" && ritual??>
+            <section class="practice" style="border-left: 4px solid var(--moss);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                    <span class="practice__status" style="background: var(--mint); color: var(--moss);">
+                        ${c.t("lesson.ritual.badge")}
+                    </span>
+                    <span style="font-size: 14px; font-weight: 600; color: var(--mut);">
+                        ${c.t("lesson.ritual.frequency", ritual.targetFrequencyPerWeek?c)}
+                    </span>
+                </div>
+
+                <h2 class="practice__title" style="margin-bottom: 8px;">${ritual.title}</h2>
+
+                <#if ritual.instructions?has_content>
+                    <div style="margin: 12px 0 16px; font-size: 15px; line-height: 1.6; white-space: pre-line; background: var(--w); border: 1px solid var(--line); padding: 14px; border-radius: 8px;">
+                        ${ritual.instructions}
+                    </div>
+                </#if>
+
+                <#if canComplete>
+                    <div style="margin-top: 16px;">
+                        <#if ritualDoneToday>
+                            <span class="btn btn-secondary sm" style="cursor: default; opacity: 0.9; color: var(--moss); border-color: var(--moss);">
+                                ✓ ${c.t("lesson.ritual.doneToday")}
+                            </span>
+                        <#else>
+                            <form method="post" action="/learn/${structure.course.id?c}/rituals/${ritual.id?c}/done" style="margin: 0;">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <button type="submit" class="btn btn--primary">
+                                    ${c.t("lesson.ritual.markDone")}
+                                </button>
+                            </form>
+                        </#if>
+                    </div>
+                </#if>
+            </section>
+        </#if>
+
         <#if diagnostic??>
             <#include "lesson/_diagnostic.ftlh">
         </#if>
