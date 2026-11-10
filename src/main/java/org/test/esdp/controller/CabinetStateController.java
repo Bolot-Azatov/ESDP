@@ -9,6 +9,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.StateForm;
 import org.test.esdp.model.StateAssessment;
@@ -26,7 +27,11 @@ public class CabinetStateController {
     private final UserService userService;
 
     @GetMapping("/cabinet/state")
-    public String statePage(Authentication authentication, Model model) {
+    public String statePage(
+            @RequestParam(defaultValue = "0") int page,
+            Authentication authentication,
+            Model model
+    ) {
         User user = userService.getByEmail(authentication.getName());
 
         if (!model.containsAttribute("stateForm")) {
@@ -44,6 +49,9 @@ public class CabinetStateController {
         }
 
         model.addAttribute("hasToday", stateService.getToday(user).isPresent());
+        model.addAttribute("comparison", stateService.getWeekComparison(user));
+        model.addAttribute("historyPage", stateService.getHistory(user, page, 30));
+
         return "cabinet/state";
     }
 
@@ -59,6 +67,8 @@ public class CabinetStateController {
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("hasToday", stateService.getToday(user).isPresent());
+            model.addAttribute("comparison", stateService.getWeekComparison(user));
+            model.addAttribute("historyPage", stateService.getHistory(user, 0, 30));
             return "cabinet/state";
         }
 

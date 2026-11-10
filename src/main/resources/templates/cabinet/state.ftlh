@@ -1,7 +1,53 @@
 <#import "/spring.ftl" as spring/>
 <#import "../macros/cabinet.ftlh" as c>
+<#import "../macros/format.ftlh" as f>
+<#import "../macros/pagination.ftlh" as pg>
 
 <@c.cabinet title=c.t("cabinet.state.title") active="state">
+    <style>
+        .state-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            outline: none;
+            padding: 0 !important;
+            border: none !important;
+            margin: 10px 0 6px !important;
+            cursor: pointer;
+        }
+
+        /* Ползунок в Chrome, Safari, Edge */
+        .state-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--moss);
+            cursor: pointer;
+            border: 2px solid var(--w);
+            box-shadow: 0 1px 4px rgba(20, 48, 58, 0.25);
+            transition: transform 0.1s ease;
+        }
+
+        .state-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Ползунок в Firefox */
+        .state-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--moss);
+            cursor: pointer;
+            border: 2px solid var(--w);
+            box-shadow: 0 1px 4px rgba(20, 48, 58, 0.25);
+        }
+    </style>
+
     <div style="max-width: 680px; display: flex; flex-direction: column; gap: 20px;">
 
         <div>
@@ -30,9 +76,8 @@
                     <output id="energyVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.energyLevel!5}</output>
                 </div>
                 <input type="range" id="energyLevel" name="energyLevel" min="1" max="10" step="1"
-                       value="${stateForm.energyLevel!5}"
-                       oninput="document.getElementById('energyVal').value = this.value"
-                       style="width: 100%; margin: 6px 0; accent-color: var(--moss); cursor: pointer;">
+                       class="state-slider"
+                       value="${stateForm.energyLevel!5}">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
                     <span>1 — ${c.t("cabinet.state.min")}</span>
                     <span>10 — ${c.t("cabinet.state.max")}</span>
@@ -52,9 +97,8 @@
                     <output id="clarityVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.mentalClarity!5}</output>
                 </div>
                 <input type="range" id="mentalClarity" name="mentalClarity" min="1" max="10" step="1"
-                       value="${stateForm.mentalClarity!5}"
-                       oninput="document.getElementById('clarityVal').value = this.value"
-                       style="width: 100%; margin: 6px 0; accent-color: var(--moss); cursor: pointer;">
+                       class="state-slider"
+                       value="${stateForm.mentalClarity!5}">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
                     <span>1 — ${c.t("cabinet.state.min")}</span>
                     <span>10 — ${c.t("cabinet.state.max")}</span>
@@ -74,9 +118,8 @@
                     <output id="stressVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.stressLevel!5}</output>
                 </div>
                 <input type="range" id="stressLevel" name="stressLevel" min="1" max="10" step="1"
-                       value="${stateForm.stressLevel!5}"
-                       oninput="document.getElementById('stressVal').value = this.value"
-                       style="width: 100%; margin: 6px 0; accent-color: var(--moss); cursor: pointer;">
+                       class="state-slider"
+                       value="${stateForm.stressLevel!5}">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
                     <span>1 — ${c.t("cabinet.state.stressMin")}</span>
                     <span>10 — ${c.t("cabinet.state.stressMax")}</span>
@@ -96,9 +139,8 @@
                     <output id="sleepVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.sleepQuality!5}</output>
                 </div>
                 <input type="range" id="sleepQuality" name="sleepQuality" min="1" max="10" step="1"
-                       value="${stateForm.sleepQuality!5}"
-                       oninput="document.getElementById('sleepVal').value = this.value"
-                       style="width: 100%; margin: 6px 0; accent-color: var(--moss); cursor: pointer;">
+                       class="state-slider"
+                       value="${stateForm.sleepQuality!5}">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
                     <span>1 — ${c.t("cabinet.state.min")}</span>
                     <span>10 — ${c.t("cabinet.state.max")}</span>
@@ -126,5 +168,132 @@
                 <#if hasToday>${c.t("cabinet.state.update")}<#else>${c.t("cabinet.state.submit")}</#if>
             </button>
         </form>
+
+        <!-- Блок сравнения средних за 7 дней -->
+        <#if comparison.currentWeek??>
+            <div class="card" style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
+                    <h2 style="margin: 0; font-size: 18px;">${c.t("cabinet.state.dynamicsTitle")}</h2>
+                    <span class="muted" style="font-size: 13px;">${c.t("cabinet.state.dynamicsSubtitle")}</span>
+                </div>
+
+                <#macro trend cur prev=0.0 isInverse=false>
+                    <#if (prev > 0)>
+                        <#local diff = cur - prev>
+                        <#if (diff > 0.05)>
+                            <span style="font-weight: 700; color: <#if isInverse>#C62828<#else>var(--moss)</#if>;">↑ ${cur?string["0.0"]} <small style="font-weight: 400; color: var(--mut);">(${prev?string["0.0"]})</small></span>
+                        <#elseif (diff < -0.05)>
+                            <span style="font-weight: 700; color: <#if isInverse>var(--moss)<#else>#C62828</#if>;">↓ ${cur?string["0.0"]} <small style="font-weight: 400; color: var(--mut);">(${prev?string["0.0"]})</small></span>
+                        <#else>
+                            <span style="font-weight: 700; color: var(--mut);">= ${cur?string["0.0"]} <small style="font-weight: 400; color: var(--mut);">(${prev?string["0.0"]})</small></span>
+                        </#if>
+                    <#else>
+                        <span style="font-weight: 700; color: var(--moss);">${cur?string["0.0"]}</span>
+                    </#if>
+                </#macro>
+
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;">
+                    <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
+                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.state.energy")}</span>
+                        <div style="font-size: 16px; margin-top: 4px;">
+                            <@trend cur=comparison.currentWeek.energy prev=(comparison.previousWeek.energy)!0.0/>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
+                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.state.clarity")}</span>
+                        <div style="font-size: 16px; margin-top: 4px;">
+                            <@trend cur=comparison.currentWeek.clarity prev=(comparison.previousWeek.clarity)!0.0/>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
+                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.state.stress")}</span>
+                        <div style="font-size: 16px; margin-top: 4px;">
+                            <@trend cur=comparison.currentWeek.stress prev=(comparison.previousWeek.stress)!0.0 isInverse=true/>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
+                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.state.sleep")}</span>
+                        <div style="font-size: 16px; margin-top: 4px;">
+                            <@trend cur=comparison.currentWeek.sleep prev=(comparison.previousWeek.sleep)!0.0/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </#if>
+
+        <!-- Таблица истории записей -->
+        <#if historyPage.content?has_content>
+            <div class="card" style="padding: 0; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead>
+                    <tr style="border-bottom: 2px solid var(--line);">
+                        <th style="padding: 12px 14px;">${c.t("cabinet.state.history.date")}</th>
+                        <th style="padding: 12px 10px; text-align: center;">${c.t("cabinet.state.history.energy")}</th>
+                        <th style="padding: 12px 10px; text-align: center;">${c.t("cabinet.state.history.clarity")}</th>
+                        <th style="padding: 12px 10px; text-align: center;">${c.t("cabinet.state.history.stress")}</th>
+                        <th style="padding: 12px 10px; text-align: center;">${c.t("cabinet.state.history.sleep")}</th>
+                        <th style="padding: 12px 14px;">${c.t("cabinet.state.history.notes")}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <#list historyPage.content as item>
+                        <tr style="border-bottom: 1px solid var(--line);">
+                            <td style="padding: 12px 14px; font-weight: 600; white-space: nowrap;">
+                                ${f.date(item.assessmentDate)}
+                            </td>
+                            <td style="padding: 12px 10px; text-align: center; font-weight: 700; color: var(--moss);">${item.energyLevel}</td>
+                            <td style="padding: 12px 10px; text-align: center; font-weight: 700; color: var(--moss);">${item.mentalClarity}</td>
+                            <td style="padding: 12px 10px; text-align: center; font-weight: 700; color: var(--ink);">${item.stressLevel}</td>
+                            <td style="padding: 12px 10px; text-align: center; font-weight: 700; color: var(--moss);">${item.sleepQuality}</td>
+                            <td style="padding: 12px 14px; color: var(--mut); max-width: 260px; overflow-wrap: anywhere;">
+                                ${(item.notes)!'—'}
+                            </td>
+                        </tr>
+                    </#list>
+                    </tbody>
+                </table>
+            </div>
+
+            <@pg.pager page=historyPage url="/cabinet/state"/>
+
+            <!-- Обязательное примечание из ТЗ -->
+            <p style="font-size: 13px; color: var(--mut); margin: 4px 0 0; text-align: center;">
+                ${c.t("cabinet.state.disclaimer")}
+            </p>
+        </#if>
     </div>
+
+    <script>
+        function updateSlider(slider, outputId) {
+            const min = parseFloat(slider.min) || 1;
+            const max = parseFloat(slider.max) || 10;
+            const val = parseFloat(slider.value) || min;
+            const percent = ((val - min) / (max - min)) * 100;
+            slider.style.background = 'linear-gradient(to right, var(--moss) 0%, var(--moss) ' + percent + '%, var(--mint) ' + percent + '%, var(--mint) 100%)';
+            const out = document.getElementById(outputId);
+            if (out) {
+                out.value = slider.value;
+            }
+        }
+
+        const sliders = [
+            { id: 'energyLevel', out: 'energyVal' },
+            { id: 'mentalClarity', out: 'clarityVal' },
+            { id: 'stressLevel', out: 'stressVal' },
+            { id: 'sleepQuality', out: 'sleepVal' }
+        ];
+
+        sliders.forEach(function (item) {
+            const el = document.getElementById(item.id);
+            if (el) {
+                updateSlider(el, item.out);
+                el.addEventListener('input', function () {
+                    updateSlider(el, item.out);
+                });
+            }
+        });
+    </script>
 </@c.cabinet>
