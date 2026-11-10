@@ -1,9 +1,6 @@
 package org.test.esdp.dto;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.test.esdp.model.ModuleItem;
@@ -18,6 +15,15 @@ public class ModuleItemForm {
 
     @NotNull(message = "{admin.validation.item.type.required}")
     private ModuleItem.ItemType itemType;
+
+    @Size(max = 255, message = "{admin.validation.title.size}")
+    private String ritualTitle;
+
+    private String ritualInstructions;
+
+    @Min(value = 1, message = "{admin.validation.ritual.frequency.range}")
+    @Max(value = 7, message = "{admin.validation.ritual.frequency.range}")
+    private Integer ritualFrequencyPerWeek;
 
     @NotNull(message = "{admin.validation.orderIndex.required}")
     @Min(value = 1, message = "{admin.validation.orderIndex.min}")

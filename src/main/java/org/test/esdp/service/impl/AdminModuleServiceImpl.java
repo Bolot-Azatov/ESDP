@@ -11,12 +11,15 @@ import org.test.esdp.dto.ModuleItemForm;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
+import org.test.esdp.model.NeuroRitual;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.repository.ModuleRepository;
+import org.test.esdp.repository.NeuroRitualRepository;
 import org.test.esdp.service.AdminModuleService;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +29,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
     private final CourseRepository courseRepository;
     private final ModuleRepository moduleRepository;
     private final ModuleItemRepository moduleItemRepository;
+    private final NeuroRitualRepository neuroRitualRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -160,6 +164,17 @@ public class AdminModuleServiceImpl implements AdminModuleService {
     public ModuleItemForm toItemForm(Long itemId) {
         ModuleItem item = getItem(itemId);
         ModuleItemForm form = new ModuleItemForm();
+
+        Optional<NeuroRitual> ritualOpt = neuroRitualRepository.findByModuleItemId(itemId);
+        if (ritualOpt.isPresent()) {
+            NeuroRitual ritual = ritualOpt.get();
+            form.setRitualTitle(ritual.getTitle());
+            form.setRitualInstructions(ritual.getInstructions());
+            form.setRitualFrequencyPerWeek(ritual.getTargetFrequencyPerWeek());
+        } else {
+            form.setRitualFrequencyPerWeek(7);
+        }
+
         form.setTitle(item.getTitle());
         form.setItemType(item.getItemType());
         form.setOrderIndex(item.getOrderIndex());
@@ -204,5 +219,40 @@ public class AdminModuleServiceImpl implements AdminModuleService {
             return null;
         }
         return value.trim();
+    }
+
+    private void saveOrUpdateRitual(ModuleItem item, ModuleItemForm form) {
+        if (item.getItemType() != ModuleItem.ItemType.NEURO_RITUAL) {
+            return;
+        }
+
+        Integer frequency = form.getRitualFrequencyPerWeek();
+        if (frequency == null) {
+            frequency = 7;
+        }
+        if (frequency < 1 || frequency > 7) {
+            return;
+        }
+
+        String ritualTitle = blankToNull(form.getRitualTitle());
+        if (ritualTitle == null) {
+            ritualTitle = item.getTitle();
+        }
+        String instructions = blankToNull(form.getRitualInstructions());
+
+        Optional<NeuroRitual> ritualOpt = neuroRitualRepository.findByModuleItemId(item.getId());
+        NeuroRitual ritual;
+        if (ritualOpt.isPresent()) {
+            ritual = ritualOpt.get();
+        } else {
+            ritual = NeuroRitual.builder()
+                    .moduleItem(item)
+                    .build();
+        }
+
+        ritual.setTitle(ritualTitle);
+        ritual.setInstructions(instructions);
+        ritual.setTargetFrequencyPerWeek(frequency);
+        neuroRitualRepository.save(ritual);
     }
 }
