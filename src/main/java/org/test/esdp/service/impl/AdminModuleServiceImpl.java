@@ -154,6 +154,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
                 .build();
         fillItem(item, form);
         ModuleItem savedItem = moduleItemRepository.save(item);
+        saveOrUpdateRitual(savedItem, form);
         log.info("В модуль {} добавлен элемент {} «{}» ({})",
                 moduleId, savedItem.getId(), savedItem.getTitle(), savedItem.getItemType());
         return savedItem;
@@ -192,6 +193,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
         ModuleItem item = getItem(itemId);
         fillItem(item, form);
         moduleItemRepository.save(item);
+        saveOrUpdateRitual(item, form);
         log.info("Учебный элемент {} изменён: «{}» ({}), номер {}",
                 itemId, item.getTitle(), item.getItemType(), item.getOrderIndex());
         return item;
