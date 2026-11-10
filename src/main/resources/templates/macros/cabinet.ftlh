@@ -69,6 +69,10 @@
                         <span class="cab-badge" data-feedback-badge>${unviewedFeedbackCount}</span>
                     </#if>
                 </a>
+                <a href="/cabinet/rituals" <#if active == "rituals">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    ${t("cabinet.menu.rituals")}
+                </a>
                 <a href="/cabinet/messages" <#if active == "messages">class="is-active" aria-current="page"</#if>>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
                     ${t("cabinet.menu.messages")}

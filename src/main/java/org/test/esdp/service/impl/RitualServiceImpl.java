@@ -5,14 +5,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.test.esdp.model.NeuroRitual;
-import org.test.esdp.model.NeuroRitualLog;
-import org.test.esdp.model.User;
+import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.ModuleView;
+import org.test.esdp.dto.RitualDayView;
+import org.test.esdp.dto.RitualWeekView;
+import org.test.esdp.model.*;
 import org.test.esdp.repository.NeuroRitualLogRepository;
 import org.test.esdp.repository.NeuroRitualRepository;
+import org.test.esdp.service.AccessService;
+import org.test.esdp.service.CourseService;
 import org.test.esdp.service.RitualService;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -21,6 +27,8 @@ public class RitualServiceImpl implements RitualService {
 
     private final NeuroRitualRepository neuroRitualRepository;
     private final NeuroRitualLogRepository neuroRitualLogRepository;
+    private final AccessService accessService;
+    private final CourseService courseService;
 
     @Override
     @Transactional(readOnly = true)
@@ -79,5 +87,109 @@ public class RitualServiceImpl implements RitualService {
                 .build();
 
         neuroRitualLogRepository.save(log);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RitualWeekView> getWeekSummary(User user) {
+        List<RitualWeekView> result = new ArrayList<>();
+        if (user == null) {
+            return result;
+        }
+
+        List<Enrollment> enrollments = accessService.getActiveEnrollments(user);
+        if (enrollments.isEmpty()) {
+            return result;
+        }
+
+        LocalDate today = LocalDate.now();
+        LocalDate weekAgo = today.minusDays(6);
+
+        List<NeuroRitualLog> logs = neuroRitualLogRepository.findByUserIdAndLogDateBetween(user.getId(), weekAgo, today);
+
+        List<Long> seenRitualIds = new ArrayList<>();
+
+        for (Enrollment enrollment : enrollments) {
+            Long courseId = enrollment.getCourse().getId();
+            CourseStructure structure = courseService.getStructure(courseId);
+
+            for (ModuleView moduleView : structure.getModules()) {
+                for (ModuleItem item : moduleView.getItems()) {
+                    if (item.getItemType() != ModuleItem.ItemType.NEURO_RITUAL) {
+                        continue;
+                    }
+
+                    Optional<NeuroRitual> ritualOpt = neuroRitualRepository.findByModuleItemId(item.getId());
+                    if (ritualOpt.isEmpty()) {
+                        continue;
+                    }
+
+                    NeuroRitual ritual = ritualOpt.get();
+                    if (seenRitualIds.contains(ritual.getId())) {
+                        continue;
+                    }
+                    seenRitualIds.add(ritual.getId());
+
+                    List<RitualDayView> days = new ArrayList<>();
+                    int completedCount = 0;
+                    boolean doneToday = false;
+
+                    for (int i = 6; i >= 0; i--) {
+                        LocalDate date = today.minusDays(i);
+                        boolean completedOnDate = false;
+
+                        for (NeuroRitualLog log : logs) {
+                            if (log.getRitual().getId().equals(ritual.getId()) && log.getLogDate().equals(date)) {
+                                if (Boolean.TRUE.equals(log.getIsCompleted())) {
+                                    completedOnDate = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (completedOnDate) {
+                            completedCount++;
+                        }
+                        if (date.equals(today) && completedOnDate) {
+                            doneToday = true;
+                        }
+
+                        days.add(new RitualDayView(
+                                date,
+                                formatShortDay(date),
+                                completedOnDate,
+                                date.equals(today)
+                        ));
+                    }
+
+                    int targetFreq = ritual.getTargetFrequencyPerWeek() != null ? ritual.getTargetFrequencyPerWeek() : 7;
+
+                    result.add(RitualWeekView.builder()
+                            .ritualId(ritual.getId())
+                            .courseId(courseId)
+                            .courseTitle(enrollment.getCourse().getTitle())
+                            .title(ritual.getTitle())
+                            .instructions(ritual.getInstructions())
+                            .targetFrequency(targetFreq)
+                            .completedCount(completedCount)
+                            .doneToday(doneToday)
+                            .days(days)
+                            .build());
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private String formatShortDay(LocalDate date) {
+        int dayOfWeek = date.getDayOfWeek().getValue();
+        if (dayOfWeek == 1) return "Пн";
+        if (dayOfWeek == 2) return "Вт";
+        if (dayOfWeek == 3) return "Ср";
+        if (dayOfWeek == 4) return "Чт";
+        if (dayOfWeek == 5) return "Пт";
+        if (dayOfWeek == 6) return "Сб";
+        return "Вс";
     }
 }
