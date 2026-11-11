@@ -37,3 +37,6 @@ build/
 
 ### Логи приложения ###
 logs/
+
+### Локальные настройки Docker ###
+docker-compose.override.yml
