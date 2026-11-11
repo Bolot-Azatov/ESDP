@@ -1,5 +1,7 @@
 package org.test.esdp.service;
 
+import org.springframework.data.domain.Page;
+import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.NeuroTrainingLog;
 import org.test.esdp.model.User;
 
@@ -12,4 +14,11 @@ public interface TrainingService {
     Optional<NeuroTrainingLog> getLastResult(User user, Long itemId);
 
     Optional<NeuroTrainingLog> getBestResult(User user, Long itemId);
+
+    Page<NeuroTrainingLog> getHistory(User user, int page, int size);
+
+    Optional<NeuroTrainingLog> getBestOverall(User user);
+
+    Optional<ModuleItem> findFirstTrainingItem(User user);
+
 }
