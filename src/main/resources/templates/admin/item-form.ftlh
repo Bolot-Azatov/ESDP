@@ -114,6 +114,36 @@
                         </label>
                         <span class="adm-hint">${c.t("admin.itemForm.activeHint")}</span>
                     </div>
+
+                    <div class="adm-form__full" data-hint-for="NEURO_RITUAL" hidden>
+                        <h2 style="font-size: 18px; margin: 12px 0 6px;">${c.t("admin.itemForm.ritualSection")}</h2>
+                        <p class="adm-hint" style="margin-bottom: 12px;">${c.t("admin.itemForm.ritualHint")}</p>
+
+                        <div style="display: flex; flex-direction: column; gap: 14px;">
+                            <label class="field">
+                                ${c.t("admin.itemForm.ritualTitle")}
+                                <input class="input" type="text" name="ritualTitle" maxlength="255"
+                                       value="${itemForm.ritualTitle!''}"
+                                       placeholder="${c.t("admin.itemForm.ritualTitlePlaceholder")}">
+                                <@af.errors "itemForm.ritualTitle"/>
+                            </label>
+
+                            <label class="field">
+                                ${c.t("admin.itemForm.ritualInstructions")}
+                                <textarea class="input" name="ritualInstructions" rows="4"
+                                          placeholder="${c.t("admin.itemForm.ritualInstructionsPlaceholder")}">${itemForm.ritualInstructions!''}</textarea>
+                                <@af.errors "itemForm.ritualInstructions"/>
+                            </label>
+
+                            <label class="field" style="max-width: 220px;">
+                                ${c.t("admin.itemForm.ritualFrequency")}
+                                <input class="input" type="number" name="ritualFrequencyPerWeek" min="1" max="7"
+                                       value="<#if itemForm.ritualFrequencyPerWeek??>${itemForm.ritualFrequencyPerWeek?c}<#else>7</#if>">
+                                <span class="adm-hint">${c.t("admin.itemForm.ritualFrequencyHint")}</span>
+                                <@af.errors "itemForm.ritualFrequencyPerWeek"/>
+                            </label>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="adm-form__actions">

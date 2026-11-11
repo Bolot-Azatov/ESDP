@@ -69,6 +69,18 @@
                         <span class="cab-badge" data-feedback-badge>${unviewedFeedbackCount}</span>
                     </#if>
                 </a>
+                <a href="/cabinet/rituals" <#if active == "rituals">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    ${t("cabinet.menu.rituals")}
+                </a>
+                <a href="/cabinet/state" <#if active == "state">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    ${t("cabinet.menu.state")}
+                </a>
+                <a href="/cabinet/trainings" <#if active == "trainings">class="is-active" aria-current="page"</#if>>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    ${t("cabinet.menu.trainings")}
+                </a>
                 <a href="/cabinet/messages" <#if active == "messages">class="is-active" aria-current="page"</#if>>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
                     ${t("cabinet.menu.messages")}

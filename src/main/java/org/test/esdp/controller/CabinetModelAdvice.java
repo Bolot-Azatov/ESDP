@@ -16,6 +16,9 @@ import org.test.esdp.service.UserService;
         CabinetOrderController.class,
         CabinetMessageController.class,
         CabinetPracticeController.class,
+        CabinetRitualController.class,
+        CabinetStateController.class,
+        CabinetTrainingController.class,
         ProfileController.class
 })
 @RequiredArgsConstructor

@@ -108,6 +108,7 @@ public class AdminModuleController {
         itemForm.setOrderIndex(adminModuleService.nextItemNumber(moduleId));
         itemForm.setIsMandatory(true);
         itemForm.setIsActive(true);
+        itemForm.setRitualFrequencyPerWeek(7);
         addItemFormPage(adminModuleService.getModule(moduleId), null, model);
         model.addAttribute("itemForm", itemForm);
         return "admin/item-form";

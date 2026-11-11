@@ -15,20 +15,8 @@ import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.CourseTexts;
 import org.test.esdp.dto.ItemText;
 import org.test.esdp.dto.ModuleView;
-import org.test.esdp.model.ContentLanguage;
-import org.test.esdp.model.Enrollment;
-import org.test.esdp.model.ModuleItem;
-import org.test.esdp.model.User;
-import org.test.esdp.service.AccessService;
-import org.test.esdp.service.ContentTranslationService;
-import org.test.esdp.service.CourseService;
-import org.test.esdp.service.DiagnosticService;
-import org.test.esdp.service.EnrollmentService;
-import org.test.esdp.service.MarkdownService;
-import org.test.esdp.service.PracticeService;
-import org.test.esdp.service.ProgressService;
-import org.test.esdp.service.SupportService;
-import org.test.esdp.service.UserService;
+import org.test.esdp.model.*;
+import org.test.esdp.service.*;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -50,6 +38,8 @@ public class LessonController {
     private final MarkdownService markdownService;
     private final ContentTranslationService contentTranslationService;
     private final DiagnosticService diagnosticService;
+    private final RitualService ritualService;
+    private final TrainingService trainingService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
@@ -134,6 +124,22 @@ public class LessonController {
         model.addAttribute("nextItem", nextItem);
         model.addAttribute("canComplete", canComplete);
         model.addAttribute("progressPercent", progressPercent);
+
+        if (item.getItemType() == ModuleItem.ItemType.NEURO_RITUAL) {
+            Optional<NeuroRitual> ritualOpt = ritualService.findByModuleItemId(item.getId());
+            if (ritualOpt.isPresent()) {
+                NeuroRitual ritual = ritualOpt.get();
+                model.addAttribute("ritual", ritual);
+                model.addAttribute("ritualDoneToday", ritualService.isDoneToday(user, ritual.getId()));
+            }
+        }
+
+        if (item.getItemType() == ModuleItem.ItemType.NEURO_TRAINING) {
+            trainingService.getLastResult(user, item.getId())
+                    .ifPresent(log -> model.addAttribute("trainingLast", log));
+            trainingService.getBestResult(user, item.getId())
+                    .ifPresent(log -> model.addAttribute("trainingBest", log));
+        }
 
         return "lesson";
     }
@@ -252,6 +258,45 @@ public class LessonController {
 
         return "redirect:/learn/" + courseId
                 + "/lessons/" + itemId;
+    }
+
+    @PostMapping("/learn/{courseId}/rituals/{ritualId}/done")
+    public String markRitualDone(
+            @PathVariable Long courseId,
+            @PathVariable Long ritualId,
+            Authentication authentication
+    ) {
+        User user = userService.getByEmail(authentication.getName());
+
+        accessService.checkAccess(user, courseId);
+
+        NeuroRitual ritual = ritualService.getById(ritualId);
+
+        ritualService.markDone(user, ritualId);
+
+        Optional<Enrollment> enrollmentOptional = enrollmentService.findByUserIdAndCourseId(user.getId(), courseId);
+        if (enrollmentOptional.isPresent()) {
+            progressService.completeItem(enrollmentOptional.get(), ritual.getModuleItem());
+        }
+
+        return "redirect:/learn/" + courseId + "/lessons/" + ritual.getModuleItem().getId();
+    }
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/training")
+    public String submitTraining(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam int timeMs,
+            @RequestParam int mistakes,
+            Authentication authentication
+    ) {
+        User user = userService.getByEmail(authentication.getName());
+
+        accessService.checkAccess(user, courseId);
+
+        trainingService.saveResult(user, courseId, itemId, timeMs, mistakes);
+
+        return "redirect:/learn/" + courseId + "/lessons/" + itemId;
     }
 
 }
