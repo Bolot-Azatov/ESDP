@@ -1,0 +1,15 @@
+package org.test.esdp.service;
+
+import org.test.esdp.model.NeuroTrainingLog;
+import org.test.esdp.model.User;
+
+import java.util.Optional;
+
+public interface TrainingService {
+
+    void saveResult(User user, Long courseId, Long itemId, int timeMs, int mistakes);
+
+    Optional<NeuroTrainingLog> getLastResult(User user, Long itemId);
+
+    Optional<NeuroTrainingLog> getBestResult(User user, Long itemId);
+}

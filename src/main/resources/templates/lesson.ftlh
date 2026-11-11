@@ -148,6 +148,149 @@
             </section>
         </#if>
 
+        <#if item.itemType == "NEURO_TRAINING">
+            <style>
+                .schulte-wrap {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                    padding: 20px;
+                    border: 1px solid var(--line);
+                    border-radius: 14px;
+                    background: var(--bg);
+                }
+                .schulte-results {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                }
+                .schulte-badge {
+                    background: var(--w);
+                    border: 1px solid var(--line);
+                    border-radius: 10px;
+                    padding: 10px 14px;
+                    font-size: 14px;
+                }
+                .schulte-badge b {
+                    color: var(--moss);
+                    font-size: 16px;
+                }
+                .schulte-grid {
+                    display: grid;
+                    grid-template-columns: repeat(5, 1fr);
+                    gap: 6px;
+                    width: 100%;
+                    max-width: 360px;
+                    aspect-ratio: 1;
+                    margin: 0 auto;
+                }
+                .schulte-cell {
+                    width: 100%;
+                    height: 100%;
+                    aspect-ratio: 1;
+                    border-radius: 8px;
+                    border: 1px solid var(--line);
+                    background: var(--w);
+                    font-size: clamp(16px, 4vw, 22px);
+                    font-weight: 700;
+                    color: var(--ink);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    user-select: none;
+                    transition: background 0.15s, border-color 0.15s;
+                    padding: 0;
+                }
+                .schulte-cell:hover {
+                    border-color: var(--moss);
+                }
+                .schulte-cell.is-correct {
+                    background: var(--mint);
+                    color: var(--moss);
+                    border-color: var(--moss);
+                    cursor: default;
+                }
+                .schulte-cell.is-wrong {
+                    background: #FBE1DD;
+                    border-color: #C0392B;
+                    color: #A3271A;
+                }
+                .schulte-board-meta {
+                    display: flex;
+                    justify-content: space-around;
+                    align-items: center;
+                    background: var(--w);
+                    border: 1px solid var(--line);
+                    border-radius: 10px;
+                    padding: 10px 16px;
+                    font-size: 14px;
+                    font-weight: 600;
+                }
+            </style>
+
+            <section class="schulte-wrap">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span class="practice__status" style="background: var(--mint); color: var(--moss);">
+                        ${c.t("lesson.schulte.badge")}
+                    </span>
+                </div>
+
+                <h2 style="margin: 0; font-size: 18px;">${c.t("lesson.schulte.title")}</h2>
+                <p style="margin: 0; color: var(--mut); font-size: 14px;">${c.t("lesson.schulte.instructions")}</p>
+
+                <!-- Отображение последнего и лучшего результатов -->
+                <#if trainingLast?? || trainingBest??>
+                    <div class="schulte-results">
+                        <#if trainingLast??>
+                            <div class="schulte-badge">
+                                <span class="muted" style="display: block; font-size: 12px;">${c.t("lesson.schulte.lastResult")}</span>
+                                <b>${(trainingLast.reactionTimeMs / 1000)?string["0.0"]} ${c.t("lesson.schulte.seconds")}</b>
+                                <span style="font-size: 13px; color: var(--mut);">(${trainingLast.accuracyPercentage?string["0.0"]}%)</span>
+                            </div>
+                        </#if>
+                        <#if trainingBest??>
+                            <div class="schulte-badge" style="border-color: var(--moss);">
+                                <span class="muted" style="display: block; font-size: 12px;">★ ${c.t("lesson.schulte.bestResult")}</span>
+                                <b>${(trainingBest.reactionTimeMs / 1000)?string["0.0"]} ${c.t("lesson.schulte.seconds")}</b>
+                                <span style="font-size: 13px; color: var(--mut);">(${trainingBest.accuracyPercentage?string["0.0"]}%)</span>
+                            </div>
+                        </#if>
+                    </div>
+                </#if>
+
+                <!-- Кнопки управления -->
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" id="schulte-start-btn" class="btn btn--primary">
+                        <#if trainingLast??>${c.t("lesson.schulte.restart")}<#else>${c.t("lesson.schulte.start")}</#if>
+                    </button>
+                    <button type="button" id="schulte-reset-btn" class="btn btn-secondary" style="display: none;">
+                        ${c.t("lesson.schulte.cancel")}
+                    </button>
+                </div>
+
+                <!-- Поле игры -->
+                <div id="schulte-board" style="display: none; flex-direction: column; gap: 14px;">
+                    <div class="schulte-board-meta">
+                        <div>${c.t("lesson.schulte.nextNumber")}: <span id="schulte-target" style="color: var(--moss); font-size: 18px;">1</span></div>
+                        <div>${c.t("lesson.schulte.timer")}: <span id="schulte-timer" style="color: var(--ink);">0.0 с</span></div>
+                        <div>${c.t("lesson.schulte.mistakes")}: <span id="schulte-mistakes-text" style="color: #C0392B;">0</span></div>
+                    </div>
+                    <div id="schulte-grid" class="schulte-grid"></div>
+                </div>
+
+                <!-- Невидимая форма для отправки результата -->
+                <form id="schulte-form" method="post" action="/learn/${structure.course.id?c}/lessons/${item.id?c}/training" style="display: none;">
+                    <#if _csrf??>
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                    </#if>
+                    <input type="hidden" name="timeMs" id="schulte-time-ms">
+                    <input type="hidden" name="mistakes" id="schulte-mistakes">
+                </form>
+            </section>
+            <script src="/js/schulte.js"></script>
+        </#if>
+
         <#if diagnostic??>
             <#include "lesson/_diagnostic.ftlh">
         </#if>

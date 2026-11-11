@@ -39,6 +39,7 @@ public class LessonController {
     private final ContentTranslationService contentTranslationService;
     private final DiagnosticService diagnosticService;
     private final RitualService ritualService;
+    private final TrainingService trainingService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
@@ -131,6 +132,13 @@ public class LessonController {
                 model.addAttribute("ritual", ritual);
                 model.addAttribute("ritualDoneToday", ritualService.isDoneToday(user, ritual.getId()));
             }
+        }
+
+        if (item.getItemType() == ModuleItem.ItemType.NEURO_TRAINING) {
+            trainingService.getLastResult(user, item.getId())
+                    .ifPresent(log -> model.addAttribute("trainingLast", log));
+            trainingService.getBestResult(user, item.getId())
+                    .ifPresent(log -> model.addAttribute("trainingBest", log));
         }
 
         return "lesson";
@@ -272,6 +280,23 @@ public class LessonController {
         }
 
         return "redirect:/learn/" + courseId + "/lessons/" + ritual.getModuleItem().getId();
+    }
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/training")
+    public String submitTraining(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam int timeMs,
+            @RequestParam int mistakes,
+            Authentication authentication
+    ) {
+        User user = userService.getByEmail(authentication.getName());
+
+        accessService.checkAccess(user, courseId);
+
+        trainingService.saveResult(user, courseId, itemId, timeMs, mistakes);
+
+        return "redirect:/learn/" + courseId + "/lessons/" + itemId;
     }
 
 }
