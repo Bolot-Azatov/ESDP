@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Все курсы · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="catalog.css?v=8" rel="stylesheet">
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-xl fixed-top be-nav" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="../home/index.html"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Меню"><i class="bi bi-list"></i></button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="../home/index.html">Главная</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Курсы</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="../catalog/index.html"><i class="bi bi-journal-bookmark"></i><span>Все курсы<small>Программы по 12 модулей</small></span></a></li>
+                        <li><a class="dropdown-item" href="../products/index.html"><i class="bi bi-box-seam"></i><span>Дополнительные продукты<small>Методички, интенсивы, практикумы</small></span></a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="../about/index.html">О школе</a></li>
+                <li class="nav-item"><a class="nav-link" href="../expert/index.html">Эксперт</a></li>
+                <li class="nav-item"><a class="nav-link" href="../corporate/index.html">Для компаний</a></li>
+                <li class="nav-item"><a class="nav-link" href="../blog/index.html">Блог</a></li>
+                <li class="nav-item"><a class="nav-link" href="../contacts/index.html">Контакты</a></li>
+            </ul>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="lang-switch"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></div>
+                <a href="../auth/login.html" class="btn btn-sm btn-outline-light">Войти</a>
+                <a href="../auth/register.html" class="btn btn-sm btn-light">Регистрация</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= ШАПКА СТРАНИЦЫ ================= -->
+<header class="page-head">
+    <div class="container">
+        <div class="row g-4 g-lg-5 align-items-end">
+            <div class="col-lg-6">
+                <nav aria-label="Навигация по сайту">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="../home/index.html">Главная</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Курсы</li>
+                    </ol>
+                </nav>
+                <h1 class="hero__title-anim">Все курсы</h1>
+                <p class="page-head__lead">Онлайн-программы о здоровье мозга: теория, практики, нейроритуалы и нейротренировки в каждом модуле.</p>
+                <div class="page-head__facts">
+                    <span><i class="bi bi-laptop"></i> Онлайн</span>
+                    <span><i class="bi bi-calendar-check"></i> Доступ 180 дней</span>
+                    <span><i class="bi bi-person-check"></i> С куратором</span>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <form class="search-box glass" role="search" action="#">
+                    <i class="bi bi-search"></i>
+                    <label for="searchInput" class="visually-hidden">Поиск по курсам</label>
+                    <input type="search" class="form-control" id="searchInput" name="q" placeholder="Курс или тема модуля" autocomplete="off">
+                </form>
+                <div class="search-hints">
+                    Часто ищут:
+                    <a href="#">сон</a>
+                    <a href="#">стресс</a>
+                    <a href="#">выгорание</a>
+                    <a href="#">зрение</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ================= ПАНЕЛЬ ================= -->
+<div class="toolbar">
+    <div class="container d-flex flex-wrap align-items-center gap-2 gap-md-3">
+        <span class="toolbar__count me-auto">Всего: <b>2</b> курса</span>
+        <label for="sortSelect" class="visually-hidden">Сортировка</label>
+        <select class="form-select w-auto" id="sortSelect" name="sort">
+            <option value="order">По порядку</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+            <option value="modules">Больше модулей</option>
+        </select>
+        <div class="view-toggle d-none d-md-inline-flex" role="group" aria-label="Вид списка">
+            <button type="button" class="active" data-view="grid" aria-label="Сеткой" data-bs-toggle="tooltip" data-bs-title="Сеткой"><i class="bi bi-grid"></i></button>
+            <button type="button" data-view="list" aria-label="Списком" data-bs-toggle="tooltip" data-bs-title="Списком"><i class="bi bi-list-ul"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= КАТАЛОГ ================= -->
+<main class="section pt-5">
+    <div class="container">
+
+        <div class="row g-4 catalog-grid" id="catalogGrid">
+
+            <!-- Курс 1 -->
+            <div class="col-lg-6 catalog-item" data-reveal style="--d:.05s">
+                <article class="course-card" data-tilt id="course-1">
+                    <div class="course-card__glow"></div>
+                    <div class="course-card__cover">
+                        <span class="course-card__ribbon"><i class="bi bi-stars"></i> Подходит вам</span>
+                        <div class="course-card__cover-badges"><span>Курс 1</span><span>Онлайн</span></div>
+                        <i class="bi bi-laptop"></i>
+                    </div>
+                    <div class="course-card__body">
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="tag tag--blue"><i class="bi bi-bookmark"></i> Основные программы</span>
+                            <span class="tag"><i class="bi bi-collection"></i> 12 модулей</span>
+                            <span class="tag"><i class="bi bi-person-check"></i> С куратором</span>
+                        </div>
+                        <h3>Восстановление мозга и тела офисного работника</h3>
+                        <p class="text-secondary mb-0">Внимание, сон, движение, зрение и эргономика при сидячей работе.</p>
+
+                        <div class="course-card__inside">
+                            <small>В каждом модуле:</small>
+                            <i class="bi bi-book" data-bs-toggle="tooltip" data-bs-title="Теория"></i>
+                            <i class="bi bi-person-arms-up" data-bs-toggle="tooltip" data-bs-title="Практики"></i>
+                            <i class="bi bi-arrow-repeat" data-bs-toggle="tooltip" data-bs-title="Нейроритуалы"></i>
+                            <i class="bi bi-puzzle" data-bs-toggle="tooltip" data-bs-title="Нейротренировки"></i>
+                            <i class="bi bi-clipboard2-pulse" data-bs-toggle="tooltip" data-bs-title="Диагностика"></i>
+                            <i class="bi bi-folder2-open" data-bs-toggle="tooltip" data-bs-title="Материалы"></i>
+                        </div>
+
+                        <button class="program-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#program-1" aria-expanded="false" aria-controls="program-1">
+                            Программа курса <i class="bi bi-chevron-down"></i>
+                        </button>
+                        <div class="collapse" id="program-1">
+                            <ol class="program-list">
+                                <li>Мозг и тело офисного работника</li>
+                                <li>Внимание, когнитивная перегрузка и информационная гигиена</li>
+                                <li>Стресс и восстановление нервной системы</li>
+                                <li>Сон и восстановление мозга</li>
+                                <li>Питание и гидратация</li>
+                                <li>Движение и нейрофизиология сидячего образа жизни</li>
+                                <li>Зрение и зрительная нагрузка</li>
+                                <li>Эргономика рабочего места</li>
+                                <li>Память, обучение и нейропластичность</li>
+                                <li>Продуктивность и управление умственной работой</li>
+                                <li>Профилактика выгорания</li>
+                                <li>Индивидуальная программа восстановления</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="module-dots" aria-hidden="true"><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span><span style="--i:7"></span><span style="--i:8"></span><span style="--i:9"></span><span style="--i:10"></span><span style="--i:11"></span><span style="--i:12"></span></div>
+                    <div class="course-card__foot">
+                        <div class="course-card__price"><small>Стоимость</small>5 000 KGS
+                            <span class="course-card__access"><i class="bi bi-clock"></i> Доступ на 180 дней</span>
+                        </div>
+                        <a href="../course/index.html" class="btn btn-primary">Подробнее <i class="bi bi-arrow-up-right ms-1"></i></a>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Курс 2 -->
+            <div class="col-lg-6 catalog-item" data-reveal style="--d:.15s">
+                <article class="course-card" data-tilt id="course-2">
+                    <div class="course-card__glow"></div>
+                    <div class="course-card__cover course-card__cover--alt">
+                        <span class="course-card__ribbon"><i class="bi bi-stars"></i> Подходит вам</span>
+                        <div class="course-card__cover-badges"><span>Курс 2</span><span>Онлайн</span></div>
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div class="course-card__body">
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="tag tag--blue"><i class="bi bi-bookmark"></i> Основные программы</span>
+                            <span class="tag"><i class="bi bi-collection"></i> 2 модуля</span>
+                            <span class="tag"><i class="bi bi-person-check"></i> С куратором</span>
+                        </div>
+                        <h3>Стрессоустойчивый мозг</h3>
+                        <p class="text-secondary mb-0">Природа стресса, саморегуляция, восстановление и устойчивые стратегии поведения.</p>
+
+                        <div class="course-card__inside">
+                            <small>В каждом модуле:</small>
+                            <i class="bi bi-book" data-bs-toggle="tooltip" data-bs-title="Теория"></i>
+                            <i class="bi bi-person-arms-up" data-bs-toggle="tooltip" data-bs-title="Практики"></i>
+                            <i class="bi bi-arrow-repeat" data-bs-toggle="tooltip" data-bs-title="Нейроритуалы"></i>
+                            <i class="bi bi-puzzle" data-bs-toggle="tooltip" data-bs-title="Нейротренировки"></i>
+                            <i class="bi bi-clipboard2-pulse" data-bs-toggle="tooltip" data-bs-title="Диагностика"></i>
+                            <i class="bi bi-folder2-open" data-bs-toggle="tooltip" data-bs-title="Материалы"></i>
+                        </div>
+
+                        <button class="program-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#program-2" aria-expanded="false" aria-controls="program-2">
+                            Программа курса <i class="bi bi-chevron-down"></i>
+                        </button>
+                        <div class="collapse" id="program-2">
+                            <ol class="program-list">
+                                <li>Модуль 1</li>
+                                <li>Модуль 2</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="module-dots" aria-hidden="true"><span style="--i:1"></span><span style="--i:2"></span></div>
+                    <div class="course-card__foot">
+                        <div class="course-card__price"><small>Стоимость</small>5 000 KGS
+                            <span class="course-card__access"><i class="bi bi-clock"></i> Доступ на 180 дней</span>
+                        </div>
+                        <a href="../course/index.html" class="btn btn-primary">Подробнее <i class="bi bi-arrow-up-right ms-1"></i></a>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <!-- ================= ПОДБОР КУРСА ================= -->
+        <section class="picker mt-5" id="picker" data-reveal>
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-6">
+                    <span class="eyebrow">Подбор курса</span>
+                    <h2 class="section-title">Что хотите улучшить?</h2>
+                    <p class="text-secondary mb-4">Отметьте одну или несколько задач — подскажем, какой курс подойдёт лучше.</p>
+                    <div class="d-flex flex-wrap gap-2" id="goalChips">
+                        <button type="button" class="goal-chip" aria-pressed="false" data-goal="sleep"><i class="bi bi-plus-lg"></i> Сон и восстановление</button>
+                        <button type="button" class="goal-chip" aria-pressed="false" data-goal="stress"><i class="bi bi-plus-lg"></i> Стресс</button>
+                        <button type="button" class="goal-chip" aria-pressed="false" data-goal="attention"><i class="bi bi-plus-lg"></i> Внимание и концентрация</button>
+                        <button type="button" class="goal-chip" aria-pressed="false" data-goal="burnout"><i class="bi bi-plus-lg"></i> Выгорание</button>
+                        <button type="button" class="goal-chip" aria-pressed="false" data-goal="regulation"><i class="bi bi-plus-lg"></i> Саморегуляция</button>
+                        <button type="button" class="goal-chip" aria-pressed="false" data-goal="eyes"><i class="bi bi-plus-lg"></i> Усталость глаз</button>
+                        <button type="button" class="goal-chip" aria-pressed="false" data-goal="ergonomics"><i class="bi bi-plus-lg"></i> Сидячая работа</button>
+                        <button type="button" class="goal-chip" aria-pressed="false" data-goal="memory"><i class="bi bi-plus-lg"></i> Память</button>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="picker__placeholder" id="pickerEmpty"><i class="bi bi-hand-index fs-4 text-primary"></i> Выберите хотя бы одну задачу слева</div>
+                    <div id="pickerResult" class="d-none" aria-live="polite">
+                        <div class="match" data-course="1" data-goals="sleep attention eyes ergonomics memory burnout">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div><b class="d-block">Восстановление мозга и тела офисного работника</b><small class="text-secondary">12 модулей · 5 000 KGS</small></div>
+                                <span class="match__pct">0%</span>
+                            </div>
+                            <div class="match__bar"><span></span></div>
+                        </div>
+                        <div class="match" data-course="2" data-goals="stress regulation burnout">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div><b class="d-block">Стрессоустойчивый мозг</b><small class="text-secondary">2 модуля · 5 000 KGS</small></div>
+                                <span class="match__pct">0%</span>
+                            </div>
+                            <div class="match__bar"><span></span></div>
+                        </div>
+                        <button type="button" class="btn btn-primary mt-4" id="pickerGo">Перейти к курсу <i class="bi bi-arrow-up ms-1"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= FAQ ================= -->
+        <section class="mt-5 pt-lg-4" id="faq">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-4" data-reveal="left">
+                    <span class="eyebrow">Вопросы</span>
+                    <h2 class="section-title">Как устроено обучение</h2>
+                    <p class="text-secondary">Не нашли ответ? Напишите нам — поможем выбрать программу.</p>
+                    <a href="../contacts/index.html" class="btn btn-outline-primary">Связаться с нами <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+                <div class="col-lg-8" data-reveal="right">
+                    <div class="accordion faq" id="faqAcc">
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1" aria-expanded="true">Как проходит обучение?</button></h3>
+                            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc"><div class="accordion-body">Полностью онлайн. Каждый модуль включает теорию, практики, нейроритуалы, нейротренировки, диагностику и дополнительные материалы.</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">Сколько действует доступ к курсу?</button></h3>
+                            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Доступ к курсу открывается на 180 дней — проходите модули в своём темпе.</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">Кто такой куратор?</button></h3>
+                            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Куратор сопровождает обучение: отвечает на вопросы, проверяет задания и даёт обратную связь по вашему прогрессу.</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">Как купить курс?</button></h3>
+                            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Зарегистрируйтесь или войдите в личный кабинет, откройте страницу курса и нажмите «Купить». После оплаты курс появится в разделе «Мои курсы».</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">Заменяет ли курс консультацию врача?</button></h3>
+                            <div id="q5" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Нет. Программы носят образовательный характер и не заменяют консультацию врача.</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ДЛЯ КОМПАНИЙ ================= -->
+        <section class="cta-strip mt-5" data-reveal="zoom">
+            <div class="d-flex flex-column flex-md-row align-items-md-center gap-3 gap-md-4">
+                <div class="cta-strip__icon"><i class="bi bi-building"></i></div>
+                <div class="flex-grow-1">
+                    <h2 class="h3 mb-1">Обучение для команды</h2>
+                    <p class="mb-0 opacity-75">Назначение курсов сотрудникам, кураторское сопровождение группы и отчёты о прохождении для HR.</p>
+                </div>
+                <a href="../corporate/index.html#request" class="btn btn-light text-primary flex-shrink-0">Оставить заявку <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <a href="../home/index.html" class="footer__brand"><i class="bi bi-diagram-3-fill"></i> Brain Ecology</a>
+                <p class="mt-3 mb-1">Здоровье мозга. Восстановление. Развитие.</p>
+                <p>Кыргызстан · Россия</p>
+            </div>
+            <div class="col-6 col-lg-2 offset-lg-1"><h6>Школа</h6><a href="../about/index.html">О школе</a><a href="../expert/index.html">Об эксперте</a><a href="../contacts/index.html">Контакты</a></div>
+            <div class="col-6 col-lg-2"><h6>Обучение</h6><a href="../catalog/index.html">Все курсы</a><a href="../products/index.html">Дополнительные продукты</a><a href="../blog/index.html">База знаний</a><a href="../corporate/index.html">Для компаний</a><a href="../cabinet/index.html">Личный кабинет</a></div>
+            <div class="col-lg-3"><h6>Документы</h6><a href="../legal/offer.html">Публичная оферта</a><a href="../legal/privacy.html">Политика конфиденциальности</a><a href="../legal/personal-data.html">Согласие на обработку данных</a></div>
+        </div>
+        <div class="footer__bottom"><span>© 2026 Brain Ecology. Все права защищены</span></div>
+    </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Наверх"><i class="bi bi-arrow-up"></i></button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="catalog.js?v=3"></script>
+</body>
+</html>

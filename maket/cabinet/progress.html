@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мой прогресс · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="cabinet.css?v=8" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Разделы кабинета">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-center justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Разделы кабинета">
+                <div class="cab-nav__group">Обучение</div>
+                <a href="index.html"><i class="bi bi-house"></i> Главная</a>
+                <a href="courses.html"><i class="bi bi-journal-bookmark"></i> Мои курсы</a>
+                <a href="progress.html" class="is-active" aria-current="page"><i class="bi bi-graph-up-arrow"></i> Мой прогресс</a>
+                <a href="practices.html"><i class="bi bi-clipboard-check"></i> Мои практики <span class="count-badge" data-feedback-badge>2</span></a>
+                <a href="materials.html"><i class="bi bi-file-earmark-arrow-down"></i> Материалы</a>
+                <a href="certificates.html"><i class="bi bi-award"></i> Сертификаты</a>
+                <div class="cab-nav__group">Практика</div>
+                <a href="rituals.html"><i class="bi bi-clock-history"></i> Мои нейроритуалы</a>
+                <a href="state.html"><i class="bi bi-heart-pulse"></i> Моё состояние</a>
+                <a href="trainings.html"><i class="bi bi-grid-3x3"></i> Нейротренировки</a>
+                <div class="cab-nav__group">Аккаунт</div>
+                <a href="messages.html"><i class="bi bi-chat-dots"></i> Сообщения</a>
+                <a href="orders.html"><i class="bi bi-bag"></i> Мои покупки</a>
+                <a href="profile.html"><i class="bi bi-person"></i> Профиль</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <nav class="lang-switch" aria-label="Язык"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+                <div class="cab-user">
+                    <span class="avatar">АС</span>
+                    <div class="min-w-0"><b>Анна Смирнова</b><small>anna@example.com</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню кабинета"><i class="bi bi-list"></i></button>
+            <h1>Мой прогресс</h1>
+            <div class="cab-top__actions"><a href="../catalog/index.html" class="cab-top__link"><i class="bi bi-grid"></i> <span>Каталог курсов</span></a></div>
+        </div>
+        <div class="cab-content">
+            <div class="be-alert be-alert--info mb-4"><i class="bi bi-info-circle"></i><span>Учебные результаты и самооценка состояния показаны отдельно. Просмотр уроков сам по себе не означает улучшения здоровья мозга.</span></div>
+
+            <h2 class="h5 mb-3">Образовательные результаты</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3" data-reveal style="--d:.05s"><div class="metric">
+                    <div class="metric__head"><div class="icon-badge"><i class="bi bi-journal-check"></i></div><b>Прогресс обучения</b></div>
+                    <span class="metric__what">Сколько обязательных уроков завершено</span>
+                    <div class="d-flex align-items-center gap-3 mt-auto"><div class="ring-progress" style="--p:38;--size:76px"><b>38%</b></div><span class="metric__value"><small>17 из 45 уроков</small></span></div>
+                </div></div>
+                <div class="col-sm-6 col-xl-3" data-reveal style="--d:.1s"><div class="metric">
+                    <div class="metric__head"><div class="icon-badge"><i class="bi bi-clipboard-check"></i></div><b>Прогресс практик</b></div>
+                    <span class="metric__what">Сколько заданий выполнено</span>
+                    <div class="metric__value mt-auto">5 <small>из 12 заданий</small></div>
+                    <div class="be-progress"><span class="be-progress__fill" data-progress="42" style="width:0"></span></div>
+                </div></div>
+                <div class="col-sm-6 col-xl-3" data-reveal style="--d:.15s"><div class="metric">
+                    <div class="metric__head"><div class="icon-badge"><i class="bi bi-clock-history"></i></div><b>Регулярность</b></div>
+                    <span class="metric__what">Как часто выполнялись нейроритуалы · 4 недели</span>
+                    <div class="metric__value mt-auto">64%</div>
+                    <div class="heat" aria-label="Выполнение ритуалов по дням"><span class="l1" title="день 1"></span><span class="l2" title="день 2"></span><span class="l0" title="день 3"></span><span class="l2" title="день 4"></span><span class="l3" title="день 5"></span><span class="l3" title="день 6"></span><span class="l1" title="день 7"></span><span class="l0" title="день 8"></span><span class="l0" title="день 9"></span><span class="l0" title="день 10"></span><span class="l3" title="день 11"></span><span class="l3" title="день 12"></span><span class="l2" title="день 13"></span><span class="l0" title="день 14"></span><span class="l0" title="день 15"></span><span class="l0" title="день 16"></span><span class="l1" title="день 17"></span><span class="l3" title="день 18"></span><span class="l3" title="день 19"></span><span class="l2" title="день 20"></span><span class="l2" title="день 21"></span><span class="l0" title="день 22"></span><span class="l1" title="день 23"></span><span class="l0" title="день 24"></span><span class="l0" title="день 25"></span><span class="l2" title="день 26"></span><span class="l1" title="день 27"></span><span class="l0" title="день 28"></span></div>
+                </div></div>
+                <div class="col-sm-6 col-xl-3" data-reveal style="--d:.2s"><div class="metric">
+                    <div class="metric__head"><div class="icon-badge"><i class="bi bi-ui-checks"></i></div><b>Результаты тестов</b></div>
+                    <span class="metric__what">Усвоение учебного материала</span>
+                    <div class="metric__value mt-auto">82% <small>средний балл</small></div>
+                    <small class="text-secondary">3 теста пройдено · лучший — 95%</small>
+                </div></div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-xl-7"><section class="panel h-100">
+                    <h2 class="panel__title">Завершение модулей</h2>
+                    <div class="mod-progress"><span class="mod-num is-done"><i class="bi bi-check-lg"></i></span><div class="min-w-0"><div class="text-truncate fw-semibold">Мозг и тело офисного работника</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="100" style="width:0"></span></div></div><b>5 из 5</b></div>
+<div class="mod-progress"><span class="mod-num is-done"><i class="bi bi-check-lg"></i></span><div class="min-w-0"><div class="text-truncate fw-semibold">Внимание, когнитивная перегрузка и информационная гигиена</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="100" style="width:0"></span></div></div><b>5 из 5</b></div>
+<div class="mod-progress"><span class="mod-num is-done"><i class="bi bi-check-lg"></i></span><div class="min-w-0"><div class="text-truncate fw-semibold">Стресс и восстановление нервной системы</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="100" style="width:0"></span></div></div><b>5 из 5</b></div>
+<div class="mod-progress"><span class="mod-num is-current">04</span><div class="min-w-0"><div class="text-truncate fw-semibold">Сон и восстановление мозга</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="40" style="width:0"></span></div></div><b>2 из 5</b></div>
+<div class="mod-progress"><span class="mod-num ">05</span><div class="min-w-0"><div class="text-truncate fw-semibold">Питание и гидратация</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="0" style="width:0"></span></div></div><b>0 из 5</b></div>
+<div class="mod-progress"><span class="mod-num ">06</span><div class="min-w-0"><div class="text-truncate fw-semibold">Движение и нейрофизиология сидячего образа жизни</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="0" style="width:0"></span></div></div><b>0 из 5</b></div>
+<div class="mod-progress"><span class="mod-num ">07</span><div class="min-w-0"><div class="text-truncate fw-semibold">Зрение и зрительная нагрузка</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="0" style="width:0"></span></div></div><b>0 из 5</b></div>
+<div class="mod-progress"><span class="mod-num ">08</span><div class="min-w-0"><div class="text-truncate fw-semibold">Эргономика рабочего места</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="0" style="width:0"></span></div></div><b>0 из 5</b></div>
+<div class="mod-progress"><span class="mod-num ">09</span><div class="min-w-0"><div class="text-truncate fw-semibold">Память, обучение и нейропластичность</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="0" style="width:0"></span></div></div><b>0 из 5</b></div>
+<div class="mod-progress"><span class="mod-num ">10</span><div class="min-w-0"><div class="text-truncate fw-semibold">Продуктивность и управление умственной работой</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="0" style="width:0"></span></div></div><b>0 из 5</b></div>
+<div class="mod-progress"><span class="mod-num ">11</span><div class="min-w-0"><div class="text-truncate fw-semibold">Профилактика выгорания</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="0" style="width:0"></span></div></div><b>0 из 5</b></div>
+<div class="mod-progress"><span class="mod-num ">12</span><div class="min-w-0"><div class="text-truncate fw-semibold">Индивидуальная программа восстановления</div><div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="0" style="width:0"></span></div></div><b>0 из 5</b></div>
+
+                </section></div>
+                <div class="col-xl-5"><section class="panel selfcheck h-100">
+                    <h2 class="panel__title mb-1">Самооценка состояния</h2>
+                    <p class="text-secondary small">Субъективные изменения по вашим оценкам за 14 дней. Это не медицинский показатель.</p>
+                    <svg class="line-chart" viewBox="0 0 580 190" preserveAspectRatio="none" aria-label="Самооценка за 14 дней"><g class="grid"><line x1="0" x2="580" y1="140" y2="140"/><line x1="0" x2="580" y1="95" y2="95"/><line x1="0" x2="580" y1="50" y2="50"/></g><path d="M20,95 L60,95 L100,80 L140,95 L180,80 L220,80 L260,65 L300,80 L340,65 L380,65 L420,80 L460,65 L500,50 L540,65" stroke="#1D56C4"/><path d="M20,110 L60,95 L100,95 L140,110 L180,95 L220,80 L260,80 L300,80 L340,80 L380,65 L420,80 L460,80 L500,65 L540,80" stroke="#5B8CF2"/><path d="M20,65 L60,65 L100,80 L140,65 L180,80 L220,95 L260,95 L300,80 L340,95 L380,110 L420,95 L460,110 L500,110 L540,110" stroke="#F5A524"/><path d="M20,95 L60,80 L100,80 L140,95 L180,65 L220,65 L260,80 L300,65 L340,50 L380,65 L420,65 L460,50 L500,50 L540,50" stroke="#2E9E62"/></svg>
+                    <div class="legend mt-2"><span><i style="background:#1D56C4"></i>Энергия</span><span><i style="background:#5B8CF2"></i>Ясность</span><span><i style="background:#F5A524"></i>Стресс</span><span><i style="background:#2E9E62"></i>Сон</span></div>
+                    <a href="state.html" class="btn btn-sm btn-outline-primary mt-3">Оценить сегодня</a>
+                </section></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="cabinet.js?v=8"></script>
+</body>
+</html>

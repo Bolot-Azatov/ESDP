@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Подтвердите почту · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="auth.css?v=7" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+<main class="auth">
+
+    <!-- ================= ПАНЕЛЬ БРЕНДА ================= -->
+    <section class="auth-brand">
+        <canvas id="authCanvas" aria-hidden="true"></canvas>
+        <a href="../home/index.html" class="auth-brand__logo"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+
+        <div class="auth-brand__main">
+            <h1>Один аккаунт — для сайта и обучения</h1>
+            <p class="auth-brand__lead">Купили курс на сайте — он сразу появится в личном кабинете. Повторно регистрироваться не нужно.</p>
+            <ul class="auth-perks">
+                <li class="glass"><i class="bi bi-grid-1x2"></i> Курсы, задания и прогресс в одном месте</li>
+                <li class="glass"><i class="bi bi-chat-heart"></i> Связь с куратором</li>
+                <li class="glass"><i class="bi bi-skip-forward"></i> Обучение продолжается с того места, где вы остановились</li>
+            </ul>
+        </div>
+        <span class="auth-brand__slogan">Здоровье мозга. Восстановление. Развитие.</span>
+    </section>
+
+    <!-- ================= ФОРМА ================= -->
+    <section class="auth-main">
+        <div class="auth-top">
+            <a href="../home/index.html" class="auth-back"><i class="bi bi-arrow-left"></i> На сайт</a>
+            <nav class="lang-switch" aria-label="Language"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+        </div>
+
+        <div class="auth-card auth-card--status">
+            <div class="status-icon"><span class="envelope"><i class="bi bi-envelope-at"></i></span><span class="badge-dot">1</span></div>
+            <div>
+                <h2>Подтвердите почту</h2>
+                <p class="auth-card__sub mb-2">Мы отправили письмо со ссылкой на</p>
+                <p class="mb-3"><span class="email-pill"><i class="bi bi-envelope"></i> anna@example.com</span></p>
+                <p class="auth-card__sub">Перейдите по ней, чтобы открыть личный кабинет.</p>
+            </div>
+            <!-- verificationSent / verificationFailed / resendSecondsLeft -->
+            <div>
+                <div class="auth-alert auth-alert--success d-none" data-alert="sent"><i class="bi bi-send-check"></i><span>Письмо отправлено. Если его нет во «Входящих», проверьте папку «Спам».</span></div>
+                <div class="auth-alert auth-alert--error d-none" data-alert="failed"><i class="bi bi-exclamation-circle"></i><span>Не удалось отправить письмо, попробуйте позже.</span></div>
+                <div class="auth-alert auth-alert--info d-none" data-alert="wait"><i class="bi bi-hourglass-split"></i><span>Письмо уже отправлено. Повторно отправить можно через 45 сек.</span></div>
+            </div>
+            <div>
+                <form method="post" action="#" onsubmit="return false">
+                    <button type="submit" class="btn btn-primary w-100 btn-submit btn-resend">Отправить письмо ещё раз</button>
+                </form>
+                <form method="post" action="#" class="mt-3" onsubmit="return false">
+                    <button type="submit" class="link-btn"><i class="bi bi-box-arrow-right me-1"></i> Выйти</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="default">Обычный</button>
+    <button type="button" data-mock="sent">Письмо отправлено</button>
+    <button type="button" data-mock="failed" data-shake>Ошибка отправки</button>
+    <button type="button" data-mock="wait" data-timer="45">Подождите</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="auth.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Оценка состояния на сегодня · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="cabinet.css?v=8" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Разделы кабинета">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-center justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Разделы кабинета">
+                <div class="cab-nav__group">Обучение</div>
+                <a href="index.html"><i class="bi bi-house"></i> Главная</a>
+                <a href="courses.html"><i class="bi bi-journal-bookmark"></i> Мои курсы</a>
+                <a href="progress.html"><i class="bi bi-graph-up-arrow"></i> Мой прогресс</a>
+                <a href="practices.html"><i class="bi bi-clipboard-check"></i> Мои практики <span class="count-badge" data-feedback-badge>2</span></a>
+                <a href="materials.html"><i class="bi bi-file-earmark-arrow-down"></i> Материалы</a>
+                <a href="certificates.html"><i class="bi bi-award"></i> Сертификаты</a>
+                <div class="cab-nav__group">Практика</div>
+                <a href="rituals.html"><i class="bi bi-clock-history"></i> Мои нейроритуалы</a>
+                <a href="state.html" class="is-active" aria-current="page"><i class="bi bi-heart-pulse"></i> Моё состояние</a>
+                <a href="trainings.html"><i class="bi bi-grid-3x3"></i> Нейротренировки</a>
+                <div class="cab-nav__group">Аккаунт</div>
+                <a href="messages.html"><i class="bi bi-chat-dots"></i> Сообщения</a>
+                <a href="orders.html"><i class="bi bi-bag"></i> Мои покупки</a>
+                <a href="profile.html"><i class="bi bi-person"></i> Профиль</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <nav class="lang-switch" aria-label="Язык"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+                <div class="cab-user">
+                    <span class="avatar">АС</span>
+                    <div class="min-w-0"><b>Анна Смирнова</b><small>anna@example.com</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню кабинета"><i class="bi bi-list"></i></button>
+            <h1>Оценка состояния на сегодня</h1>
+            <div class="cab-top__actions"><a href="../catalog/index.html" class="cab-top__link"><i class="bi bi-grid"></i> <span>Каталог курсов</span></a></div>
+        </div>
+        <div class="cab-content">
+            <div class="be-alert be-alert--success mb-3 d-none" data-alert="saved"><i class="bi bi-check-circle"></i><span>Оценка состояния успешно сохранена</span></div>
+            <div class="row g-3">
+                <div class="col-xl-7">
+                    <form class="panel h-100" method="post" action="#" onsubmit="return false">
+                        <span class="eyebrow mb-1">Самооценка</span>
+                        <p class="text-secondary">Оцените свои показатели по шкале от 1 до 10. Запись можно обновлять в течение дня.</p>
+                        <div class="state-slider">
+                            <div class="state-slider__head"><label for="energyLevel"><i class="bi bi-lightning-charge"></i> Уровень энергии</label><output for="energyLevel" id="energyLevelOut">7</output></div>
+                            <input type="range" class="be-range" id="energyLevel" name="energyLevel" min="1" max="10" step="1" value="7" data-state-range>
+                            <div class="state-slider__ends"><span>1 — очень низкий</span><span>10 — отличный</span></div>
+                            <div class="invalid-feedback" data-error-on="errors">Оценка должна быть от 1 до 10</div>
+                        </div>
+                        <div class="state-slider">
+                            <div class="state-slider__head"><label for="mentalClarity"><i class="bi bi-lightbulb"></i> Ясность ума и концентрация</label><output for="mentalClarity" id="mentalClarityOut">6</output></div>
+                            <input type="range" class="be-range" id="mentalClarity" name="mentalClarity" min="1" max="10" step="1" value="6" data-state-range>
+                            <div class="state-slider__ends"><span>1 — очень низкий</span><span>10 — отличный</span></div>
+                            <div class="invalid-feedback" data-error-on="errors">Оценка должна быть от 1 до 10</div>
+                        </div>
+                        <div class="state-slider">
+                            <div class="state-slider__head"><label for="stressLevel"><i class="bi bi-activity"></i> Уровень стресса</label><output for="stressLevel" id="stressLevelOut">4</output></div>
+                            <input type="range" class="be-range be-range--stress" id="stressLevel" name="stressLevel" min="1" max="10" step="1" value="4" data-state-range>
+                            <div class="state-slider__ends"><span>1 — нет стресса</span><span>10 — высокий стресс</span></div>
+                            <div class="invalid-feedback" data-error-on="errors">Оценка должна быть от 1 до 10</div>
+                        </div>
+                        <div class="state-slider">
+                            <div class="state-slider__head"><label for="sleepQuality"><i class="bi bi-moon-stars"></i> Качество сна</label><output for="sleepQuality" id="sleepQualityOut">8</output></div>
+                            <input type="range" class="be-range" id="sleepQuality" name="sleepQuality" min="1" max="10" step="1" value="8" data-state-range>
+                            <div class="state-slider__ends"><span>1 — очень низкий</span><span>10 — отличный</span></div>
+                            <div class="invalid-feedback" data-error-on="errors">Оценка должна быть от 1 до 10</div>
+                        </div>
+                        <div class="form-floating mt-3 mb-3">
+                            <textarea class="form-control" id="notes" name="notes" maxlength="1000" placeholder="x" style="height:90px">Выспалась, утро без телефона</textarea>
+                            <label for="notes">Заметка о дне (необязательно)</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Обновить сегодняшнюю оценку</button>
+                    </form>
+                </div>
+                <div class="col-xl-5">
+                    <section class="panel h-100">
+                        <h2 class="h5 mb-1">Динамика самооценки</h2>
+                        <p class="text-secondary small">Среднее за 7 дней (за прошлые 7 дней)</p>
+                        <div class="row g-2">
+                            <div class="col-6 col-xl-3"><div class="trend-tile"><small>Уровень энергии</small><b>6,4</b> <span class="trend trend--up">↑ 5,9</span></div></div><div class="col-6 col-xl-3"><div class="trend-tile"><small>Ясность ума</small><b>5,6</b> <span class="trend trend--same">= 5,6</span></div></div><div class="col-6 col-xl-3"><div class="trend-tile"><small>Уровень стресса</small><b>4,8</b> <span class="trend trend--up">↑ 5,7</span></div></div><div class="col-6 col-xl-3"><div class="trend-tile"><small>Качество сна</small><b>6,8</b> <span class="trend trend--down">↓ 7,1</span></div></div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <h3 class="h5 mt-4 mb-3">История</h3>
+            <div class="be-table-wrap mb-3">
+                <table class="be-table be-table--stack">
+                    <thead><tr><th>Дата</th><th>Энергия</th><th>Ясность</th><th>Стресс</th><th>Сон</th><th>Заметка</th></tr></thead>
+                    <tbody>
+<tr><td data-label="Дата" class="text-nowrap fw-bold">11.11.2026</td><td data-label="Энергия">7</td><td data-label="Ясность">6</td><td data-label="Стресс">4</td><td data-label="Сон">8</td><td data-label="Заметка" class="text-secondary">Выспалась, утро без телефона</td></tr>
+<tr><td data-label="Дата" class="text-nowrap fw-bold">10.11.2026</td><td data-label="Энергия">6</td><td data-label="Ясность">6</td><td data-label="Стресс">5</td><td data-label="Сон">7</td><td data-label="Заметка" class="text-secondary">—</td></tr>
+<tr><td data-label="Дата" class="text-nowrap fw-bold">09.11.2026</td><td data-label="Энергия">5</td><td data-label="Ясность">4</td><td data-label="Стресс">7</td><td data-label="Сон">5</td><td data-label="Заметка" class="text-secondary">Дедлайн на работе</td></tr>
+<tr><td data-label="Дата" class="text-nowrap fw-bold">08.11.2026</td><td data-label="Энергия">6</td><td data-label="Ясность">5</td><td data-label="Стресс">5</td><td data-label="Сон">6</td><td data-label="Заметка" class="text-secondary">—</td></tr>
+<tr><td data-label="Дата" class="text-nowrap fw-bold">07.11.2026</td><td data-label="Энергия">7</td><td data-label="Ясность">7</td><td data-label="Стресс">3</td><td data-label="Сон">8</td><td data-label="Заметка" class="text-secondary">Долгая прогулка</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="disclaimer"><i class="bi bi-info-circle text-primary fs-5"></i> Это ваша субъективная оценка. Она не является медицинским показателем.</div>
+        </div>
+    </main>
+</div>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="normal">Обычный</button>
+    <button type="button" data-mock="saved">Сохранено</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="cabinet.js?v=8"></script>
+</body>
+</html>

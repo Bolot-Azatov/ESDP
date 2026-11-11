@@ -1,0 +1,80 @@
+name: Deploy design mockups (maket)
+
+# Публикует папку maket/ (статические HTML-макеты редизайна) на сервер в отдельную папку /opt/maket.
+# Приложение (/opt/app) и основной деплой (deploy.yml) этот workflow не трогает.
+# Чтобы поддомен design-esdp-java30.feoktistov.dev показывал эти файлы, на сервере один раз
+# настраивается веб-сервер (nginx / Caddy) — см. maket/README.md, раздел «Макеты онлайн».
+
+on:
+  push:
+    branches:
+      - feature/maket
+    paths:
+      - 'maket/**'
+      - '.github/workflows/maket-deploy.yml'
+  workflow_dispatch:   # кнопка «Run workflow» во вкладке Actions
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maket-deploy
+  cancel-in-progress: true
+
+env:
+  TARGET_DIR: /opt/maket
+
+jobs:
+  deploy:
+    name: Upload maket/ to server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Prepare target folder
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          script: |
+            set -e
+            mkdir -p "${{ env.TARGET_DIR }}"
+            # чистим только папку макетов, чтобы удалённые в репозитории файлы не оставались на сервере
+            find "${{ env.TARGET_DIR }}" -mindepth 1 -delete
+
+      - name: Copy files
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          source: "maket/*"
+          target: ${{ env.TARGET_DIR }}
+          strip_components: 1
+
+      - name: Fix permissions and show server info
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          script: |
+            set -e
+            # веб-серверу нужно право читать файлы
+            chmod -R a+rX "${{ env.TARGET_DIR }}"
+            echo "=== Загружено в ${{ env.TARGET_DIR }} ==="
+            ls -la "${{ env.TARGET_DIR }}"
+            echo "Всего файлов: $(find "${{ env.TARGET_DIR }}" -type f | wc -l)"
+            # Диагностика (только чтение): какой веб-сервер отвечает на домены — нужно для разовой настройки поддомена
+            echo "=== Веб-серверы ==="
+            command -v nginx >/dev/null 2>&1 && echo "nginx: $(nginx -v 2>&1)" || echo "nginx: не найден"
+            command -v caddy >/dev/null 2>&1 && echo "caddy: $(caddy version 2>/dev/null)" || echo "caddy: не найден"
+            echo "=== Контейнеры ==="
+            docker ps --format '{{.Names}}  {{.Image}}  {{.Ports}}' 2>/dev/null || echo "docker ps недоступен"
+            echo "=== Порты 80/443 ==="
+            (ss -ltnp 2>/dev/null || ss -ltn) | grep -E ':(80|443)\b' || echo "не удалось определить"

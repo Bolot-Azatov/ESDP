@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Дизайн-система · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <!-- компоненты отдельных страниц, чтобы показать их здесь -->
+    <link href="../catalog/catalog.css?v=8" rel="stylesheet">
+    <link href="../course/course.css?v=7" rel="stylesheet">
+    <link href="../auth/auth.css?v=7" rel="stylesheet">
+    <link href="ui-kit.css?v=4" rel="stylesheet">
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-xl fixed-top be-nav" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="../home/index.html"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Меню"><i class="bi bi-list"></i></button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="../home/index.html">Главная</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Курсы</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="../catalog/index.html"><i class="bi bi-journal-bookmark"></i><span>Все курсы<small>Программы по 12 модулей</small></span></a></li>
+                        <li><a class="dropdown-item" href="../products/index.html"><i class="bi bi-box-seam"></i><span>Дополнительные продукты<small>Методички, интенсивы, практикумы</small></span></a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="../about/index.html">О школе</a></li>
+                <li class="nav-item"><a class="nav-link" href="../expert/index.html">Эксперт</a></li>
+                <li class="nav-item"><a class="nav-link" href="../corporate/index.html">Для компаний</a></li>
+                <li class="nav-item"><a class="nav-link" href="../blog/index.html">Блог</a></li>
+                <li class="nav-item"><a class="nav-link" href="../contacts/index.html">Контакты</a></li>
+            </ul>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="lang-switch"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></div>
+                <a href="../auth/login.html" class="btn btn-sm btn-outline-light">Войти</a>
+                <a href="../auth/register.html" class="btn btn-sm btn-light">Регистрация</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<header class="page-head kit-head">
+    <div class="container">
+        <nav aria-label="Навигация по сайту"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="../home/index.html">Главная</a></li><li class="breadcrumb-item active" aria-current="page">Дизайн-система</li></ol></nav>
+        <h1 class="mt-3">Дизайн-система</h1>
+        <p class="page-head__lead">Все базовые элементы макетов Brain Ecology: цвета, шрифты, кнопки, формы, карточки и анимации. Нажмите на цвет, класс или иконку, чтобы скопировать.</p>
+        <div class="page-head__facts">
+            <span><i class="bi bi-bootstrap"></i> Bootstrap 5.3.3</span>
+            <span><i class="bi bi-fonts"></i> Manrope</span>
+            <span><i class="bi bi-grid-3x3-gap"></i> Bootstrap Icons 1.11</span>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+<div class="kit-layout">
+
+    <nav class="kit-toc" id="kitToc" aria-label="Разделы">
+        <a href="#colors">Цвета</a>
+        <a href="#typography">Типографика</a>
+        <a href="#tokens">Отступы, радиусы, тени</a>
+        <a href="#buttons">Кнопки</a>
+        <a href="#badges">Значки и статусы</a>
+        <a href="#forms">Формы</a>
+        <a href="#alerts">Сообщения</a>
+        <a href="#cards">Карточки</a>
+        <a href="#navigation">Навигация</a>
+        <a href="#accordion">Раскрывающиеся списки</a>
+        <a href="#progress">Прогресс</a>
+        <a href="#table">Таблица</a>
+        <a href="#empty">Пустые состояния</a>
+        <a href="#overlays">Окна и уведомления</a>
+        <a href="#icons">Иконки</a>
+        <a href="#motion">Анимации</a>
+    </nav>
+
+    <div>
+
+        <!-- ================= ЦВЕТА ================= -->
+        <section class="kit-section" id="colors">
+            <h2>Цвета</h2>
+            <p>Основа — синий, белый и серый. Цвета заданы переменными CSS в <code>:root</code> файла <code>assets/site.css</code>. Цвета состояний (зелёный, жёлтый, красный) используются только в сообщениях и статусах.</p>
+
+            <div class="kit-block">
+                <div class="kit-label">Синий — основной</div>
+                <div class="row g-2 row-cols-2 row-cols-sm-3 row-cols-xl-4" data-swatches>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-900)"><div class="swatch__color" style="background:#0A1F44"></div><div class="swatch__info"><b>blue-900</b><small>#0A1F44 · фон тёмных блоков</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-800)"><div class="swatch__color" style="background:#0E2D63"></div><div class="swatch__info"><b>blue-800</b><small>#0E2D63 · цены, заголовки</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-700)"><div class="swatch__color" style="background:#133E8A"></div><div class="swatch__info"><b>blue-700</b><small>#133E8A · hover кнопок</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-600)"><div class="swatch__color" style="background:#1D56C4"></div><div class="swatch__info"><b>blue-600</b><small>#1D56C4 · primary</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-500)"><div class="swatch__color" style="background:#2F6BEA"></div><div class="swatch__info"><b>blue-500</b><small>#2F6BEA · градиенты</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-400)"><div class="swatch__color" style="background:#5B8CF2"></div><div class="swatch__info"><b>blue-400</b><small>#5B8CF2 · акценты, фокус</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-100)"><div class="swatch__color" style="background:#E6EEFD"></div><div class="swatch__info"><b>blue-100</b><small>#E6EEFD · фон иконок</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-50)"><div class="swatch__color" style="background:#F3F7FE"></div><div class="swatch__info"><b>blue-50</b><small>#F3F7FE · светлые подложки</small></div></button></div>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Серый и белый</div>
+                <div class="row g-2 row-cols-2 row-cols-sm-3 row-cols-xl-4">
+                    <div class="col"><button class="swatch" data-copy="var(--be-gray-900)"><div class="swatch__color" style="background:#111827"></div><div class="swatch__info"><b>gray-900</b><small>#111827 · основной текст</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-gray-700)"><div class="swatch__color" style="background:#374151"></div><div class="swatch__info"><b>gray-700</b><small>#374151 · текст в карточках</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-gray-500)"><div class="swatch__color" style="background:#6B7280"></div><div class="swatch__info"><b>gray-500</b><small>#6B7280 · второстепенный</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-gray-300)"><div class="swatch__color" style="background:#D1D5DB"></div><div class="swatch__info"><b>gray-300</b><small>#D1D5DB · рамки полей</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-gray-200)"><div class="swatch__color" style="background:#E5E7EB"></div><div class="swatch__info"><b>gray-200</b><small>#E5E7EB · рамки карточек</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-gray-100)"><div class="swatch__color" style="background:#F3F4F6"></div><div class="swatch__info"><b>gray-100</b><small>#F3F4F6 · серые секции</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-white)"><div class="swatch__color" style="background:#FFFFFF; border-bottom:1px solid #E5E7EB"></div><div class="swatch__info"><b>white</b><small>#FFFFFF · фон, карточки</small></div></button></div>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Состояния</div>
+                <div class="row g-2 row-cols-2 row-cols-sm-3 row-cols-xl-4">
+                    <div class="col"><button class="swatch" data-copy="#17663F"><div class="swatch__color" style="background:#E8F7EF; border-bottom:4px solid #17663F"></div><div class="swatch__info"><b>Успех</b><small>#17663F на #E8F7EF</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="#8A5A00"><div class="swatch__color" style="background:#FFF6E5; border-bottom:4px solid #F5A524"></div><div class="swatch__info"><b>Внимание</b><small>#8A5A00 на #FFF6E5</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="#B4232A"><div class="swatch__color" style="background:#FDECEC; border-bottom:4px solid #E5484D"></div><div class="swatch__info"><b>Ошибка</b><small>#B4232A на #FDECEC</small></div></button></div>
+                    <div class="col"><button class="swatch" data-copy="var(--be-blue-700)"><div class="swatch__color" style="background:#F3F7FE; border-bottom:4px solid #1D56C4"></div><div class="swatch__info"><b>Информация</b><small>blue-700 на blue-50</small></div></button></div>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Градиенты</div>
+                <div class="row g-2">
+                    <div class="col-md-4"><div class="token-box text-white" style="background:linear-gradient(160deg,#0A1F44,#133E8A)">Тёмный фон<br>hero, футер</div></div>
+                    <div class="col-md-4"><div class="token-box text-white" style="background:linear-gradient(135deg,#2F6BEA,#0E2D63)">Обложка курса</div></div>
+                    <div class="col-md-4"><div class="token-box text-white" style="background:linear-gradient(90deg,#5B8CF2,#1D56C4)">Полосы прогресса</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ТИПОГРАФИКА ================= -->
+        <section class="kit-section" id="typography">
+            <h2>Типографика</h2>
+            <p>Шрифт Manrope (Google Fonts, поддерживает кириллицу), начертания 400–800. Заголовки — 800, межбуквенный −0.02em. Размеры крупных заголовков адаптивные (<code>clamp</code>).</p>
+            <div class="kit-block">
+                <div class="type-row"><small>.hero__title</small><div style="font-size:clamp(2rem,4vw,3.4rem);font-weight:800;line-height:1.05;letter-spacing:-.02em">Здоровье мозга</div></div>
+                <div class="type-row"><small>h1 / .page-head h1</small><h1 class="mb-0">Все курсы</h1></div>
+                <div class="type-row"><small>.section-title</small><div class="section-title mb-0" style="font-weight:800">Что вы получите</div></div>
+                <div class="type-row"><small>h3 / .h3</small><h3 class="mb-0">Программы для компаний</h3></div>
+                <div class="type-row"><small>h4 / .h4</small><h4 class="mb-0">Какие задачи решает курс</h4></div>
+                <div class="type-row"><small>.eyebrow</small><span class="eyebrow mb-0">Методология</span></div>
+                <div class="type-row"><small>.lead-muted</small><p class="lead-muted mb-0">Не просто видеолекции: каждый модуль проводит через пять шагов.</p></div>
+                <div class="type-row"><small>body 16px / 1.5</small><p class="mb-0">Обучение, практики, нейротренировки и полезные привычки в одной системе — с поддержкой куратора.</p></div>
+                <div class="type-row"><small>.text-secondary</small><p class="text-secondary mb-0">Второстепенный текст: описания, подписи.</p></div>
+                <div class="type-row"><small>small / .form-text</small><small class="text-secondary">Не менее 8 символов</small></div>
+                <div class="type-row"><small>a</small><a href="#typography" class="fw-bold text-decoration-none">Ссылка в тексте</a></div>
+            </div>
+        </section>
+
+        <!-- ================= ТОКЕНЫ ================= -->
+        <section class="kit-section" id="tokens">
+            <h2>Отступы, радиусы, тени</h2>
+            <p>Отступы — шкала Bootstrap (1 = 4px … 5 = 48px). Секции страницы — <code>.section</code>: 104px сверху и снизу на десктопе, 72px на телефоне.</p>
+            <div class="kit-block">
+                <div class="kit-label">Отступы Bootstrap</div>
+                <div class="d-grid gap-2">
+                    <div class="d-flex align-items-center gap-3"><code style="width:60px">1</code><div class="space-bar" style="width:4px"></div><small class="text-secondary">4px</small></div>
+                    <div class="d-flex align-items-center gap-3"><code style="width:60px">2</code><div class="space-bar" style="width:8px"></div><small class="text-secondary">8px</small></div>
+                    <div class="d-flex align-items-center gap-3"><code style="width:60px">3</code><div class="space-bar" style="width:16px"></div><small class="text-secondary">16px</small></div>
+                    <div class="d-flex align-items-center gap-3"><code style="width:60px">4</code><div class="space-bar" style="width:24px"></div><small class="text-secondary">24px · сетка карточек g-4</small></div>
+                    <div class="d-flex align-items-center gap-3"><code style="width:60px">5</code><div class="space-bar" style="width:48px"></div><small class="text-secondary">48px · только g-lg-5 (g-5 на телефоне даёт скролл)</small></div>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="kit-block kit-block--gray h-100">
+                        <div class="kit-label">Радиусы</div>
+                        <div class="row g-2">
+                            <div class="col-4"><div class="token-box" style="border-radius:.75rem">.75rem<br>поля, мелкое</div></div>
+                            <div class="col-4"><div class="token-box" style="border-radius:1.25rem">1.25rem<br>карточки</div></div>
+                            <div class="col-4"><div class="token-box" style="border-radius:2rem">2rem<br>крупные блоки</div></div>
+                            <div class="col-12"><div class="token-box" style="height:48px;border-radius:999px">999px — кнопки, теги, переключатели</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="kit-block kit-block--gray h-100">
+                        <div class="kit-label">Тени</div>
+                        <div class="row g-2">
+                            <div class="col-4"><div class="token-box" style="box-shadow:var(--be-shadow-sm)">--be-shadow-sm</div></div>
+                            <div class="col-4"><div class="token-box" style="box-shadow:var(--be-shadow)">--be-shadow</div></div>
+                            <div class="col-4"><div class="token-box" style="box-shadow:var(--be-shadow-lg)">--be-shadow-lg</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Контрольные ширины</div>
+                <p class="mb-0 text-secondary">Каждую страницу проверяем на <b>360</b>, <b>390</b> (телефон), <b>768</b> (планшет), <b>1024</b> и <b>1440</b> px. Точки перестройки Bootstrap: sm 576, md 768, lg 992, xl 1200.</p>
+            </div>
+        </section>
+
+        <!-- ================= КНОПКИ ================= -->
+        <section class="kit-section" id="buttons">
+            <h2>Кнопки</h2>
+            <p>Все кнопки скруглённые. При наведении основная кнопка приподнимается и отбрасывает синюю тень, стрелки внутри сдвигаются.</p>
+            <div class="kit-block">
+                <div class="kit-label">На светлом фоне <button class="code-chip" data-copy="btn btn-primary">btn btn-primary</button> <button class="code-chip" data-copy="btn btn-outline-primary">btn btn-outline-primary</button></div>
+                <div class="kit-row">
+                    <button class="btn btn-primary btn-lg">Купить курс</button>
+                    <button class="btn btn-primary">Подробнее <i class="bi bi-arrow-up-right ms-1"></i></button>
+                    <button class="btn btn-outline-primary">Все курсы <i class="bi bi-arrow-right ms-1"></i></button>
+                    <button class="btn btn-sm btn-primary">Маленькая</button>
+                    <button class="btn btn-primary" disabled>Недоступна</button>
+                    <button class="link-btn"><i class="bi bi-box-arrow-right me-1"></i> Кнопка-ссылка</button>
+                </div>
+            </div>
+            <div class="kit-block kit-block--dark">
+                <div class="kit-label">На тёмном фоне <button class="code-chip" data-copy="btn btn-light text-primary">btn btn-light text-primary</button> <button class="code-chip" data-copy="btn btn-outline-light">btn btn-outline-light</button></div>
+                <div class="kit-row">
+                    <button class="btn btn-light btn-lg text-primary">Познакомиться с программами <i class="bi bi-arrow-right ms-1"></i></button>
+                    <button class="btn btn-outline-light btn-lg">Как это работает</button>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Отправка формы <button class="code-chip" data-copy="btn-submit">btn-submit</button> <span class="file-chip">auth/auth.css</span></div>
+                <div class="row g-2" style="max-width:520px">
+                    <div class="col-sm-6"><button class="btn btn-primary w-100 btn-submit" data-demo-loading><span class="spinner-border me-2" aria-hidden="true"></span><span class="btn-submit__text">Нажмите</span></button></div>
+                    <div class="col-sm-6"><button class="btn btn-primary w-100 btn-submit is-loading"><span class="spinner-border me-2" aria-hidden="true"></span><span class="btn-submit__text">Загрузка</span></button></div>
+                    <div class="col-12"><button class="btn btn-primary w-100 btn-submit btn-resend" disabled>Отправить письмо ещё раз через <span class="timer">42</span> сек.</button></div>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Круглые <button class="code-chip" data-copy="to-top">to-top</button></div>
+                <div class="kit-row">
+                    <button class="to-top show position-static" aria-label="Наверх"><i class="bi bi-arrow-up"></i></button>
+                    <button class="pw-toggle position-static" style="transform:none" aria-label="Показать"><i class="bi bi-eye"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ЗНАЧКИ ================= -->
+        <section class="kit-section" id="badges">
+            <h2>Значки и статусы</h2>
+            <p>Теги — для свойств курса и статусов, счётчики — для непрочитанного, точки — для статуса в тексте и таблицах.</p>
+            <div class="kit-block">
+                <div class="kit-label">Теги <button class="code-chip" data-copy="tag">tag</button> <button class="code-chip" data-copy="tag tag--blue">tag--blue</button> <button class="code-chip" data-copy="tag tag--success">tag--success</button></div>
+                <div class="kit-row">
+                    <span class="tag tag--blue">Курс 1</span>
+                    <span class="tag"><i class="bi bi-collection"></i> 12 модулей</span>
+                    <span class="tag"><i class="bi bi-person-check"></i> С куратором</span>
+                    <span class="tag tag--success"><i class="bi bi-check2"></i> Оплачен</span>
+                    <span class="tag tag--warning"><i class="bi bi-hourglass-split"></i> На проверке</span>
+                    <span class="tag tag--danger"><i class="bi bi-x"></i> Отменён</span>
+                    <span class="tag tag--dark">Новое</span>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Счётчики и точки <button class="code-chip" data-copy="count-badge">count-badge</button> <button class="code-chip" data-copy="dot-status dot-status--success">dot-status</button></div>
+                <div class="kit-row">
+                    <span class="count-badge">3</span>
+                    <span class="count-badge count-badge--danger">12</span>
+                    <span class="fw-bold">Практики <span class="count-badge ms-1">2</span></span>
+                    <span class="dot-status dot-status--success">Проверено</span>
+                    <span class="dot-status dot-status--warning">Ждёт проверки</span>
+                    <span class="dot-status dot-status--blue">В процессе</span>
+                    <span class="dot-status">Не начато</span>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Иконка в плашке и аватары <button class="code-chip" data-copy="icon-badge">icon-badge</button> <button class="code-chip" data-copy="avatar">avatar</button></div>
+                <div class="kit-row">
+                    <div class="icon-badge mb-0"><i class="bi bi-book"></i></div>
+                    <div class="icon-badge mb-0" style="background:var(--be-blue-600);color:#fff"><i class="bi bi-puzzle"></i></div>
+                    <span class="avatar avatar--sm">АК</span>
+                    <span class="avatar">АК</span>
+                    <span class="avatar avatar--dark avatar--online">КР</span>
+                    <span class="avatar avatar--lg">АК</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ФОРМЫ ================= -->
+        <section class="kit-section" id="forms">
+            <h2>Формы</h2>
+            <p>Поля серые, при фокусе становятся белыми с синей обводкой. Подпись внутри поля уезжает вверх при вводе (<code>form-floating</code>). Ошибки — красная рамка и текст под полем.</p>
+            <div class="kit-block">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="kit-label">Обычное поле <button class="code-chip" data-copy="form-floating">form-floating</button></div>
+                        <div class="form-floating"><input type="email" class="form-control" id="k1" placeholder="name@example.com"><label for="k1">Электронная почта</label></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="kit-label">С ошибкой <button class="code-chip" data-copy="is-invalid">is-invalid</button></div>
+                        <div class="form-floating"><input type="email" class="form-control is-invalid" id="k2" placeholder="x" value="anna@example"><label for="k2">Электронная почта</label><div class="invalid-feedback">Введите корректный email</div></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="kit-label">Пароль <button class="code-chip" data-copy="pw-field">pw-field</button> <span class="file-chip">auth/auth.css</span></div>
+                        <div class="auth-form">
+                            <div class="form-floating pw-field"><input type="password" class="form-control" id="k3" placeholder="x" data-pw-meter="kMeter"><label for="k3">Пароль</label><button type="button" class="pw-toggle" aria-label="Показать пароль" data-pw-toggle="k3"><i class="bi bi-eye"></i></button></div>
+                            <div class="pw-meter" id="kMeter" data-level="0"><span></span><span></span><span></span><span></span></div>
+                            <div class="pw-hint" id="pwHint">Не менее 8 символов</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="kit-label">Список <button class="code-chip" data-copy="form-select">form-select</button></div>
+                        <div class="form-floating"><select class="form-select" id="k4"><option>Пока не выбран</option><option>Стрессоустойчивый мозг</option></select><label for="k4">Интересующий курс</label></div>
+                    </div>
+                    <div class="col-12">
+                        <div class="kit-label">Многострочное <button class="code-chip" data-copy="form-control">textarea.form-control</button></div>
+                        <div class="form-floating"><textarea class="form-control" id="k5" placeholder="x" style="height:100px"></textarea><label for="k5">Комментарий</label></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="kit-label">Подпись над полем <button class="code-chip" data-copy="form-label">form-label</button></div>
+                        <label class="form-label" for="k6">Имя</label>
+                        <input class="form-control" id="k6" value="Анна">
+                        <div class="form-text">Так вас будет видеть куратор</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="kit-label">Галочки и переключатели</div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="k7" checked><label class="form-check-label" for="k7">Получать уведомления на почту</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="radio" name="kr" id="k8" checked><label class="form-check-label" for="k8">Вариант ответа 1</label></div>
+                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="k9" checked><label class="form-check-label" for="k9">Напоминать о ритуале</label></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="kit-label">Шкала <button class="code-chip" data-copy="form-range">form-range</button></div>
+                        <label class="form-label" for="k10">Уровень стресса: <b id="k10v">5</b> из 10</label>
+                        <input type="range" class="form-range" min="0" max="10" value="5" id="k10">
+                    </div>
+                    <div class="col-md-6">
+                        <div class="kit-label">Согласие <button class="code-chip" data-copy="agreement">agreement</button> <span class="file-chip">auth/auth.css</span></div>
+                        <label class="agreement"><input class="form-check-input" type="checkbox"><span>Я принимаю <a href="#">оферту</a> и <a href="#">политику конфиденциальности</a></span></label>
+                    </div>
+                </div>
+            </div>
+            <div class="kit-block kit-block--dark">
+                <div class="kit-label">Поиск на тёмном фоне <button class="code-chip" data-copy="search-box glass">search-box glass</button> <span class="file-chip text-white-50">catalog/catalog.css</span></div>
+                <form class="search-box glass" role="search" action="#" style="max-width:560px">
+                    <i class="bi bi-search"></i>
+                    <input type="search" class="form-control" placeholder="Курс или тема модуля" aria-label="Поиск">
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= СООБЩЕНИЯ ================= -->
+        <section class="kit-section" id="alerts">
+            <h2>Сообщения</h2>
+            <p>Короткие сообщения о результате действия. Иконка слева, текст — 1–2 предложения.</p>
+            <div class="kit-block d-grid gap-2">
+                <div class="kit-label mb-1">be-alert <button class="code-chip" data-copy="be-alert be-alert--success">be-alert--success</button> <button class="code-chip" data-copy="be-alert be-alert--error">--error</button> <button class="code-chip" data-copy="be-alert be-alert--info">--info</button> <button class="code-chip" data-copy="be-alert be-alert--warning">--warning</button></div>
+                <div class="be-alert be-alert--success"><i class="bi bi-check-circle"></i><span>Спасибо! Заявка отправлена, мы свяжемся с вами в ближайшее время.</span></div>
+                <div class="be-alert be-alert--error"><i class="bi bi-exclamation-circle"></i><span>Неверный email или пароль</span></div>
+                <div class="be-alert be-alert--info"><i class="bi bi-hourglass-split"></i><span>Письмо уже отправлено. Повторно отправить можно через 45 сек.</span></div>
+                <div class="be-alert be-alert--warning"><i class="bi bi-exclamation-triangle"></i><span>Доступ к курсу закончится через 5 дней.</span></div>
+                <div class="disclaimer"><i class="bi bi-info-circle text-primary fs-5"></i> Программы носят образовательный характер и не заменяют консультацию врача.</div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Иконка-статус <button class="code-chip" data-copy="status-icon">status-icon</button> <span class="file-chip">auth/auth.css</span></div>
+                <div class="kit-row gap-5 justify-content-center py-3">
+                    <div class="status-icon m-0"><span class="envelope"><i class="bi bi-envelope-paper"></i></span><span class="badge-dot">1</span></div>
+                    <div class="status-icon status-icon--success m-0"><svg class="draw-icon" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27 L23 36 L39 18"/></svg></div>
+                    <div class="status-icon status-icon--danger m-0"><svg class="draw-icon" viewBox="0 0 52 52" aria-hidden="true"><path d="M17 17 L35 35"/><path d="M35 17 L17 35"/></svg></div>
+                    <div class="status-icon m-0"><span class="wiggle"><i class="bi bi-key"></i></span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= КАРТОЧКИ ================= -->
+        <section class="kit-section" id="cards">
+            <h2>Карточки</h2>
+            <p>Белые карточки с тонкой рамкой; при наведении поднимаются и получают тень. Нижняя часть карточки курса прижата к низу, чтобы в ряду всё стояло на одном уровне.</p>
+            <div class="row g-3 mb-3">
+                <div class="col-lg-6">
+                    <div class="kit-label">Карточка курса <button class="code-chip" data-copy="course-card">course-card</button></div>
+                    <article class="course-card" data-tilt>
+                        <div class="course-card__glow"></div>
+                        <div class="course-card__cover"><div class="course-card__cover-badges"><span>Курс 1</span><span>Онлайн</span></div><i class="bi bi-laptop"></i></div>
+                        <div class="d-flex flex-wrap gap-2"><span class="tag tag--blue">Основные программы</span><span class="tag"><i class="bi bi-collection"></i> 12 модулей</span></div>
+                        <h3>Восстановление мозга и тела офисного работника</h3>
+                        <p class="text-secondary">Внимание, сон, движение, зрение и эргономика при сидячей работе.</p>
+                        <div class="module-dots"><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span><span style="--i:7"></span><span style="--i:8"></span><span style="--i:9"></span><span style="--i:10"></span><span style="--i:11"></span><span style="--i:12"></span></div>
+                        <div class="course-card__foot"><div class="course-card__price"><small>Стоимость</small>5 000 KGS</div><a href="#cards" class="btn btn-primary">Подробнее <i class="bi bi-arrow-up-right ms-1"></i></a></div>
+                    </article>
+                </div>
+                <div class="col-lg-6 d-flex flex-column gap-3">
+                    <div>
+                        <div class="kit-label">Плитка <button class="code-chip" data-copy="mission-tile">mission-tile</button></div>
+                        <div class="mission-tile"><div class="icon-badge"><i class="bi bi-book"></i></div><h3 class="h5">Образование</h3><p class="text-secondary mb-0">Основы здоровья мозга и тела</p></div>
+                    </div>
+                    <div>
+                        <div class="kit-label">Результат <button class="code-chip" data-copy="result-card">result-card</button></div>
+                        <div class="result-card"><span class="result-card__num">01</span><p>Понимание, как работают внимание, сон, стресс и память</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><div class="kit-label">Цифра <button class="code-chip" data-copy="stat-card">stat-card</button></div><div class="stat-card"><b>2 000+</b><span>учеников</span></div></div>
+                <div class="col-md-8"><div class="kit-label">Для кого <button class="code-chip" data-copy="persona">persona</button> <span class="file-chip">course/course.css</span></div><div class="persona"><div class="icon-badge"><i class="bi bi-laptop"></i></div><p>Офисные сотрудники, которые проводят за компьютером 6+ часов в день</p></div></div>
+            </div>
+            <div class="kit-block"><div class="row g-3">
+                <div class="col-md-6"><div class="kit-label">Панель <button class="code-chip" data-copy="panel">panel</button></div><div class="panel"><div class="panel__title">Белая панель</div><p class="text-secondary mb-0">Основной контейнер для блоков в кабинете и формах.</p></div></div>
+                <div class="col-md-6"><div class="kit-label">Серая панель <button class="code-chip" data-copy="panel panel--soft">panel--soft</button></div><div class="panel panel--soft"><div class="panel__title">Серая панель</div><p class="text-secondary mb-0">Второстепенные блоки внутри белых.</p></div></div>
+            </div></div>
+            <div class="kit-block kit-block--dark">
+                <div class="kit-label">Стекло на тёмном фоне <button class="code-chip" data-copy="glass">glass</button> <button class="code-chip" data-copy="outcome">outcome</button></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="glass p-3 d-flex gap-3 align-items-center"><i class="bi bi-moon-stars fs-4"></i><div><b class="d-block">Сон и отдых</b><small class="opacity-75">Восстановление</small></div></div></div>
+                    <div class="col-md-6"><div class="outcome"><span class="outcome__num">01</span><p>Удерживать внимание дольше и меньше отвлекаться</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= НАВИГАЦИЯ ================= -->
+        <section class="kit-section" id="navigation">
+            <h2>Навигация</h2>
+            <p>Шапка сайта прозрачная поверх тёмного первого экрана и становится белой при прокрутке — её видно в верхней части этой страницы.</p>
+            <div class="kit-block kit-block--dark">
+                <div class="kit-label">Хлебные крошки и языки <button class="code-chip" data-copy="breadcrumb">breadcrumb</button> <button class="code-chip" data-copy="lang-switch">lang-switch</button></div>
+                <div class="kit-crumbs">
+                    <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
+                        <ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="#">Главная</a></li><li class="breadcrumb-item"><a href="#">Курсы</a></li><li class="breadcrumb-item active">Стрессоустойчивый мозг</li></ol>
+                        <div class="lang-switch"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></div>
+                    </div>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Сегментированные вкладки <button class="code-chip" data-copy="nav be-pills">nav be-pills</button></div>
+                <nav class="nav be-pills mb-4" role="tablist">
+                    <button class="nav-link active" data-bs-toggle="pill" type="button">Все</button>
+                    <button class="nav-link" data-bs-toggle="pill" type="button">В процессе</button>
+                    <button class="nav-link" data-bs-toggle="pill" type="button">Завершённые</button>
+                </nav>
+                <div class="kit-label">Вход / регистрация <button class="code-chip" data-copy="auth-tabs">auth-tabs</button> <span class="file-chip">auth/auth.css</span></div>
+                <nav class="auth-tabs mb-0" data-active="login" style="max-width:440px" id="kitAuthTabs">
+                    <span class="auth-tabs__indicator"></span>
+                    <a href="#" aria-current="page" data-kit-tab="login">Вход</a>
+                    <a href="#" data-kit-tab="register">Регистрация</a>
+                </nav>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Вертикальные вкладки <button class="code-chip" data-copy="dir-tabs">dir-tabs</button></div>
+                <div class="nav flex-column dir-tabs gap-2 section--gray p-2 rounded-4" role="tablist" style="max-width:420px">
+                    <button class="nav-link active" data-bs-toggle="pill" type="button"><span class="num">01</span> Восстановление <i class="bi bi-arrow-right arr"></i></button>
+                    <button class="nav-link" data-bs-toggle="pill" type="button"><span class="num">02</span> Оздоровление <i class="bi bi-arrow-right arr"></i></button>
+                </div>
+            </div>
+            <div class="kit-block">
+                <div class="kit-label">Пагинация <button class="code-chip" data-copy="be-pagination">be-pagination</button></div>
+                <nav aria-label="Страницы">
+                    <ul class="be-pagination">
+                        <li><a href="#navigation" aria-label="Назад"><i class="bi bi-chevron-left"></i></a></li>
+                        <li><a href="#navigation">1</a></li>
+                        <li class="is-active"><span aria-current="page">2</span></li>
+                        <li><a href="#navigation">3</a></li>
+                        <li class="is-gap"><span>…</span></li>
+                        <li><a href="#navigation">8</a></li>
+                        <li><a href="#navigation" aria-label="Вперёд"><i class="bi bi-chevron-right"></i></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </section>
+
+        <!-- ================= АККОРДЕОН ================= -->
+        <section class="kit-section" id="accordion">
+            <h2>Раскрывающиеся списки</h2>
+            <p>Программа курса и вопросы-ответы. Рамка фокуса показывается только при навигации с клавиатуры.</p>
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="kit-label">Модули <button class="code-chip" data-copy="accordion program-acc">program-acc</button> <span class="file-chip">course/course.css</span></div>
+                    <div class="accordion program-acc">
+                        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ka1"><span class="mod-num">01</span>Мозг и тело офисного работника</button></h3><div id="ka1" class="accordion-collapse collapse show"><div class="accordion-body"><p class="mod-goal mb-0"><i class="bi bi-bullseye"></i> Понять, как сидячая работа влияет на мозг и тело.</p></div></div></div>
+                        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ka2"><span class="mod-num">02</span>Внимание и информационная гигиена</button></h3><div id="ka2" class="accordion-collapse collapse"><div class="accordion-body"><p class="mod-goal mb-0"><i class="bi bi-bullseye"></i> Научиться замечать перегрузку.</p></div></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="kit-label">Вопросы <button class="code-chip" data-copy="accordion faq">faq</button> <span class="file-chip">catalog/catalog.css</span></div>
+                    <div class="accordion faq" id="kFaq">
+                        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#kq1">Как проходит обучение?</button></h3><div id="kq1" class="accordion-collapse collapse show" data-bs-parent="#kFaq"><div class="accordion-body">Полностью онлайн.</div></div></div>
+                        <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#kq2">Сколько действует доступ?</button></h3><div id="kq2" class="accordion-collapse collapse" data-bs-parent="#kFaq"><div class="accordion-body">180 дней.</div></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ПРОГРЕСС ================= -->
+        <section class="kit-section" id="progress">
+            <h2>Прогресс</h2>
+            <p>Полосы заполняются плавно при появлении на экране.</p>
+            <div class="kit-block">
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-8 d-grid gap-3">
+                        <div><div class="kit-label mb-2">Полоса <button class="code-chip" data-copy="be-progress">be-progress</button> <button class="code-chip" data-copy="be-progress be-progress--sm">--sm</button> <button class="code-chip" data-copy="be-progress be-progress--lg">--lg</button></div>
+                            <div class="be-progress be-progress--sm mb-2"><span class="be-progress__fill" data-progress="35" style="width:0"></span></div>
+                            <div class="be-progress mb-2"><span class="be-progress__fill" data-progress="62" style="width:0"></span></div>
+                            <div class="be-progress be-progress--lg"><span class="be-progress__fill" data-progress="88" style="width:0"></span></div>
+                        </div>
+                        <div><div class="kit-label mb-2">Модули <button class="code-chip" data-copy="module-dots">module-dots</button></div>
+                            <div class="course-card p-3" style="pointer-events:none"><div class="module-dots m-0 p-0"><span style="background:var(--be-blue-600)"></span><span style="background:var(--be-blue-600)"></span><span style="background:var(--be-blue-600)"></span><span style="background:var(--be-blue-400)"></span><span></span><span></span><span></span><span></span></div></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="kit-label justify-content-center">Кольцо <button class="code-chip" data-copy="ring-progress">ring-progress</button></div>
+                        <div class="ring-progress mx-auto" style="--p:62"><b>62%</b></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ТАБЛИЦА ================= -->
+        <section class="kit-section" id="table">
+            <h2>Таблица</h2>
+            <p>На телефоне таблица с классом <code>be-table--stack</code> превращается в карточки: подпись колонки берётся из <code>data-label</code> у ячейки.</p>
+            <div class="be-table-wrap">
+                <table class="be-table be-table--stack">
+                    <thead><tr><th>Заказ</th><th>Курс</th><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead>
+                    <tbody>
+                        <tr><td data-label="Заказ">№ 1024</td><td data-label="Курс" class="fw-bold">Восстановление мозга и тела офисного работника</td><td data-label="Дата">10.11.2026</td><td data-label="Сумма">5 000 KGS</td><td data-label="Статус"><span class="tag tag--success">Оплачен</span></td></tr>
+                        <tr><td data-label="Заказ">№ 1019</td><td data-label="Курс" class="fw-bold">Стрессоустойчивый мозг</td><td data-label="Дата">02.11.2026</td><td data-label="Сумма">5 000 KGS</td><td data-label="Статус"><span class="tag tag--warning">Ожидает оплаты</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ================= ПУСТЫЕ СОСТОЯНИЯ ================= -->
+        <section class="kit-section" id="empty">
+            <h2>Пустые состояния</h2>
+            <p>Когда данных нет: иконка, короткое объяснение и действие, которое поможет.</p>
+            <div class="be-empty">
+                <div class="be-empty__icon"><i class="bi bi-journal-bookmark"></i></div>
+                <h3 class="h4">У вас пока нет курсов</h3>
+                <p>Выберите программу в каталоге — после оплаты она появится здесь.</p>
+                <a href="../catalog/index.html" class="btn btn-primary">Перейти в каталог <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="kit-label mt-2"><button class="code-chip" data-copy="be-empty">be-empty</button></div>
+        </section>
+
+        <!-- ================= ОКНА ================= -->
+        <section class="kit-section" id="overlays">
+            <h2>Окна и уведомления</h2>
+            <p>Компоненты Bootstrap в оформлении проекта: модальное окно, всплывающее уведомление, подсказка.</p>
+            <div class="kit-block">
+                <div class="kit-row">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kitModal">Открыть окно</button>
+                    <button class="btn btn-outline-primary" id="kitToastBtn">Показать уведомление</button>
+                    <button class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-title="Подсказка при наведении">Подсказка</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ИКОНКИ ================= -->
+        <section class="kit-section" id="icons">
+            <h2>Иконки</h2>
+            <p>Bootstrap Icons 1.11 (<code>&lt;i class="bi bi-…"&gt;</code>). Ниже — иконки, которые уже используются в макетах. Нажмите, чтобы скопировать класс.</p>
+            <div class="kit-block">
+                <div class="icon-grid" id="iconGrid"></div>
+            </div>
+        </section>
+
+        <!-- ================= АНИМАЦИИ ================= -->
+        <section class="kit-section" id="motion">
+            <h2>Анимации</h2>
+            <p>Плавность — <code>cubic-bezier(.22, .8, .24, 1)</code> (<code>--be-ease</code>). Все анимации отключаются, если в системе включено «Уменьшить движение».</p>
+            <div class="kit-block">
+                <div class="kit-label">Появление при прокрутке <button class="code-chip" data-copy='data-reveal'>data-reveal</button> <button class="code-chip" data-copy='data-reveal="left"'>="left"</button> <button class="code-chip" data-copy='data-reveal="right"'>="right"</button> <button class="code-chip" data-copy='data-reveal="zoom"'>="zoom"</button> <button class="btn btn-sm btn-outline-primary ms-auto" id="replayReveal"><i class="bi bi-arrow-repeat"></i> Повторить</button></div>
+                <div class="row g-2" id="revealDemo">
+                    <div class="col-6 col-md-3" data-reveal><div class="motion-demo">снизу</div></div>
+                    <div class="col-6 col-md-3" data-reveal="left" style="--d:.1s"><div class="motion-demo">слева</div></div>
+                    <div class="col-6 col-md-3" data-reveal="right" style="--d:.2s"><div class="motion-demo">справа</div></div>
+                    <div class="col-6 col-md-3" data-reveal="zoom" style="--d:.3s"><div class="motion-demo">увеличение</div></div>
+                </div>
+                <p class="small text-secondary mt-2 mb-0">Задержка для элементов в ряду — <code>style="--d:.1s"</code>.</p>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="kit-block h-100">
+                        <div class="kit-label">Счётчик <button class="code-chip" data-copy='data-count="2000"'>data-count</button></div>
+                        <div class="stat-card"><b><span data-count="2000" id="kitCounter">0</span>+</b><span>учеников</span></div>
+                        <button class="btn btn-sm btn-outline-primary mt-2" id="replayCount"><i class="bi bi-arrow-repeat"></i> Повторить</button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="kit-block h-100">
+                        <div class="kit-label">Наклон за курсором <button class="code-chip" data-copy="data-tilt">data-tilt</button></div>
+                        <div class="mission-tile" data-tilt style="transition:transform .2s"><div class="icon-badge"><i class="bi bi-hand-index"></i></div><p class="mb-0 fw-bold">Наведите курсор</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <a href="../home/index.html" class="footer__brand"><i class="bi bi-diagram-3-fill"></i> Brain Ecology</a>
+                <p class="mt-3 mb-1">Здоровье мозга. Восстановление. Развитие.</p>
+                <p>Кыргызстан · Россия</p>
+            </div>
+            <div class="col-6 col-lg-2 offset-lg-1"><h6>Школа</h6><a href="../about/index.html">О школе</a><a href="../expert/index.html">Об эксперте</a><a href="../contacts/index.html">Контакты</a></div>
+            <div class="col-6 col-lg-2"><h6>Обучение</h6><a href="../catalog/index.html">Все курсы</a><a href="../products/index.html">Дополнительные продукты</a><a href="../blog/index.html">База знаний</a><a href="../corporate/index.html">Для компаний</a><a href="../cabinet/index.html">Личный кабинет</a></div>
+            <div class="col-lg-3"><h6>Документы</h6><a href="../legal/offer.html">Публичная оферта</a><a href="../legal/privacy.html">Политика конфиденциальности</a><a href="../legal/personal-data.html">Согласие на обработку данных</a></div>
+        </div>
+        <div class="footer__bottom"><span>© 2026 Brain Ecology. Все права защищены</span></div>
+    </div>
+</footer>
+
+<!-- Модальное окно -->
+<div class="modal fade" id="kitModal" tabindex="-1" aria-labelledby="kitModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title h4" id="kitModalTitle">Отправить задание куратору?</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body text-secondary">После отправки ответ нельзя будет изменить, пока куратор его не проверит.</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Отправить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомление -->
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+    <div class="toast align-items-center text-bg-primary border-0" id="kitToast" role="status">
+        <div class="d-flex">
+            <div class="toast-body"><i class="bi bi-check-circle me-2"></i>Изменения сохранены</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Закрыть"></button>
+        </div>
+    </div>
+</div>
+
+<button class="to-top" id="toTop" aria-label="Наверх"><i class="bi bi-arrow-up"></i></button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="../auth/auth.js?v=3"></script>
+<script src="ui-kit.js?v=1"></script>
+</body>
+</html>

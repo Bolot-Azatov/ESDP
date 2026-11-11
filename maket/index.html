@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Макеты · Brain Ecology</title>
+    <!-- Каталог макетов. Чтобы добавить новый макет: скопируйте любую карточку <div class="col-sm-6 …">…</div> в нужный раздел и поменяйте ссылку, иконку, название и описание. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/site.css?v=24" rel="stylesheet">
+    <link href="assets/hub.css?v=4" rel="stylesheet">
+</head>
+<body class="hub-body">
+
+<header class="hub-head">
+    <div class="container">
+        <a href="index.html" class="hub-brand"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology · макеты</a>
+        <h1>Макеты нового дизайна</h1>
+        <p>Здесь собраны все страницы редизайна. Нажмите на карточку, чтобы открыть макет. Данные в макетах — примеры, формы никуда не отправляются.</p>
+        <div class="hub-stats"><span><i class="bi bi-window-stack me-1"></i>59 страниц</span><span><i class="bi bi-bootstrap me-1"></i>Bootstrap 5.3</span><span><i class="bi bi-phone me-1"></i>адаптивно: от 360px</span><span><i class="bi bi-palette me-1"></i>синий · белый · серый</span></div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="row g-3 quick-row">
+        <div class="col-md-4"><a href="docs/readme.html" class="quick"><div class="icon-badge"><i class="bi bi-book"></i></div><div><b>README</b><small>Как открыть макеты, как устроена папка</small></div><i class="bi bi-arrow-right"></i></a></div>
+        <div class="col-md-4"><a href="docs/integration.html" class="quick"><div class="icon-badge"><i class="bi bi-signpost-split"></i></div><div><b>Как переносить в проект</b><small>Словарик, шаги, задачи по страницам</small></div><i class="bi bi-arrow-right"></i></a></div>
+        <div class="col-md-4"><a href="ui-kit/index.html" class="quick"><div class="icon-badge"><i class="bi bi-palette"></i></div><div><b>Дизайн-система</b><small>Все элементы и их классы</small></div><i class="bi bi-arrow-right"></i></a></div>
+    </div>
+
+    <div class="hub-layout">
+        <nav class="hub-nav" id="hubNav" aria-label="Разделы">
+            <a href="#public">Публичный сайт <span>16</span></a>
+            <a href="#auth">Вход и регистрация <span>8</span></a>
+            <a href="#cabinet">Кабинет ученика <span>14</span></a>
+            <a href="#curator">Кабинет куратора <span>7</span></a>
+            <a href="#admin">Админка <span>14</span></a>
+            <a href="#kit">Справочник <span>3</span></a>
+        </nav>
+        <div>
+        <section class="hub-group" id="public">
+            <div class="hub-group__head"><div class="icon-badge"><i class="bi bi-globe2"></i></div><div><h2>Публичный сайт</h2><p>Страницы, которые видит любой посетитель</p></div></div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="home/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-house"></i></div>
+                        <div class="mock-card__body"><b>Главная</b><p>Первый экран с «нейросетью», миссия, направления, курсы, методология, форма для компаний</p><div class="mock-card__foot"><span class="mock-card__path">home/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="catalog/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-grid"></i></div>
+                        <div class="mock-card__body"><b>Каталог курсов</b><p>Карточки курсов, переключатель «сетка / список», подбор курса по задачам, вопросы и ответы</p><div class="mock-card__foot"><span class="mock-card__path">catalog/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="course/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-journal-bookmark"></i></div>
+                        <div class="mock-card__body"><b>Страница курса</b><p>Карточка покупки в трёх состояниях, программа из 12 модулей, сертификат</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">course/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="products/index.html" class="mock-card">
+                        <span class="mock-card__new">новое по ТЗ</span><div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-box-seam"></i></div>
+                        <div class="mock-card__body"><b>Дополнительные продукты</b><p>Методички, интенсивы, практикумы</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">products/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="blog/index.html" class="mock-card">
+                        <span class="mock-card__new">новое по ТЗ</span><div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-newspaper"></i></div>
+                        <div class="mock-card__body"><b>База знаний</b><p>Список статей: главная статья, рубрики, пагинация</p><div class="mock-card__foot"><span class="mock-card__path">blog/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="blog/article.html" class="mock-card">
+                        <span class="mock-card__new">новое по ТЗ</span><div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-file-text"></i></div>
+                        <div class="mock-card__body"><b>Статья</b><p>Оглавление, полоска прочитанного, автор, «Читайте также»</p><div class="mock-card__foot"><span class="mock-card__path">blog/article.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="about/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-info-circle"></i></div>
+                        <div class="mock-card__body"><b>О школе</b><p>Миссия, шаги методологии с линией прогресса, ценности-перевёртыши</p><div class="mock-card__foot"><span class="mock-card__path">about/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="expert/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-person-badge"></i></div>
+                        <div class="mock-card__body"><b>Об эксперте</b><p>Профиль основателя, биография, подход</p><div class="mock-card__foot"><span class="mock-card__path">expert/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="corporate/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-building"></i></div>
+                        <div class="mock-card__body"><b>Для компаний</b><p>Пример отчёта для HR, этапы работы, форма заявки</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">corporate/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="contacts/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-telephone"></i></div>
+                        <div class="mock-card__body"><b>Контакты</b><p>Контакты с копированием, место под карту, форма обратной связи</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">contacts/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="legal/offer.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--light"><i class="bi bi-file-earmark-text"></i></div>
+                        <div class="mock-card__body"><b>Публичная оферта</b><p>Шаблон юридического документа</p><div class="mock-card__foot"><span class="mock-card__path">legal/offer.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="legal/privacy.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--light"><i class="bi bi-shield-lock"></i></div>
+                        <div class="mock-card__body"><b>Политика конфиденциальности</b><p>Шаблон юридического документа</p><div class="mock-card__foot"><span class="mock-card__path">legal/privacy.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="legal/personal-data.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--light"><i class="bi bi-person-check"></i></div>
+                        <div class="mock-card__body"><b>Согласие на обработку данных</b><p>Шаблон юридического документа</p><div class="mock-card__foot"><span class="mock-card__path">legal/personal-data.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="errors/404.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--dark"><i class="bi bi-compass"></i></div>
+                        <div class="mock-card__body"><b>Ошибка 404</b><p>Страница не найдена</p><div class="mock-card__foot"><span class="mock-card__path">errors/404.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="errors/403.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--dark"><i class="bi bi-lock"></i></div>
+                        <div class="mock-card__body"><b>Ошибка 403</b><p>Доступ запрещён</p><div class="mock-card__foot"><span class="mock-card__path">errors/403.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="errors/500.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--dark"><i class="bi bi-tools"></i></div>
+                        <div class="mock-card__body"><b>Ошибка 500</b><p>Что-то пошло не так</p><div class="mock-card__foot"><span class="mock-card__path">errors/500.html</span></div></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <section class="hub-group" id="auth">
+            <div class="hub-group__head"><div class="icon-badge"><i class="bi bi-key"></i></div><div><h2>Вход и регистрация</h2><p>Авторизация, восстановление пароля, подтверждение почты</p></div></div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="auth/login.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-box-arrow-in-right"></i></div>
+                        <div class="mock-card__body"><b>Вход</b><p>Вкладки, ошибки, вход через Google / Apple</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">auth/login.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="auth/register.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-person-plus"></i></div>
+                        <div class="mock-card__body"><b>Регистрация</b><p>Шкала надёжности пароля, ошибки в полях</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">auth/register.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="auth/forgot-password.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-key"></i></div>
+                        <div class="mock-card__body"><b>Восстановление пароля</b><p>Ввод email для ссылки</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">auth/forgot-password.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="auth/forgot-password-sent.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-envelope-paper"></i></div>
+                        <div class="mock-card__body"><b>Письмо отправлено</b><p>«Проверьте почту» и шаги дальше</p><div class="mock-card__foot"><span class="mock-card__path">auth/forgot-password-sent.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="auth/reset-password.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-shield-lock"></i></div>
+                        <div class="mock-card__body"><b>Новый пароль</b><p>Два поля пароля с подсказками</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">auth/reset-password.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="auth/reset-password-invalid.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-x-octagon"></i></div>
+                        <div class="mock-card__body"><b>Ссылка устарела</b><p>Ссылка для сброса недействительна</p><div class="mock-card__foot"><span class="mock-card__path">auth/reset-password-invalid.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="auth/verify-email.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-envelope-at"></i></div>
+                        <div class="mock-card__body"><b>Подтверждение почты</b><p>Повторная отправка с таймером</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">auth/verify-email.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="auth/verify-result.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-patch-check"></i></div>
+                        <div class="mock-card__body"><b>Почта подтверждена</b><p>Успех с конфетти или «ссылка устарела»</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">auth/verify-result.html</span></div></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <section class="hub-group" id="cabinet">
+            <div class="hub-group__head"><div class="icon-badge"><i class="bi bi-mortarboard"></i></div><div><h2>Кабинет ученика</h2><p>Личный кабинет: обучение, практика, аккаунт</p></div></div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-house"></i></div>
+                        <div class="mock-card__body"><b>Главная кабинета</b><p>«Моё обучение», список «Сегодня», четыре раздела по ТЗ</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/courses.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-journal-bookmark"></i></div>
+                        <div class="mock-card__body"><b>Мои курсы</b><p>Курсы с прогрессом и сроком доступа</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/courses.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/lesson.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-play-circle"></i></div>
+                        <div class="mock-card__body"><b>Урок</b><p>Все виды уроков: теория, практика, ритуал, Шульте, диагностика</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 9 состояний</span><span class="mock-card__path">cabinet/lesson.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/progress.html" class="mock-card">
+                        <span class="mock-card__new">новое по ТЗ</span><div class="mock-card__thumb"><i class="bi bi-graph-up-arrow"></i></div>
+                        <div class="mock-card__body"><b>Мой прогресс</b><p>Пять показателей по ТЗ, самооценка отдельно</p><div class="mock-card__foot"><span class="mock-card__path">cabinet/progress.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/practices.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-clipboard-check"></i></div>
+                        <div class="mock-card__body"><b>Мои практики</b><p>Фильтры, таблица, рецензия куратора под строкой</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/practices.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/materials.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-file-earmark-arrow-down"></i></div>
+                        <div class="mock-card__body"><b>Материалы</b><p>PDF-методички из курсов</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/materials.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/certificates.html" class="mock-card">
+                        <span class="mock-card__new">новое по ТЗ</span><div class="mock-card__thumb"><i class="bi bi-award"></i></div>
+                        <div class="mock-card__body"><b>Сертификаты</b><p>Условия получения и выданный сертификат</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/certificates.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/rituals.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-clock-history"></i></div>
+                        <div class="mock-card__body"><b>Мои нейроритуалы</b><p>Неделя из семи дней, «Сделал сегодня»</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/rituals.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/state.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-heart-pulse"></i></div>
+                        <div class="mock-card__body"><b>Моё состояние</b><p>Четыре шкалы, динамика, история</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/state.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/trainings.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-grid-3x3"></i></div>
+                        <div class="mock-card__body"><b>Нейротренировки</b><p>Лучший результат, график, история попыток</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/trainings.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/messages.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-chat-dots"></i></div>
+                        <div class="mock-card__body"><b>Сообщения</b><p>Вопросы к куратору</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">cabinet/messages.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/thread.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-chat-left-text"></i></div>
+                        <div class="mock-card__body"><b>Переписка</b><p>Чат с куратором</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">cabinet/thread.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/orders.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-bag"></i></div>
+                        <div class="mock-card__body"><b>Мои покупки</b><p>Заказы и сроки доступа</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">cabinet/orders.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="cabinet/profile.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-person"></i></div>
+                        <div class="mock-card__body"><b>Профиль</b><p>Данные и смена пароля</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">cabinet/profile.html</span></div></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <section class="hub-group" id="curator">
+            <div class="hub-group__head"><div class="icon-badge"><i class="bi bi-person-workspace"></i></div><div><h2>Кабинет куратора</h2><p>Проверка заданий и сопровождение учеников</p></div></div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="curator/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-speedometer2"></i></div>
+                        <div class="mock-card__body"><b>Обзор</b><p>Счётчики и очереди «Ждут проверки» / «Новые вопросы»</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">curator/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="curator/students.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-people"></i></div>
+                        <div class="mock-card__body"><b>Мои ученики</b><p>Таблица с прогрессом и статусом доступа</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">curator/students.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="curator/student.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-person-vcard"></i></div>
+                        <div class="mock-card__body"><b>Карточка ученика</b><p>Программа по модулям, практики, самодиагностика</p><div class="mock-card__foot"><span class="mock-card__path">curator/student.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="curator/submissions.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-clipboard-check"></i></div>
+                        <div class="mock-card__body"><b>Задания на проверку</b><p>Фильтр по статусу</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">curator/submissions.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="curator/submission.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-pencil-square"></i></div>
+                        <div class="mock-card__body"><b>Проверка задания</b><p>Ответ ученика, быстрые фразы, «Принять / На доработку»</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">curator/submission.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="curator/questions.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-chat-dots"></i></div>
+                        <div class="mock-card__body"><b>Вопросы учеников</b><p>Список вопросов</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">curator/questions.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="curator/question.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-chat-left-text"></i></div>
+                        <div class="mock-card__body"><b>Переписка по вопросу</b><p>Ответ и «Закрыть вопрос»</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">curator/question.html</span></div></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <section class="hub-group" id="admin">
+            <div class="hub-group__head"><div class="icon-badge"><i class="bi bi-gear"></i></div><div><h2>Админка</h2><p>Управление школой: курсы, люди, продажи</p></div></div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/index.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-speedometer2"></i></div>
+                        <div class="mock-card__body"><b>Обзор школы</b><p>Показатели, выручка, график, «Требуют внимания»</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">admin/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/courses.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-journal-bookmark"></i></div>
+                        <div class="mock-card__body"><b>Курсы</b><p>Публикация переключателем</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">admin/courses.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/course-form.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-pencil"></i></div>
+                        <div class="mock-card__body"><b>Редактирование курса</b><p>Редактор с предпросмотром, версии RU / KY / EN</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">admin/course-form.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/modules.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-diagram-3"></i></div>
+                        <div class="mock-card__body"><b>Модули курса</b><p>Порядок стрелками, включение / выключение</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">admin/modules.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/module-form.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-pencil"></i></div>
+                        <div class="mock-card__body"><b>Редактирование модуля</b><p>Название, номер, цель</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">admin/module-form.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/items.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-collection"></i></div>
+                        <div class="mock-card__body"><b>Элементы модуля</b><p>Уроки с типами и переводами</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 3 состояния</span><span class="mock-card__path">admin/items.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/item-form.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-ui-checks-grid"></i></div>
+                        <div class="mock-card__body"><b>Редактирование элемента</b><p>Тип карточками, настройки ритуала</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">admin/item-form.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/translation.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-translate"></i></div>
+                        <div class="mock-card__body"><b>Перевод</b><p>Поля с русским оригиналом</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">admin/translation.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/enrollments.html" class="mock-card">
+                        <div class="mock-card__thumb"><i class="bi bi-key"></i></div>
+                        <div class="mock-card__body"><b>Доступы</b><p>Выдача доступа, назначение куратора</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">admin/enrollments.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/users.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-people"></i></div>
+                        <div class="mock-card__body"><b>Пользователи</b><p>Роли и блокировка</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">admin/users.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/orders.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-bag"></i></div>
+                        <div class="mock-card__body"><b>Заказы</b><p>Оплата и отмена с подтверждением</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">admin/orders.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/order.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-clock-history"></i></div>
+                        <div class="mock-card__body"><b>История заказа</b><p>Лента событий</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">admin/order.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/feedback.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-envelope"></i></div>
+                        <div class="mock-card__body"><b>Обращения</b><p>Сообщения из формы «Контакты»</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 2 состояния</span><span class="mock-card__path">admin/feedback.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="admin/corporate.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--alt"><i class="bi bi-building"></i></div>
+                        <div class="mock-card__body"><b>Корпоративные заявки</b><p>Статус по шагам</p><div class="mock-card__foot"><span class="tag tag--blue"><i class="bi bi-layers"></i> 4 состояния</span><span class="mock-card__path">admin/corporate.html</span></div></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <section class="hub-group" id="kit">
+            <div class="hub-group__head"><div class="icon-badge"><i class="bi bi-palette"></i></div><div><h2>Справочник</h2><p>Для разработчиков</p></div></div>
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="ui-kit/index.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--dark"><i class="bi bi-palette"></i></div>
+                        <div class="mock-card__body"><b>Дизайн-система</b><p>Все цвета, шрифты, кнопки, формы, карточки и анимации</p><div class="mock-card__foot"><span class="mock-card__path">ui-kit/index.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="docs/readme.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--dark"><i class="bi bi-book"></i></div>
+                        <div class="mock-card__body"><b>README</b><p>Как открыть макеты и как устроена папка</p><div class="mock-card__foot"><span class="mock-card__path">docs/readme.html</span></div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-4 col-xxl-3" data-reveal>
+                    <a href="docs/integration.html" class="mock-card">
+                        <div class="mock-card__thumb mock-card__thumb--dark"><i class="bi bi-signpost-split"></i></div>
+                        <div class="mock-card__body"><b>Инструкция по переносу</b><p>Пошагово: как перенести макеты в проект</p><div class="mock-card__foot"><span class="mock-card__path">docs/integration.html</span></div></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/common.js?v=7"></script>
+<script>
+    // подсветка текущего раздела в меню слева
+    (function () {
+        const links = [...document.querySelectorAll("#hubNav a")];
+        const obs = new IntersectionObserver(entries => entries.forEach(e => {
+            if (e.isIntersecting) links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
+        }), { rootMargin: "-30% 0px -65% 0px" });
+        document.querySelectorAll(".hub-group").forEach(g => obs.observe(g));
+    })();
+</script>
+</body>
+</html>
