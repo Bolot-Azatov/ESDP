@@ -1,0 +1,113 @@
+databaseChangeLog:
+  - changeSet:
+      id: "043"
+      author: Erdar
+      changes:
+        - createTable:
+            tableName: diagnostic_questions
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: module_item_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_diagnostic_questions_module_item
+                    references: module_items(id)
+              - column:
+                  name: text
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: order_index
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        - createTable:
+            tableName: diagnostic_options
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: question_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_diagnostic_options_question
+                    references: diagnostic_questions(id)
+                    deleteCascade: true
+              - column:
+                  name: text
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: score
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: order_index
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        - createIndex:
+            tableName: diagnostic_questions
+            indexName: idx_diagnostic_questions_item
+            columns:
+              - column:
+                  name: module_item_id
+
+        - sql:
+            dbms: postgresql
+            sql: >
+              INSERT INTO diagnostic_questions (module_item_id, text, order_index, created_at)
+              SELECT item_id, text, ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY line_no), CURRENT_TIMESTAMP
+              FROM (
+                SELECT i.id AS item_id, l.line_no,
+                       TRIM(REGEXP_REPLACE(l.line, '^\s*\d+[.)](\s+|$)', '')) AS text
+                FROM module_items i
+                CROSS JOIN LATERAL REGEXP_SPLIT_TO_TABLE(COALESCE(i.content, ''), E'\r?\n') WITH ORDINALITY AS l(line, line_no)
+                WHERE i.item_type = 'DIAGNOSTIC'
+              ) lines
+              WHERE text <> '';
+
+        - sql:
+            dbms: postgresql
+            sql: >
+              INSERT INTO diagnostic_options (question_id, text, score, order_index, created_at)
+              SELECT q.id, s.label, s.score, s.score + 1, CURRENT_TIMESTAMP
+              FROM diagnostic_questions q
+              CROSS JOIN (VALUES (0, 'Никогда'), (1, 'Иногда'), (2, 'Часто'), (3, 'Почти всегда')) AS s(score, label);

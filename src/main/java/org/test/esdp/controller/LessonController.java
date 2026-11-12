@@ -110,7 +110,7 @@ public class LessonController {
         ItemText itemText = texts.item(item);
 
         if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
-            model.addAttribute("diagnostic", diagnosticService.buildTest(item, itemText, user));
+            model.addAttribute("diagnostic", diagnosticService.buildTest(item, user));
             model.addAttribute("retake", retake);
         }
 
@@ -222,7 +222,7 @@ public class LessonController {
         User user = userService.getByEmail(authentication.getName());
 
         try {
-            diagnosticService.submitTest(user, courseId, itemId, answersFrom(params));
+            diagnosticService.submitTest(user, courseId, itemId, choiceAnswersFrom(params));
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("diagnosticError", e.getMessage());
             return "redirect:/learn/" + courseId
@@ -245,7 +245,7 @@ public class LessonController {
         User user = userService.getByEmail(authentication.getName());
 
         try {
-            quizService.submit(user, courseId, itemId, quizAnswersFrom(params));
+            quizService.submit(user, courseId, itemId, choiceAnswersFrom(params));
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("quizError", e.getMessage());
             return "redirect:/learn/" + courseId
@@ -256,22 +256,11 @@ public class LessonController {
                 + "/lessons/" + itemId;
     }
 
-    private Map<Long, Long> quizAnswersFrom(Map<String, String> params) {
+    private Map<Long, Long> choiceAnswersFrom(Map<String, String> params) {
         Map<Long, Long> answers = new HashMap<>();
         params.forEach((name, value) -> {
             if (name.matches("q\\d{1,18}") && value.matches("\\d{1,18}")) {
                 answers.put(Long.parseLong(name.substring(1)), Long.parseLong(value));
-            }
-        });
-        return answers;
-    }
-
-    private Map<Integer, Integer> answersFrom(Map<String, String> params) {
-        Map<Integer, Integer> answers = new HashMap<>();
-        params.forEach((name, value) -> {
-            if (name.matches("q\\d{1,4}")) {
-                answers.put(Integer.parseInt(name.substring(1)),
-                        value.matches("\\d") ? Integer.parseInt(value) : -1);
             }
         });
         return answers;

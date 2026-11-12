@@ -55,6 +55,7 @@
 }
 
 .fmt-preview[hidden],
-[data-hint-for][hidden] {
+[data-hint-for][hidden],
+[data-hide-for][hidden] {
     display: none;
 }

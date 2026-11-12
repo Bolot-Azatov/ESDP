@@ -9,10 +9,52 @@
 <#else>
     <#assign pageTitle = c.t("admin.itemForm.editTitle")>
 </#if>
+
+<#macro diagOption qi oi text="" score="">
+    <li class="diag-option" data-diag-option>
+        <input class="input diag-option__text" type="text" maxlength="500" data-field="text"
+               name="diagnosticQuestions[${qi}].options[${oi}].text" value="${text}"
+               placeholder="${c.t("admin.diagnostic.optionText")}" aria-label="${c.t("admin.diagnostic.optionText")}">
+        <input class="input diag-option__score" type="number" min="0" max="100" step="1" data-field="score"
+               name="diagnosticQuestions[${qi}].options[${oi}].score" value="${score}"
+               aria-label="${c.t("admin.diagnostic.optionScore")}">
+        <span class="diag-option__unit">${c.t("admin.diagnostic.pointsUnit")}</span>
+        <button type="button" class="diag-option__delete" data-diag-remove-option
+                title="${c.t("admin.diagnostic.deleteOption")}" aria-label="${c.t("admin.diagnostic.deleteOption")}">×</button>
+    </li>
+</#macro>
+
+<#macro diagQuestion qi text="" options=[]>
+    <li class="diag-question" data-diag-question>
+        <div class="diag-question__head">
+            <span class="diag-question__number" data-diag-number></span>
+            <span class="adm-badge adm-badge--on" data-diag-question-max></span>
+            <button type="button" class="btn btn-secondary adm-btn" data-diag-remove-question>${c.t("admin.diagnostic.deleteQuestion")}</button>
+        </div>
+        <textarea class="input" rows="2" maxlength="2000" data-field="question"
+                  name="diagnosticQuestions[${qi}].text"
+                  placeholder="${c.t("admin.diagnostic.questionPlaceholder")}">${text}</textarea>
+        <#if qi != "__q__"><@af.errors "itemForm.diagnosticQuestions[${qi}].text"/></#if>
+        <ul class="diag-options" data-diag-options>
+            <#list options as option>
+                <#if option??>
+                    <@diagOption qi=qi oi=option?index?c text=option.text!"" score=(option.score??)?then(option.score?c, "")/>
+                </#if>
+            </#list>
+        </ul>
+        <p class="diag-question__warning" data-diag-no-options hidden>${c.t("admin.diagnostic.noOptions")}</p>
+        <#if qi != "__q__"><@af.errors "itemForm.diagnosticQuestions[${qi}].options"/></#if>
+        <div>
+            <button type="button" class="btn btn-secondary adm-btn" data-diag-add-option>${c.t("admin.diagnostic.addOption")}</button>
+        </div>
+    </li>
+</#macro>
+
 <@l.main title=pageTitle>
     <link rel="stylesheet" href="/css/admin-structure.css">
     <link rel="stylesheet" href="/css/content.css">
     <link rel="stylesheet" href="/css/format-toolbar.css">
+    <link rel="stylesheet" href="/css/diagnostic-builder.css">
     <section class="section">
         <div class="wrap">
             <#assign course = module.course>
@@ -82,12 +124,47 @@
                         <@af.errors "itemForm.videoUrl"/>
                     </label>
 
-                    <label class="field adm-form__full">
+                    <label class="field adm-form__full" data-hide-for="DIAGNOSTIC">
                         ${c.t("admin.content")}
                         <textarea class="input" name="content" rows="10" data-format>${itemForm.content!''}</textarea>
                         <span class="adm-hint">${c.t("admin.itemForm.contentHint")}</span>
-                        <span class="adm-hint" data-hint-for="DIAGNOSTIC" hidden>${c.t("admin.itemForm.diagnosticHint")}</span>
                     </label>
+
+                    <div class="adm-form__full diag-builder" data-hint-for="DIAGNOSTIC" hidden data-diag-builder
+                         data-question-label="${c.t("admin.diagnostic.questionNumber", "{0}")}"
+                         data-question-max="${c.t("admin.diagnostic.questionMax", "{0}")}">
+                        <h2 class="diag-builder__title">${c.t("admin.diagnostic.title")}</h2>
+                        <p class="adm-hint">${c.t("admin.itemForm.diagnosticHint")}</p>
+
+                        <div class="diag-summary">
+                            <div class="diag-summary__numbers">
+                                <span>${c.t("admin.diagnostic.countLabel")} <b data-diag-count>0</b></span>
+                                <span>${c.t("admin.diagnostic.maxLabel")} <b data-diag-max>0</b></span>
+                            </div>
+                            <div class="diag-summary__levels">
+                                <span class="diag-level diag-level--low">${c.t("admin.diagnostic.level.LOW")}: <span data-diag-low>—</span></span>
+                                <span class="diag-level diag-level--moderate">${c.t("admin.diagnostic.level.MODERATE")}: <span data-diag-moderate>—</span></span>
+                                <span class="diag-level diag-level--high">${c.t("admin.diagnostic.level.HIGH")}: <span data-diag-high>—</span></span>
+                            </div>
+                            <p class="adm-hint">${c.t("admin.diagnostic.scoringHint")}</p>
+                        </div>
+
+                        <p class="adm-hint" data-diag-empty>${c.t("admin.diagnostic.empty")}</p>
+                        <ol class="diag-questions" data-diag-questions>
+                            <#list itemForm.diagnosticQuestions as question>
+                                <#if question??>
+                                    <@diagQuestion qi=question?index?c text=question.text!"" options=question.options/>
+                                </#if>
+                            </#list>
+                        </ol>
+
+                        <div>
+                            <button type="button" class="btn btn--primary" data-diag-add-question>${c.t("admin.diagnostic.addQuestion")}</button>
+                        </div>
+
+                        <template data-diag-question-template><@diagQuestion qi="__q__"/></template>
+                        <template data-diag-option-template><@diagOption qi="__q__" oi="__o__"/></template>
+                    </div>
 
                     <label class="field adm-form__full">
                         ${c.t("admin.pdf")}
@@ -154,4 +231,5 @@
         </div>
     </section>
     <@af.formatToolbar/>
+    <script src="/js/diagnostic-builder.js" defer></script>
 </@l.main>
