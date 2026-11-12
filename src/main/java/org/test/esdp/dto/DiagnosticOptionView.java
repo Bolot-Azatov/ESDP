@@ -5,9 +5,11 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public class DiagnosticOption {
+public class DiagnosticOptionView {
+
+    private Long id;
+
+    private String text;
 
     private int score;
-
-    private String label;
 }

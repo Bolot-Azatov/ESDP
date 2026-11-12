@@ -1,8 +1,8 @@
 package org.test.esdp.service;
 
-import org.test.esdp.dto.DiagnosticQuestion;
+import org.test.esdp.dto.DiagnosticQuestionForm;
 import org.test.esdp.dto.DiagnosticTestView;
-import org.test.esdp.dto.ItemText;
+import org.test.esdp.model.DiagnosticQuestion;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.User;
 
@@ -11,9 +11,15 @@ import java.util.Map;
 
 public interface DiagnosticService {
 
-    List<DiagnosticQuestion> parseQuestions(String content);
+    List<DiagnosticQuestion> getQuestions(Long itemId);
 
-    DiagnosticTestView buildTest(ModuleItem item, ItemText text, User user);
+    List<DiagnosticQuestionForm> toForms(Long itemId);
 
-    void submitTest(User user, Long courseId, Long itemId, Map<Integer, Integer> answers);
+    void saveQuestions(ModuleItem item, List<DiagnosticQuestionForm> forms);
+
+    int maxScore(List<DiagnosticQuestion> questions);
+
+    DiagnosticTestView buildTest(ModuleItem item, User user);
+
+    void submitTest(User user, Long courseId, Long itemId, Map<Long, Long> answers);
 }

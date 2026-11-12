@@ -1,0 +1,145 @@
+.progress-courses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.progress-courses__item {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--w);
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.progress-courses__item.is-active {
+    border-color: var(--moss);
+    background: var(--mint);
+    color: var(--moss);
+}
+
+.progress-course {
+    margin: 0 0 20px;
+    font-weight: 600;
+    color: var(--mut);
+}
+
+.progress-block {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.progress-block--state {
+    border-left: 4px solid var(--amber, #D18B1F);
+}
+
+.progress-block__title {
+    margin: 0;
+    font-size: 20px;
+}
+
+.progress-block__hint {
+    margin: -8px 0 0;
+    color: var(--mut);
+}
+
+.progress-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+}
+
+.progress-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.progress-metric__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.progress-metric__label {
+    font-weight: 600;
+}
+
+.progress-metric__value {
+    color: var(--moss);
+}
+
+.progress-metric__empty {
+    font-size: 14px;
+    color: var(--mut);
+}
+
+.progress-metric .bar {
+    flex: none;
+}
+
+.progress-metric__detail {
+    margin: 0;
+    font-size: 13px;
+    color: var(--mut);
+}
+
+.progress-state {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.progress-state__item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+}
+
+.progress-state__value {
+    font-size: 20px;
+}
+
+.progress-block--state .btn {
+    align-self: flex-start;
+}
+
+.progress-note {
+    max-width: 760px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--mut);
+}
+
+.progress-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.progress-empty p {
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .progress-metrics,
+    .progress-state {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-block--state .btn {
+        align-self: stretch;
+    }
+}

@@ -18,6 +18,7 @@ import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailService;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.UserService;
+import org.test.esdp.util.LogMasks;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -53,7 +54,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
                 .build();
 
         tokenRepository.save(eToken);
-        log.info("Сгенерирован токен подтверждения для пользователя {}: {}", user.getEmail(), token);
+        log.info("Сгенерирован токен подтверждения для пользователя {}: {}", user.getEmail(), LogMasks.maskToken(token));
 
         String link = baseUrl + "/verify?token=" + token;
         Locale locale = ContentLanguage.localeOf(user.getLanguage());

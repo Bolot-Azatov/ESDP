@@ -16,4 +16,6 @@ public interface StateAssessmentRepository extends JpaRepository<StateAssessment
     Page<StateAssessment> findByUserIdOrderByAssessmentDateDesc(Long userId, Pageable pageable);
 
     List<StateAssessment> findByUserIdAndAssessmentDateBetween(Long userId, LocalDate from, LocalDate to);
+
+    Optional<StateAssessment> findFirstByUserIdOrderByAssessmentDateAsc(Long userId);
 }

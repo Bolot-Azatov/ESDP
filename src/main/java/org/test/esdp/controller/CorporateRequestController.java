@@ -3,7 +3,6 @@ package org.test.esdp.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,17 +14,20 @@ import org.test.esdp.service.CorporateRequestService;
 @RequiredArgsConstructor
 public class CorporateRequestController {
 
+    private static final String FORM_NAME = "corporateRequestForm";
+    private static final String BINDING_RESULT_KEY = BindingResult.MODEL_KEY_PREFIX + FORM_NAME;
+
     private final CorporateRequestService corporateRequestService;
 
     @PostMapping("/corporate-request")
-    public String createRequest(@Valid @ModelAttribute("corporateRequestForm") CorporateRequestForm form,
+    public String createRequest(@Valid @ModelAttribute(FORM_NAME) CorporateRequestForm form,
                                 BindingResult result,
-                                Model model,
                                 RedirectAttributes redirectAttributes) {
 
         if (result.hasErrors()) {
-            model.addAttribute("corporateCourses", corporateRequestService.getCourses());
-            return "index";
+            redirectAttributes.addFlashAttribute(BINDING_RESULT_KEY, result);
+            redirectAttributes.addFlashAttribute(FORM_NAME, form);
+            return "redirect:/#corporate";
         }
 
         corporateRequestService.createRequest(form);

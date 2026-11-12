@@ -12,9 +12,7 @@ public class DiagnosticTestView {
 
     private Long itemId;
 
-    private String title;
-
-    private List<DiagnosticQuestion> questions;
+    private List<DiagnosticQuestionView> questions;
 
     private Integer userScore;
 

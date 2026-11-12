@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/css/lesson-feedback.css">
     <link rel="stylesheet" href="/css/content.css">
     <link rel="stylesheet" href="/css/diagnostic.css">
+    <link rel="stylesheet" href="/css/quiz.css">
 </head>
 <body>
 <input type="checkbox" id="toc-check" class="toc-check">
@@ -295,6 +296,10 @@
             <#include "lesson/_diagnostic.ftlh">
         </#if>
 
+        <#if quiz?? && quiz.questions?has_content>
+            <#include "lesson/_quiz.ftlh">
+        </#if>
+
         <#if itemText.attachmentUrl?has_content>
             <div class="files">
                 <a class="file" href="/materials/${item.id?c}">
@@ -331,7 +336,7 @@
             <#if canComplete>
                 <#if completedIds?seq_contains(item.id)>
                     <span class="lesson-done">${c.t("lesson.done")}</span>
-                <#elseif !(diagnostic??) || !diagnostic.questions?has_content>
+                <#elseif (!(diagnostic??) || !diagnostic.questions?has_content) && (!(quiz??) || !quiz.questions?has_content)>
                     <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete">
                         <#if _csrf??>
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>

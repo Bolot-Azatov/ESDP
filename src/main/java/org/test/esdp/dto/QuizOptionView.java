@@ -3,15 +3,11 @@ package org.test.esdp.dto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.List;
-
 @Getter
 @AllArgsConstructor
-public class DiagnosticQuestion {
+public class QuizOptionView {
 
-    private int number;
+    private Long id;
 
     private String text;
-
-    private List<DiagnosticOption> options;
 }

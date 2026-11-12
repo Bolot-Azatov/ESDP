@@ -17,6 +17,7 @@ import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.repository.ModuleRepository;
 import org.test.esdp.repository.NeuroRitualRepository;
 import org.test.esdp.service.AdminModuleService;
+import org.test.esdp.service.DiagnosticService;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +31,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
     private final ModuleRepository moduleRepository;
     private final ModuleItemRepository moduleItemRepository;
     private final NeuroRitualRepository neuroRitualRepository;
+    private final DiagnosticService diagnosticService;
 
     @Override
     @Transactional(readOnly = true)
@@ -155,6 +157,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
         fillItem(item, form);
         ModuleItem savedItem = moduleItemRepository.save(item);
         saveOrUpdateRitual(savedItem, form);
+        saveDiagnosticQuestions(savedItem, form);
         log.info("В модуль {} добавлен элемент {} «{}» ({})",
                 moduleId, savedItem.getId(), savedItem.getTitle(), savedItem.getItemType());
         return savedItem;
@@ -184,6 +187,9 @@ public class AdminModuleServiceImpl implements AdminModuleService {
         form.setAttachmentUrl(item.getAttachmentUrl());
         form.setIsMandatory(item.getIsMandatory());
         form.setIsActive(item.getIsActive());
+        if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
+            form.setDiagnosticQuestions(diagnosticService.toForms(itemId));
+        }
         return form;
     }
 
@@ -194,6 +200,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
         fillItem(item, form);
         moduleItemRepository.save(item);
         saveOrUpdateRitual(item, form);
+        saveDiagnosticQuestions(item, form);
         log.info("Учебный элемент {} изменён: «{}» ({}), номер {}",
                 itemId, item.getTitle(), item.getItemType(), item.getOrderIndex());
         return item;
@@ -221,6 +228,12 @@ public class AdminModuleServiceImpl implements AdminModuleService {
             return null;
         }
         return value.trim();
+    }
+
+    private void saveDiagnosticQuestions(ModuleItem item, ModuleItemForm form) {
+        if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
+            diagnosticService.saveQuestions(item, form.getDiagnosticQuestions());
+        }
     }
 
     private void saveOrUpdateRitual(ModuleItem item, ModuleItemForm form) {
