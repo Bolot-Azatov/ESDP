@@ -41,6 +41,8 @@ public class SecurityConfig {
                                 "/courses",
                                 "/courses/*",
                                 "/products",
+                                "/blog",
+                                "/blog/*",
                                 "/error"
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")

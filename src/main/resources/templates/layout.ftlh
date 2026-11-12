@@ -132,6 +132,12 @@
                         backOffice=ruOnly/>
                     </a>
 
+                    <a href="/blog">
+                        <@ui key="nav.blog"
+                        ru="Блог"
+                        backOffice=ruOnly/>
+                    </a>
+
                     <a href="/about">
                         <@ui key="nav.about"
                         ru="О школе"
@@ -305,6 +311,11 @@
                             <a href="/admin/products"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/products')> is-active</#if>">
                                 ${c.t("admin.menu.products")}
+                            </a>
+
+                            <a href="/admin/articles"
+                               class="side-menu__link<#if (currentPath!"")?starts_with('/admin/articles')> is-active</#if>">
+                                ${c.t("admin.menu.articles")}
                             </a>
 
                             <a href="/admin/users"
