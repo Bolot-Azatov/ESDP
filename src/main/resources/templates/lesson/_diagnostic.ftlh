@@ -28,9 +28,9 @@
                     <div class="diagnostic__options">
                         <#list question.options as option>
                             <label class="diagnostic__option">
-                                <input type="radio" name="q${question.number?c}" value="${option.score?c}" required>
+                                <input type="radio" name="q${question.id?c}" value="${option.id?c}" required>
                                 <span class="diagnostic__points">${option.score}</span>
-                                <span>${option.label}</span>
+                                <span>${option.text}</span>
                             </label>
                         </#list>
                     </div>

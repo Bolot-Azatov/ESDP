@@ -1,0 +1,97 @@
+package org.test.esdp.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.support.MessageSourceAccessor;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.test.esdp.dto.ProductForm;
+import org.test.esdp.model.Product;
+import org.test.esdp.service.AdminCourseService;
+import org.test.esdp.service.ProductService;
+
+@Controller
+@RequiredArgsConstructor
+public class AdminProductController {
+
+    private static final int PAGE_SIZE = 20;
+
+    private final ProductService productService;
+    private final AdminCourseService adminCourseService;
+    private final MessageSourceAccessor messages;
+
+    @GetMapping("/admin/products")
+    public String products(@RequestParam(defaultValue = "0") int page, Model model) {
+        Page<Product> productsPage = productService.getProducts(page, PAGE_SIZE);
+        model.addAttribute("page", productsPage);
+        model.addAttribute("products", productsPage.getContent());
+        return "admin/products";
+    }
+
+    @PostMapping("/admin/products/{id}/publish")
+    public String togglePublish(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        productService.togglePublish(id);
+        redirectAttributes.addFlashAttribute("productMessage", messages.getMessage("admin.products.publishToggled"));
+        return "redirect:/admin/products";
+    }
+
+    @GetMapping("/admin/products/new")
+    public String newProduct(Model model) {
+        model.addAttribute("productForm", new ProductForm());
+        addFormData(model);
+        return "admin/product-form";
+    }
+
+    @GetMapping("/admin/products/{id}/edit")
+    public String editProduct(@PathVariable Long id, Model model) {
+        model.addAttribute("productForm", productService.toForm(id));
+        model.addAttribute("productId", id);
+        addFormData(model);
+        return "admin/product-form";
+    }
+
+    @PostMapping("/admin/products")
+    public String createProduct(@Valid @ModelAttribute("productForm") ProductForm productForm,
+                                BindingResult bindingResult,
+                                Model model,
+                                RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            addFormData(model);
+            return "admin/product-form";
+        }
+
+        productService.create(productForm);
+        redirectAttributes.addFlashAttribute("productMessage", messages.getMessage("admin.products.saved"));
+        return "redirect:/admin/products";
+    }
+
+    @PostMapping("/admin/products/{id}")
+    public String updateProduct(@PathVariable Long id,
+                                @Valid @ModelAttribute("productForm") ProductForm productForm,
+                                BindingResult bindingResult,
+                                Model model,
+                                RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("productId", id);
+            addFormData(model);
+            return "admin/product-form";
+        }
+
+        productService.update(id, productForm);
+        redirectAttributes.addFlashAttribute("productMessage", messages.getMessage("admin.products.saved"));
+        return "redirect:/admin/products";
+    }
+
+    private void addFormData(Model model) {
+        model.addAttribute("productTypes", Product.ProductType.values());
+        model.addAttribute("currencies", adminCourseService.getCurrencies());
+    }
+}

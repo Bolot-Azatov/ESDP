@@ -11,35 +11,37 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.test.esdp.dto.CourseStructure;
-import org.test.esdp.dto.CourseTexts;
-import org.test.esdp.dto.DiagnosticQuestion;
+import org.test.esdp.dto.DiagnosticOptionForm;
+import org.test.esdp.dto.DiagnosticQuestionForm;
+import org.test.esdp.dto.DiagnosticTestView;
 import org.test.esdp.dto.ModuleView;
-import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.DiagnosticLevel;
+import org.test.esdp.model.DiagnosticOption;
+import org.test.esdp.model.DiagnosticQuestion;
 import org.test.esdp.model.DiagnosticSubmission;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.User;
+import org.test.esdp.repository.DiagnosticQuestionRepository;
 import org.test.esdp.repository.DiagnosticSubmissionRepository;
 import org.test.esdp.service.AccessService;
-import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
-import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.ProgressService;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,10 +49,10 @@ import static org.mockito.Mockito.when;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class DiagnosticServiceImplTest {
 
-    private static final String QUESTIONS = "1. Мне трудно уснуть\n\n2) Я устаю к обеду\n   \nУ меня болит голова";
-
     @Mock
     private DiagnosticSubmissionRepository diagnosticSubmissionRepository;
+    @Mock
+    private DiagnosticQuestionRepository diagnosticQuestionRepository;
     @Mock
     private AccessService accessService;
     @Mock
@@ -59,10 +61,6 @@ class DiagnosticServiceImplTest {
     private EnrollmentService enrollmentService;
     @Mock
     private ProgressService progressService;
-    @Mock
-    private ContentTranslationService contentTranslationService;
-    @Mock
-    private MarkdownService markdownService;
     @Mock
     private MessageSourceAccessor messages;
 
@@ -75,7 +73,6 @@ class DiagnosticServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        when(markdownService.toPlainText(anyString())).thenAnswer(call -> call.getArgument(0, String.class).trim());
         when(messages.getMessage(anyString())).thenAnswer(call -> call.getArgument(0, String.class));
 
         user = new User();
@@ -95,33 +92,59 @@ class DiagnosticServiceImplTest {
                 .title("Опросник")
                 .itemType(ModuleItem.ItemType.DIAGNOSTIC)
                 .orderIndex(1)
-                .content(QUESTIONS)
                 .build();
         item.setId(20L);
+
+        DiagnosticQuestion scale = question(1L, "Мне трудно уснуть");
+        option(scale, 11L, 0);
+        option(scale, 12L, 1);
+        option(scale, 13L, 2);
+        option(scale, 14L, 3);
+
+        DiagnosticQuestion yesNo = question(2L, "Я устаю к обеду");
+        option(yesNo, 21L, 0);
+        option(yesNo, 22L, 5);
+
+        DiagnosticQuestion empty = question(3L, "Вопрос без вариантов");
 
         CourseStructure structure = new CourseStructure(course, List.of(new ModuleView(module, List.of(item), 1)));
         when(courseService.getStructure(5L)).thenReturn(structure);
         when(courseService.getItem(20L)).thenReturn(item);
-        when(contentTranslationService.getTexts(any(), any())).thenReturn(new CourseTexts(ContentLanguage.RU, "Курс"));
         when(enrollmentService.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(enrollment));
+        when(diagnosticQuestionRepository.findByModuleItemIdOrderByOrderIndexAscIdAsc(20L)).thenReturn(List.of(scale, yesNo, empty));
     }
 
     @Test
-    void everyNonEmptyLineBecomesNumberedQuestion() {
-        List<DiagnosticQuestion> questions = diagnosticService.parseQuestions(QUESTIONS);
+    void submitSumsChosenOptionScoresAndCompletesLesson() {
+        diagnosticService.submitTest(user, 5L, 20L, Map.of(1L, 13L, 2L, 22L));
 
-        assertEquals(3, questions.size());
-        assertEquals("Мне трудно уснуть", questions.get(0).getText());
-        assertEquals("Я устаю к обеду", questions.get(1).getText());
-        assertEquals(3, questions.get(2).getNumber());
-        assertEquals(4, questions.get(0).getOptions().size());
-        assertEquals("diagnostic.option.3", questions.get(0).getOptions().get(3).getLabel());
+        ArgumentCaptor<DiagnosticSubmission> saved = ArgumentCaptor.forClass(DiagnosticSubmission.class);
+        verify(diagnosticSubmissionRepository).save(saved.capture());
+        assertEquals(7, saved.getValue().getTotalScore());
+        assertEquals(8, saved.getValue().getMaxScore());
+        assertEquals("{\"1\":13,\"2\":22}", saved.getValue().getAnswersPayload());
+        assertEquals(DiagnosticLevel.HIGH, saved.getValue().getLevel());
+        verify(progressService).completeItem(enrollment, item);
     }
 
     @Test
-    void emptyContentGivesNoQuestions() {
-        assertTrue(diagnosticService.parseQuestions(null).isEmpty());
-        assertTrue(diagnosticService.parseQuestions(" \n \n").isEmpty());
+    void questionsWithoutOptionsAreNotShown() {
+        DiagnosticTestView test = diagnosticService.buildTest(item, user);
+
+        assertEquals(2, test.getQuestions().size());
+        assertEquals(2, test.getQuestions().get(1).getNumber());
+        assertEquals(8, test.getMaxScore());
+    }
+
+    @Test
+    void missingAnswerOrForeignOptionIsRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> diagnosticService.submitTest(user, 5L, 20L, Map.of(1L, 13L)));
+        assertThrows(IllegalArgumentException.class,
+                () -> diagnosticService.submitTest(user, 5L, 20L, Map.of(1L, 22L, 2L, 21L)));
+
+        verify(diagnosticSubmissionRepository, never()).save(any());
+        verify(progressService, never()).completeItem(any(), any());
     }
 
     @Test
@@ -134,25 +157,46 @@ class DiagnosticServiceImplTest {
     }
 
     @Test
-    void submitSavesScoreAnswersAndCompletesLesson() {
-        diagnosticService.submitTest(user, 5L, 20L, Map.of(1, 3, 2, 0, 3, 2));
+    void saveReplacesQuestionsAndSkipsEmptyRows() {
+        DiagnosticQuestionForm sleep = new DiagnosticQuestionForm();
+        sleep.setText("  Мне трудно уснуть  ");
+        sleep.getOptions().add(new DiagnosticOptionForm("Нет", 0));
+        sleep.getOptions().add(null);
+        sleep.getOptions().add(new DiagnosticOptionForm(" Да ", 4));
 
-        ArgumentCaptor<DiagnosticSubmission> saved = ArgumentCaptor.forClass(DiagnosticSubmission.class);
-        verify(diagnosticSubmissionRepository).save(saved.capture());
-        assertEquals(5, saved.getValue().getTotalScore());
-        assertEquals(9, saved.getValue().getMaxScore());
-        assertEquals("{\"1\":3,\"2\":0,\"3\":2}", saved.getValue().getAnswersPayload());
-        verify(progressService).completeItem(enrollment, item);
+        DiagnosticQuestionForm blank = new DiagnosticQuestionForm();
+        blank.setText(" ");
+
+        diagnosticService.saveQuestions(item, Arrays.asList(sleep, null, blank));
+
+        verify(diagnosticQuestionRepository).deleteAll(any());
+        ArgumentCaptor<DiagnosticQuestion> saved = ArgumentCaptor.forClass(DiagnosticQuestion.class);
+        verify(diagnosticQuestionRepository, times(1)).save(saved.capture());
+        assertEquals("Мне трудно уснуть", saved.getValue().getText());
+        assertEquals(1, saved.getValue().getOrderIndex());
+        assertEquals(2, saved.getValue().getOptions().size());
+        assertEquals("Да", saved.getValue().getOptions().get(1).getText());
+        assertEquals(4, saved.getValue().getMaxScore());
     }
 
-    @Test
-    void incompleteAnswersAreRejected() {
-        assertThrows(IllegalArgumentException.class,
-                () -> diagnosticService.submitTest(user, 5L, 20L, Map.of(1, 3, 2, 0)));
-        assertThrows(IllegalArgumentException.class,
-                () -> diagnosticService.submitTest(user, 5L, 20L, Map.of(1, 3, 2, 0, 3, 4)));
+    private DiagnosticQuestion question(Long id, String text) {
+        DiagnosticQuestion question = DiagnosticQuestion.builder()
+                .moduleItem(item)
+                .text(text)
+                .orderIndex(id.intValue())
+                .build();
+        question.setId(id);
+        return question;
+    }
 
-        verify(diagnosticSubmissionRepository, never()).save(any());
-        verify(progressService, never()).completeItem(any(), any());
+    private void option(DiagnosticQuestion question, Long id, int score) {
+        DiagnosticOption option = DiagnosticOption.builder()
+                .question(question)
+                .text("Вариант " + score)
+                .score(score)
+                .orderIndex(question.getOptions().size() + 1)
+                .build();
+        option.setId(id);
+        question.getOptions().add(option);
     }
 }

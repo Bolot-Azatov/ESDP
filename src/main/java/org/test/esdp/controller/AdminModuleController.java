@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.test.esdp.dto.DiagnosticOptionForm;
+import org.test.esdp.dto.DiagnosticQuestionForm;
 import org.test.esdp.dto.ModuleForm;
 import org.test.esdp.dto.ModuleItemForm;
 import org.test.esdp.model.ContentLanguage;
@@ -19,9 +21,16 @@ import org.test.esdp.model.ModuleItem;
 import org.test.esdp.service.AdminModuleService;
 import org.test.esdp.service.AdminTranslationService;
 
+import java.util.List;
+import java.util.Objects;
+
 @Controller
 @RequiredArgsConstructor
 public class AdminModuleController {
+
+    private static final int DIAGNOSTIC_QUESTION_MAX_LENGTH = 2000;
+    private static final int DIAGNOSTIC_OPTION_MAX_LENGTH = 500;
+    private static final int DIAGNOSTIC_SCORE_MAX = 100;
 
     private final AdminModuleService adminModuleService;
     private final AdminTranslationService adminTranslationService;
@@ -122,6 +131,7 @@ public class AdminModuleController {
             Model model,
             RedirectAttributes redirectAttributes
     ) {
+        checkDiagnosticQuestions(form, result);
         if (result.hasErrors()) {
             addItemFormPage(adminModuleService.getModule(moduleId), null, model);
             return "admin/item-form";
@@ -147,6 +157,7 @@ public class AdminModuleController {
             Model model,
             RedirectAttributes redirectAttributes
     ) {
+        checkDiagnosticQuestions(form, result);
         if (result.hasErrors()) {
             ModuleItem item = adminModuleService.getItem(id);
             addItemFormPage(item.getModule(), item, model);
@@ -155,6 +166,39 @@ public class AdminModuleController {
         ModuleItem item = adminModuleService.updateItem(id, form);
         redirectAttributes.addFlashAttribute("versionMessage", messages.getMessage("admin.items.saved", new Object[]{item.getTitle()}));
         return "redirect:/admin/items/" + id + "/edit";
+    }
+
+    private void checkDiagnosticQuestions(ModuleItemForm form, BindingResult result) {
+        if (form.getItemType() != ModuleItem.ItemType.DIAGNOSTIC || form.getDiagnosticQuestions() == null) {
+            return;
+        }
+
+        List<DiagnosticQuestionForm> questions = form.getDiagnosticQuestions();
+        for (int i = 0; i < questions.size(); i++) {
+            DiagnosticQuestionForm question = questions.get(i);
+            if (question == null) {
+                continue;
+            }
+
+            String path = "diagnosticQuestions[" + i + "]";
+            if (question.getText() == null || question.getText().isBlank()
+                    || question.getText().trim().length() > DIAGNOSTIC_QUESTION_MAX_LENGTH) {
+                result.rejectValue(path + ".text", "admin.diagnostic.validation.question");
+            }
+
+            List<DiagnosticOptionForm> options = question.getOptions().stream().filter(Objects::nonNull).toList();
+            if (options.size() < 2) {
+                result.rejectValue(path + ".options", "admin.diagnostic.validation.options");
+            } else if (options.stream().anyMatch(option -> !isValidOption(option))) {
+                result.rejectValue(path + ".options", "admin.diagnostic.validation.option");
+            }
+        }
+    }
+
+    private boolean isValidOption(DiagnosticOptionForm option) {
+        return option.getText() != null && !option.getText().isBlank()
+                && option.getText().trim().length() <= DIAGNOSTIC_OPTION_MAX_LENGTH
+                && option.getScore() != null && option.getScore() >= 0 && option.getScore() <= DIAGNOSTIC_SCORE_MAX;
     }
 
     private void addItemFormPage(Module module, ModuleItem item, Model model) {

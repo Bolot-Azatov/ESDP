@@ -66,6 +66,9 @@
                                 <td>
                                     <div class="adm-actions">
                                         <a href="/admin/items/${item.id?c}/edit" class="btn btn-secondary adm-btn">${c.t("admin.edit")}</a>
+                                        <#if item.itemType == "CONTROL">
+                                            <a href="/admin/items/${item.id?c}/questions" class="btn btn-secondary adm-btn">${c.t("admin.quiz.button")}</a>
+                                        </#if>
                                         <form method="post" action="/admin/items/${item.id?c}/toggle">
                                             <#if _csrf??>
                                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
