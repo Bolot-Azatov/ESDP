@@ -37,3 +37,7 @@ build/
 
 ### Логи приложения ###
 logs/
+.playwright-mcp
+.DS_Store
+src/.DS_Store
+/audit
