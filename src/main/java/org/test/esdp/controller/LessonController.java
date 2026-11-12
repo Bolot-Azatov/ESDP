@@ -40,6 +40,7 @@ public class LessonController {
     private final DiagnosticService diagnosticService;
     private final RitualService ritualService;
     private final TrainingService trainingService;
+    private final QuizService quizService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
@@ -110,6 +111,11 @@ public class LessonController {
 
         if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
             model.addAttribute("diagnostic", diagnosticService.buildTest(item, itemText, user));
+            model.addAttribute("retake", retake);
+        }
+
+        if (item.getItemType() == ModuleItem.ItemType.CONTROL) {
+            model.addAttribute("quiz", quizService.buildQuiz(item, enrollmentOptional.orElse(null)));
             model.addAttribute("retake", retake);
         }
 
@@ -225,6 +231,39 @@ public class LessonController {
 
         return "redirect:/learn/" + courseId
                 + "/lessons/" + itemId;
+    }
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/quiz")
+    public String submitQuiz(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam Map<String, String> params,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        User user = userService.getByEmail(authentication.getName());
+
+        try {
+            quizService.submit(user, courseId, itemId, quizAnswersFrom(params));
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("quizError", e.getMessage());
+            return "redirect:/learn/" + courseId
+                    + "/lessons/" + itemId + "?retake=true";
+        }
+
+        return "redirect:/learn/" + courseId
+                + "/lessons/" + itemId;
+    }
+
+    private Map<Long, Long> quizAnswersFrom(Map<String, String> params) {
+        Map<Long, Long> answers = new HashMap<>();
+        params.forEach((name, value) -> {
+            if (name.matches("q\\d{1,18}") && value.matches("\\d{1,18}")) {
+                answers.put(Long.parseLong(name.substring(1)), Long.parseLong(value));
+            }
+        });
+        return answers;
     }
 
     private Map<Integer, Integer> answersFrom(Map<String, String> params) {

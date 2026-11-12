@@ -1,4 +1,4 @@
-document.querySelectorAll(".diagnostic__question").forEach(function (question) {
+document.querySelectorAll(".diagnostic__question, .quiz__question").forEach(function (question) {
     const radios = question.querySelectorAll("input[type=radio]");
 
     radios.forEach(function (radio) {
