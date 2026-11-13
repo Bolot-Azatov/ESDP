@@ -45,10 +45,7 @@ public class SupportServiceImpl implements SupportService {
 
         accessService.checkAccess(student, courseId);
 
-        ModuleItem item = courseService.getItem(itemId);
-        if (!Objects.equals(item.getModule().getCourse().getId(), courseId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Урок не найден в этом курсе");
-        }
+        ModuleItem item = courseService.getVisibleItem(courseId, itemId);
 
         String cleanText = clean(text);
 
@@ -158,7 +155,6 @@ public class SupportServiceImpl implements SupportService {
                 user.getId(), first, PageRequest.of(p, size)), page);
     }
 
-    // Номер страницы меньше 0 -> первая, больше последней -> последняя
     private Page<SupportThread> loadClamped(IntFunction<Page<SupportThread>> loader, int page) {
         Page<SupportThread> result = loader.apply(Math.max(page, 0));
         if (result.getTotalPages() > 0 && result.getNumber() >= result.getTotalPages()) {

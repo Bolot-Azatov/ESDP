@@ -134,14 +134,15 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public boolean cancel(Long orderId) {
+        int updated = orderRepository.changeStatus(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED);
         Order order = findOrder(orderId, "отмена");
-        if (order.getStatus() != Order.OrderStatus.PENDING) {
+
+        if (updated == 0) {
             log.warn("Заказ {} не отменён: отменить можно только PENDING, а статус {}", orderId, order.getStatus());
             orderEventService.recordFailure(orderId, "отмена отклонена, статус " + order.getStatus());
             return false;
         }
-        order.setStatus(Order.OrderStatus.CANCELLED);
-        orderRepository.save(order);
+
         log.info("Заказ {} пользователя {} отменён", orderId, order.getUser().getEmail());
         orderEventService.record(order, OrderEvent.Action.CANCELLED,
                 Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, null);
@@ -150,20 +151,23 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public void markPaid(Long orderId) {
+    public boolean markPaid(Long orderId) {
+        int updated = orderRepository.changeStatus(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID);
         Order order = findOrder(orderId, "оплата");
 
-        if (order.getStatus() != Order.OrderStatus.PENDING) {
+        if (updated == 0) {
             log.warn("Заказ {} уже обработан со статусом {}", orderId, order.getStatus());
             orderEventService.recordFailure(orderId, "оплата отклонена, статус " + order.getStatus());
-            return;
+            return false;
         }
 
-        order.setStatus(Order.OrderStatus.PAID);
-        orderRepository.save(order);
         orderEventService.record(order, OrderEvent.Action.PAID, Order.OrderStatus.PENDING, Order.OrderStatus.PAID,
                 "Сумма " + order.getAmount() + " " + order.getCurrency());
+        grantAccess(order);
+        return true;
+    }
 
+    private void grantAccess(Order order) {
         User user = order.getUser();
         Course course = order.getCourse();
         LocalDateTime now = LocalDateTime.now();
@@ -185,9 +189,10 @@ public class OrderServiceImpl implements OrderService {
                     "Новый доступ до " + enrollment.getAccessEndDate().format(DATE));
         } else {
             Enrollment enrollment = enrollmentOpt.get();
-            LocalDateTime baseDate = enrollment.getAccessEndDate() != null && enrollment.getAccessEndDate().isAfter(now)
-                    ? enrollment.getAccessEndDate()
-                    : now;
+            LocalDateTime baseDate = now;
+            if (enrollment.getAccessEndDate() != null && enrollment.getAccessEndDate().isAfter(now)) {
+                baseDate = enrollment.getAccessEndDate();
+            }
             enrollment.setAccessEndDate(baseDate.plusDays(durationDays));
             enrollment.setStatus(Enrollment.Status.ACTIVE);
             enrollmentRepository.save(enrollment);
@@ -198,10 +203,12 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private Order findOrder(Long orderId, String action) {
-        return orderRepository.findById(orderId).orElseThrow(() -> {
+        Optional<Order> order = orderRepository.findById(orderId);
+        if (order.isEmpty()) {
             log.warn("Заказ {} не найден ({})", orderId, action);
             orderEventService.recordFailure(orderId, action + ": заказ не найден");
-            return new ResponseStatusException(HttpStatus.NOT_FOUND, "Заказ не найден");
-        });
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Заказ не найден");
+        }
+        return order.get();
     }
 }

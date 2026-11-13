@@ -121,7 +121,8 @@
                                     <#if order.status == "PENDING">
                                         <form method="post"
                                               action="/admin/orders/${order.id?c}/paid"
-                                              style="margin: 0; display: inline-block;">
+                                              style="margin: 0; display: inline-block;"
+                                              onsubmit="this.querySelector('button').disabled = true; return true;">
 
                                             <#if _csrf??>
                                                 <input type="hidden"
@@ -144,7 +145,7 @@
                                         <form method="post"
                                               action="/admin/orders/${order.id?c}/cancel"
                                               style="margin: 0; display: inline-block;"
-                                              onsubmit="return confirm('${c.t("admin.orders.cancelConfirm", order.id?c)?js_string}');">
+                                              onsubmit="if (!confirm('${c.t("admin.orders.cancelConfirm", order.id?c)?js_string}')) { return false; } this.querySelector('button').disabled = true; return true;">
 
                                             <#if _csrf??>
                                                 <input type="hidden"

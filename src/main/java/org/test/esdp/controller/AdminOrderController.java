@@ -54,8 +54,11 @@ public class AdminOrderController {
             @RequestParam(defaultValue = "0") int page,
             RedirectAttributes redirectAttributes
     ) {
-        orderService.markPaid(id);
-        redirectAttributes.addFlashAttribute("orderPaidSuccess", messages.getMessage("admin.orders.paid", new Object[]{String.valueOf(id)}));
+        if (orderService.markPaid(id)) {
+            redirectAttributes.addFlashAttribute("orderPaidSuccess", messages.getMessage("admin.orders.paid", new Object[]{String.valueOf(id)}));
+        } else {
+            redirectAttributes.addFlashAttribute("orderError", messages.getMessage("admin.orders.error.processed", new Object[]{String.valueOf(id)}));
+        }
         return redirectToOrders(status, page);
     }
 
