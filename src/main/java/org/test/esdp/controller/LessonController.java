@@ -23,6 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.http.ResponseEntity;
 
 @Controller
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ public class LessonController {
     private final DiagnosticService diagnosticService;
     private final RitualService ritualService;
     private final TrainingService trainingService;
+    private final VideoPositionService videoPositionService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
     public String getLesson(
@@ -124,6 +126,10 @@ public class LessonController {
         model.addAttribute("nextItem", nextItem);
         model.addAttribute("canComplete", canComplete);
         model.addAttribute("progressPercent", progressPercent);
+
+        if (itemText.getVideoUrl() != null && !itemText.getVideoUrl().isBlank()) {
+            model.addAttribute("videoPositionSeconds", videoPositionService.getPosition(user, itemId));
+        }
 
         if (item.getItemType() == ModuleItem.ItemType.NEURO_RITUAL) {
             Optional<NeuroRitual> ritualOpt = ritualService.findByModuleItemId(item.getId());
@@ -297,6 +303,19 @@ public class LessonController {
         trainingService.saveResult(user, courseId, itemId, timeMs, mistakes);
 
         return "redirect:/learn/" + courseId + "/lessons/" + itemId;
+    }
+
+
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/position")
+    public ResponseEntity<Void> saveVideoPosition(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam("seconds") int seconds,
+            Authentication authentication
+    ) {
+        User user = userService.getByEmail(authentication.getName());
+        videoPositionService.savePosition(user, courseId, itemId, seconds);
+        return ResponseEntity.noContent().build();
     }
 
 }
