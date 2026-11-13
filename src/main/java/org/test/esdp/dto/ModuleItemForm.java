@@ -5,6 +5,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.test.esdp.model.ModuleItem;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 @NoArgsConstructor
 public class ModuleItemForm {
@@ -40,4 +43,6 @@ public class ModuleItemForm {
     private Boolean isMandatory;
 
     private Boolean isActive;
+
+    private List<DiagnosticQuestionForm> diagnosticQuestions = new ArrayList<>();
 }

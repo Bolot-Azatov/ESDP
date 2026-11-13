@@ -11,11 +11,7 @@ import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.User;
-import org.test.esdp.service.AccessService;
-import org.test.esdp.service.ContentTranslationService;
-import org.test.esdp.service.CourseService;
-import org.test.esdp.service.ProgressService;
-import org.test.esdp.service.UserService;
+import org.test.esdp.service.*;
 
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +25,7 @@ public class CabinetController {
     private final CourseService courseService;
     private final ProgressService progressService;
     private final ContentTranslationService contentTranslationService;
+    private final TodayService todayService;
 
     @GetMapping("/cabinet")
     public String cabinet(Authentication authentication, Locale locale, Model model) {
@@ -52,6 +49,7 @@ public class CabinetController {
         model.addAttribute("lastItem", lastItem);
         model.addAttribute("moduleNumber", lastItem != null ? structure.moduleOf(lastItem).getNumber() : 0);
         model.addAttribute("moduleCount", structure.getModules().size());
+        model.addAttribute("todayTasks", todayService.getTasks(user));
 
         return "cabinet";
     }

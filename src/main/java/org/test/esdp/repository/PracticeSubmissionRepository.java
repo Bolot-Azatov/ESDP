@@ -67,4 +67,9 @@ public interface PracticeSubmissionRepository extends JpaRepository<PracticeSubm
 
     // Непрочитанные рецензии для бейджа в меню (128.5)
     long countByEnrollmentUserIdAndFeedbackViewedFalse(Long userId);
+
+    @Query("select distinct s.moduleItem.id from PracticeSubmission s "
+            + "where s.enrollment.id = :enrollmentId and s.status = :status")
+    List<Long> findItemIdsByStatus(@Param("enrollmentId") Long enrollmentId,
+                                   @Param("status") PracticeSubmission.ReviewStatus status);
 }

@@ -106,9 +106,13 @@
     // Подсказка, которая видна только для выбранного типа элемента
     document.querySelectorAll('select[name="itemType"]').forEach(function (select) {
         var hints = select.form.querySelectorAll('[data-hint-for]');
+        var hiddenFor = select.form.querySelectorAll('[data-hide-for]');
         function update() {
             hints.forEach(function (hint) {
                 hint.hidden = hint.getAttribute('data-hint-for') !== select.value;
+            });
+            hiddenFor.forEach(function (field) {
+                field.hidden = field.getAttribute('data-hide-for') === select.value;
             });
         }
         select.addEventListener('change', update);

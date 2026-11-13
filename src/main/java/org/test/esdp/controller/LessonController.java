@@ -41,6 +41,7 @@ public class LessonController {
     private final DiagnosticService diagnosticService;
     private final RitualService ritualService;
     private final TrainingService trainingService;
+    private final QuizService quizService;
     private final VideoPositionService videoPositionService;
 
     @GetMapping("/learn/{courseId}/lessons/{itemId}")
@@ -111,7 +112,12 @@ public class LessonController {
         ItemText itemText = texts.item(item);
 
         if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
-            model.addAttribute("diagnostic", diagnosticService.buildTest(item, itemText, user));
+            model.addAttribute("diagnostic", diagnosticService.buildTest(item, user));
+            model.addAttribute("retake", retake);
+        }
+
+        if (item.getItemType() == ModuleItem.ItemType.CONTROL) {
+            model.addAttribute("quiz", quizService.buildQuiz(item, enrollmentOptional.orElse(null)));
             model.addAttribute("retake", retake);
         }
 
@@ -222,7 +228,7 @@ public class LessonController {
         User user = userService.getByEmail(authentication.getName());
 
         try {
-            diagnosticService.submitTest(user, courseId, itemId, answersFrom(params));
+            diagnosticService.submitTest(user, courseId, itemId, choiceAnswersFrom(params));
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("diagnosticError", e.getMessage());
             return "redirect:/learn/" + courseId
@@ -233,12 +239,34 @@ public class LessonController {
                 + "/lessons/" + itemId;
     }
 
-    private Map<Integer, Integer> answersFrom(Map<String, String> params) {
-        Map<Integer, Integer> answers = new HashMap<>();
+    @PostMapping("/learn/{courseId}/lessons/{itemId}/quiz")
+    public String submitQuiz(
+            @PathVariable Long courseId,
+            @PathVariable Long itemId,
+            @RequestParam Map<String, String> params,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        User user = userService.getByEmail(authentication.getName());
+
+        try {
+            quizService.submit(user, courseId, itemId, choiceAnswersFrom(params));
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("quizError", e.getMessage());
+            return "redirect:/learn/" + courseId
+                    + "/lessons/" + itemId + "?retake=true";
+        }
+
+        return "redirect:/learn/" + courseId
+                + "/lessons/" + itemId;
+    }
+
+    private Map<Long, Long> choiceAnswersFrom(Map<String, String> params) {
+        Map<Long, Long> answers = new HashMap<>();
         params.forEach((name, value) -> {
-            if (name.matches("q\\d{1,4}")) {
-                answers.put(Integer.parseInt(name.substring(1)),
-                        value.matches("\\d") ? Integer.parseInt(value) : -1);
+            if (name.matches("q\\d{1,18}") && value.matches("\\d{1,18}")) {
+                answers.put(Long.parseLong(name.substring(1)), Long.parseLong(value));
             }
         });
         return answers;
@@ -277,6 +305,7 @@ public class LessonController {
         accessService.checkAccess(user, courseId);
 
         NeuroRitual ritual = ritualService.getById(ritualId);
+        courseService.getVisibleItem(courseId, ritual.getModuleItem().getId());
 
         ritualService.markDone(user, ritualId);
 

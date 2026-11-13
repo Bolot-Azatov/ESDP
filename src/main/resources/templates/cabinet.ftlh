@@ -3,6 +3,29 @@
 <@c.cabinet title=c.t("cabinet.home.title") active="home">
 
     <#if hasCourses>
+        <!-- Блок «На сегодня» (147.1) -->
+        <section class="card" style="margin-bottom: 24px; display: flex; flex-direction: column; gap: 16px; border-left: 4px solid var(--amber);">
+            <h2 style="margin: 0; font-size: 20px;">${c.t("cabinet.today.title")}</h2>
+
+            <#if todayTasks?has_content>
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+                    <#list todayTasks as task>
+                        <li>
+                            <a href="${task.url}" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-weight: 600; text-decoration: none; color: var(--ink);">
+                                <span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; flex: none;"></span>
+                                <span>${task.text}</span>
+                                <span style="margin-left: auto; color: var(--moss); font-size: 14px;">→</span>
+                            </a>
+                        </li>
+                    </#list>
+                </ul>
+            <#else>
+                <div style="background: var(--mint); color: var(--moss); padding: 14px 18px; border-radius: 10px; font-weight: 600;">
+                    ✓ ${c.t("cabinet.today.allDone")}
+                </div>
+            </#if>
+        </section>
+
         <section class="card active-course">
             <h2>${c.t("cabinet.home.learning")}</h2>
             <p class="active-course__hint">${c.t("cabinet.home.hint")}</p>

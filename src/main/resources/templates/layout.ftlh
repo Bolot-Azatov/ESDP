@@ -126,6 +126,18 @@
                         backOffice=ruOnly/>
                     </a>
 
+                    <a href="/products">
+                        <@ui key="nav.products"
+                        ru="Продукты"
+                        backOffice=ruOnly/>
+                    </a>
+
+                    <a href="/blog">
+                        <@ui key="nav.blog"
+                        ru="Блог"
+                        backOffice=ruOnly/>
+                    </a>
+
                     <a href="/about">
                         <@ui key="nav.about"
                         ru="О школе"
@@ -296,6 +308,16 @@
                                 ${c.t("admin.menu.courses")}
                             </a>
 
+                            <a href="/admin/products"
+                               class="side-menu__link<#if (currentPath!"")?starts_with('/admin/products')> is-active</#if>">
+                                ${c.t("admin.menu.products")}
+                            </a>
+
+                            <a href="/admin/articles"
+                               class="side-menu__link<#if (currentPath!"")?starts_with('/admin/articles')> is-active</#if>">
+                                ${c.t("admin.menu.articles")}
+                            </a>
+
                             <a href="/admin/users"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/users')> is-active</#if>">
                                 ${c.t("admin.menu.users")}
@@ -309,6 +331,11 @@
                             <a href="/admin/orders"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/orders')> is-active</#if>">
                                 ${c.t("admin.menu.orders")}
+                            </a>
+
+                            <a href="/admin/stats/revenue"
+                               class="side-menu__link<#if (currentPath!"")?starts_with('/admin/stats/revenue')> is-active</#if>">
+                                ${c.t("admin.menu.revenue")}
                             </a>
 
                             <a href="/admin/feedback"
