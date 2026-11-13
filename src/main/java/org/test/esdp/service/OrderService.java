@@ -20,7 +20,7 @@ public interface OrderService {
 
     Order getOrder(Long orderId);
 
-    void markPaid(Long orderId);
+    boolean markPaid(Long orderId);
 
     boolean cancel(Long orderId);
 }

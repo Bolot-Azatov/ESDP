@@ -299,6 +299,7 @@ public class LessonController {
         accessService.checkAccess(user, courseId);
 
         NeuroRitual ritual = ritualService.getById(ritualId);
+        courseService.getVisibleItem(courseId, ritual.getModuleItem().getId());
 
         ritualService.markDone(user, ritualId);
 
