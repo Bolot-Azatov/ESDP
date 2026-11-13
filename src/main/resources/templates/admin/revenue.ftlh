@@ -54,6 +54,38 @@
                     </tfoot>
                 </table>
             </div>
+
+            <!-- Таблица выручки по курсам (137.2) -->
+            <div style="margin-top: 40px;">
+                <h2 class="h2" style="margin-bottom: 16px;">${c.t("admin.revenue.coursesTitle")}</h2>
+            </div>
+
+            <div class="card adm-table-wrap">
+                <#if courses?has_content>
+                    <table class="adm-table rev-table">
+                        <thead>
+                        <tr>
+                            <th>${c.t("admin.revenue.col.course")}</th>
+                            <th class="rev-num">${c.t("admin.revenue.col.orders")}</th>
+                            <th class="rev-num">${c.t("admin.revenue.col.amount")}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <#list courses as cRow>
+                            <tr>
+                                <td style="font-weight: 600;">${cRow.courseTitle}</td>
+                                <td class="rev-num">${cRow.orders?c}</td>
+                                <td class="rev-num"><@amounts row=cRow/></td>
+                            </tr>
+                        </#list>
+                        </tbody>
+                    </table>
+                <#else>
+                    <div style="text-align: center; padding: 30px; color: var(--mut);">
+                        ${c.t("admin.revenue.coursesEmpty")}
+                    </div>
+                </#if>
+            </div>
         </div>
     </section>
 </@l.main>

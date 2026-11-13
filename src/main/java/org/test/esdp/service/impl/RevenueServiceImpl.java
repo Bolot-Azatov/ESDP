@@ -3,11 +3,13 @@ package org.test.esdp.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.test.esdp.dto.RevenueCourseRow;
 import org.test.esdp.dto.RevenueMonthRow;
 import org.test.esdp.model.Order;
 import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.service.RevenueService;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
@@ -51,5 +53,61 @@ public class RevenueServiceImpl implements RevenueService {
             total.addRow(row);
         }
         return total;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RevenueCourseRow> getByCourse() {
+        LocalDateTime from = LocalDateTime.now().minusMonths(12);
+        List<Order> paidOrders = orderRepository.findByStatusAndUpdatedAtAfter(Order.OrderStatus.PAID, from);
+
+        List<RevenueCourseRow> rows = new ArrayList<>();
+
+        for (Order order : paidOrders) {
+            String courseTitle = order.getCourse().getTitle();
+            BigDecimal amount = order.getAmount();
+            String currency = order.getCurrency();
+
+            RevenueCourseRow targetRow = null;
+            for (RevenueCourseRow row : rows) {
+                if (row.getCourseTitle().equals(courseTitle)) {
+                    targetRow = row;
+                    break;
+                }
+            }
+
+            if (targetRow == null) {
+                targetRow = new RevenueCourseRow(courseTitle);
+                rows.add(targetRow);
+            }
+
+            targetRow.addOrder(amount, currency);
+        }
+
+        for (int i = 1; i < rows.size(); i++) {
+            RevenueCourseRow key = rows.get(i);
+            int j = i - 1;
+
+            while (j >= 0 && compareRows(rows.get(j), key) < 0) {
+                rows.set(j + 1, rows.get(j));
+                j = j - 1;
+            }
+            rows.set(j + 1, key);
+        }
+
+        return rows;
+    }
+
+    private int compareRows(RevenueCourseRow a, RevenueCourseRow b) {
+        BigDecimal sumA = getFirstAmount(a);
+        BigDecimal sumB = getFirstAmount(b);
+        return sumA.compareTo(sumB);
+    }
+
+    private BigDecimal getFirstAmount(RevenueCourseRow row) {
+        for (BigDecimal val : row.getAmounts().values()) {
+            return val;
+        }
+        return BigDecimal.ZERO;
     }
 }

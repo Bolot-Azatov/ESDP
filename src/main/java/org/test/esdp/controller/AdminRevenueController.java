@@ -20,6 +20,7 @@ public class AdminRevenueController {
         List<RevenueMonthRow> months = revenueService.getMonthly();
         model.addAttribute("months", months);
         model.addAttribute("total", revenueService.getTotal(months));
+        model.addAttribute("courses", revenueService.getByCourse());
         return "admin/revenue";
     }
 }
