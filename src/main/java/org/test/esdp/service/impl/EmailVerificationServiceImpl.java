@@ -1,7 +1,6 @@
 package org.test.esdp.service.impl;
 
 import org.springframework.context.MessageSource;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,13 +16,13 @@ import org.test.esdp.repository.EmailVerificationTokenRepository;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailService;
 import org.test.esdp.service.EmailVerificationService;
-import org.test.esdp.service.UserService;
 import org.test.esdp.util.LogMasks;
 
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -33,6 +32,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     private static final long TOKEN_LIFETIME_HOURS = 24;
     private static final long RESEND_COOLDOWN_SECONDS = 60;
+    private static final DateTimeFormatter EXPIRES_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     private final EmailVerificationTokenRepository tokenRepository;
     private final EmailService emailService;
@@ -44,50 +44,39 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     @Override
     public boolean sendVerification(User user) {
-
-        String token = UUID.randomUUID().toString();
-        LocalDateTime expiresAt = LocalDateTime.now().plusHours(TOKEN_LIFETIME_HOURS);
-        EmailVerificationToken eToken = EmailVerificationToken.builder()
-                .token(token)
+        EmailVerificationToken token = EmailVerificationToken.builder()
+                .token(UUID.randomUUID().toString())
                 .user(user)
-                .expiresAt(expiresAt)
+                .expiresAt(LocalDateTime.now().plusHours(TOKEN_LIFETIME_HOURS))
                 .build();
 
-        tokenRepository.save(eToken);
-        log.info("Сгенерирован токен подтверждения для пользователя {}: {}", user.getEmail(), LogMasks.maskToken(token));
-
-        String link = baseUrl + "/verify?token=" + token;
-        Locale locale = ContentLanguage.localeOf(user.getLanguage());
-        String subject = messageSource.getMessage("mail.verify.subject", null, locale);
-        String text = messageSource.getMessage("mail.verify.text",
-                new Object[]{user.getFirstName(), link}, locale);
-
-        try {
-            emailService.send(user.getEmail(), subject, text);
-            return true;
-        } catch (MailException e) {
-            log.error("Не удалось отправить письмо подтверждения на адрес: {}", user.getEmail(), e);
-            return false;
-        }
+        tokenRepository.save(token);
+        log.info("Сгенерирован токен подтверждения для пользователя {}: {}", user.getEmail(), LogMasks.maskToken(token.getToken()));
+        return sendLetter(user, token);
     }
 
     @Transactional(noRollbackFor = InvalidTokenException.class)
     @Override
-    public void verifyToken(String token) {
+    public boolean verifyToken(String token) {
         EmailVerificationToken eToken = tokenRepository.findByToken(token).orElseThrow(
                 () -> new InvalidTokenException("Токен не найден")
         );
+
+        User user = eToken.getUser();
+        if (Boolean.TRUE.equals(user.getIsEmailVerified())) {
+            log.info("Email пользователя {} уже подтвержден, повторный переход по ссылке", user.getEmail());
+            return false;
+        }
 
         if(eToken.isExpired()) {
             tokenRepository.delete(eToken);
             throw new InvalidTokenException("Срок годности токена истек");
         }
 
-        User user = eToken.getUser();
         user.setIsEmailVerified(true);
         userRepository.save(user);
-        tokenRepository.delete(eToken);
         log.info("Email пользователя {} успешно подтвержден", user.getEmail());
+        return true;
     }
 
     @Transactional
@@ -98,15 +87,40 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
             return false;
         }
 
-        tokenRepository.findFirstByUserOrderByExpiresAtDesc(user).ifPresent(lastToken -> {
-            LocalDateTime sentAt = lastToken.getExpiresAt().minusHours(TOKEN_LIFETIME_HOURS);
+        Optional<EmailVerificationToken> lastToken = tokenRepository.findFirstByUserOrderByExpiresAtDesc(user);
+        lastToken.ifPresent(token -> {
+            LocalDateTime sentAt = token.getExpiresAt().minusHours(TOKEN_LIFETIME_HOURS);
             long secondsLeft = RESEND_COOLDOWN_SECONDS - Duration.between(sentAt, LocalDateTime.now()).getSeconds();
             if (secondsLeft > 0) {
                 throw new ResendTooSoonException(secondsLeft);
             }
         });
 
-        tokenRepository.deleteByUser(user);
-        return sendVerification(user);
+        if (lastToken.isEmpty() || lastToken.get().isExpired()) {
+            tokenRepository.deleteByUser(user);
+            return sendVerification(user);
+        }
+
+        EmailVerificationToken token = lastToken.get();
+        token.setExpiresAt(LocalDateTime.now().plusHours(TOKEN_LIFETIME_HOURS));
+        tokenRepository.save(token);
+        log.info("Повторно отправлен действующий токен пользователю {}: {}", user.getEmail(), LogMasks.maskToken(token.getToken()));
+        return sendLetter(user, token);
+    }
+
+    private boolean sendLetter(User user, EmailVerificationToken token) {
+        String link = baseUrl + "/verify?token=" + token.getToken();
+        Locale locale = ContentLanguage.localeOf(user.getLanguage());
+        String subject = messageSource.getMessage("mail.verify.subject", null, locale);
+        String text = messageSource.getMessage("mail.verify.text",
+                new Object[]{user.getFirstName(), link, token.getExpiresAt().format(EXPIRES_FORMAT)}, locale);
+
+        try {
+            emailService.send(user.getEmail(), subject, text);
+            return true;
+        } catch (MailException e) {
+            log.error("Не удалось отправить письмо подтверждения на адрес: {}", user.getEmail(), e);
+            return false;
+        }
     }
 }

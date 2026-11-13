@@ -333,6 +333,11 @@
                                 ${c.t("admin.menu.orders")}
                             </a>
 
+                            <a href="/admin/stats/revenue"
+                               class="side-menu__link<#if (currentPath!"")?starts_with('/admin/stats/revenue')> is-active</#if>">
+                                ${c.t("admin.menu.revenue")}
+                            </a>
+
                             <a href="/admin/feedback"
                                class="side-menu__link<#if (currentPath!"")?starts_with('/admin/feedback')> is-active</#if>">
                                 ${c.t("admin.menu.feedback")}

@@ -157,10 +157,11 @@ public class AuthController {
     @GetMapping("/verify")
     public String verify(@RequestParam(required = false) String token, Model model) {
         boolean verified = false;
+        boolean alreadyVerified = false;
 
         if (token != null && !token.isBlank()) {
             try {
-                emailVerificationService.verifyToken(token);
+                alreadyVerified = !emailVerificationService.verifyToken(token);
                 verified = true;
             } catch (InvalidTokenException e) {
                 log.warn("Ошибка верификации: {}", e.getMessage());
@@ -169,6 +170,7 @@ public class AuthController {
         }
 
         model.addAttribute("verified", verified);
+        model.addAttribute("alreadyVerified", alreadyVerified);
         return "verify-result";
     }
 
