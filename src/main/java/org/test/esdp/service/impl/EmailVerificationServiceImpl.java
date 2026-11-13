@@ -57,21 +57,26 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     @Transactional(noRollbackFor = InvalidTokenException.class)
     @Override
-    public void verifyToken(String token) {
+    public boolean verifyToken(String token) {
         EmailVerificationToken eToken = tokenRepository.findByToken(token).orElseThrow(
                 () -> new InvalidTokenException("Токен не найден")
         );
+
+        User user = eToken.getUser();
+        if (Boolean.TRUE.equals(user.getIsEmailVerified())) {
+            log.info("Email пользователя {} уже подтвержден, повторный переход по ссылке", user.getEmail());
+            return false;
+        }
 
         if(eToken.isExpired()) {
             tokenRepository.delete(eToken);
             throw new InvalidTokenException("Срок годности токена истек");
         }
 
-        User user = eToken.getUser();
         user.setIsEmailVerified(true);
         userRepository.save(user);
-        tokenRepository.delete(eToken);
         log.info("Email пользователя {} успешно подтвержден", user.getEmail());
+        return true;
     }
 
     @Transactional

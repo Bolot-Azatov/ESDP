@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.context.MessageSource;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.test.esdp.exception.InvalidTokenException;
 import org.test.esdp.exception.ResendTooSoonException;
 import org.test.esdp.model.EmailVerificationToken;
 import org.test.esdp.model.User;
@@ -25,6 +26,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,6 +35,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -118,6 +121,40 @@ class EmailVerificationServiceImplTest {
         verify(tokenRepository, never()).save(any());
         verify(tokenRepository, never()).deleteByUser(any());
         verify(emailService, never()).send(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void verifyConfirmsEmailAndKeepsTokenForRepeatedClick() {
+        EmailVerificationToken current = token("44444444-4444-4444-4444-444444444444", LocalDateTime.now().plusHours(20));
+        when(tokenRepository.findByToken(current.getToken())).thenReturn(Optional.of(current));
+
+        assertTrue(verificationService.verifyToken(current.getToken()));
+        assertTrue(user.getIsEmailVerified());
+        verify(userRepository).save(user);
+        verify(tokenRepository, never()).delete(any());
+
+        assertFalse(verificationService.verifyToken(current.getToken()));
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void repeatedClickOnExpiredLinkStillReportsVerifiedEmail() {
+        user.setIsEmailVerified(true);
+        EmailVerificationToken old = token("55555555-5555-5555-5555-555555555555", LocalDateTime.now().minusDays(3));
+        when(tokenRepository.findByToken(old.getToken())).thenReturn(Optional.of(old));
+
+        assertFalse(verificationService.verifyToken(old.getToken()));
+        verify(tokenRepository, never()).delete(any());
+    }
+
+    @Test
+    void expiredLinkOfUnverifiedUserIsRejected() {
+        EmailVerificationToken old = token("66666666-6666-6666-6666-666666666666", LocalDateTime.now().minusHours(1));
+        when(tokenRepository.findByToken(old.getToken())).thenReturn(Optional.of(old));
+
+        assertThrows(InvalidTokenException.class, () -> verificationService.verifyToken(old.getToken()));
+        verify(tokenRepository).delete(old);
+        assertFalse(user.getIsEmailVerified());
     }
 
     private EmailVerificationToken token(String value, LocalDateTime expiresAt) {
