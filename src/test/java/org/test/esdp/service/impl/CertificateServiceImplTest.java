@@ -114,7 +114,7 @@ class CertificateServiceImplTest {
         when(itemCompletionRepository.countCompletedMandatory(9L))
                 .thenReturn(3L);
 
-        // Имитируем получение ID от базы данных
+
         when(certificateRepository.saveAndFlush(any(Certificate.class)))
                 .thenAnswer(invocation -> {
                     Certificate certificate = invocation.getArgument(0);

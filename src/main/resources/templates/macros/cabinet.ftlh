@@ -53,6 +53,28 @@
                     ${t("cabinet.menu.courses")}
                 </a>
 
+                <a href="/cabinet/certificates"
+                   <#if active == "certificates">class="is-active" aria-current="page"</#if>>
+
+                    <svg width="20"
+                         height="20"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="8" r="5"/>
+                        <path d="M8 12l-2 9 6-3 6 3-2-9"/>
+
+                    </svg>
+
+                    ${t("cabinet.menu.certificates")}
+
+                </a>
+
                 <a href="/cabinet/materials" <#if active == "materials">class="is-active" aria-current="page"</#if>>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15l3 3 3-3"/></svg>
                     ${t("cabinet.menu.materials")}
