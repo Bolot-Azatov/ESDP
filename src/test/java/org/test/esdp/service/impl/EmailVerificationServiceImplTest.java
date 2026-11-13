@@ -1,0 +1,131 @@
+package org.test.esdp.service.impl;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.springframework.context.MessageSource;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.test.esdp.exception.ResendTooSoonException;
+import org.test.esdp.model.EmailVerificationToken;
+import org.test.esdp.model.User;
+import org.test.esdp.repository.EmailVerificationTokenRepository;
+import org.test.esdp.repository.UserRepository;
+import org.test.esdp.service.EmailService;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class EmailVerificationServiceImplTest {
+
+    private static final DateTimeFormatter EXPIRES_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
+    @Mock
+    private EmailVerificationTokenRepository tokenRepository;
+    @Mock
+    private EmailService emailService;
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private MessageSource messageSource;
+
+    @InjectMocks
+    private EmailVerificationServiceImpl verificationService;
+
+    private User user;
+
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(verificationService, "baseUrl", "http://localhost:8080");
+        when(messageSource.getMessage(eq("mail.verify.subject"), any(), any(Locale.class))).thenReturn("subject");
+        when(messageSource.getMessage(eq("mail.verify.text"), any(), any(Locale.class)))
+                .thenAnswer(call -> {
+                    Object[] args = call.getArgument(1, Object[].class);
+                    return args[1] + "|" + args[2];
+                });
+
+        user = new User();
+        user.setId(1L);
+        user.setEmail("student@test.local");
+        user.setFirstName("Айгерим");
+        user.setIsEmailVerified(false);
+    }
+
+    @Test
+    void resendKeepsValidTokenAndRenewsItsExpiry() {
+        EmailVerificationToken current = token("11111111-1111-1111-1111-111111111111", LocalDateTime.now().plusHours(20));
+        when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(current));
+
+        assertTrue(verificationService.resend(user));
+
+        verify(tokenRepository, never()).deleteByUser(any());
+        verify(tokenRepository).save(current);
+        assertEquals("11111111-1111-1111-1111-111111111111", current.getToken());
+        assertTrue(Duration.between(LocalDateTime.now().plusHours(24), current.getExpiresAt()).abs().getSeconds() < 5);
+        verify(emailService).send("student@test.local", "subject",
+                "http://localhost:8080/verify?token=11111111-1111-1111-1111-111111111111|"
+                        + current.getExpiresAt().format(EXPIRES_FORMAT));
+    }
+
+    @Test
+    void resendReplacesExpiredTokenWithNewOne() {
+        EmailVerificationToken expired = token("22222222-2222-2222-2222-222222222222", LocalDateTime.now().minusHours(1));
+        when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(expired));
+
+        assertTrue(verificationService.resend(user));
+
+        verify(tokenRepository).deleteByUser(user);
+        ArgumentCaptor<EmailVerificationToken> saved = ArgumentCaptor.forClass(EmailVerificationToken.class);
+        verify(tokenRepository).save(saved.capture());
+        EmailVerificationToken fresh = saved.getValue();
+        assertNotEquals(expired.getToken(), fresh.getToken());
+        assertSame(user, fresh.getUser());
+        verify(emailService).send("student@test.local", "subject",
+                "http://localhost:8080/verify?token=" + fresh.getToken() + "|"
+                        + fresh.getExpiresAt().format(EXPIRES_FORMAT));
+    }
+
+    @Test
+    void resendRightAfterPreviousLetterIsRejected() {
+        EmailVerificationToken justSent = token("33333333-3333-3333-3333-333333333333",
+                LocalDateTime.now().plusHours(24).minusSeconds(10));
+        when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(justSent));
+
+        assertThrows(ResendTooSoonException.class, () -> verificationService.resend(user));
+
+        verify(tokenRepository, never()).save(any());
+        verify(tokenRepository, never()).deleteByUser(any());
+        verify(emailService, never()).send(anyString(), anyString(), anyString());
+    }
+
+    private EmailVerificationToken token(String value, LocalDateTime expiresAt) {
+        return EmailVerificationToken.builder()
+                .id(5L)
+                .token(value)
+                .user(user)
+                .expiresAt(expiresAt)
+                .build();
+    }
+}
