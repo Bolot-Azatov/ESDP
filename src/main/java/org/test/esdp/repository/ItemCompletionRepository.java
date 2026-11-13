@@ -10,15 +10,26 @@ import java.util.Optional;
 
 public interface ItemCompletionRepository extends JpaRepository<ItemCompletion, Long> {
 
-    Optional<ItemCompletion> findByEnrollmentIdAndModuleItemId(Long enrollmentId, Long moduleItemId);
+    Optional<ItemCompletion> findByEnrollmentIdAndModuleItemId(
+            Long enrollmentId,
+            Long moduleItemId
+    );
 
-    List<ItemCompletion> findByEnrollmentIdAndIsCompletedTrue(Long enrollmentId);
+    List<ItemCompletion> findByEnrollmentIdAndIsCompletedTrue(
+            Long enrollmentId
+    );
 
-    @Query("select count(c) from ItemCompletion c " +
-            "where c.enrollment.id = :enrollmentId " +
-            "and c.isCompleted = true " +
-            "and c.moduleItem.isMandatory = true " +
-            "and c.moduleItem.isActive = true " +
-            "and c.moduleItem.module.isActive = true")
-    long countCompletedMandatory(@Param("enrollmentId") Long enrollmentId);
+    @Query("""
+            select count(c)
+            from ItemCompletion c
+            where c.enrollment.id = :enrollmentId
+            and c.isCompleted = true
+            and c.moduleItem.isMandatory = true
+            and c.moduleItem.isActive = true
+            and c.moduleItem.module.isActive = true
+            and c.moduleItem.module.course.id = c.enrollment.course.id
+            """)
+    long countCompletedMandatory(
+            @Param("enrollmentId") Long enrollmentId
+    );
 }
