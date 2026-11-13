@@ -79,6 +79,22 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     @Transactional(readOnly = true)
+    public ModuleItem getVisibleItem(Long courseId, Long itemId) {
+        CourseStructure structure = getStructure(courseId);
+        ModuleItem item = getItem(itemId);
+
+        if (structure.moduleOf(item) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Урок не найден в этом курсе"
+            );
+        }
+
+        return item;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Course> findAllForAdmin() {
         return courseRepository.findAll(
                 Sort.by("sortOrder", "title")

@@ -56,10 +56,9 @@ public class PracticeServiceImpl implements PracticeService {
         Enrollment enrollment = enrollmentService.findByUserIdAndCourseId(user.getId(), courseId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Зачисление на курс не найдено"));
 
-        ModuleItem item = courseService.getItem(itemId);
+        ModuleItem item = courseService.getVisibleItem(courseId, itemId);
 
-        if (!Objects.equals(item.getModule().getCourse().getId(), courseId)
-                || item.getItemType() != ModuleItem.ItemType.PRACTICE) {
+        if (item.getItemType() != ModuleItem.ItemType.PRACTICE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Элемент не является практическим заданием данного курса");
         }
 
@@ -227,7 +226,6 @@ public class PracticeServiceImpl implements PracticeService {
         return practiceSubmissionRepository.findStudentPractices(user.getId(), courseId, status, pageable);
     }
 
-    // Фильтр по курсу работает только для курсов, к которым у ученика есть активный доступ
     private boolean hasCourseAccess(User user, Long courseId) {
         if (courseId == null) {
             return true;
@@ -292,7 +290,6 @@ public class PracticeServiceImpl implements PracticeService {
                 .build();
     }
 
-    // Ученик может открыть только свою работу, чужая — 403 (128.4)
     private PracticeSubmission findOwnSubmission(Long submissionId, User user) {
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Пользователь не авторизован");

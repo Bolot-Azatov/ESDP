@@ -14,6 +14,8 @@ public interface CourseService {
 
     ModuleItem getItem(Long itemId);
 
+    ModuleItem getVisibleItem(Long courseId, Long itemId);
+
     List<Course> findAllForAdmin();
 
     @Transactional(readOnly = true)

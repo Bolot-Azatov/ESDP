@@ -37,7 +37,7 @@ public class TrainingServiceImpl implements TrainingService {
             return;
         }
 
-        ModuleItem item = courseService.getItem(itemId);
+        ModuleItem item = courseService.getVisibleItem(courseId, itemId);
         if (item.getItemType() != ModuleItem.ItemType.NEURO_TRAINING) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Элемент не является нейротренировкой");
         }

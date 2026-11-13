@@ -17,7 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.User;
-import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
@@ -32,7 +31,6 @@ import java.util.Locale;
 @Slf4j
 public class MaterialController {
 
-    private final ModuleItemRepository moduleItemRepository;
     private final UserService userService;
     private final AccessService accessService;
     private final CourseService courseService;
@@ -47,11 +45,9 @@ public class MaterialController {
                                                      Locale locale) {
         User user = userService.getByEmail(authentication.getName());
 
-        ModuleItem item = moduleItemRepository.findById(itemId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Элемент не найден"));
-
-        Long courseId = item.getModule().getCourse().getId();
+        Long courseId = courseService.getItem(itemId).getModule().getCourse().getId();
         accessService.checkAccess(user, courseId);
+        ModuleItem item = courseService.getVisibleItem(courseId, itemId);
 
         String attachmentUrl = contentTranslationService
                 .getTexts(courseService.getStructure(courseId), ContentLanguage.from(locale))
