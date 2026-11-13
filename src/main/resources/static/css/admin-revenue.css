@@ -1,0 +1,18 @@
+.rev-table .rev-num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.rev-amount {
+    display: block;
+}
+
+.rev-row--empty td {
+    color: var(--mut);
+}
+
+.rev-table tfoot td {
+    font-weight: 700;
+    border-top: 2px solid var(--line);
+    border-bottom: 0;
+}

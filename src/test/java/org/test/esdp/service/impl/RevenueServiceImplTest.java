@@ -1,0 +1,98 @@
+package org.test.esdp.service.impl;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.test.esdp.dto.RevenueMonthRow;
+import org.test.esdp.model.Order;
+import org.test.esdp.repository.OrderRepository;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class RevenueServiceImplTest {
+
+    @Mock
+    private OrderRepository orderRepository;
+
+    @InjectMocks
+    private RevenueServiceImpl revenueService;
+
+    @Test
+    void monthlyRevenueCoversTwelveMonthsNewestFirstWithEmptyMonths() {
+        YearMonth current = YearMonth.now();
+        when(orderRepository.findByStatusAndUpdatedAtAfter(eq(Order.OrderStatus.PAID), any())).thenReturn(List.of(
+                paid("3500.00", "KGS", current.atDay(1).atTime(0, 0)),
+                paid("1500.50", "KGS", current.atDay(1).atTime(12, 0)),
+                paid("40.00", "USD", current.atDay(1).atTime(18, 0)),
+                paid("2000.00", "KGS", current.minusMonths(2).atDay(15).atTime(9, 30)),
+                paid("1000.00", "KGS", current.minusMonths(11).atDay(1).atTime(0, 0)),
+                paid("9999.00", "KGS", current.minusMonths(12).atEndOfMonth().atTime(23, 59))
+        ));
+
+        List<RevenueMonthRow> rows = revenueService.getMonthly();
+
+        assertEquals(12, rows.size());
+        for (int i = 0; i < 12; i++) {
+            assertEquals(current.minusMonths(i), rows.get(i).getMonth());
+        }
+
+        RevenueMonthRow thisMonth = rows.get(0);
+        assertEquals(3, thisMonth.getOrders());
+        assertEquals(Map.of("KGS", new BigDecimal("5000.50"), "USD", new BigDecimal("40.00")), thisMonth.getAmounts());
+
+        assertEquals(0, rows.get(1).getOrders());
+        assertTrue(rows.get(1).getAmounts().isEmpty());
+
+        assertEquals(1, rows.get(2).getOrders());
+        assertEquals(new BigDecimal("2000.00"), rows.get(2).getAmounts().get("KGS"));
+
+        assertEquals(1, rows.get(11).getOrders());
+        assertEquals(new BigDecimal("1000.00"), rows.get(11).getAmounts().get("KGS"));
+
+        RevenueMonthRow total = revenueService.getTotal(rows);
+        assertEquals(5, total.getOrders());
+        assertEquals(Map.of("KGS", new BigDecimal("8000.50"), "USD", new BigDecimal("40.00")), total.getAmounts());
+    }
+
+    @Test
+    void onlyPaidOrdersFromStartOfFirstMonthAreRequested() {
+        when(orderRepository.findByStatusAndUpdatedAtAfter(eq(Order.OrderStatus.PAID), any())).thenReturn(List.of());
+
+        List<RevenueMonthRow> rows = revenueService.getMonthly();
+
+        ArgumentCaptor<LocalDateTime> from = ArgumentCaptor.forClass(LocalDateTime.class);
+        verify(orderRepository).findByStatusAndUpdatedAtAfter(eq(Order.OrderStatus.PAID), from.capture());
+        LocalDateTime firstMonthStart = YearMonth.now().minusMonths(11).atDay(1).atStartOfDay();
+        assertTrue(from.getValue().isBefore(firstMonthStart));
+        assertTrue(from.getValue().isAfter(firstMonthStart.minusMinutes(1)));
+
+        assertEquals(12, rows.size());
+        assertEquals(0, revenueService.getTotal(rows).getOrders());
+        assertTrue(revenueService.getTotal(rows).getAmounts().isEmpty());
+    }
+
+    private Order paid(String amount, String currency, LocalDateTime paidAt) {
+        Order order = Order.builder()
+                .amount(new BigDecimal(amount))
+                .currency(currency)
+                .status(Order.OrderStatus.PAID)
+                .build();
+        order.setUpdatedAt(paidAt);
+        return order;
+    }
+}
