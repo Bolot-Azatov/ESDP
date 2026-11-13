@@ -24,4 +24,6 @@ public interface CabinetCertificateService {
     Path getPdfPath(Certificate certificate);
 
     boolean isPdfAvailable(Certificate certificate);
+
+    Optional<Certificate> findForPdf(Long certificateId);
 }

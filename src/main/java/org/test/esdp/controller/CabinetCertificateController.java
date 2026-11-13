@@ -18,6 +18,7 @@ import org.test.esdp.model.Certificate;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.User;
 import org.test.esdp.service.CabinetCertificateService;
+import org.test.esdp.service.CertificatePdfService;
 import org.test.esdp.service.UserService;
 
 import java.nio.file.Path;
@@ -30,6 +31,7 @@ public class CabinetCertificateController {
 
     private final UserService userService;
     private final CabinetCertificateService certificateService;
+    private final CertificatePdfService certificatePdfService;
 
     @GetMapping
     public String certificates(
@@ -85,4 +87,46 @@ public class CabinetCertificateController {
                 )
                 .body(resource);
     }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> pdf(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        User user = userService.getByEmail(
+                authentication.getName()
+        );
+
+        Certificate certificate = certificateService
+                .findForPdf(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND
+                        )
+                );
+
+        if (!java.util.Objects.equals(
+                certificate.getEnrollment().getUser().getId(),
+                user.getId()
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN
+            );
+        }
+
+        byte[] bytes = certificatePdfService.build(certificate);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\""
+                                + certificate.getCertificateNumber()
+                                + ".pdf\""
+                )
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(bytes);
+    }
+
+
 }

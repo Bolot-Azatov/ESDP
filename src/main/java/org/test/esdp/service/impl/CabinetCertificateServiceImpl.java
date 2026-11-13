@@ -93,4 +93,10 @@ public class CabinetCertificateServiceImpl implements CabinetCertificateService 
             return false;
         }
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Certificate> findForPdf(Long certificateId) {
+        return certificateRepository.findWithDetailsById(certificateId);
+    }
 }

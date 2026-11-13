@@ -32,4 +32,16 @@ public interface CertificateRepository extends JpaRepository<Certificate, Long> 
             @Param("certificateId") Long certificateId,
             @Param("userId") Long userId
     );
+
+
+    @Query("""
+        select c from Certificate c
+        join fetch c.enrollment e
+        join fetch e.user
+        join fetch e.course
+        where c.id = :id
+        """)
+    Optional<Certificate> findWithDetailsById(
+            @Param("id") Long id
+    );
 }
