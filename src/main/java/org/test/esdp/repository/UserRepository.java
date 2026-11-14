@@ -28,4 +28,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Page<User> findByEmailContainingIgnoreCaseAndRole(String email, User.Role role, Pageable pageable);
 
+    long countByRole(User.Role role);
+
 }
