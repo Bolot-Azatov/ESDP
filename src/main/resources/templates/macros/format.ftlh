@@ -55,3 +55,23 @@
     <#local key = value?string>
     <#return springMacroRequestContext.getMessage("enum." + key, ruLabels[key]!key)>
 </#function>
+
+<#function pluralForm n>
+    <#local d10 = n % 10>
+    <#local d100 = n % 100>
+    <#if d10 == 1 && d100 != 11>
+        <#return "one">
+    </#if>
+    <#if d10 gte 2 && d10 lte 4 && (d100 lt 12 || d100 gt 14)>
+        <#return "few">
+    </#if>
+    <#return "many">
+</#function>
+
+<#function counted n key>
+    <#return n?c + " " + springMacroRequestContext.getMessage(key + "." + pluralForm(n))>
+</#function>
+
+<#function modulesLabel n>
+    <#return counted(n, "catalog.card.modules")>
+</#function>

@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: "042"
+      author: Nurbolot Abilov
+      changes:
+        - createTable:
+            tableName: video_positions
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_video_positions_user
+                    references: users(id)
+              - column:
+                  name: module_item_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_video_positions_module_item
+                    references: module_items(id)
+              - column:
+                  name: position_seconds
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - createIndex:
+            tableName: video_positions
+            indexName: uq_video_positions_user_item
+            unique: true
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: module_item_id

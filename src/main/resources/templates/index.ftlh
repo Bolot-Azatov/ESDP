@@ -1,5 +1,6 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "macros/format.ftlh" as f>
 
 <#assign pageTitle><@spring.message "home.page.title"/></#assign>
 
@@ -180,7 +181,7 @@
                         <@spring.message "course.hero.course"/> ${course.sortOrder}
                     </span>
                     <span class="tag">
-                        ${activeModules} <@spring.message "catalog.card.modules"/>
+                        ${f.modulesLabel(activeModules)}
                     </span>
                     <span class="tag">
                         <@spring.message "home.programs.curator"/>

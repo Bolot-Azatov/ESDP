@@ -5,6 +5,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import java.util.List;
 import org.test.esdp.model.SupportThread;
 
 public interface SupportThreadRepository extends JpaRepository<SupportThread, Long> {
@@ -25,4 +27,10 @@ public interface SupportThreadRepository extends JpaRepository<SupportThread, Lo
     Page<SupportThread> findAllPage(@Param("first") SupportThread.ThreadStatus first, Pageable pageable);
 
     long countByCuratorIdAndStatus(Long curatorId, SupportThread.ThreadStatus status);
+
+    @Query("select t from SupportThread t where t.student.id = :studentId "
+            + "and t.moduleItem.module.course.id = :courseId and t.status <> :closed")
+    List<SupportThread> findNotClosedByStudentAndCourse(@Param("studentId") Long studentId,
+                                                        @Param("courseId") Long courseId,
+                                                        @Param("closed") SupportThread.ThreadStatus closed);
 }

@@ -1,5 +1,6 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "macros/format.ftlh" as f>
 <#import "macros/pagination.ftlh" as pg>
 
 <#assign pageTitle><@spring.message "catalog.page.title"/></#assign>
@@ -37,8 +38,7 @@
 
                             <span class="tags">
                                 <span class="tag">
-                                    ${activeModules}
-                                    <@spring.message "catalog.card.modules"/>
+                                    ${f.modulesLabel(activeModules)}
                                 </span>
                             </span>
 
