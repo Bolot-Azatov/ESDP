@@ -15,6 +15,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.SupportTransferService;
 import org.test.esdp.service.UserService;
 
 import java.time.LocalDateTime;
@@ -30,6 +31,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final UserService userService;
     private final CourseService courseService;
+    private final SupportTransferService supportTransferService;
 
     @Override
     @Transactional(readOnly = true)
@@ -251,6 +253,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         }
 
         enrollmentRepository.save(enrollment);
+
+        supportTransferService.transferOpenThreads(enrollment, enrollment.getAssignedCurator());
     }
 
     @Override
