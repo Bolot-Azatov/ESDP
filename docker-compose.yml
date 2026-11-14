@@ -30,6 +30,7 @@ services:
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       UPLOAD_DIR: ${UPLOAD_DIR:-/app/uploads}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
       LIQUIBASE_CONTEXTS: ${LIQUIBASE_CONTEXTS:-prod}
