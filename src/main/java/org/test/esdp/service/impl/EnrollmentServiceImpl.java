@@ -257,9 +257,4 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         supportTransferService.transferOpenThreads(enrollment, enrollment.getAssignedCurator());
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Enrollment> findAllForDashboard() {
-        return enrollmentRepository.findAll();
-    }
 }

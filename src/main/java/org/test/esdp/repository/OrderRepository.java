@@ -28,6 +28,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByStatusAndUpdatedAtAfter(Order.OrderStatus status, LocalDateTime from);
 
+    long countByStatus(Order.OrderStatus status);
+
+    @Query("select o.currency, sum(o.amount) from Order o where o.status = :status group by o.currency")
+    List<Object[]> sumAmountByCurrency(@Param("status") Order.OrderStatus status);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Order o set o.status = :newStatus, o.updatedAt = local datetime where o.id = :id and o.status = :oldStatus")
     int changeStatus(@Param("id") Long id,

@@ -25,6 +25,4 @@ public interface UserService {
     List<User> findCurators();
 
     User getById(Long id);
-
-    List<User> findAllForDashboard();
 }

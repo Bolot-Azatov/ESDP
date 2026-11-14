@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.test.esdp.model.Enrollment;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,5 +33,7 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
             Long courseId,
             Pageable pageable
     );
+
+    long countByStatusAndAccessEndDateAfter(Enrollment.Status status, LocalDateTime date);
 
 }
