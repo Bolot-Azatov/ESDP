@@ -1,4 +1,3 @@
-
 package org.test.esdp.service;
 
 import org.springframework.data.domain.Page;
@@ -27,8 +26,6 @@ public interface EnrollmentService {
     void toggleBlocked(Long enrollmentId);
 
     void assignCurator(Long enrollmentId, Long curatorId);
-
-    List<Enrollment> findAllForDashboard();
 
     Page<EnrollmentAdminView> findForAdmin(
             Long courseId,

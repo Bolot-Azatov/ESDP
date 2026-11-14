@@ -253,9 +253,4 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         enrollmentRepository.save(enrollment);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Enrollment> findAllForDashboard() {
-        return enrollmentRepository.findAll();
-    }
 }

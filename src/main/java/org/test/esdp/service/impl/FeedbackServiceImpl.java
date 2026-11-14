@@ -53,9 +53,4 @@ public class FeedbackServiceImpl implements FeedbackService {
                 PageRequest.of(page, size, Sort.by("createdAt").descending().and(Sort.by("id").descending())));
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<FeedbackMessage> findAllForDashboard() {
-        return feedbackMessageRepository.findAll();
-    }
 }
