@@ -9,6 +9,7 @@ import org.test.esdp.model.ItemCompletion;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.ItemCompletionRepository;
+import org.test.esdp.service.CertificateService;
 import org.test.esdp.service.ProgressService;
 
 import java.time.LocalDateTime;
@@ -23,25 +24,42 @@ public class ProgressServiceImpl implements ProgressService {
 
     private final ItemCompletionRepository itemCompletionRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final CertificateService certificateService;
 
     @Override
     @Transactional
     public void completeItem(Enrollment enrollment, ModuleItem item) {
+
+        enrollmentRepository.findByIdForUpdate(enrollment.getId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Зачисление не найдено")
+                );
+
         ItemCompletion completion = itemCompletionRepository
-                .findByEnrollmentIdAndModuleItemId(enrollment.getId(), item.getId())
+                .findByEnrollmentIdAndModuleItemId(
+                        enrollment.getId(),
+                        item.getId()
+                )
                 .orElseGet(() -> ItemCompletion.builder()
                         .enrollment(enrollment)
                         .moduleItem(item)
                         .build());
 
+
         if (Boolean.TRUE.equals(completion.getIsCompleted())) {
+
+            certificateService.issueIfCompleted(enrollment);
             return;
         }
 
         completion.setIsCompleted(true);
         completion.setCompletedAt(LocalDateTime.now());
-        itemCompletionRepository.save(completion);
+
+        itemCompletionRepository.saveAndFlush(completion);
+
+        certificateService.issueIfCompleted(enrollment);
     }
+
 
     @Override
     @Transactional(readOnly = true)

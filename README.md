@@ -48,6 +48,7 @@
 | `DB_PORT`       | Внешний порт БД на хосте                                                                      | `5433` |
 | `DB_HOST`       | Хост БД для внешних подключений                                                               | `localhost` |
 | `APP_BASE_URL`  | Базовый адрес приложения для ссылок в письмах                                                 | `http://localhost:8080` |
+| `SESSION_COOKIE_SECURE` | `true` на сервере с HTTPS: cookie сессии передаётся только по https. Локально `false` | `false` |
 | `UPLOAD_DIR`| Базовый адрес приложения для хранения файлов                                                  | *(пусто)* |
 | `SPRING_PROFILES_ACTIVE` | Профиль Spring. `dev` создаёт тестовые аккаунты (раздел 5), на боевом сервере оставить пустым | *(пусто)* (в шаблоне `.env.example`: `dev`) |
 | `MAIL_HOST`     | SMTP хост для отправки писем                                                                  | `localhost` (Gmail: `smtp.gmail.com`, тесты: `sandbox.smtp.mailtrap.io`) |

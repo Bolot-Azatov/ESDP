@@ -11,11 +11,19 @@
         <#if verified>
 
             <h2>
-                <@spring.message "auth.verifyResult.successTitle"/>
+                <#if alreadyVerified>
+                    <@spring.message "auth.verifyResult.alreadyTitle"/>
+                <#else>
+                    <@spring.message "auth.verifyResult.successTitle"/>
+                </#if>
             </h2>
 
             <div class="alert alert--success">
-                <@spring.message "auth.verifyResult.success"/>
+                <#if alreadyVerified>
+                    <@spring.message "auth.verifyResult.already"/>
+                <#else>
+                    <@spring.message "auth.verifyResult.success"/>
+                </#if>
             </div>
 
             <a href="/login"

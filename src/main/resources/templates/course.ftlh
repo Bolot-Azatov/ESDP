@@ -1,5 +1,6 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "macros/format.ftlh" as f>
 
 <@l.main title=text.title>
 
@@ -30,8 +31,7 @@
                     </span>
 
                     <span class="tag">
-                        ${structure.modules?size}
-                        <@spring.message "course.hero.modules"/>
+                        ${f.modulesLabel(structure.modules?size)}
                     </span>
 
                     <span class="tag">
@@ -150,6 +150,10 @@
 
                         <@spring.message "course.buy.loginBuy"/>
                     </a>
+
+                    <p class="buy-hint">
+                        <@spring.message "course.buy.loginHint"/>
+                    </p>
 
                 </#if>
 
@@ -290,8 +294,7 @@
                     </span>
 
                     <h2 class="h2">
-                        ${structure.modules?size}
-                        <@spring.message "course.program.modules"/>
+                        ${f.counted(structure.modules?size, "course.program.modules")}
                     </h2>
 
                 </div>

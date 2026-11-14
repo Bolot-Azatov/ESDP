@@ -877,6 +877,7 @@ textarea.input {
     border-radius: 999px;
     font-size: 14px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .course-card .tag {
@@ -2311,3 +2312,10 @@ html {
     font-size: 14px;
 }
 
+
+.buy-hint {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--muted, #5b6b70);
+    text-align: center;
+}
