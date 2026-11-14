@@ -58,12 +58,12 @@
         <#if itemText.videoUrl?has_content>
             <div class="lesson-video">
                 <iframe id="lesson-video-player"
-                        src="${itemText.videoUrl?html}"
+                        src="${itemText.videoUrl}"
                         data-position-url="/learn/${structure.course.id?c}/lessons/${item.id?c}/position"
                         data-position-seconds="${(videoPositionSeconds!0)?c}"
                         <#if _csrf??>
-                            data-csrf-name="${_csrf.parameterName?html}"
-                            data-csrf-token="${_csrf.token?html}"
+                            data-csrf-name="${_csrf.parameterName}"
+                            data-csrf-token="${_csrf.token}"
                         </#if>
                         allow="autoplay; encrypted-media; picture-in-picture"
                         allowfullscreen></iframe>
