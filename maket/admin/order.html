@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Заказ #1022 · Админка · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="../cabinet/cabinet.css?v=8" rel="stylesheet">
+    <link href="admin.css?v=4" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Меню администратора">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-start justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i><span>Brain Ecology<small>Администрирование</small></span></a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Меню администратора">
+                <div class="cab-nav__group">Школа</div>
+                <a href="index.html"><i class="bi bi-speedometer2"></i> Обзор</a>
+                <a href="courses.html"><i class="bi bi-journal-bookmark"></i> Курсы</a>
+                <a href="users.html"><i class="bi bi-people"></i> Пользователи</a>
+                <a href="enrollments.html"><i class="bi bi-key"></i> Доступы</a>
+                <div class="cab-nav__group">Продажи и связь</div>
+                <a href="orders.html" class="is-active" aria-current="page"><i class="bi bi-bag"></i> Заказы <span class="count-badge">2</span></a>
+                <a href="feedback.html"><i class="bi bi-envelope"></i> Обращения</a>
+                <a href="corporate.html"><i class="bi bi-building"></i> Корпоративные заявки <span class="count-badge">1</span></a>
+                <div class="cab-nav__group">Переходы</div>
+                <a href="../curator/index.html"><i class="bi bi-person-workspace"></i> Кабинет куратора</a>
+                <a href="../home/index.html"><i class="bi bi-box-arrow-up-left"></i> На сайт</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <div class="cab-user">
+                    <span class="avatar avatar--dark">АД</span>
+                    <div class="min-w-0"><b>Администратор</b><small>admin@brainecology.kg</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню администратора"><i class="bi bi-list"></i></button>
+            <div class="min-w-0">
+                <nav aria-label="Навигация"><ol class="breadcrumb adm-crumbs mb-1"><li class="breadcrumb-item"><a href="orders.html">Заказы</a></li><li class="breadcrumb-item active" aria-current="page">Заказ #1022</li></ol></nav>
+                <h1 class="text-truncate">Заказ #1022</h1>
+                
+            </div>
+            <div class="cab-top__actions"></div>
+        </div>
+        <div class="cab-content">
+            <section class="panel mb-3">
+                <div class="meta-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem">
+                    <div class="panel panel--soft p-3"><small class="text-secondary fw-bold d-block">Ученик</small><b>Анна Смирнова</b><small class="d-block text-secondary">anna@example.com</small></div>
+                    <div class="panel panel--soft p-3"><small class="text-secondary fw-bold d-block">Курс</small><b>Восстановление мозга и тела офисного работника</b></div>
+                    <div class="panel panel--soft p-3"><small class="text-secondary fw-bold d-block">Сумма</small><b class="fs-5">5 000 KGS</b></div>
+                    <div class="panel panel--soft p-3"><small class="text-secondary fw-bold d-block">Статус</small><span class="tag tag--success">Оплачен</span><small class="d-block text-secondary mt-1">создан 12.11.2025 16:30</small></div>
+                </div>
+            </section>
+            <section class="panel">
+                <h2 class="panel__title">История действий по заказу</h2>
+                <div data-view-state="has">
+                    <ul class="timeline">
+                        <li><span class="timeline__dot timeline__dot--blue"><i class="bi bi-plus-lg"></i></span><div><b>Создан</b> <span class="tag ms-1">— → Ожидает оплаты</span><small>12.11.2025 16:30 · Анна Смирнова, anna@example.com</small></div></li>
+                        <li><span class="timeline__dot timeline__dot--green"><i class="bi bi-check-lg"></i></span><div><b>Оплачен</b> <span class="tag ms-1">Ожидает оплаты → Оплачен</span><small>12.11.2025 18:05 · Администратор, admin@brainecology.kg</small><div class="small mt-1">Сумма 5000.00 KGS</div></div></li>
+                        <li><span class="timeline__dot timeline__dot--green"><i class="bi bi-key"></i></span><div><b>Доступ выдан</b><small>12.11.2025 18:05 · система</small><div class="small mt-1">Новый доступ до 09.05.2027</div></div></li>
+                    </ul>
+                </div>
+                <p class="text-secondary mb-0" data-view-state="empty">По этому заказу ещё нет записей. Журнал ведётся для заказов, созданных после его запуска.</p>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="has">Есть история</button>
+    <button type="button" data-mock="empty">Нет записей</button>
+</div>
+
+<!-- Уведомление (демо) -->
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+    <div class="toast align-items-center text-bg-primary border-0" id="admToast" role="status">
+        <div class="d-flex"><div class="toast-body"><i class="bi bi-check-circle me-2"></i><span id="admToastText">Сохранено</span></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Закрыть"></button></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>

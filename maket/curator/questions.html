@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вопросы учеников · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="../cabinet/cabinet.css?v=8" rel="stylesheet">
+    <link href="curator.css?v=4" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Меню куратора">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-start justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i><span>Brain Ecology<small>Кабинет куратора</small></span></a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Меню куратора">
+                <a href="index.html"><i class="bi bi-speedometer2"></i> Обзор</a>
+                <a href="students.html"><i class="bi bi-people"></i> Мои ученики</a>
+                <a href="submissions.html"><i class="bi bi-clipboard-check"></i> Задания <span class="count-badge">3</span></a>
+                <a href="questions.html" class="is-active" aria-current="page"><i class="bi bi-chat-dots"></i> Вопросы <span class="count-badge">2</span></a>
+                <div class="cab-nav__group">Сайт</div>
+                <a href="../home/index.html"><i class="bi bi-box-arrow-up-left"></i> На сайт</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <nav class="lang-switch" aria-label="Язык"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+                <div class="cab-user">
+                    <span class="avatar avatar--dark">КР</span>
+                    <div class="min-w-0"><b>Камила Рахимова</b><small>куратор</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню куратора"><i class="bi bi-list"></i></button>
+            <div class="min-w-0">
+                <span class="eyebrow mb-1">Кабинет куратора</span>
+                <h1 class="text-truncate">Вопросы учеников</h1>
+            </div>
+        </div>
+        <div class="cab-content">
+            <div data-view-state="has">
+                <nav class="nav be-pills mb-3" role="tablist" aria-label="Фильтр вопросов">
+                    <button class="nav-link active" type="button" data-bs-toggle="pill">Все</button>
+                    <button class="nav-link" type="button" data-bs-toggle="pill">Ждут ответа <span class="count-badge ms-1">2</span></button>
+                    <button class="nav-link" type="button" data-bs-toggle="pill">Закрытые</button>
+                </nav>
+                <div class="be-table-wrap q-list mb-3">
+                    <a href="question.html" class="is-waiting">
+                        <span class="avatar">АС</span>
+                        <div class="min-w-0"><div class="q-list__subject text-truncate">Сон и восстановление мозга</div><div class="q-list__meta">Анна Смирнова · 10.11.2026 18:40</div></div>
+                        <span class="tag tag--warning ms-auto flex-shrink-0">Ждёт ответа</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                    <a href="question.html" class="is-waiting">
+                        <span class="avatar">ДК</span>
+                        <div class="min-w-0"><div class="q-list__subject text-truncate">Мозг и тело офисного работника</div><div class="q-list__meta">Дмитрий Ким · 09.11.2026 11:05</div></div>
+                        <span class="tag tag--warning ms-auto flex-shrink-0">Ждёт ответа</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                    <a href="question.html" class="">
+                        <span class="avatar">БА</span>
+                        <div class="min-w-0"><div class="q-list__subject text-truncate">Профилактика выгорания</div><div class="q-list__meta">Бекзат Алиев · 07.11.2026 16:20</div></div>
+                        <span class="tag tag--success ms-auto flex-shrink-0">Отвечено</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                    <a href="question.html" class="">
+                        <span class="avatar">АТ</span>
+                        <div class="min-w-0"><div class="q-list__subject text-truncate">Модуль 2</div><div class="q-list__meta">Айгерим Токтогулова · 28.10.2026 15:40</div></div>
+                        <span class="tag  ms-auto flex-shrink-0">Закрыт</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div data-view-state="empty">
+            <div class="be-empty">
+                <div class="be-empty__icon"><i class="bi bi-chat-dots"></i></div>
+                <h3 class="h4">Вопросов от учеников пока нет.</h3>
+                
+            </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="has">Есть вопросы</button>
+    <button type="button" data-mock="empty">Пусто</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="curator.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Контакты · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="../assets/pages.css?v=4" rel="stylesheet">
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-xl fixed-top be-nav" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand" href="../home/index.html"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Меню"><i class="bi bi-list"></i></button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="../home/index.html">Главная</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Курсы</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="../catalog/index.html"><i class="bi bi-journal-bookmark"></i><span>Все курсы<small>Программы по 12 модулей</small></span></a></li>
+                        <li><a class="dropdown-item" href="../products/index.html"><i class="bi bi-box-seam"></i><span>Дополнительные продукты<small>Методички, интенсивы, практикумы</small></span></a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="../about/index.html">О школе</a></li>
+                <li class="nav-item"><a class="nav-link" href="../expert/index.html">Эксперт</a></li>
+                <li class="nav-item"><a class="nav-link" href="../corporate/index.html">Для компаний</a></li>
+                <li class="nav-item"><a class="nav-link" href="../blog/index.html">Блог</a></li>
+                <li class="nav-item"><a class="nav-link active" aria-current="page" href="../contacts/index.html">Контакты</a></li>
+            </ul>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="lang-switch"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></div>
+                <a href="../auth/login.html" class="btn btn-sm btn-outline-light">Войти</a>
+                <a href="../auth/register.html" class="btn btn-sm btn-light">Регистрация</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<header class="page-head">
+    <div class="container">
+        <nav aria-label="Навигация по сайту"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="../home/index.html">Главная</a></li><li class="breadcrumb-item active" aria-current="page">Контакты</li></ol></nav>
+        <h1>Контакты</h1>
+        <p class="page-head__lead">Как с нами связаться: позвоните, приходите или напишите через форму — ответим в рабочее время.</p>
+        
+    </div>
+</header>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-5">
+                <span class="eyebrow">Контакты</span>
+                <h2 class="section-title">Как с нами связаться</h2>
+                <div class="d-grid gap-2 mt-4">
+                    <div class="contact-card" data-reveal style="--d:.05s"><div class="icon-badge"><i class="bi bi-telephone"></i></div><div><small>Телефон:</small><b><span class="placeholder-text">[Телефон]</span></b></div><button type="button" class="icon-btn copy-btn btn btn-sm btn-outline-primary" data-copy-text="[Телефон]" data-bs-toggle="tooltip" data-bs-title="Скопировать" aria-label="Скопировать телефон"><i class="bi bi-copy"></i></button></div>
+                    <div class="contact-card" data-reveal style="--d:.1s"><div class="icon-badge"><i class="bi bi-geo-alt"></i></div><div><small>Адрес:</small><b><span class="placeholder-text">[Адрес]</span></b></div><button type="button" class="copy-btn btn btn-sm btn-outline-primary" data-copy-text="[Адрес]" data-bs-toggle="tooltip" data-bs-title="Скопировать" aria-label="Скопировать адрес"><i class="bi bi-copy"></i></button></div>
+                    <div class="contact-card" data-reveal style="--d:.15s"><div class="icon-badge"><i class="bi bi-clock"></i></div><div><small>Время работы:</small><b><span class="placeholder-text">[Время работы]</span></b></div></div>
+                </div>
+                <!-- новое: карта -->
+                <div class="map-box mt-3" data-reveal style="min-height:220px"><div class="map-pin"><i class="bi bi-diagram-3-fill"></i></div><small>Здесь будет карта</small></div>
+            </div>
+            <div class="col-lg-7" data-reveal="right">
+                <form class="panel" method="post" action="#" data-demo-form novalidate>
+                    <h2 class="h4 mb-1">Напишите нам</h2>
+                    <p class="text-secondary mb-3">Ответим на почту, которую вы укажете.</p>
+                    <div class="be-alert be-alert--success mb-3 d-none" data-alert="sent"><i class="bi bi-check-circle"></i><span>Спасибо, мы свяжемся с вами</span></div>
+                    <div class="row g-3">
+                        <div class="col-md-6"><div class="form-floating"><input class="form-control" id="f1" name="name" placeholder="Как к вам обращаться" data-invalid-on="errors"><label for="f1">Имя</label><div class="invalid-feedback" data-error-on="errors">Введите имя</div></div></div>
+                        <div class="col-md-6"><div class="form-floating"><input type="email" class="form-control" id="f2" name="email" placeholder="name@example.com" data-invalid-on="errors"><label for="f2">Email</label><div class="invalid-feedback" data-error-on="errors">Введите корректный email</div></div></div>
+                        <div class="col-12"><div class="form-floating"><textarea class="form-control" id="f3" name="message" placeholder="Ваш вопрос" style="height:180px" data-invalid-on="errors"></textarea><label for="f3">Сообщение</label><div class="invalid-feedback" data-error-on="errors">Введите сообщение</div></div></div>
+                        <div class="col-12"><button type="submit" class="btn btn-primary btn-lg">Отправить <i class="bi bi-send ms-1"></i></button></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <a href="../home/index.html" class="footer__brand"><i class="bi bi-diagram-3-fill"></i> Brain Ecology</a>
+                <p class="mt-3 mb-1">Здоровье мозга. Восстановление. Развитие.</p>
+                <p>Кыргызстан · Россия</p>
+            </div>
+            <div class="col-6 col-lg-2 offset-lg-1"><h6>Школа</h6><a href="../about/index.html">О школе</a><a href="../expert/index.html">Об эксперте</a><a href="../contacts/index.html">Контакты</a></div>
+            <div class="col-6 col-lg-2"><h6>Обучение</h6><a href="../catalog/index.html">Все курсы</a><a href="../products/index.html">Дополнительные продукты</a><a href="../blog/index.html">База знаний</a><a href="../corporate/index.html">Для компаний</a><a href="../cabinet/index.html">Личный кабинет</a></div>
+            <div class="col-lg-3"><h6>Документы</h6><a href="../legal/offer.html">Публичная оферта</a><a href="../legal/privacy.html">Политика конфиденциальности</a><a href="../legal/personal-data.html">Согласие на обработку данных</a></div>
+        </div>
+        <div class="footer__bottom"><span>© 2026 Brain Ecology. Все права защищены</span></div>
+    </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Наверх"><i class="bi bi-arrow-up"></i></button>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="normal">Обычный</button>
+    <button type="button" data-mock="sent">Отправлено</button>
+    <button type="button" data-mock="errors">Ошибки</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="../assets/pages.js?v=3"></script>
+</body>
+</html>

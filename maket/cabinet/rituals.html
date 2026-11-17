@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои нейроритуалы · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="cabinet.css?v=8" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Разделы кабинета">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-center justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Разделы кабинета">
+                <div class="cab-nav__group">Обучение</div>
+                <a href="index.html"><i class="bi bi-house"></i> Главная</a>
+                <a href="courses.html"><i class="bi bi-journal-bookmark"></i> Мои курсы</a>
+                <a href="progress.html"><i class="bi bi-graph-up-arrow"></i> Мой прогресс</a>
+                <a href="practices.html"><i class="bi bi-clipboard-check"></i> Мои практики <span class="count-badge" data-feedback-badge>2</span></a>
+                <a href="materials.html"><i class="bi bi-file-earmark-arrow-down"></i> Материалы</a>
+                <a href="certificates.html"><i class="bi bi-award"></i> Сертификаты</a>
+                <div class="cab-nav__group">Практика</div>
+                <a href="rituals.html" class="is-active" aria-current="page"><i class="bi bi-clock-history"></i> Мои нейроритуалы</a>
+                <a href="state.html"><i class="bi bi-heart-pulse"></i> Моё состояние</a>
+                <a href="trainings.html"><i class="bi bi-grid-3x3"></i> Нейротренировки</a>
+                <div class="cab-nav__group">Аккаунт</div>
+                <a href="messages.html"><i class="bi bi-chat-dots"></i> Сообщения</a>
+                <a href="orders.html"><i class="bi bi-bag"></i> Мои покупки</a>
+                <a href="profile.html"><i class="bi bi-person"></i> Профиль</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <nav class="lang-switch" aria-label="Язык"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+                <div class="cab-user">
+                    <span class="avatar">АС</span>
+                    <div class="min-w-0"><b>Анна Смирнова</b><small>anna@example.com</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню кабинета"><i class="bi bi-list"></i></button>
+            <h1>Мои нейроритуалы</h1>
+            <div class="cab-top__actions"><a href="../catalog/index.html" class="cab-top__link"><i class="bi bi-grid"></i> <span>Каталог курсов</span></a></div>
+        </div>
+        <div class="cab-content">
+            <div data-view-state="has" class="d-grid gap-3">
+                <article class="panel ritual-card" data-reveal data-ritual="1">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+                        <div>
+                            <small class="text-secondary fw-bold">Восстановление мозга и тела офисного работника</small>
+                            <h2 class="h4 mt-1 mb-0">Утренний ритуал фокуса</h2>
+                        </div>
+                        <span class="tag tag--blue">выполнено <b class="mx-1" data-ritual-count>4</b> из 7 запланированных</span>
+                    </div>
+                    <div class="ritual-card__instr">1. Сразу после пробуждения выпейте стакан воды.
+2. 3 минуты дыхания 4–7–8.
+3. Запишите одну главную задачу на день.</div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+                        <div class="week" aria-label="Последние 7 дней"><div class="week__day"><div class="week__box is-done" title="05.11" ><i class="bi bi-check-lg"></i></div>Чт</div><div class="week__day"><div class="week__box " title="06.11" ></div>Пт</div><div class="week__day"><div class="week__box is-done" title="07.11" ><i class="bi bi-check-lg"></i></div>Сб</div><div class="week__day"><div class="week__box is-done" title="08.11" ><i class="bi bi-check-lg"></i></div>Вс</div><div class="week__day"><div class="week__box " title="09.11" ></div>Пн</div><div class="week__day"><div class="week__box is-done" title="10.11" ><i class="bi bi-check-lg"></i></div>Вт</div><div class="week__day is-today"><div class="week__box is-today" title="11.11" data-today-box></div>Ср</div></div>
+                        <div data-ritual-action><form method="post" action="#" data-ritual-form="1"><button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i> Сделал сегодня</button></form></div>
+                    </div>
+                </article>
+                <article class="panel ritual-card" data-reveal data-ritual="2">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+                        <div>
+                            <small class="text-secondary fw-bold">Восстановление мозга и тела офисного работника</small>
+                            <h2 class="h4 mt-1 mb-0">Цифровой закат</h2>
+                        </div>
+                        <span class="tag tag--blue">выполнено <b class="mx-1" data-ritual-count>3</b> из 5 запланированных</span>
+                    </div>
+                    <div class="ritual-card__instr">За час до сна отключите уведомления и уберите телефон из спальни. Приглушите свет.</div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+                        <div class="week" aria-label="Последние 7 дней"><div class="week__day"><div class="week__box " title="05.11" ></div>Чт</div><div class="week__day"><div class="week__box is-done" title="06.11" ><i class="bi bi-check-lg"></i></div>Пт</div><div class="week__day"><div class="week__box " title="07.11" ></div>Сб</div><div class="week__day"><div class="week__box " title="08.11" ></div>Вс</div><div class="week__day"><div class="week__box is-done" title="09.11" ><i class="bi bi-check-lg"></i></div>Пн</div><div class="week__day"><div class="week__box " title="10.11" ></div>Вт</div><div class="week__day is-today"><div class="week__box is-done" title="11.11" data-today-box><i class="bi bi-check-lg"></i></div>Ср</div></div>
+                        <div data-ritual-action><span class="done-pill"><i class="bi bi-check-circle-fill"></i> Сегодня выполнено</span></div>
+                    </div>
+                </article>
+            </div>
+            <div data-view-state="empty">
+            <div class="be-empty">
+                <div class="be-empty__icon"><i class="bi bi-clock-history"></i></div>
+                <h3 class="h4">Ритуалов пока нет</h3>
+                <p>Ритуалы появятся, когда вы дойдёте до них в курсе.</p>
+                <a href="courses.html" class="btn btn-primary">Мои курсы <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="has">Есть ритуалы</button>
+    <button type="button" data-mock="empty">Пусто</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="cabinet.js?v=8"></script>
+</body>
+</html>

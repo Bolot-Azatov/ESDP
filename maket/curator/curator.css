@@ -1,0 +1,96 @@
+/* Кабинет куратора — дополнения к каркасу кабинета (../cabinet/cabinet.css) */
+
+/* Подпись под логотипом */
+.cab-logo small { display: block; font-size: .7rem; font-weight: 700; color: var(--be-gray-500); letter-spacing: .04em; margin-top: -.2rem; }
+
+/* ---------- Обзор ---------- */
+.dash-tile { position: relative; display: block; height: 100%; padding: 1.4rem 1.5rem; border-radius: 1.25rem; background: #fff; border: 1px solid var(--be-gray-200); text-decoration: none; color: var(--be-gray-700); overflow: hidden; transition: transform .3s var(--be-ease), box-shadow .3s, border-color .3s; }
+.dash-tile:hover { transform: translateY(-4px); box-shadow: var(--be-shadow); border-color: transparent; color: var(--be-gray-700); }
+.dash-tile__num { display: block; font-size: 2.8rem; font-weight: 800; color: var(--be-blue-800); line-height: 1; margin: .9rem 0 .35rem; }
+.dash-tile__label { font-weight: 700; }
+.dash-tile .icon-badge { margin: 0; }
+.dash-tile__go { position: absolute; right: 1.25rem; top: 1.4rem; color: var(--be-gray-300); font-size: 1.3rem; transition: transform .3s var(--be-ease), color .3s; }
+.dash-tile:hover .dash-tile__go { color: var(--be-blue-600); transform: translate(3px, -3px); }
+.dash-tile--accent { background: linear-gradient(150deg, var(--be-blue-700), var(--be-blue-900)); color: #fff; border-color: transparent; }
+.dash-tile--accent:hover { color: #fff; }
+.dash-tile--accent .dash-tile__num { color: #fff; }
+.dash-tile--accent .icon-badge { background: rgba(255, 255, 255, .15); color: #fff; }
+.dash-tile--accent .dash-tile__go { color: rgba(255, 255, 255, .5); }
+.dash-tile--accent:hover .dash-tile__go { color: #fff; }
+
+.queue > a { display: flex; align-items: center; gap: .9rem; padding: .85rem 1.1rem; border-top: 1px solid var(--be-gray-200); text-decoration: none; color: inherit; transition: background-color .2s; }
+.queue > a:first-child { border-top: 0; }
+.queue > a:hover { background: var(--be-blue-50); }
+.queue b { display: block; font-size: .95rem; }
+.queue small { color: var(--be-gray-500); }
+.queue__time { margin-left: auto; text-align: right; white-space: nowrap; font-size: .8rem; color: var(--be-gray-500); font-weight: 600; }
+.queue__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--be-gray-200); }
+.queue__head b { font-size: 1.05rem; }
+
+/* ---------- Ученики ---------- */
+.student-cell { display: flex; align-items: center; gap: .75rem; }
+.student-cell a { font-weight: 800; text-decoration: none; }
+.student-cell small { display: block; color: var(--be-gray-500); }
+.progress-cell { display: flex; align-items: center; gap: .6rem; min-width: 140px; }
+.progress-cell .be-progress { flex: 1; }
+.progress-cell b { font-size: .85rem; min-width: 2.6rem; text-align: right; }
+
+/* ---------- Карточка ученика ---------- */
+.student-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; }
+.student-head .avatar--lg { width: 84px; height: 84px; font-size: 1.8rem; }
+.student-head__contacts { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; color: var(--be-gray-500); font-weight: 600; font-size: .9rem; margin-top: .35rem; }
+.student-head__contacts a { color: inherit; text-decoration: none; }
+.student-head__contacts a:hover { color: var(--be-blue-600); }
+@media (max-width: 767.98px) {
+    .student-head { grid-template-columns: auto minmax(0, 1fr); }
+    .student-head .ring-progress { grid-column: 1 / -1; justify-self: start; }
+}
+.mod-list .accordion-button { gap: .9rem; }
+.mod-list .mod-count { margin-left: auto; margin-right: .75rem; font-size: .82rem; font-weight: 700; color: var(--be-gray-500); white-space: nowrap; }
+.mod-list .mod-num.is-done { background: #E8F7EF; color: #17663F; }
+.item-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.item-list li { display: flex; align-items: center; gap: .6rem; font-size: .93rem; }
+.item-list li i { font-size: 1rem; }
+.item-list .is-done { color: var(--be-gray-900); }
+.item-list .is-done i { color: #2E9E62; }
+.item-list .is-todo { color: var(--be-gray-500); }
+.item-list .is-todo i { color: var(--be-gray-300); }
+
+/* ---------- Проверка задания ---------- */
+.review { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1.25rem; align-items: start; }
+.review__aside { position: sticky; top: 90px; }
+@media (max-width: 1199.98px) {
+    .review { grid-template-columns: 1fr; }
+    .review__aside { position: static; }
+}
+.meta-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.meta-row > div { padding: .8rem 1rem; border-radius: .9rem; background: var(--be-gray-100); min-width: 0; }
+.meta-row small { display: block; color: var(--be-gray-500); font-weight: 700; font-size: .78rem; }
+.meta-row b { word-break: break-word; }
+@media (max-width: 575.98px) { .meta-row { grid-template-columns: 1fr; } }
+.task-box { white-space: pre-line; line-height: 1.7; }
+.answer-box { white-space: pre-line; line-height: 1.75; font-size: 1.05rem; padding: 1.1rem 1.25rem; border-radius: 1rem; border: 1px solid var(--be-gray-200); background: #fff; border-left: 4px solid var(--be-blue-600); }
+.section-label { font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--be-gray-500); margin-bottom: .6rem; }
+.quick-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+.quick-chips button { border: 1px solid var(--be-gray-300); background: #fff; border-radius: 999px; padding: .3rem .75rem; font-size: .8rem; font-weight: 700; color: var(--be-gray-700); transition: all .2s; }
+.quick-chips button:hover { border-color: var(--be-blue-400); color: var(--be-blue-600); background: var(--be-blue-50); }
+.btn-revise { --bs-btn-color: #8A5A00; --bs-btn-border-color: #F5A524; --bs-btn-hover-bg: #FFF6E5; --bs-btn-hover-color: #8A5A00; --bs-btn-hover-border-color: #F5A524; --bs-btn-active-bg: #FFE9BF; --bs-btn-active-color: #8A5A00; --bs-btn-active-border-color: #F5A524; }
+.history-item { display: flex; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--be-gray-100); font-size: .88rem; }
+.history-item:first-child { border-top: 0; }
+.history-item i { color: var(--be-gray-500); margin-top: .15rem; }
+
+/* ---------- Вопросы ---------- */
+.q-list > a { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; text-decoration: none; color: inherit; border-top: 1px solid var(--be-gray-200); transition: background-color .2s; }
+.q-list > a:first-child { border-top: 0; }
+.q-list > a:hover { background: var(--be-blue-50); }
+.q-list > a.is-waiting { box-shadow: inset 4px 0 0 #F5A524; }
+.q-list__subject { font-weight: 700; color: var(--be-gray-900); }
+.q-list__meta { color: var(--be-gray-500); font-size: .85rem; }
+.q-list .bi-chevron-right { color: var(--be-gray-300); }
+/* в кабинете куратора свои сообщения справа */
+.chat--curator .msg--mine { margin-left: auto; }
+.chat--curator .msg--mine .msg__head { justify-content: flex-end; }
+.chat--curator .msg--mine .msg__body { background: var(--be-blue-600); color: #fff; border-bottom-right-radius: .3rem; border-bottom-left-radius: 1.1rem; }
+.chat--curator .msg--theirs .msg__body { background: var(--be-gray-100); border-bottom-left-radius: .3rem; }
+.review .panel--soft { background: var(--be-blue-50); border: 1px solid var(--be-blue-100); }
+.mod-list .accordion-button > span:not(.mod-num):not(.mod-count) { flex: 1; min-width: 0; }

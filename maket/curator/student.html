@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Анна Смирнова · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="../cabinet/cabinet.css?v=8" rel="stylesheet">
+    <link href="curator.css?v=4" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Меню куратора">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-start justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i><span>Brain Ecology<small>Кабинет куратора</small></span></a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Меню куратора">
+                <a href="index.html"><i class="bi bi-speedometer2"></i> Обзор</a>
+                <a href="students.html" class="is-active" aria-current="page"><i class="bi bi-people"></i> Мои ученики</a>
+                <a href="submissions.html"><i class="bi bi-clipboard-check"></i> Задания <span class="count-badge">3</span></a>
+                <a href="questions.html"><i class="bi bi-chat-dots"></i> Вопросы <span class="count-badge">2</span></a>
+                <div class="cab-nav__group">Сайт</div>
+                <a href="../home/index.html"><i class="bi bi-box-arrow-up-left"></i> На сайт</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <nav class="lang-switch" aria-label="Язык"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+                <div class="cab-user">
+                    <span class="avatar avatar--dark">КР</span>
+                    <div class="min-w-0"><b>Камила Рахимова</b><small>куратор</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню куратора"><i class="bi bi-list"></i></button>
+            <div class="min-w-0">
+                <a href="students.html" class="cab-top__link mb-1"><i class="bi bi-arrow-left"></i> К списку учеников</a>
+                <h1 class="text-truncate">Анна Смирнова</h1>
+            </div>
+        </div>
+        <div class="cab-content">
+            <section class="panel mb-4">
+                <div class="student-head">
+                    <span class="avatar avatar--lg">АС</span>
+                    <div class="min-w-0">
+                        <span class="eyebrow mb-1">Карточка ученика</span>
+                        <h2 class="h3 mb-0">Анна Смирнова</h2>
+                        <div class="student-head__contacts"><a href="mailto:anna@example.com"><i class="bi bi-envelope me-1"></i>anna@example.com</a><span><i class="bi bi-telephone me-1"></i>+996 555 123 456</span></div>
+                    </div>
+                    <div class="ring-progress" style="--p:38"><b>38%</b></div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <span class="tag tag--blue"><i class="bi bi-journal-bookmark"></i> Восстановление мозга и тела офисного работника</span>
+                    <span class="tag"><i class="bi bi-calendar-check"></i> Доступ до 09.05.2027</span>
+                    <span class="tag tag--success">Активен</span>
+                </div>
+            </section>
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <h2 class="h5 mb-3">Программа курса</h2>
+                    <div class="accordion program-acc mod-list">
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sm1" aria-expanded="false"><span class="mod-num is-done"><i class="bi bi-check-lg"></i></span><span>Модуль 1. Мозг и тело офисного работника</span><span class="mod-count">6 из 6</span></button></h3><div id="sm1" class="accordion-collapse collapse"><div class="accordion-body"><ul class="item-list"><li class="is-done"><i class="bi bi-check-circle-fill"></i> Введение в модуль</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Теория</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Диагностика</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Практика</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Нейроритуал</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Дополнительный материал <small class="text-secondary">(необязательный)</small></li></ul></div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sm2" aria-expanded="false"><span class="mod-num is-done"><i class="bi bi-check-lg"></i></span><span>Модуль 2. Внимание, когнитивная перегрузка и информационная гигиена</span><span class="mod-count">6 из 6</span></button></h3><div id="sm2" class="accordion-collapse collapse"><div class="accordion-body"><ul class="item-list"><li class="is-done"><i class="bi bi-check-circle-fill"></i> Введение в модуль</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Теория</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Диагностика</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Практика</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Нейроритуал</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Дополнительный материал <small class="text-secondary">(необязательный)</small></li></ul></div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sm3" aria-expanded="false"><span class="mod-num is-done"><i class="bi bi-check-lg"></i></span><span>Модуль 3. Стресс и восстановление нервной системы</span><span class="mod-count">6 из 6</span></button></h3><div id="sm3" class="accordion-collapse collapse"><div class="accordion-body"><ul class="item-list"><li class="is-done"><i class="bi bi-check-circle-fill"></i> Введение в модуль</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Теория</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Диагностика</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Практика</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Нейроритуал</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Дополнительный материал <small class="text-secondary">(необязательный)</small></li></ul></div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#sm4" aria-expanded="true"><span class="mod-num">04</span><span>Модуль 4. Сон и восстановление мозга</span><span class="mod-count">2 из 6</span></button></h3><div id="sm4" class="accordion-collapse collapse show"><div class="accordion-body"><ul class="item-list"><li class="is-done"><i class="bi bi-check-circle-fill"></i> Введение в модуль</li><li class="is-done"><i class="bi bi-check-circle-fill"></i> Теория</li><li class="is-todo"><i class="bi bi-circle"></i> Диагностика</li><li class="is-todo"><i class="bi bi-circle"></i> Практика</li><li class="is-todo"><i class="bi bi-circle"></i> Нейроритуал</li><li class="is-todo"><i class="bi bi-circle"></i> Дополнительный материал <small class="text-secondary">(необязательный)</small></li></ul></div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sm5" aria-expanded="false"><span class="mod-num">05</span><span>Модуль 5. Питание и гидратация</span><span class="mod-count">0 из 6</span></button></h3><div id="sm5" class="accordion-collapse collapse"><div class="accordion-body"><ul class="item-list"><li class="is-todo"><i class="bi bi-circle"></i> Введение в модуль</li><li class="is-todo"><i class="bi bi-circle"></i> Теория</li><li class="is-todo"><i class="bi bi-circle"></i> Диагностика</li><li class="is-todo"><i class="bi bi-circle"></i> Практика</li><li class="is-todo"><i class="bi bi-circle"></i> Нейроритуал</li><li class="is-todo"><i class="bi bi-circle"></i> Дополнительный материал <small class="text-secondary">(необязательный)</small></li></ul></div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sm6" aria-expanded="false"><span class="mod-num">06</span><span>Модуль 6. Движение и нейрофизиология сидячего образа жизни</span><span class="mod-count">0 из 6</span></button></h3><div id="sm6" class="accordion-collapse collapse"><div class="accordion-body"><ul class="item-list"><li class="is-todo"><i class="bi bi-circle"></i> Введение в модуль</li><li class="is-todo"><i class="bi bi-circle"></i> Теория</li><li class="is-todo"><i class="bi bi-circle"></i> Диагностика</li><li class="is-todo"><i class="bi bi-circle"></i> Практика</li><li class="is-todo"><i class="bi bi-circle"></i> Нейроритуал</li><li class="is-todo"><i class="bi bi-circle"></i> Дополнительный материал <small class="text-secondary">(необязательный)</small></li></ul></div></div></div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <h2 class="h5 mb-3">Ответы на практики</h2>
+                    <div class="be-table-wrap mb-4">
+                        <table class="be-table be-table--stack be-table--stack-xl">
+                            <thead><tr><th>Задание</th><th>Дата</th><th>Статус</th><th></th></tr></thead>
+                            <tbody>
+<tr><td data-label="Задание" class="fw-bold">Практика: режим сна</td><td data-label="Дата" class="text-nowrap">10.11.2026 21:15</td><td data-label="Статус"><span class="tag tag--blue">Ждёт проверки</span></td><td data-label="" class="text-end"><a href="submission.html" class="btn btn-sm btn-primary">Проверить</a></td></tr>
+<tr><td data-label="Задание" class="fw-bold">Практика: дневник внимания</td><td data-label="Дата" class="text-nowrap">08.11.2026 14:20</td><td data-label="Статус"><span class="tag tag--warning">На доработку</span></td><td data-label="" class="text-end"><a href="submission.html" class="btn btn-sm btn-outline-primary">Открыть</a></td></tr>
+<tr><td data-label="Задание" class="fw-bold">Практика: паузы на движение</td><td data-label="Дата" class="text-nowrap">29.10.2026 09:30</td><td data-label="Статус"><span class="tag tag--success">Принято</span></td><td data-label="" class="text-end"><a href="submission.html" class="btn btn-sm btn-outline-primary">Открыть</a></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h2 class="h5 mb-3">Самодиагностика</h2>
+                    <div class="be-table-wrap">
+                        <table class="be-table be-table--stack be-table--stack-xl">
+                            <thead><tr><th>Модуль</th><th>Опросник</th><th>Дата</th><th>Балл</th><th>Уровень</th></tr></thead>
+                            <tbody>
+<tr><td data-label="Модуль">Сон и восстановление мозга</td><td data-label="Опросник" class="fw-bold">Диагностика: качество сна</td><td data-label="Дата" class="text-nowrap">09.11.2026 20:10</td><td data-label="Балл">7 из 12</td><td data-label="Уровень"><span class="tag tag--warning">Умеренный уровень</span></td></tr>
+<tr><td data-label="Модуль">Стресс и восстановление нервной системы</td><td data-label="Опросник" class="fw-bold">Диагностика: уровень стресса</td><td data-label="Дата" class="text-nowrap">01.11.2026 19:44</td><td data-label="Балл">11 из 15</td><td data-label="Уровень"><span class="tag tag--danger">Высокий уровень</span></td></tr>
+<tr><td data-label="Модуль">Мозг и тело офисного работника</td><td data-label="Опросник" class="fw-bold">Диагностика: нагрузка за рабочим столом</td><td data-label="Дата" class="text-nowrap">20.10.2026 08:30</td><td data-label="Балл">3 из 12</td><td data-label="Уровень"><span class="tag tag--success">Низкий уровень</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="curator.js?v=2"></script>
+</body>
+</html>

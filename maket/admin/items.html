@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Элементы модуля · Админка · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="../cabinet/cabinet.css?v=8" rel="stylesheet">
+    <link href="admin.css?v=4" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Меню администратора">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-start justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i><span>Brain Ecology<small>Администрирование</small></span></a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Меню администратора">
+                <div class="cab-nav__group">Школа</div>
+                <a href="index.html"><i class="bi bi-speedometer2"></i> Обзор</a>
+                <a href="courses.html" class="is-active" aria-current="page"><i class="bi bi-journal-bookmark"></i> Курсы</a>
+                <a href="users.html"><i class="bi bi-people"></i> Пользователи</a>
+                <a href="enrollments.html"><i class="bi bi-key"></i> Доступы</a>
+                <div class="cab-nav__group">Продажи и связь</div>
+                <a href="orders.html"><i class="bi bi-bag"></i> Заказы <span class="count-badge">2</span></a>
+                <a href="feedback.html"><i class="bi bi-envelope"></i> Обращения</a>
+                <a href="corporate.html"><i class="bi bi-building"></i> Корпоративные заявки <span class="count-badge">1</span></a>
+                <div class="cab-nav__group">Переходы</div>
+                <a href="../curator/index.html"><i class="bi bi-person-workspace"></i> Кабинет куратора</a>
+                <a href="../home/index.html"><i class="bi bi-box-arrow-up-left"></i> На сайт</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <div class="cab-user">
+                    <span class="avatar avatar--dark">АД</span>
+                    <div class="min-w-0"><b>Администратор</b><small>admin@brainecology.kg</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню администратора"><i class="bi bi-list"></i></button>
+            <div class="min-w-0">
+                <nav aria-label="Навигация"><ol class="breadcrumb adm-crumbs mb-1"><li class="breadcrumb-item"><a href="courses.html">Курсы</a></li><li class="breadcrumb-item"><a href="modules.html">Восстановление мозга и тела офисного работника</a></li><li class="breadcrumb-item active" aria-current="page">Сон и восстановление мозга</li></ol></nav>
+                <h1 class="text-truncate">Элементы модуля</h1>
+                <p class="text-secondary mb-0 small fw-semibold">Модуль 4. Сон и восстановление мозга</p>
+            </div>
+            <div class="cab-top__actions"><a href="item-form.html" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Новый элемент</a></div>
+        </div>
+        <div class="cab-content">
+            <div class="be-alert be-alert--success mb-3 d-none" data-alert="added"><i class="bi bi-check-circle"></i><span>Элемент «Материал: дневник сна» добавлен</span></div>
+            <div data-view-state="has added">
+                <div class="struct-list" data-struct-list>
+                <div class="struct-row" data-struct-row>
+                    <div class="struct-row__order"><button type="button" data-move="up" aria-label="Выше"><i class="bi bi-chevron-up"></i></button><button type="button" data-move="down" aria-label="Ниже"><i class="bi bi-chevron-down"></i></button></div>
+                    <span class="type-icon" data-bs-toggle="tooltip" data-bs-title="Введение"><i class="bi bi-flag"></i></span>
+                    <div class="struct-row__title"><a href="item-form.html"><span class="text-secondary me-1" data-num>1.</span>Введение в модуль</a>
+                        <div class="struct-row__meta d-flex flex-wrap gap-2 mt-2"><span class="tag">Введение</span> <span class="tag tag--blue">Обязательный</span> <span class="tag"><i class="bi bi-camera-video"></i> Видео</span> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: Кыргызча"><span class="dot-status dot-status--success">KY · Готов</span></a> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: English"><span class="dot-status ">EN · Нет</span></a></div>
+                    </div>
+                    <div><form method="post" action="#" class="state-switch form-check form-switch" onsubmit="return false"><input class="form-check-input" type="checkbox" role="switch" checked data-toggle-row data-on="Включён" data-off="Выключен" data-toast-on="Элемент включён" data-toast-off="Элемент выключен и скрыт из урока" aria-label="Элемент включён"><span data-toggle-label>Включён</span></form></div>
+                    <div class="row-actions"><a href="item-form.html" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Редактировать"><i class="bi bi-pencil"></i></a></div>
+                </div>
+                <div class="struct-row" data-struct-row>
+                    <div class="struct-row__order"><button type="button" data-move="up" aria-label="Выше"><i class="bi bi-chevron-up"></i></button><button type="button" data-move="down" aria-label="Ниже"><i class="bi bi-chevron-down"></i></button></div>
+                    <span class="type-icon" data-bs-toggle="tooltip" data-bs-title="Теория"><i class="bi bi-book"></i></span>
+                    <div class="struct-row__title"><a href="item-form.html"><span class="text-secondary me-1" data-num>2.</span>Как мозг восстанавливается во сне</a>
+                        <div class="struct-row__meta d-flex flex-wrap gap-2 mt-2"><span class="tag">Теория</span> <span class="tag tag--blue">Обязательный</span> <span class="tag"><i class="bi bi-camera-video"></i> Видео</span> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: Кыргызча"><span class="dot-status dot-status--warning">KY · Не полностью</span></a> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: English"><span class="dot-status ">EN · Нет</span></a></div>
+                    </div>
+                    <div><form method="post" action="#" class="state-switch form-check form-switch" onsubmit="return false"><input class="form-check-input" type="checkbox" role="switch" checked data-toggle-row data-on="Включён" data-off="Выключен" data-toast-on="Элемент включён" data-toast-off="Элемент выключен и скрыт из урока" aria-label="Элемент включён"><span data-toggle-label>Включён</span></form></div>
+                    <div class="row-actions"><a href="item-form.html" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Редактировать"><i class="bi bi-pencil"></i></a></div>
+                </div>
+                <div class="struct-row" data-struct-row>
+                    <div class="struct-row__order"><button type="button" data-move="up" aria-label="Выше"><i class="bi bi-chevron-up"></i></button><button type="button" data-move="down" aria-label="Ниже"><i class="bi bi-chevron-down"></i></button></div>
+                    <span class="type-icon" data-bs-toggle="tooltip" data-bs-title="Диагностика"><i class="bi bi-clipboard2-pulse"></i></span>
+                    <div class="struct-row__title"><a href="item-form.html"><span class="text-secondary me-1" data-num>3.</span>Диагностика: качество сна</a>
+                        <div class="struct-row__meta d-flex flex-wrap gap-2 mt-2"><span class="tag">Диагностика</span> <span class="tag tag--blue">Обязательный</span> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: Кыргызча"><span class="dot-status ">KY · Нет</span></a> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: English"><span class="dot-status ">EN · Нет</span></a></div>
+                    </div>
+                    <div><form method="post" action="#" class="state-switch form-check form-switch" onsubmit="return false"><input class="form-check-input" type="checkbox" role="switch" checked data-toggle-row data-on="Включён" data-off="Выключен" data-toast-on="Элемент включён" data-toast-off="Элемент выключен и скрыт из урока" aria-label="Элемент включён"><span data-toggle-label>Включён</span></form></div>
+                    <div class="row-actions"><a href="item-form.html" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Редактировать"><i class="bi bi-pencil"></i></a></div>
+                </div>
+                <div class="struct-row" data-struct-row>
+                    <div class="struct-row__order"><button type="button" data-move="up" aria-label="Выше"><i class="bi bi-chevron-up"></i></button><button type="button" data-move="down" aria-label="Ниже"><i class="bi bi-chevron-down"></i></button></div>
+                    <span class="type-icon" data-bs-toggle="tooltip" data-bs-title="Практика"><i class="bi bi-pencil-square"></i></span>
+                    <div class="struct-row__title"><a href="item-form.html"><span class="text-secondary me-1" data-num>4.</span>Практика: режим сна</a>
+                        <div class="struct-row__meta d-flex flex-wrap gap-2 mt-2"><span class="tag">Практика</span> <span class="tag tag--blue">Обязательный</span> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: Кыргызча"><span class="dot-status ">KY · Нет</span></a> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: English"><span class="dot-status ">EN · Нет</span></a></div>
+                    </div>
+                    <div><form method="post" action="#" class="state-switch form-check form-switch" onsubmit="return false"><input class="form-check-input" type="checkbox" role="switch" checked data-toggle-row data-on="Включён" data-off="Выключен" data-toast-on="Элемент включён" data-toast-off="Элемент выключен и скрыт из урока" aria-label="Элемент включён"><span data-toggle-label>Включён</span></form></div>
+                    <div class="row-actions"><a href="item-form.html" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Редактировать"><i class="bi bi-pencil"></i></a></div>
+                </div>
+                <div class="struct-row" data-struct-row>
+                    <div class="struct-row__order"><button type="button" data-move="up" aria-label="Выше"><i class="bi bi-chevron-up"></i></button><button type="button" data-move="down" aria-label="Ниже"><i class="bi bi-chevron-down"></i></button></div>
+                    <span class="type-icon" data-bs-toggle="tooltip" data-bs-title="Нейроритуал"><i class="bi bi-clock-history"></i></span>
+                    <div class="struct-row__title"><a href="item-form.html"><span class="text-secondary me-1" data-num>5.</span>Нейроритуал: цифровой закат</a>
+                        <div class="struct-row__meta d-flex flex-wrap gap-2 mt-2"><span class="tag">Нейроритуал</span> <span class="tag tag--blue">Обязательный</span> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: Кыргызча"><span class="dot-status ">KY · Нет</span></a> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: English"><span class="dot-status ">EN · Нет</span></a></div>
+                    </div>
+                    <div><form method="post" action="#" class="state-switch form-check form-switch" onsubmit="return false"><input class="form-check-input" type="checkbox" role="switch" checked data-toggle-row data-on="Включён" data-off="Выключен" data-toast-on="Элемент включён" data-toast-off="Элемент выключен и скрыт из урока" aria-label="Элемент включён"><span data-toggle-label>Включён</span></form></div>
+                    <div class="row-actions"><a href="item-form.html" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Редактировать"><i class="bi bi-pencil"></i></a></div>
+                </div>
+                <div class="struct-row" data-struct-row>
+                    <div class="struct-row__order"><button type="button" data-move="up" aria-label="Выше"><i class="bi bi-chevron-up"></i></button><button type="button" data-move="down" aria-label="Ниже"><i class="bi bi-chevron-down"></i></button></div>
+                    <span class="type-icon" data-bs-toggle="tooltip" data-bs-title="Нейротренировка"><i class="bi bi-grid-3x3"></i></span>
+                    <div class="struct-row__title"><a href="item-form.html"><span class="text-secondary me-1" data-num>6.</span>Нейротренировка: таблица Шульте</a>
+                        <div class="struct-row__meta d-flex flex-wrap gap-2 mt-2"><span class="tag">Нейротренировка</span> <span class="tag">Необязательный</span> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: Кыргызча"><span class="dot-status ">KY · Нет</span></a> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: English"><span class="dot-status ">EN · Нет</span></a></div>
+                    </div>
+                    <div><form method="post" action="#" class="state-switch form-check form-switch" onsubmit="return false"><input class="form-check-input" type="checkbox" role="switch" checked data-toggle-row data-on="Включён" data-off="Выключен" data-toast-on="Элемент включён" data-toast-off="Элемент выключен и скрыт из урока" aria-label="Элемент включён"><span data-toggle-label>Включён</span></form></div>
+                    <div class="row-actions"><a href="item-form.html" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Редактировать"><i class="bi bi-pencil"></i></a></div>
+                </div>
+                <div class="struct-row is-inactive" data-struct-row>
+                    <div class="struct-row__order"><button type="button" data-move="up" aria-label="Выше"><i class="bi bi-chevron-up"></i></button><button type="button" data-move="down" aria-label="Ниже"><i class="bi bi-chevron-down"></i></button></div>
+                    <span class="type-icon" data-bs-toggle="tooltip" data-bs-title="Материал (PDF)"><i class="bi bi-file-earmark-pdf"></i></span>
+                    <div class="struct-row__title"><a href="item-form.html"><span class="text-secondary me-1" data-num>7.</span>Материал: дневник сна</a>
+                        <div class="struct-row__meta d-flex flex-wrap gap-2 mt-2"><span class="tag">Материал (PDF)</span> <span class="tag">Необязательный</span> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: Кыргызча"><span class="dot-status ">KY · Нет</span></a> <a href="translation.html" class="tag text-decoration-none" data-bs-toggle="tooltip" data-bs-title="Перевод: English"><span class="dot-status ">EN · Нет</span></a></div>
+                    </div>
+                    <div><form method="post" action="#" class="state-switch form-check form-switch" onsubmit="return false"><input class="form-check-input" type="checkbox" role="switch"  data-toggle-row data-on="Включён" data-off="Выключен" data-toast-on="Элемент включён" data-toast-off="Элемент выключен и скрыт из урока" aria-label="Элемент включён"><span data-toggle-label>Выключен</span></form></div>
+                    <div class="row-actions"><a href="item-form.html" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Редактировать"><i class="bi bi-pencil"></i></a></div>
+                </div>
+                </div>
+            </div>
+            <div data-view-state="empty">
+            <div class="be-empty">
+                <div class="be-empty__icon"><i class="bi bi-collection"></i></div>
+                <h3 class="h4">В этом модуле пока нет учебных элементов</h3>
+                <a href="item-form.html" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Новый элемент</a>
+            </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="has">Есть элементы</button>
+    <button type="button" data-mock="added">Элемент добавлен</button>
+    <button type="button" data-mock="empty">Пусто</button>
+</div>
+
+<!-- Уведомление (демо) -->
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+    <div class="toast align-items-center text-bg-primary border-0" id="admToast" role="status">
+        <div class="d-flex"><div class="toast-body"><i class="bi bi-check-circle me-2"></i><span id="admToastText">Сохранено</span></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Закрыть"></button></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>

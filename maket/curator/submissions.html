@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Задания на проверку · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="../cabinet/cabinet.css?v=8" rel="stylesheet">
+    <link href="curator.css?v=4" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Меню куратора">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-start justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i><span>Brain Ecology<small>Кабинет куратора</small></span></a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Меню куратора">
+                <a href="index.html"><i class="bi bi-speedometer2"></i> Обзор</a>
+                <a href="students.html"><i class="bi bi-people"></i> Мои ученики</a>
+                <a href="submissions.html" class="is-active" aria-current="page"><i class="bi bi-clipboard-check"></i> Задания <span class="count-badge">3</span></a>
+                <a href="questions.html"><i class="bi bi-chat-dots"></i> Вопросы <span class="count-badge">2</span></a>
+                <div class="cab-nav__group">Сайт</div>
+                <a href="../home/index.html"><i class="bi bi-box-arrow-up-left"></i> На сайт</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <nav class="lang-switch" aria-label="Язык"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+                <div class="cab-user">
+                    <span class="avatar avatar--dark">КР</span>
+                    <div class="min-w-0"><b>Камила Рахимова</b><small>куратор</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню куратора"><i class="bi bi-list"></i></button>
+            <div class="min-w-0">
+                <span class="eyebrow mb-1">Кабинет куратора</span>
+                <h1 class="text-truncate">Задания на проверку</h1>
+            </div>
+        </div>
+        <div class="cab-content">
+            <div class="be-alert be-alert--success mb-3 d-none" data-alert="saved"><i class="bi bi-check-circle"></i><span>Решение по заданию сохранено</span></div>
+            <form class="panel mb-3" method="get" action="#">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6 col-xl-4"><label class="form-label" for="fStatus">Статус проверки</label>
+                        <select class="form-select" id="fStatus" name="status"><option selected>Ждёт проверки</option><option>На доработку</option><option>Принято</option><option>Отклонено</option></select></div>
+                    <div class="col-md-6 col-xl-4 d-flex gap-2"><button type="submit" class="btn btn-primary">Показать</button><a href="#" class="btn btn-outline-primary">Сбросить</a></div>
+                </div>
+            </form>
+            <div data-view-state="has saved">
+                <div class="be-table-wrap mb-3">
+                    <table class="be-table be-table--stack be-table--stack-xl be-table--stack-xxl">
+                        <thead><tr><th>Дата</th><th>Ученик</th><th>Курс и модуль</th><th>Задание</th><th>Статус</th><th></th></tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-label="Дата" class="text-nowrap text-secondary">11.11.2026 09:40</td>
+                            <td data-label="Ученик"><div class="student-cell"><span class="avatar avatar--sm">БА</span><div class="min-w-0"><b>Бекзат Алиев</b><small>bekzat@example.com</small></div></div></td>
+                            <td data-label="Курс и модуль"><div>Восстановление мозга и тела офисного работника</div><small class="text-secondary">Модуль 11. Профилактика выгорания</small></td>
+                            <td data-label="Задание" class="fw-bold">Практика: карта ресурсов</td>
+                            <td data-label="Статус"><span class="tag tag--blue">Ждёт проверки</span></td>
+                            <td data-label="" class="text-end"><a href="submission.html" class="btn btn-sm btn-primary">Проверить</a></td>
+                        </tr>
+                        <tr>
+                            <td data-label="Дата" class="text-nowrap text-secondary">10.11.2026 21:15</td>
+                            <td data-label="Ученик"><div class="student-cell"><span class="avatar avatar--sm">АС</span><div class="min-w-0"><b>Анна Смирнова</b><small>anna@example.com</small></div></div></td>
+                            <td data-label="Курс и модуль"><div>Восстановление мозга и тела офисного работника</div><small class="text-secondary">Модуль 4. Сон и восстановление мозга</small></td>
+                            <td data-label="Задание" class="fw-bold">Практика: режим сна</td>
+                            <td data-label="Статус"><span class="tag tag--blue">Ждёт проверки</span></td>
+                            <td data-label="" class="text-end"><a href="submission.html" class="btn btn-sm btn-primary">Проверить</a></td>
+                        </tr>
+                        <tr>
+                            <td data-label="Дата" class="text-nowrap text-secondary">10.11.2026 17:02</td>
+                            <td data-label="Ученик"><div class="student-cell"><span class="avatar avatar--sm">АТ</span><div class="min-w-0"><b>Айгерим Токтогулова</b><small>aigerim@example.com</small></div></div></td>
+                            <td data-label="Курс и модуль"><div>Стрессоустойчивый мозг</div><small class="text-secondary">Модуль 2. Модуль 2</small></td>
+                            <td data-label="Задание" class="fw-bold">Практика: дневник стресса</td>
+                            <td data-label="Статус"><span class="tag tag--blue">Ждёт проверки</span></td>
+                            <td data-label="" class="text-end"><a href="submission.html" class="btn btn-sm btn-primary">Проверить</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div data-view-state="empty">
+            <div class="be-empty">
+                <div class="be-empty__icon"><i class="bi bi-clipboard-check"></i></div>
+                <h3 class="h4">Заданий со статусом «Ждёт проверки» пока нет.</h3>
+                
+            </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="has">Есть задания</button>
+    <button type="button" data-mock="saved">Решение сохранено</button>
+    <button type="button" data-mock="empty">Пусто</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="curator.js?v=2"></script>
+</body>
+</html>

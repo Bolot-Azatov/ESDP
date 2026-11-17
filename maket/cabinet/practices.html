@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои практики · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="cabinet.css?v=8" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Разделы кабинета">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-center justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Разделы кабинета">
+                <div class="cab-nav__group">Обучение</div>
+                <a href="index.html"><i class="bi bi-house"></i> Главная</a>
+                <a href="courses.html"><i class="bi bi-journal-bookmark"></i> Мои курсы</a>
+                <a href="progress.html"><i class="bi bi-graph-up-arrow"></i> Мой прогресс</a>
+                <a href="practices.html" class="is-active" aria-current="page"><i class="bi bi-clipboard-check"></i> Мои практики <span class="count-badge" data-feedback-badge>2</span></a>
+                <a href="materials.html"><i class="bi bi-file-earmark-arrow-down"></i> Материалы</a>
+                <a href="certificates.html"><i class="bi bi-award"></i> Сертификаты</a>
+                <div class="cab-nav__group">Практика</div>
+                <a href="rituals.html"><i class="bi bi-clock-history"></i> Мои нейроритуалы</a>
+                <a href="state.html"><i class="bi bi-heart-pulse"></i> Моё состояние</a>
+                <a href="trainings.html"><i class="bi bi-grid-3x3"></i> Нейротренировки</a>
+                <div class="cab-nav__group">Аккаунт</div>
+                <a href="messages.html"><i class="bi bi-chat-dots"></i> Сообщения</a>
+                <a href="orders.html"><i class="bi bi-bag"></i> Мои покупки</a>
+                <a href="profile.html"><i class="bi bi-person"></i> Профиль</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <nav class="lang-switch" aria-label="Язык"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+                <div class="cab-user">
+                    <span class="avatar">АС</span>
+                    <div class="min-w-0"><b>Анна Смирнова</b><small>anna@example.com</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню кабинета"><i class="bi bi-list"></i></button>
+            <h1>Мои практики</h1>
+            <div class="cab-top__actions"><a href="../catalog/index.html" class="cab-top__link"><i class="bi bi-grid"></i> <span>Каталог курсов</span></a></div>
+        </div>
+        <div class="cab-content">
+            <div data-view-state="has">
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-lg-3"><a href="#" class="stat-filter is-active"><b>4</b><span>Всего работ</span></a></div>
+                    <div class="col-6 col-lg-3"><a href="#" class="stat-filter"><b>1</b><span>На проверке</span></a></div>
+                    <div class="col-6 col-lg-3"><a href="#" class="stat-filter"><b>1</b><span>На доработку</span></a></div>
+                    <div class="col-6 col-lg-3"><a href="#" class="stat-filter"><b>2</b><span>Принято</span></a></div>
+                </div>
+                <form class="panel mb-3" method="get" action="#">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-6 col-xl-5"><label class="form-label" for="fCourse">Курс</label><select class="form-select" id="fCourse" name="courseId"><option>Все курсы</option><option>Восстановление мозга и тела офисного работника</option><option>Стрессоустойчивый мозг</option></select></div>
+                        <div class="col-md-6 col-xl-4"><label class="form-label" for="fStatus">Статус</label><select class="form-select" id="fStatus" name="status"><option>Все статусы</option><option>На проверке</option><option>На доработку</option><option>Принято</option></select></div>
+                        <div class="col-12 col-xl-3 d-flex gap-2"><button type="submit" class="btn btn-primary flex-grow-1">Показать</button><a href="#" class="btn btn-outline-primary">Сбросить</a></div>
+                    </div>
+                </form>
+                <div class="be-table-wrap mb-3">
+                    <table class="be-table be-table--stack be-table--stack-xl">
+                        <thead><tr><th>Урок</th><th class="d-none d-xxl-table-cell">Курс</th><th>Дата сдачи</th><th>Статус</th><th>Ответ куратора</th><th></th></tr></thead>
+                        <tbody>
+                        <tr class="pr-row" data-pr-row="0" title="Нажмите, чтобы открыть рецензию">
+                            <td data-label="Урок">Практика: дневник внимания<span class="pr-new">новое</span></td>
+                            <td data-label="Курс" class="text-secondary d-none d-xxl-table-cell">Восстановление мозга и тела офисного работника</td>
+                            <td data-label="Дата сдачи" class="text-nowrap">08.11.2026 14:20</td>
+                            <td data-label="Статус"><span class="tag tag--warning">На доработку</span></td>
+                            <td data-label="Ответ куратора" class="text-secondary">Хорошее наблюдение! Добавьте, пожалуйста, что вы попробовали изменить и как это …</td>
+                            <td data-label="" class="text-nowrap text-end"><a href="lesson.html" class="btn btn-sm btn-outline-primary">К уроку</a> <i class="bi bi-chevron-down ms-2"></i></td>
+                        </tr>
+                        <tr class="pr-detail d-none" data-pr-detail="0">
+                            <td colspan="6">
+                                <div class="pr-detail__inner">
+                                    <div class="pr-detail__box"><small>Ваш ответ · 08.11.2026 14:20</small>Записывала отвлечения 3 дня. Чаще всего отвлекаюсь на мессенджеры — примерно каждые 10 минут.</div>
+                                    <div class="pr-detail__box"><small>Комментарий куратора: Камила Р. · 09.11.2026 10:05</small>Хорошее наблюдение! Добавьте, пожалуйста, что вы попробовали изменить и как это повлияло на концентрацию.</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="pr-row" data-pr-row="1" title="Нажмите, чтобы открыть рецензию">
+                            <td data-label="Урок">Практика: режим сна<span class="pr-new">новое</span></td>
+                            <td data-label="Курс" class="text-secondary d-none d-xxl-table-cell">Восстановление мозга и тела офисного работника</td>
+                            <td data-label="Дата сдачи" class="text-nowrap">05.11.2026 21:10</td>
+                            <td data-label="Статус"><span class="tag tag--success">Принято</span></td>
+                            <td data-label="Ответ куратора" class="text-secondary">Отличный результат, так держать. Через неделю сравните оценку качества сна.</td>
+                            <td data-label="" class="text-nowrap text-end"><a href="lesson.html" class="btn btn-sm btn-outline-primary">К уроку</a> <i class="bi bi-chevron-down ms-2"></i></td>
+                        </tr>
+                        <tr class="pr-detail d-none" data-pr-detail="1">
+                            <td colspan="6">
+                                <div class="pr-detail__inner">
+                                    <div class="pr-detail__box"><small>Ваш ответ · 05.11.2026 21:10</small>Ложусь в 23:00, встаю в 7:00. Убрала телефон за час до сна.</div>
+                                    <div class="pr-detail__box"><small>Комментарий куратора: Камила Р. · 06.11.2026 12:40</small>Отличный результат, так держать. Через неделю сравните оценку качества сна.</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="pr-row" data-pr-row="2" title="Нажмите, чтобы открыть рецензию">
+                            <td data-label="Урок">Практика: эргономика рабочего места</td>
+                            <td data-label="Курс" class="text-secondary d-none d-xxl-table-cell">Восстановление мозга и тела офисного работника</td>
+                            <td data-label="Дата сдачи" class="text-nowrap">03.11.2026 18:45</td>
+                            <td data-label="Статус"><span class="tag tag--blue">На проверке</span></td>
+                            <td data-label="Ответ куратора" class="text-secondary">—</td>
+                            <td data-label="" class="text-nowrap text-end"><a href="lesson.html" class="btn btn-sm btn-outline-primary">К уроку</a> <i class="bi bi-chevron-down ms-2"></i></td>
+                        </tr>
+                        <tr class="pr-detail d-none" data-pr-detail="2">
+                            <td colspan="6">
+                                <div class="pr-detail__inner">
+                                    <div class="pr-detail__box"><small>Ваш ответ · 03.11.2026 18:45</small>Подняла монитор на уровень глаз, настроила высоту стула.</div>
+                                    <div class="pr-detail__box"><small>Комментарий куратора:</small><span class="text-secondary">Куратор ещё не проверил работу.</span></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="pr-row" data-pr-row="3" title="Нажмите, чтобы открыть рецензию">
+                            <td data-label="Урок">Практика: паузы на движение</td>
+                            <td data-label="Курс" class="text-secondary d-none d-xxl-table-cell">Восстановление мозга и тела офисного работника</td>
+                            <td data-label="Дата сдачи" class="text-nowrap">29.10.2026 09:30</td>
+                            <td data-label="Статус"><span class="tag tag--success">Принято</span></td>
+                            <td data-label="Ответ куратора" class="text-secondary">Принято.</td>
+                            <td data-label="" class="text-nowrap text-end"><a href="lesson.html" class="btn btn-sm btn-outline-primary">К уроку</a> <i class="bi bi-chevron-down ms-2"></i></td>
+                        </tr>
+                        <tr class="pr-detail d-none" data-pr-detail="3">
+                            <td colspan="6">
+                                <div class="pr-detail__inner">
+                                    <div class="pr-detail__box"><small>Ваш ответ · 29.10.2026 09:30</small>Делаю 5-минутную разминку каждые 50 минут работы.</div>
+                                    <div class="pr-detail__box"><small>Комментарий куратора: Камила Р. · 30.10.2026 16:15</small>Принято.</div>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <nav aria-label="Страницы"><ul class="be-pagination"><li class="is-disabled"><span><i class="bi bi-chevron-left"></i></span></li><li class="is-active"><span aria-current="page">1</span></li><li><a href="#">2</a></li><li><a href="#" aria-label="Вперёд"><i class="bi bi-chevron-right"></i></a></li></ul></nav>
+            </div>
+            <div data-view-state="empty">
+            <div class="be-empty">
+                <div class="be-empty__icon"><i class="bi bi-clipboard-check"></i></div>
+                <h3 class="h4">Работ пока нет</h3>
+                <p>Здесь появятся ваши ответы на практические задания.</p>
+                <a href="courses.html" class="btn btn-primary">Мои курсы <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="has">Есть работы</button>
+    <button type="button" data-mock="empty">Пусто</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="cabinet.js?v=8"></script>
+</body>
+</html>

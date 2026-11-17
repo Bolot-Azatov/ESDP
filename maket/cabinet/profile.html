@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Профиль · Brain Ecology</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="../assets/site.css?v=24" rel="stylesheet">
+    <link href="cabinet.css?v=8" rel="stylesheet">
+</head>
+<body class="cab-body">
+
+<div class="cab">
+    <aside class="cab-side offcanvas-lg offcanvas-start" tabindex="-1" id="cabMenu" aria-label="Разделы кабинета">
+        <div class="offcanvas-body">
+            <div class="d-flex align-items-center justify-content-between">
+                <a href="../home/index.html" class="cab-logo" aria-label="Brain Ecology — на сайт"><i class="bi bi-diagram-3-fill fs-4"></i> Brain Ecology</a>
+                <button type="button" class="btn-close d-lg-none mb-4" data-bs-dismiss="offcanvas" data-bs-target="#cabMenu" aria-label="Закрыть"></button>
+            </div>
+            <nav class="cab-nav" aria-label="Разделы кабинета">
+                <div class="cab-nav__group">Обучение</div>
+                <a href="index.html"><i class="bi bi-house"></i> Главная</a>
+                <a href="courses.html"><i class="bi bi-journal-bookmark"></i> Мои курсы</a>
+                <a href="progress.html"><i class="bi bi-graph-up-arrow"></i> Мой прогресс</a>
+                <a href="practices.html"><i class="bi bi-clipboard-check"></i> Мои практики <span class="count-badge" data-feedback-badge>2</span></a>
+                <a href="materials.html"><i class="bi bi-file-earmark-arrow-down"></i> Материалы</a>
+                <a href="certificates.html"><i class="bi bi-award"></i> Сертификаты</a>
+                <div class="cab-nav__group">Практика</div>
+                <a href="rituals.html"><i class="bi bi-clock-history"></i> Мои нейроритуалы</a>
+                <a href="state.html"><i class="bi bi-heart-pulse"></i> Моё состояние</a>
+                <a href="trainings.html"><i class="bi bi-grid-3x3"></i> Нейротренировки</a>
+                <div class="cab-nav__group">Аккаунт</div>
+                <a href="messages.html"><i class="bi bi-chat-dots"></i> Сообщения</a>
+                <a href="orders.html"><i class="bi bi-bag"></i> Мои покупки</a>
+                <a href="profile.html" class="is-active" aria-current="page"><i class="bi bi-person"></i> Профиль</a>
+            </nav>
+            <div class="cab-side__bottom">
+                <nav class="lang-switch" aria-label="Язык"><a href="#">КЫР</a><a href="#" class="active">РУС</a><a href="#">ENG</a></nav>
+                <div class="cab-user">
+                    <span class="avatar">АС</span>
+                    <div class="min-w-0"><b>Анна Смирнова</b><small>anna@example.com</small></div>
+                    <form method="post" action="#" class="ms-auto" onsubmit="return false">
+                        <button type="submit" class="link-btn" aria-label="Выйти" data-bs-toggle="tooltip" data-bs-title="Выйти"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="cab-main">
+        <div class="cab-top">
+            <button class="cab-burger d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#cabMenu" aria-controls="cabMenu" aria-label="Меню кабинета"><i class="bi bi-list"></i></button>
+            <h1>Профиль</h1>
+            <div class="cab-top__actions"><a href="../catalog/index.html" class="cab-top__link"><i class="bi bi-grid"></i> <span>Каталог курсов</span></a></div>
+        </div>
+        <div class="cab-content">
+            <section class="panel mb-3">
+                <div class="profile-head">
+                    <span class="avatar avatar--lg avatar--dark">АС</span>
+                    <div><h2 class="h3 mb-0">Анна Смирнова</h2><span class="text-secondary">anna@example.com</span></div>
+                </div>
+                <div class="info-list">
+                    <div><small>Имя</small><b>Анна</b></div>
+                    <div><small>Фамилия</small><b>Смирнова</b></div>
+                    <div><small>Email</small><b>anna@example.com</b></div>
+                    <div><small>Телефон</small><b>+996 555 123 456</b></div>
+                </div>
+            </section>
+            <div class="row g-3">
+                <div class="col-xl-6">
+                    <form class="panel h-100" method="post" action="#" onsubmit="return false" novalidate>
+                        <h2 class="panel__title">Редактирование профиля</h2>
+                        <div class="be-alert be-alert--success mb-3 d-none" data-alert="saved"><i class="bi bi-check-circle"></i><span>Профиль обновлён</span></div>
+                        <div class="row g-3">
+                            <div class="col-sm-6"><div class="form-floating"><input class="form-control" id="pName" name="name" value="Анна" placeholder="x" data-invalid-on="errors"><label for="pName">Имя</label><div class="invalid-feedback" data-error-on="errors">Введите имя</div></div></div>
+                            <div class="col-sm-6"><div class="form-floating"><input class="form-control" id="pLast" name="lastName" value="Смирнова" placeholder="x"><label for="pLast">Фамилия</label></div></div>
+                            <div class="col-12"><div class="form-floating"><input class="form-control" id="pEmail" value="anna@example.com" placeholder="x" disabled readonly><label for="pEmail">Email</label></div><div class="form-text">Email изменить нельзя</div></div>
+                            <div class="col-12"><div class="form-floating"><input type="tel" class="form-control" id="pPhone" name="phone" maxlength="30" value="+996 555 123 456" placeholder="x" data-invalid-on="errors"><label for="pPhone">Телефон</label><div class="invalid-feedback" data-error-on="errors">Телефон может содержать только цифры, +, скобки и дефис</div></div></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Сохранить</button>
+                    </form>
+                </div>
+                <div class="col-xl-6">
+                    <form class="panel h-100 auth-form" method="post" action="#" onsubmit="return false" novalidate>
+                        <h2 class="panel__title">Смена пароля</h2>
+                        <div class="be-alert be-alert--success mb-3 d-none" data-alert="saved"><i class="bi bi-shield-check"></i><span>Пароль изменён</span></div>
+                        <div class="d-grid gap-3">
+                            <div class="form-floating pw-field"><input type="password" class="form-control" id="oldPassword" name="oldPassword" placeholder="x" autocomplete="current-password" data-invalid-on="errors"><label for="oldPassword">Текущий пароль</label><button type="button" class="pw-toggle" aria-label="Показать пароль" data-pw-toggle="oldPassword"><i class="bi bi-eye"></i></button><div class="invalid-feedback" data-error-on="errors">Неверный текущий пароль</div></div>
+                            <div class="form-floating pw-field"><input type="password" class="form-control" id="newPassword" name="newPassword" placeholder="x" autocomplete="new-password"><label for="newPassword">Новый пароль</label><button type="button" class="pw-toggle" aria-label="Показать пароль" data-pw-toggle="newPassword"><i class="bi bi-eye"></i></button></div>
+                            <div class="form-floating pw-field"><input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="x" autocomplete="new-password" data-invalid-on="errors"><label for="confirmPassword">Повторите новый пароль</label><button type="button" class="pw-toggle" aria-label="Показать пароль" data-pw-toggle="confirmPassword"><i class="bi bi-eye"></i></button><div class="invalid-feedback" data-error-on="errors">Пароли не совпадают</div></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Сменить пароль</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Переключатель состояний — только для просмотра макета -->
+<div class="mock-switch" role="group" aria-label="Состояние макета">
+    <span>Макет:</span>
+    <button type="button" class="active" data-mock="normal">Обычный</button>
+    <button type="button" data-mock="saved">Сохранено</button>
+    <button type="button" data-mock="errors">Ошибки</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/common.js?v=7"></script>
+<script src="cabinet.js?v=8"></script>
+</body>
+</html>

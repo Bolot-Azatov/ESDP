@@ -37,6 +37,12 @@ build/
 
 ### Логи приложения ###
 logs/
+feature/maket
+.playwright-mcp
+.DS_Store
+src/.DS_Store
+/audit
 
 ### Локальные настройки Docker ###
 docker-compose.override.yml
+
