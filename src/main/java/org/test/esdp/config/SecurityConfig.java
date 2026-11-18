@@ -46,10 +46,9 @@ public class SecurityConfig {
                                 "/blog/*",
                                 "/error"
                         ).permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/curator/**").hasAnyRole("CURATOR", "ADMIN")
-                        .requestMatchers("/cabinet/**", "/learn/**").authenticated()
+                        .requestMatchers("/curator", "/curator/**").hasAnyRole("CURATOR", "ADMIN")
+                        .requestMatchers("/cabinet", "/cabinet/**", "/learn/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(f -> f
