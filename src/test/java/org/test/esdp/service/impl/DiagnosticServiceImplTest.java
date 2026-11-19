@@ -37,7 +37,10 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
@@ -134,6 +137,38 @@ class DiagnosticServiceImplTest {
         assertEquals(2, test.getQuestions().size());
         assertEquals(2, test.getQuestions().get(1).getNumber());
         assertEquals(8, test.getMaxScore());
+    }
+
+    @Test
+    void alreadyPassedDiagnosticShowsSavedResult() {
+        DiagnosticSubmission submission = DiagnosticSubmission.builder()
+                .user(user)
+                .moduleItem(item)
+                .totalScore(7)
+                .maxScore(8)
+                .build();
+        when(diagnosticSubmissionRepository.findFirstByUserIdAndModuleItemIdOrderByCreatedAtDescIdDesc(1L, 20L))
+                .thenReturn(Optional.of(submission));
+
+        DiagnosticTestView test = diagnosticService.buildTest(item, user);
+
+        assertTrue(test.isCompleted());
+        assertEquals(7, test.getUserScore());
+        assertEquals(8, test.getMaxScore());
+        assertEquals(DiagnosticLevel.HIGH, test.getLevel());
+        assertEquals(2, test.getQuestions().size());
+    }
+
+    @Test
+    void notPassedDiagnosticHasNoScore() {
+        when(diagnosticSubmissionRepository.findFirstByUserIdAndModuleItemIdOrderByCreatedAtDescIdDesc(1L, 20L))
+                .thenReturn(Optional.empty());
+
+        DiagnosticTestView test = diagnosticService.buildTest(item, user);
+
+        assertFalse(test.isCompleted());
+        assertNull(test.getUserScore());
+        assertNull(test.getLevel());
     }
 
     @Test
