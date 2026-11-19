@@ -5,10 +5,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
+import org.test.esdp.model.StateScale;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.ContentTranslationService;
@@ -28,6 +30,12 @@ public class CabinetProgressController {
     private final AccessService accessService;
     private final ProgressSummaryService progressSummaryService;
     private final ContentTranslationService contentTranslationService;
+
+    @ModelAttribute
+    public void addScale(Model model) {
+        model.addAttribute("scaleMin", StateScale.MIN);
+        model.addAttribute("scaleMax", StateScale.MAX);
+    }
 
     @GetMapping("/cabinet/progress")
     public String progress(
