@@ -11,16 +11,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.dto.CorporateRequestForm;
 import org.test.esdp.model.CorporateRequest;
 import org.test.esdp.model.Course;
 import org.test.esdp.repository.CorporateRequestRepository;
 import org.test.esdp.repository.CourseRepository;
-import org.test.esdp.service.PracticeService;
 
 import java.util.List;
-
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,18 +41,10 @@ class CorporateRequestServiceImplTest {
     @InjectMocks
     private CorporateRequestServiceImpl corporateRequestService;
 
-    @MockitoBean
-    private PracticeService practiceService;
-
     @Test
     void createRequestWithHoneypotFilledIsDroppedSilently() {
-        CorporateRequestForm form = new CorporateRequestForm();
-        form.setCompanyName("Spam Corp");
-        form.setHoneypot("http://spam-bot.site");
-    @Test
-    void filledHoneypotRequestIsNotSaved() {
         CorporateRequestForm form = form();
-        form.setHoneypot("http://spam.example");
+        form.setHoneypot("http://spam-bot.site");
 
         corporateRequestService.createRequest(form);
 
@@ -91,7 +79,9 @@ class CorporateRequestServiceImplTest {
         assertEquals(25, saved.getEmployeesCount());
         assertEquals(course, saved.getCourse());
         assertEquals("Нужен безналичный расчет", saved.getMessage());
-        verifyNoInteractions(courseRepository);
+        assertEquals(CorporateRequest.Status.NEW, saved.getStatus());
+
+        verify(courseRepository).findById(5L);
     }
 
     @Test
@@ -104,7 +94,10 @@ class CorporateRequestServiceImplTest {
 
         corporateRequestService.createRequest(form);
 
-        CorporateRequest saved = savedRequest();
+        ArgumentCaptor<CorporateRequest> captor = ArgumentCaptor.forClass(CorporateRequest.class);
+        verify(corporateRequestRepository).save(captor.capture());
+        CorporateRequest saved = captor.getValue();
+
         assertEquals("ОсОО Тест", saved.getCompanyName());
         assertEquals("Азамат", saved.getContactName());
         assertEquals("hr@company.kg", saved.getEmail());
@@ -116,47 +109,34 @@ class CorporateRequestServiceImplTest {
     }
 
     @Test
-    void updateStatusAllowedTransitions() {
-        CorporateRequest req1 = CorporateRequest.builder().status(CorporateRequest.Status.NEW).build();
-        when(corporateRequestRepository.findById(1L)).thenReturn(Optional.of(req1));
+    void requestWithUnknownCourseIsSavedWithoutCourse() {
+        when(courseRepository.findById(99L)).thenReturn(Optional.empty());
+        CorporateRequestForm form = form();
+        form.setCourseId(99L);
+        form.setPhone(" +996 555 000 000 ");
+        form.setMessage(" Нужно обучение для 25 сотрудников ");
 
-        corporateRequestService.updateStatus(1L, CorporateRequest.Status.IN_PROGRESS);
-        assertEquals(CorporateRequest.Status.IN_PROGRESS, req1.getStatus());
+        corporateRequestService.createRequest(form);
 
-        CorporateRequest req2 = CorporateRequest.builder().status(CorporateRequest.Status.IN_PROGRESS).build();
-        when(corporateRequestRepository.findById(2L)).thenReturn(Optional.of(req2));
+        ArgumentCaptor<CorporateRequest> captor = ArgumentCaptor.forClass(CorporateRequest.class);
+        verify(corporateRequestRepository).save(captor.capture());
+        CorporateRequest saved = captor.getValue();
 
-        corporateRequestService.updateStatus(2L, CorporateRequest.Status.DONE);
-        assertEquals(CorporateRequest.Status.DONE, req2.getStatus());
+        assertNull(saved.getCourse());
+        assertEquals("+996 555 000 000", saved.getPhone());
+        assertEquals("Нужно обучение для 25 сотрудников", saved.getMessage());
     }
 
     @Test
-    void updateStatusDisallowedTransitionsThrowException() {
-        CorporateRequest reqNew = CorporateRequest.builder().status(CorporateRequest.Status.NEW).build();
-        when(corporateRequestRepository.findById(1L)).thenReturn(Optional.of(reqNew));
+    void getCoursesReturnsPublishedCoursesOrdered() {
+        Course course = new Course();
+        course.setTitle("Тестовый курс");
+        when(courseRepository.findByIsPublishedTrueOrderBySortOrderAsc()).thenReturn(List.of(course));
 
-        assertThrows(IllegalArgumentException.class,
-                () -> corporateRequestService.updateStatus(1L, CorporateRequest.Status.DONE));
+        List<Course> courses = corporateRequestService.getCourses();
 
-        CorporateRequest reqInProgress = CorporateRequest.builder().status(CorporateRequest.Status.IN_PROGRESS).build();
-        when(corporateRequestRepository.findById(2L)).thenReturn(Optional.of(reqInProgress));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> corporateRequestService.updateStatus(2L, CorporateRequest.Status.NEW));
-
-        CorporateRequest reqDone = CorporateRequest.builder().status(CorporateRequest.Status.DONE).build();
-        when(corporateRequestRepository.findById(3L)).thenReturn(Optional.of(reqDone));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> corporateRequestService.updateStatus(3L, CorporateRequest.Status.IN_PROGRESS));
-    }
-
-    @Test
-    void updateStatusThrowsExceptionWhenNotFound() {
-        when(corporateRequestRepository.findById(99L)).thenReturn(Optional.empty());
-
-        assertThrows(IllegalArgumentException.class,
-                () -> corporateRequestService.updateStatus(99L, CorporateRequest.Status.IN_PROGRESS));
+        assertEquals(1, courses.size());
+        assertEquals("Тестовый курс", courses.get(0).getTitle());
     }
 
     @Test
@@ -170,26 +150,27 @@ class CorporateRequestServiceImplTest {
                 .thenReturn(lastPage);
 
         Page<CorporateRequest> result = corporateRequestService.getRequests(null, 5, 10);
+
         assertEquals(1, result.getContent().size());
     }
-}
-    void requestWithUnknownCourseIsSavedWithoutCourse() {
-        when(courseRepository.findById(99L)).thenReturn(Optional.empty());
-        CorporateRequestForm form = form();
-        form.setCourseId(99L);
-        form.setPhone(" +996 555 000 000 ");
-        form.setMessage(" Нужно обучение для 25 сотрудников ");
 
-        corporateRequestService.createRequest(form);
+    @Test
+    void getRequestsHandlesNegativePage() {
+        Page<CorporateRequest> firstPage = new PageImpl<>(List.of(new CorporateRequest()), PageRequest.of(0, 10), 1);
+        when(corporateRequestRepository.findAllByOrderByCreatedAtDescIdDesc(PageRequest.of(0, 10)))
+                .thenReturn(firstPage);
 
-        CorporateRequest saved = savedRequest();
-        assertNull(saved.getCourse());
-        assertEquals("+996 555 000 000", saved.getPhone());
-        assertEquals("Нужно обучение для 25 сотрудников", saved.getMessage());
+        Page<CorporateRequest> result = corporateRequestService.getRequests(null, -1, 10);
+
+        assertEquals(0, result.getNumber());
+        assertEquals(1, result.getContent().size());
     }
 
     @ParameterizedTest
-    @CsvSource({"NEW, IN_PROGRESS", "IN_PROGRESS, DONE"})
+    @CsvSource({
+            "NEW, IN_PROGRESS",
+            "IN_PROGRESS, DONE"
+    })
     void statusMovesOneStepForward(CorporateRequest.Status from, CorporateRequest.Status to) {
         CorporateRequest request = request(from);
         when(corporateRequestRepository.findById(5L)).thenReturn(Optional.of(request));
@@ -226,12 +207,6 @@ class CorporateRequestServiceImplTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> corporateRequestService.updateStatus(404L, CorporateRequest.Status.IN_PROGRESS));
-    }
-
-    private CorporateRequest savedRequest() {
-        ArgumentCaptor<CorporateRequest> saved = ArgumentCaptor.forClass(CorporateRequest.class);
-        verify(corporateRequestRepository).save(saved.capture());
-        return saved.getValue();
     }
 
     private CorporateRequest request(CorporateRequest.Status status) {
