@@ -53,7 +53,7 @@
         <div>
             <span class="eyebrow">${c.t("cabinet.state.eyebrow")}</span>
             <h1 class="h2" style="margin: 0 0 8px;">${c.t("cabinet.state.title")}</h1>
-            <p class="muted" style="margin: 0;">${c.t("cabinet.state.subtitle")}</p>
+            <p class="muted" style="margin: 0;">${c.t("cabinet.state.subtitle", scaleMin?c, scaleMax?c)}</p>
         </div>
 
         <#if stateSaved?? && stateSaved>
@@ -73,14 +73,14 @@
                     <label for="energyLevel" style="margin: 0; font-weight: 600;">
                         ${c.t("cabinet.state.energy")}
                     </label>
-                    <output id="energyVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.energyLevel!5}</output>
+                    <output id="energyVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.energyLevel!scaleMiddle}</output>
                 </div>
-                <input type="range" id="energyLevel" name="energyLevel" min="1" max="10" step="1"
+                <input type="range" id="energyLevel" name="energyLevel" min="${scaleMin?c}" max="${scaleMax?c}" step="1"
                        class="state-slider"
-                       value="${stateForm.energyLevel!5}">
+                       value="${stateForm.energyLevel!scaleMiddle}">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
-                    <span>1 — ${c.t("cabinet.state.min")}</span>
-                    <span>10 — ${c.t("cabinet.state.max")}</span>
+                    <span>${scaleMin?c} — ${c.t("cabinet.state.min")}</span>
+                    <span>${scaleMax?c} — ${c.t("cabinet.state.max")}</span>
                 </div>
                 <@spring.bind "stateForm.energyLevel"/>
                 <#list spring.status.errorMessages as error>
@@ -94,14 +94,14 @@
                     <label for="mentalClarity" style="margin: 0; font-weight: 600;">
                         ${c.t("cabinet.state.clarity")}
                     </label>
-                    <output id="clarityVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.mentalClarity!5}</output>
+                    <output id="clarityVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.mentalClarity!scaleMiddle}</output>
                 </div>
-                <input type="range" id="mentalClarity" name="mentalClarity" min="1" max="10" step="1"
+                <input type="range" id="mentalClarity" name="mentalClarity" min="${scaleMin?c}" max="${scaleMax?c}" step="1"
                        class="state-slider"
-                       value="${stateForm.mentalClarity!5}">
+                       value="${stateForm.mentalClarity!scaleMiddle}">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
-                    <span>1 — ${c.t("cabinet.state.min")}</span>
-                    <span>10 — ${c.t("cabinet.state.max")}</span>
+                    <span>${scaleMin?c} — ${c.t("cabinet.state.min")}</span>
+                    <span>${scaleMax?c} — ${c.t("cabinet.state.max")}</span>
                 </div>
                 <@spring.bind "stateForm.mentalClarity"/>
                 <#list spring.status.errorMessages as error>
@@ -115,14 +115,14 @@
                     <label for="stressLevel" style="margin: 0; font-weight: 600;">
                         ${c.t("cabinet.state.stress")}
                     </label>
-                    <output id="stressVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.stressLevel!5}</output>
+                    <output id="stressVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.stressLevel!scaleMiddle}</output>
                 </div>
-                <input type="range" id="stressLevel" name="stressLevel" min="1" max="10" step="1"
+                <input type="range" id="stressLevel" name="stressLevel" min="${scaleMin?c}" max="${scaleMax?c}" step="1"
                        class="state-slider"
-                       value="${stateForm.stressLevel!5}">
+                       value="${stateForm.stressLevel!scaleMiddle}">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
-                    <span>1 — ${c.t("cabinet.state.stressMin")}</span>
-                    <span>10 — ${c.t("cabinet.state.stressMax")}</span>
+                    <span>${scaleMin?c} — ${c.t("cabinet.state.stressMin")}</span>
+                    <span>${scaleMax?c} — ${c.t("cabinet.state.stressMax")}</span>
                 </div>
                 <@spring.bind "stateForm.stressLevel"/>
                 <#list spring.status.errorMessages as error>
@@ -136,14 +136,14 @@
                     <label for="sleepQuality" style="margin: 0; font-weight: 600;">
                         ${c.t("cabinet.state.sleep")}
                     </label>
-                    <output id="sleepVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.sleepQuality!5}</output>
+                    <output id="sleepVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.sleepQuality!scaleMiddle}</output>
                 </div>
-                <input type="range" id="sleepQuality" name="sleepQuality" min="1" max="10" step="1"
+                <input type="range" id="sleepQuality" name="sleepQuality" min="${scaleMin?c}" max="${scaleMax?c}" step="1"
                        class="state-slider"
-                       value="${stateForm.sleepQuality!5}">
+                       value="${stateForm.sleepQuality!scaleMiddle}">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
-                    <span>1 — ${c.t("cabinet.state.min")}</span>
-                    <span>10 — ${c.t("cabinet.state.max")}</span>
+                    <span>${scaleMin?c} — ${c.t("cabinet.state.min")}</span>
+                    <span>${scaleMax?c} — ${c.t("cabinet.state.max")}</span>
                 </div>
                 <@spring.bind "stateForm.sleepQuality"/>
                 <#list spring.status.errorMessages as error>

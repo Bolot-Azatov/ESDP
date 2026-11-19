@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.StateForm;
 import org.test.esdp.model.StateAssessment;
+import org.test.esdp.model.StateScale;
 import org.test.esdp.model.User;
 import org.test.esdp.service.StateService;
 import org.test.esdp.service.UserService;
@@ -25,6 +26,13 @@ public class CabinetStateController {
 
     private final StateService stateService;
     private final UserService userService;
+
+    @ModelAttribute
+    public void addScale(Model model) {
+        model.addAttribute("scaleMin", StateScale.MIN);
+        model.addAttribute("scaleMax", StateScale.MAX);
+        model.addAttribute("scaleMiddle", StateScale.MIDDLE);
+    }
 
     @GetMapping("/cabinet/state")
     public String statePage(
