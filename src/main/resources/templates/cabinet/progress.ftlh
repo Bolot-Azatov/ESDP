@@ -21,7 +21,7 @@
 
 <#macro stateValue value="">
     <#if value?has_content>
-        <b class="progress-state__value">${c.t("progress.state.value", value?string("0.0"))}</b>
+        <b class="progress-state__value">${c.t("progress.state.value", value?string("0.0"), scaleMax?c)}</b>
     <#else>
         <span class="progress-metric__empty">${c.t("progress.noData")}</span>
     </#if>
@@ -60,7 +60,7 @@
 
         <section class="card progress-block progress-block--state">
             <h2 class="progress-block__title">${c.t("progress.state.title")}</h2>
-            <p class="progress-block__hint">${c.t("progress.state.hint")}</p>
+            <p class="progress-block__hint">${c.t("progress.state.hint", scaleMin?c, scaleMax?c)}</p>
 
             <div class="progress-state">
                 <div class="progress-state__item">

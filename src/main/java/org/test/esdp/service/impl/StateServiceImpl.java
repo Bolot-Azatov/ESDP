@@ -10,6 +10,7 @@ import org.test.esdp.dto.StateComparisonView;
 import org.test.esdp.dto.StateForm;
 import org.test.esdp.dto.StatePeriodAverage;
 import org.test.esdp.model.StateAssessment;
+import org.test.esdp.model.StateScale;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.StateAssessmentRepository;
 import org.test.esdp.service.StateService;
@@ -151,7 +152,7 @@ public class StateServiceImpl implements StateService {
         double avgClarity = Math.round((sumClarity / count) * 10.0) / 10.0;
         double avgStress = Math.round((sumStress / count) * 10.0) / 10.0;
         double avgSleep = Math.round((sumSleep / count) * 10.0) / 10.0;
-        double overall = Math.round(((avgEnergy + avgClarity + (11.0 - avgStress) + avgSleep) / 4.0) * 10.0) / 10.0;
+        double overall = Math.round(((avgEnergy + avgClarity + StateScale.invert(avgStress) + avgSleep) / 4.0) * 10.0) / 10.0;
 
         return new StatePeriodAverage(avgEnergy, avgClarity, avgStress, avgSleep, overall, count);
     }
