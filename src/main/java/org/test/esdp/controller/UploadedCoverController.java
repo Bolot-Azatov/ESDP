@@ -59,7 +59,7 @@ public class UploadedCoverController {
         };
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.X_CONTENT_TYPE_OPTIONS, "nosniff")
+                .header("X-Content-Type-Options", "nosniff")
                 .contentType(type)
                 .body(new FileSystemResource(file));
     }
