@@ -122,7 +122,7 @@ class RitualServiceImplTest {
     }
 
     @Test
-    void weekSummaryHasSevenDaysEndingToday() {
+    void weekSummaryHasSevenDaysStartingFromMonday() {
         User user = user(1L);
         NeuroRitual ritual = ritual(10L, 5);
         mockOneCourseWithRitual(user, 100L, 500L, ritual);
@@ -132,10 +132,14 @@ class RitualServiceImplTest {
         assertEquals(1, summary.size());
         List<RitualDayView> days = summary.get(0).getDays();
         assertEquals(7, days.size());
-        assertEquals(LocalDate.now().minusDays(6), days.get(0).getDate());
-        assertEquals(LocalDate.now(), days.get(6).getDate());
-        assertTrue(days.get(6).isToday());
-        assertFalse(days.get(0).isToday());
+
+        LocalDate today = LocalDate.now();
+        LocalDate expectedMonday = today.with(java.time.DayOfWeek.MONDAY);
+        LocalDate expectedSunday = expectedMonday.plusDays(6);
+
+        assertEquals(expectedMonday, days.get(0).getDate());
+        assertEquals(expectedSunday, days.get(6).getDate());
+        assertEquals(today.equals(expectedSunday), days.get(6).isToday());
         assertEquals(5, summary.get(0).getTargetFrequency());
     }
 
@@ -144,19 +148,22 @@ class RitualServiceImplTest {
         User user = user(1L);
         NeuroRitual ritual = ritual(10L, 7);
         LocalDate today = LocalDate.now();
+        LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
+        LocalDate endOfWeek = startOfWeek.plusDays(6);
+
         mockOneCourseWithRitual(user, 100L, 500L, ritual);
-        when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, today.minusDays(6), today)).thenReturn(List.of(
+        when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, startOfWeek, endOfWeek)).thenReturn(List.of(
                 log(ritual, today, true),
-                log(ritual, today.minusDays(1), false),
-                log(ritual, today.minusDays(3), true)
+                log(ritual, startOfWeek, false),
+                log(ritual, startOfWeek.plusDays(1), true)
         ));
 
         RitualWeekView view = ritualService.getWeekSummary(user).get(0);
 
         assertEquals(2, view.getCompletedCount());
         assertTrue(view.isDoneToday());
-        assertFalse(view.getDays().get(5).isCompleted());
-        assertTrue(view.getDays().get(3).isCompleted());
+        assertFalse(view.getDays().get(0).isCompleted());
+        assertTrue(view.getDays().get(1).isCompleted());
     }
 
     @Test
