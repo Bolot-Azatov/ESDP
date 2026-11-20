@@ -12,12 +12,15 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.CourseForm;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.service.AdminCourseService;
 import org.test.esdp.service.AdminTranslationService;
+import org.test.esdp.service.FileStorageService;
 
 @Controller
 @RequiredArgsConstructor
@@ -28,6 +31,7 @@ public class AdminCourseController {
     private final AdminCourseService adminCourseService;
     private final AdminTranslationService adminTranslationService;
     private final MessageSourceAccessor messages;
+    private final FileStorageService fileStorageService;
 
     @GetMapping("/admin/courses")
     public String courses(@RequestParam(defaultValue = "0") int page, Model model) {
@@ -59,37 +63,87 @@ public class AdminCourseController {
         return "admin/course-form";
     }
 
+
     @PostMapping("/admin/courses")
-    public String createCourse(@Valid @ModelAttribute("courseForm") CourseForm courseForm,
-                               BindingResult bindingResult,
-                               Model model,
-                               RedirectAttributes redirectAttributes) {
+    public String createCourse(
+            @Valid @ModelAttribute("courseForm") CourseForm courseForm,
+            BindingResult bindingResult,
+            @RequestParam(value = "coverFile", required = false)
+            MultipartFile coverFile,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
         if (bindingResult.hasErrors()) {
             addFormData(model);
             return "admin/course-form";
         }
 
+        try {
+            if (coverFile != null && !coverFile.isEmpty()) {
+                courseForm.setCoverUrl(
+                        "/uploads/" + fileStorageService.save(coverFile, "covers")
+                );
+            }
+        } catch (ResponseStatusException ex) {
+            bindingResult.reject("upload", ex.getReason());
+            addFormData(model);
+            return "admin/course-form";
+        }
+
         adminCourseService.create(courseForm);
-        redirectAttributes.addFlashAttribute("courseMessage", messages.getMessage("admin.courses.saved"));
+
+        redirectAttributes.addFlashAttribute(
+                "courseMessage",
+                messages.getMessage("admin.courses.saved")
+        );
+
         return "redirect:/admin/courses";
     }
 
     @PostMapping("/admin/courses/{id}")
-    public String updateCourse(@PathVariable Long id,
-                               @Valid @ModelAttribute("courseForm") CourseForm courseForm,
-                               BindingResult bindingResult,
-                               Model model,
-                               RedirectAttributes redirectAttributes) {
+    public String updateCourse(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("courseForm") CourseForm courseForm,
+            BindingResult bindingResult,
+            @RequestParam(value = "coverFile", required = false)
+            MultipartFile coverFile,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
         if (bindingResult.hasErrors()) {
             addEditData(id, model);
             addFormData(model);
             return "admin/course-form";
         }
 
+        try {
+            if (coverFile != null && !coverFile.isEmpty()) {
+                courseForm.setCoverUrl(
+                        "/uploads/" + fileStorageService.save(coverFile, "covers")
+                );
+            } else if (courseForm.getCoverUrl() == null ||
+                    courseForm.getCoverUrl().isBlank()) {
+                courseForm.setCoverUrl(
+                        adminCourseService.toForm(id).getCoverUrl()
+                );
+            }
+        } catch (ResponseStatusException ex) {
+            bindingResult.reject("upload", ex.getReason());
+            addEditData(id, model);
+            addFormData(model);
+            return "admin/course-form";
+        }
+
         adminCourseService.update(id, courseForm);
-        redirectAttributes.addFlashAttribute("versionMessage", messages.getMessage("admin.courses.saved"));
+
+        redirectAttributes.addFlashAttribute(
+                "versionMessage",
+                messages.getMessage("admin.courses.saved")
+        );
+
         return "redirect:/admin/courses/" + id + "/edit";
     }
+
 
     private void addEditData(Long courseId, Model model) {
         model.addAttribute("courseId", courseId);

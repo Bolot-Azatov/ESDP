@@ -23,7 +23,8 @@
                 <a href="/admin/products" class="admin-btn">${c.t("admin.products.back")}</a>
             </div>
 
-            <form method="post" action="${formAction}" class="card admin-form course-form">
+            <form enctype="multipart/form-data" method="post" action="${formAction}" class="card admin-form course-form">
+                <@af.errors "productForm"/>
                 <#if _csrf??>
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 </#if>
@@ -57,6 +58,8 @@
                     ${c.t("admin.courseForm.cover")}
                     <input class="input" type="text" name="coverUrl" maxlength="255" value="${(productForm.coverUrl)!''}" placeholder="/images/covers/product1.jpg">
                     <@af.errors "productForm.coverUrl"/>
+                    <input class="input" type="file" name="coverFile" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+                    <span class="adm-hint">${c.t("admin.upload.keepExisting")}</span>
                 </label>
 
                 <div class="course-form__row">
