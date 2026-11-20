@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.RevenueCourseRow;
+import org.test.esdp.dto.RevenueMonthComparison;
 import org.test.esdp.dto.RevenueMonthRow;
 import org.test.esdp.model.Order;
 import org.test.esdp.repository.OrderRepository;
@@ -54,6 +55,23 @@ public class RevenueServiceImpl implements RevenueService {
         }
         return total;
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public RevenueMonthComparison getMonthComparison() {
+
+        List<RevenueMonthRow> months = getMonthly();
+
+        RevenueMonthRow currentMonth = months.get(0);
+        RevenueMonthRow previousMonth = months.get(1);
+
+        return new RevenueMonthComparison(
+                currentMonth,
+                previousMonth
+        );
+    }
+
 
     @Override
     @Transactional(readOnly = true)
