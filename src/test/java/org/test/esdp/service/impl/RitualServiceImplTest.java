@@ -171,8 +171,11 @@ class RitualServiceImplTest {
         User user = user(1L);
         NeuroRitual ritual = ritual(10L, 7);
         LocalDate today = LocalDate.now();
+        LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
+        LocalDate endOfWeek = startOfWeek.plusDays(6);
+
         mockOneCourseWithRitual(user, 100L, 500L, ritual);
-        when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, today.minusDays(6), today))
+        when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, startOfWeek, endOfWeek))
                 .thenReturn(List.of(log(ritual, today, false)));
 
         RitualWeekView view = ritualService.getWeekSummary(user).get(0);
