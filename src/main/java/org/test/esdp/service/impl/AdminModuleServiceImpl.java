@@ -20,6 +20,7 @@ import org.test.esdp.service.AdminModuleService;
 import org.test.esdp.service.DiagnosticService;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -179,6 +180,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
             form.setRitualFrequencyPerWeek(7);
         }
 
+        form.setModuleId(item.getModule().getId());
         form.setTitle(item.getTitle());
         form.setItemType(item.getItemType());
         form.setOrderIndex(item.getOrderIndex());
@@ -197,12 +199,33 @@ public class AdminModuleServiceImpl implements AdminModuleService {
     @Transactional
     public ModuleItem updateItem(Long itemId, ModuleItemForm form) {
         ModuleItem item = getItem(itemId);
+        Module currentModule = item.getModule();
+        Long requestedModuleId = form.getModuleId();
+
+        boolean moved = requestedModuleId != null && !Objects.equals(requestedModuleId, currentModule.getId());
+        Module targetModule = currentModule;
+        Integer newOrderIndex = null;
+
+        if (moved) {
+            targetModule = getModule(requestedModuleId);
+            if (!Objects.equals(targetModule.getCourse().getId(), currentModule.getCourse().getId())) {
+                throw new IllegalArgumentException("Нельзя перенести урок в модуль другого курса");
+            }
+            newOrderIndex = nextItemNumber(targetModule.getId());
+        }
+
         fillItem(item, form);
+
+        if (moved) {
+            item.setModule(targetModule);
+            item.setOrderIndex(newOrderIndex);
+        }
+
         moduleItemRepository.save(item);
         saveOrUpdateRitual(item, form);
         saveDiagnosticQuestions(item, form);
-        log.info("Учебный элемент {} изменён: «{}» ({}), номер {}",
-                itemId, item.getTitle(), item.getItemType(), item.getOrderIndex());
+        log.info("Учебный элемент {} изменён: «{}» ({}), модуль {}, номер {}",
+                itemId, item.getTitle(), item.getItemType(), item.getModule().getId(), item.getOrderIndex());
         return item;
     }
 

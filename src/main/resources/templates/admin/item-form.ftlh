@@ -102,6 +102,22 @@
                         <@af.errors "itemForm.itemType"/>
                     </label>
 
+                    <#if !isNew>
+                        <label class="field adm-form__full">
+                            ${c.t("admin.itemForm.module")}
+                            <select class="input" name="moduleId">
+                                <#list modules as m>
+                                    <option value="${m.id?c}"
+                                            <#if itemForm.moduleId?? && itemForm.moduleId == m.id>selected</#if>>
+                                        ${m.orderIndex?c}. ${m.title}
+                                    </option>
+                                </#list>
+                            </select>
+                            <span class="adm-hint">${c.t("admin.itemForm.moduleHint")}</span>
+                            <@af.errors "itemForm.moduleId"/>
+                        </label>
+                    </#if>
+
                     <label class="field">
                         ${c.t("admin.orderIndex")}
                         <input class="input" type="number" name="orderIndex" min="1"
