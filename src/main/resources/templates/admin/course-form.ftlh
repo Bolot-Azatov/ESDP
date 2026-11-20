@@ -36,13 +36,14 @@
 
             <#if courseId??>
                 <@af.versionTabs current="ru" editUrl="/admin/courses/${courseId?c}/edit"
-                    translationsUrl="/admin/courses/${courseId?c}/translations/" statuses=courseTranslationStatuses kind="course"/>
+                translationsUrl="/admin/courses/${courseId?c}/translations/" statuses=courseTranslationStatuses kind="course"/>
                 <@af.baseNote/>
             <#else>
                 <@af.baseNote isNew=true/>
             </#if>
 
-            <form method="post" action="${formAction}" class="card admin-form course-form">
+            <form enctype="multipart/form-data" method="post" action="${formAction}" class="card admin-form course-form">
+                <@af.errors "courseForm"/>
                 <#if _csrf??>
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 </#if>
@@ -79,6 +80,8 @@
                     ${c.t("admin.courseForm.cover")}
                     <input class="input" type="text" name="coverUrl" value="${(courseForm.coverUrl)!''}" placeholder="/images/covers/course1.jpg">
                     <@fieldError "courseForm.coverUrl"/>
+                    <input class="input" type="file" name="coverFile" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+                    <span class="adm-hint">${c.t("admin.upload.keepExisting")}</span>
                 </label>
 
                 <div class="course-form__row">
@@ -138,13 +141,13 @@
                 <div class="course-form__row">
                     <label class="field">
                         ${c.t("admin.courseForm.format")}
-                              <input class="input" type="text" name="formatInfo" value="${(courseForm.formatInfo)!''}" placeholder="${c.t("admin.courseForm.formatPlaceholder")}">
+                        <input class="input" type="text" name="formatInfo" value="${(courseForm.formatInfo)!''}" placeholder="${c.t("admin.courseForm.formatPlaceholder")}">
                         <@fieldError "courseForm.formatInfo"/>
                     </label>
 
                     <label class="field">
                         ${c.t("admin.courseForm.duration")}
-                                                <input class="input" type="text" name="durationInfo" value="${(courseForm.durationInfo)!''}" placeholder="${c.t("admin.courseForm.durationPlaceholder")}">
+                        <input class="input" type="text" name="durationInfo" value="${(courseForm.durationInfo)!''}" placeholder="${c.t("admin.courseForm.durationPlaceholder")}">
                         <@fieldError "courseForm.durationInfo"/>
                     </label>
                 </div>

@@ -26,6 +26,7 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/certificates/verify/*",
                                 "/images/**",
+                                "/uploads/covers/**",
                                 "/favicon.ico",
                                 "/.well-known/**",
                                 "/register",
