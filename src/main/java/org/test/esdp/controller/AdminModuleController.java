@@ -197,28 +197,24 @@ public class AdminModuleController {
             return "admin/item-form";
         }
 
-        if (!savePdf(form, pdfFile, result)) {
-            ModuleItem current = adminModuleService.getItem(id);
-            addItemFormPage(current.getModule(), current, model);
+        Long previousModuleId = adminModuleService.getItem(id).getModule().getId();
+        ModuleItem item;
+        try {
+            item = adminModuleService.updateItem(id, form);
+        } catch (IllegalArgumentException ex) {
+            result.rejectValue("moduleId", "admin.itemForm.moduleInvalid");
+            ModuleItem currentItem = adminModuleService.getItem(id);
+            addItemFormPage(currentItem.getModule(), currentItem, model);
             return "admin/item-form";
         }
 
-        if (pdfFile == null || pdfFile.isEmpty()) {
-            form.setAttachmentUrl(
-                    adminModuleService.toItemForm(id).getAttachmentUrl()
-            );
+        if (!Objects.equals(previousModuleId, item.getModule().getId())) {
+            redirectAttributes.addFlashAttribute("versionMessage",
+                    messages.getMessage("admin.items.moved", new Object[]{item.getModule().getTitle()}));
+        } else {
+            redirectAttributes.addFlashAttribute("versionMessage",
+                    messages.getMessage("admin.items.saved", new Object[]{item.getTitle()}));
         }
-
-        ModuleItem item = adminModuleService.updateItem(id, form);
-
-        redirectAttributes.addFlashAttribute(
-                "versionMessage",
-                messages.getMessage(
-                        "admin.items.saved",
-                        new Object[]{item.getTitle()}
-                )
-        );
-
         return "redirect:/admin/items/" + id + "/edit";
     }
 
@@ -288,6 +284,7 @@ public class AdminModuleController {
         model.addAttribute("module", module);
         if (item != null) {
             model.addAttribute("item", item);
+            model.addAttribute("modules", adminModuleService.getModules(module.getCourse().getId()));
             model.addAttribute("languages", ContentLanguage.translations());
             model.addAttribute("translationStatuses",
                     adminTranslationService.getItemStatuses(module.getId()).get(String.valueOf(item.getId())));

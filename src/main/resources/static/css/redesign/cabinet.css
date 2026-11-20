@@ -122,11 +122,62 @@ body.cab-body { background: var(--be-gray-100); }
 .ritual-card__instr { background: var(--be-gray-100); border-radius: 1rem; padding: 1rem 1.1rem; white-space: pre-line; color: var(--be-gray-700); }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 40px)); gap: .45rem; flex: 1 1 auto; max-width: 322px; }
 .week__day { text-align: center; font-size: .75rem; font-weight: 700; color: var(--be-gray-500); }
-.week__box { width: 100%; aspect-ratio: 1; max-width: 40px; margin-left: auto; margin-right: auto; border-radius: 12px; display: grid; place-items: center; background: var(--be-gray-100); border: 2px solid transparent; color: #fff; font-size: 1.1rem; margin-bottom: .3rem; transition: transform .25s var(--be-ease); }
-.week__box.is-done { background: var(--be-blue-600); animation: pop .4s var(--be-ease) both; }
-.week__box.is-today { border-color: var(--be-blue-400); background: #fff; }
-.week__day.is-today { color: var(--be-blue-700); }
+
+/* Базовый квадратик дня */
+.week__box {
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 40px;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--be-gray-100);
+    border: 2px solid transparent;
+    color: #fff;
+    font-size: 1.15rem;
+    margin-bottom: .3rem;
+    transition: transform .25s var(--be-ease), border-color .2s, background-color .2s;
+}
 .week__box:hover { transform: translateY(-2px); }
+
+/* Сегодняшний день (пока НЕ выполнен) */
+.week__box.is-today:not(.is-done) {
+    border-color: var(--be-blue-600);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(29, 86, 196, .15);
+}
+.week__day.is-today {
+    color: var(--be-blue-700);
+    font-weight: 800;
+}
+
+/* Выполненный день (хоть сегодня, хоть в прошлые дни) — синий фон и яркая белая галочка */
+.week__box.is-done {
+    background: var(--be-blue-600) !important;
+    border-color: var(--be-blue-600) !important;
+    color: #fff !important;
+    animation: pop .4s var(--be-ease) both;
+}
+
+/* Если выполнен СЕГОДНЯ — синий с мягким внешним ореолом */
+.week__box.is-done.is-today {
+    box-shadow: 0 0 0 3px rgba(29, 86, 196, .35);
+}
+
+/* Будущие дни (включая Сб, Вс): без прозрачности, чёткий слот с заметной пунктирной рамкой */
+.week__box.is-future {
+    opacity: 1;
+    background: var(--be-gray-100);
+    border: 2px dashed var(--be-gray-300);
+    color: var(--be-gray-500);
+}
+.week__day.is-future {
+    opacity: 1;
+    color: var(--be-gray-500);
+}
+
 .done-pill { display: inline-flex; align-items: center; gap: .45rem; padding: .7rem 1.2rem; border-radius: 999px; background: #E8F7EF; color: #17663F; font-weight: 800; }
 @keyframes pop { from { transform: scale(.4); } 70% { transform: scale(1.12); } }
 
@@ -364,3 +415,6 @@ body.lesson-body { background: var(--be-gray-100); }
 .req-check li { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
 .req-check .bi-check-circle-fill { color: #2E9E62; }
 .req-check .bi-circle { color: var(--be-gray-300); }
+
+.week__box.is-future { opacity: .35; pointer-events: none; }
+.week__day.is-future { opacity: .55; }

@@ -103,9 +103,10 @@ public class RitualServiceImpl implements RitualService {
         }
 
         LocalDate today = LocalDate.now();
-        LocalDate weekAgo = today.minusDays(6);
+        LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
+        LocalDate endOfWeek = startOfWeek.plusDays(6);
 
-        List<NeuroRitualLog> logs = neuroRitualLogRepository.findByUserIdAndLogDateBetween(user.getId(), weekAgo, today);
+        List<NeuroRitualLog> logs = neuroRitualLogRepository.findByUserIdAndLogDateBetween(user.getId(), startOfWeek, endOfWeek);
 
         List<Long> seenRitualIds = new ArrayList<>();
 
@@ -134,8 +135,8 @@ public class RitualServiceImpl implements RitualService {
                     int completedCount = 0;
                     boolean doneToday = false;
 
-                    for (int i = 6; i >= 0; i--) {
-                        LocalDate date = today.minusDays(i);
+                    for (int i = 0; i < 7; i++) {
+                        LocalDate date = startOfWeek.plusDays(i);
                         boolean completedOnDate = false;
 
                         for (NeuroRitualLog log : logs) {
