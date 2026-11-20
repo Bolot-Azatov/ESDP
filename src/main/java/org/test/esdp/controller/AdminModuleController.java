@@ -23,6 +23,10 @@ import org.test.esdp.service.AdminTranslationService;
 
 import java.util.List;
 import java.util.Objects;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.service.FileStorageService;
 
 @Controller
 @RequiredArgsConstructor
@@ -35,6 +39,7 @@ public class AdminModuleController {
     private final AdminModuleService adminModuleService;
     private final AdminTranslationService adminTranslationService;
     private final MessageSourceAccessor messages;
+    private final FileStorageService fileStorageService;
 
     @GetMapping("/admin/courses/{courseId}/modules")
     public String modules(@PathVariable Long courseId, Model model) {
@@ -128,16 +133,41 @@ public class AdminModuleController {
             @PathVariable Long moduleId,
             @Valid @ModelAttribute("itemForm") ModuleItemForm form,
             BindingResult result,
+            @RequestParam(value = "pdfFile", required = false)
+            MultipartFile pdfFile,
             Model model,
             RedirectAttributes redirectAttributes
     ) {
         checkDiagnosticQuestions(form, result);
+
         if (result.hasErrors()) {
-            addItemFormPage(adminModuleService.getModule(moduleId), null, model);
+            addItemFormPage(
+                    adminModuleService.getModule(moduleId),
+                    null,
+                    model
+            );
             return "admin/item-form";
         }
+
+        if (!savePdf(form, pdfFile, result)) {
+            addItemFormPage(
+                    adminModuleService.getModule(moduleId),
+                    null,
+                    model
+            );
+            return "admin/item-form";
+        }
+
         ModuleItem item = adminModuleService.createItem(moduleId, form);
-        redirectAttributes.addFlashAttribute("itemMessage", messages.getMessage("admin.items.added", new Object[]{item.getTitle()}));
+
+        redirectAttributes.addFlashAttribute(
+                "itemMessage",
+                messages.getMessage(
+                        "admin.items.added",
+                        new Object[]{item.getTitle()}
+                )
+        );
+
         return "redirect:/admin/modules/" + moduleId + "/items";
     }
 
@@ -154,10 +184,13 @@ public class AdminModuleController {
             @PathVariable Long id,
             @Valid @ModelAttribute("itemForm") ModuleItemForm form,
             BindingResult result,
+            @RequestParam(value = "pdfFile", required = false)
+            MultipartFile pdfFile,
             Model model,
             RedirectAttributes redirectAttributes
     ) {
         checkDiagnosticQuestions(form, result);
+
         if (result.hasErrors()) {
             ModuleItem item = adminModuleService.getItem(id);
             addItemFormPage(item.getModule(), item, model);
@@ -183,6 +216,35 @@ public class AdminModuleController {
                     messages.getMessage("admin.items.saved", new Object[]{item.getTitle()}));
         }
         return "redirect:/admin/items/" + id + "/edit";
+    }
+
+    private boolean savePdf(
+            ModuleItemForm form,
+            MultipartFile file,
+            BindingResult result
+    ) {
+        if (file == null || file.isEmpty()) {
+            return true;
+        }
+
+        if (form.getItemType() != ModuleItem.ItemType.MATERIAL_PDF) {
+            result.reject(
+                    "upload",
+                    messages.getMessage("admin.upload.pdfOnlyMaterial")
+            );
+            return false;
+        }
+
+        try {
+            form.setAttachmentUrl(
+                    fileStorageService.save(file, "materials")
+            );
+            return true;
+
+        } catch (ResponseStatusException ex) {
+            result.reject("upload", ex.getReason());
+            return false;
+        }
     }
 
     private void checkDiagnosticQuestions(ModuleItemForm form, BindingResult result) {

@@ -1,4 +1,3 @@
-
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
@@ -26,7 +25,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class EnrollmentServiceImpl implements EnrollmentService {
 
-    private static final int PAGE_SIZE = 1;
+    private static final int PAGE_SIZE = 20;
 
     private final EnrollmentRepository enrollmentRepository;
     private final UserService userService;
