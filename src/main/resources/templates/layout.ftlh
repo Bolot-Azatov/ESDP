@@ -8,7 +8,7 @@
 </#macro>
 
 
-<#macro main title="">
+<#macro main title="" redesign=false>
 
 
     <#local curatorArea = (currentPath!"")?starts_with("/curator")>
@@ -24,12 +24,31 @@
 
         <title>${title} · Brain Ecology</title>
 
-        <link rel="stylesheet" href="/css/style.css">
-        <link rel="stylesheet" href="/css/side-menu.css">
-        <link rel="stylesheet" href="/css/lang-switch.css">
+        <#if redesign>
+            <link rel="preconnect" href="https://fonts.googleapis.com">
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+            <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+            <link href="/css/redesign/site.css" rel="stylesheet">
+        <#else>
+            <link rel="stylesheet" href="/css/style.css">
+            <link rel="stylesheet" href="/css/side-menu.css">
+            <link rel="stylesheet" href="/css/lang-switch.css">
+        </#if>
     </head>
 
     <body>
+
+    <#if redesign>
+        <@redesignHeader/>
+
+        <main>
+            <#nested>
+        </main>
+
+        <@redesignFooter/>
+    <#else>
 
     <#if currentUser?? && !currentUser.isEmailVerified>
 
@@ -552,9 +571,11 @@
 
     </footer>
 
+    </#if>
+
     <script>
         document.querySelectorAll(
-            ".lang-switch__link[data-lang]"
+            ".lang-switch a[data-lang]"
         ).forEach(function (link) {
 
             const url = new URL(window.location.href);
@@ -566,8 +587,236 @@
         });
     </script>
 
+    <#if redesign>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="/js/redesign/common.js"></script>
+    </#if>
+
     </body>
     </html>
+
+</#macro>
+
+
+<#macro navLink href key active>
+    <li class="nav-item">
+        <a class="nav-link<#if active> active</#if>" href="${href}"<#if active> aria-current="page"</#if>>
+            <@spring.message key/>
+        </a>
+    </li>
+</#macro>
+
+
+<#macro redesignHeader>
+
+    <#local path = currentPath!"">
+    <#local coursesActive = path?starts_with("/courses") || path?starts_with("/products")>
+
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <div class="fixed-top">
+
+        <#if currentUser?? && !currentUser.isEmailVerified>
+            <div class="be-verify">
+                <div class="container">
+                    <span>
+                        <i class="bi bi-envelope-exclamation"></i>
+                        <#if verificationSent??>
+                            <@spring.message "verify.sent"/>
+                        <#elseif verificationFailed??>
+                            <@spring.message "verify.failed"/>
+                        <#else>
+                            <@spring.message "verify.prompt"/> ${currentUser.email}
+                        </#if>
+                    </span>
+
+                    <form method="post" action="/verify/resend">
+                        <#if _csrf??>
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        </#if>
+                        <button type="submit" class="btn btn-sm btn-outline-dark">
+                            <@spring.message "verify.resend"/>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </#if>
+
+        <nav class="navbar navbar-expand-xl be-nav" id="mainNav">
+            <div class="container">
+
+                <a class="navbar-brand" href="/">
+                    <@spring.message "site.name"/>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                        aria-controls="navMenu" aria-expanded="false" aria-label="<@spring.message "nav.menu"/>">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navMenu">
+
+                    <ul class="navbar-nav mx-auto">
+
+                        <@navLink href="/" key="nav.home" active=(path == "/")/>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle<#if coursesActive> active</#if>" href="/courses" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false"<#if coursesActive> aria-current="page"</#if>>
+                                <@spring.message "nav.courses"/>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" href="/courses">
+                                        <i class="bi bi-journal-bookmark"></i>
+                                        <span>
+                                            <@spring.message "footer.allCourses"/>
+                                            <small><@spring.message "nav.courses.hint"/></small>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="/products">
+                                        <i class="bi bi-box-seam"></i>
+                                        <span>
+                                            <@spring.message "nav.products"/>
+                                            <small><@spring.message "nav.products.hint"/></small>
+                                        </span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <@navLink href="/about" key="nav.about" active=path?starts_with("/about")/>
+                        <@navLink href="/expert" key="nav.expert" active=path?starts_with("/expert")/>
+                        <@navLink href="/corporate" key="nav.business" active=path?starts_with("/corporate")/>
+                        <@navLink href="/blog" key="nav.blog" active=path?starts_with("/blog")/>
+                        <@navLink href="/contacts" key="nav.contacts" active=path?starts_with("/contacts")/>
+
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+
+                        <div class="lang-switch" aria-label="Language">
+                            <a href="?lang=ky" data-lang="ky"<#if .lang == "ky"> class="active" aria-current="true"</#if>>КЫР</a>
+                            <a href="?lang=ru" data-lang="ru"<#if .lang == "ru"> class="active" aria-current="true"</#if>>РУС</a>
+                            <a href="?lang=en" data-lang="en"<#if .lang == "en"> class="active" aria-current="true"</#if>>ENG</a>
+                        </div>
+
+                        <#if currentUser??>
+
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light dropdown-toggle" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i>
+                                    <@spring.message "nav.cabinet"/>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="/cabinet">
+                                            <i class="bi bi-grid"></i>
+                                            <span><@spring.message "nav.cabinet"/></span>
+                                        </a>
+                                    </li>
+                                    <#if currentUser.role?? && currentUser.role.name() == "ADMIN">
+                                        <li>
+                                            <a class="dropdown-item" href="/admin">
+                                                <i class="bi bi-gear"></i>
+                                                <span><@spring.message "nav.admin"/></span>
+                                            </a>
+                                        </li>
+                                    </#if>
+                                    <#if currentUser.role?? && (currentUser.role.name() == "CURATOR" || currentUser.role.name() == "ADMIN")>
+                                        <li>
+                                            <a class="dropdown-item" href="/curator">
+                                                <i class="bi bi-people"></i>
+                                                <span><@spring.message "nav.curator"/></span>
+                                            </a>
+                                        </li>
+                                    </#if>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="post" action="/logout" class="m-0">
+                                            <#if _csrf??>
+                                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                            </#if>
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-box-arrow-right"></i>
+                                                <span><@spring.message "nav.logout"/></span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+
+                        <#else>
+
+                            <a href="/login" class="btn btn-sm btn-outline-light">
+                                <@spring.message "nav.login"/>
+                            </a>
+                            <a href="/register" class="btn btn-sm btn-light">
+                                <@spring.message "nav.register"/>
+                            </a>
+
+                        </#if>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </nav>
+
+    </div>
+
+</#macro>
+
+
+<#macro redesignFooter>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row g-4">
+
+                <div class="col-lg-4">
+                    <a href="/" class="footer__brand"><@spring.message "site.name"/></a>
+                    <p class="mt-3 mb-1"><@spring.message "footer.tagline"/></p>
+                    <p><@spring.message "footer.countries"/></p>
+                </div>
+
+                <div class="col-6 col-lg-2 offset-lg-1">
+                    <h6><@spring.message "footer.school"/></h6>
+                    <a href="/about"><@spring.message "nav.about"/></a>
+                    <a href="/expert"><@spring.message "footer.aboutExpert"/></a>
+                    <a href="/contacts"><@spring.message "nav.contacts"/></a>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <h6><@spring.message "footer.learning"/></h6>
+                    <a href="/courses"><@spring.message "footer.allCourses"/></a>
+                    <a href="/products"><@spring.message "nav.products"/></a>
+                    <a href="/corporate"><@spring.message "nav.business"/></a>
+                    <a href="/cabinet"><@spring.message "footer.personalAccount"/></a>
+                </div>
+
+                <div class="col-lg-3">
+                    <h6><@spring.message "footer.documents"/></h6>
+                    <a href="/legal/offer"><@spring.message "footer.publicOffer"/></a>
+                    <a href="/legal/privacy"><@spring.message "footer.privacy"/></a>
+                    <a href="/legal/personal-data"><@spring.message "footer.personalData"/></a>
+                </div>
+
+            </div>
+
+            <div class="footer__bottom d-flex flex-wrap justify-content-between gap-2">
+                <span>© ${.now?string("yyyy")} <@spring.message "site.name"/>. <@spring.message "footer.rights"/></span>
+            </div>
+        </div>
+    </footer>
+
+    <button class="to-top" id="toTop" type="button" aria-label="<@spring.message "nav.toTop"/>">
+        <i class="bi bi-arrow-up"></i>
+    </button>
 
 </#macro>
 
