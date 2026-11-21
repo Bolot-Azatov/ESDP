@@ -531,3 +531,12 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 .mod-num { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; font-weight: 800; font-size: .9rem; background: var(--be-gray-100); color: var(--be-gray-500); transition: all .3s var(--be-ease); }
 .accordion-button:not(.collapsed) .mod-num { background: var(--be-blue-600); color: #fff; }
 .program-acc .accordion-body { background: var(--be-blue-50); padding: 0 1.25rem 1.25rem calc(1.25rem + 40px + 1rem); color: var(--be-gray-700); }
+
+/* ---------- Баннер «Подтвердите почту» над шапкой ---------- */
+.be-verify { background: #FFF6E5; color: #8A5A00; font-size: .88rem; font-weight: 600; }
+.be-verify .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; padding-block: .5rem; }
+.be-verify span { display: inline-flex; align-items: center; gap: .4rem; overflow-wrap: anywhere; }
+.be-verify form { margin: 0; }
+
+/* ---------- Шапка: пункты меню не переносятся ---------- */
+.be-nav .nav-link { white-space: nowrap; }
