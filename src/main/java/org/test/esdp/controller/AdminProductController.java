@@ -17,6 +17,9 @@ import org.test.esdp.dto.ProductForm;
 import org.test.esdp.model.Product;
 import org.test.esdp.service.AdminCourseService;
 import org.test.esdp.service.ProductService;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.service.FileStorageService;
 
 @Controller
 @RequiredArgsConstructor
@@ -27,6 +30,7 @@ public class AdminProductController {
     private final ProductService productService;
     private final AdminCourseService adminCourseService;
     private final MessageSourceAccessor messages;
+    private final FileStorageService fileStorageService;
 
     @GetMapping("/admin/products")
     public String products(@RequestParam(defaultValue = "0") int page, Model model) {
@@ -58,37 +62,87 @@ public class AdminProductController {
         return "admin/product-form";
     }
 
+
     @PostMapping("/admin/products")
-    public String createProduct(@Valid @ModelAttribute("productForm") ProductForm productForm,
-                                BindingResult bindingResult,
-                                Model model,
-                                RedirectAttributes redirectAttributes) {
+    public String createProduct(
+            @Valid @ModelAttribute("productForm") ProductForm productForm,
+            BindingResult bindingResult,
+            @RequestParam(value = "coverFile", required = false)
+            MultipartFile coverFile,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
         if (bindingResult.hasErrors()) {
             addFormData(model);
             return "admin/product-form";
         }
 
+        try {
+            if (coverFile != null && !coverFile.isEmpty()) {
+                productForm.setCoverUrl(
+                        "/uploads/" + fileStorageService.save(coverFile, "covers")
+                );
+            }
+        } catch (ResponseStatusException ex) {
+            bindingResult.reject("upload", ex.getReason());
+            addFormData(model);
+            return "admin/product-form";
+        }
+
         productService.create(productForm);
-        redirectAttributes.addFlashAttribute("productMessage", messages.getMessage("admin.products.saved"));
+
+        redirectAttributes.addFlashAttribute(
+                "productMessage",
+                messages.getMessage("admin.products.saved")
+        );
+
         return "redirect:/admin/products";
     }
 
     @PostMapping("/admin/products/{id}")
-    public String updateProduct(@PathVariable Long id,
-                                @Valid @ModelAttribute("productForm") ProductForm productForm,
-                                BindingResult bindingResult,
-                                Model model,
-                                RedirectAttributes redirectAttributes) {
+    public String updateProduct(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("productForm") ProductForm productForm,
+            BindingResult bindingResult,
+            @RequestParam(value = "coverFile", required = false)
+            MultipartFile coverFile,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("productId", id);
             addFormData(model);
             return "admin/product-form";
         }
 
+        try {
+            if (coverFile != null && !coverFile.isEmpty()) {
+                productForm.setCoverUrl(
+                        "/uploads/" + fileStorageService.save(coverFile, "covers")
+                );
+            } else if (productForm.getCoverUrl() == null ||
+                    productForm.getCoverUrl().isBlank()) {
+                productForm.setCoverUrl(
+                        productService.toForm(id).getCoverUrl()
+                );
+            }
+        } catch (ResponseStatusException ex) {
+            bindingResult.reject("upload", ex.getReason());
+            model.addAttribute("productId", id);
+            addFormData(model);
+            return "admin/product-form";
+        }
+
         productService.update(id, productForm);
-        redirectAttributes.addFlashAttribute("productMessage", messages.getMessage("admin.products.saved"));
-        return "redirect:/admin/products";
+
+        redirectAttributes.addFlashAttribute(
+                "productMessage",
+                messages.getMessage("admin.products.saved")
+        );
+
+        return "redirect:/admin/products/" + id + "/edit";
     }
+
 
     private void addFormData(Model model) {
         model.addAttribute("productTypes", Product.ProductType.values());

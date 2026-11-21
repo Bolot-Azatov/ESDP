@@ -12,6 +12,8 @@ import java.util.List;
 @NoArgsConstructor
 public class ModuleItemForm {
 
+    private Long moduleId;
+
     @NotBlank(message = "{admin.validation.item.title.required}")
     @Size(max = 255, message = "{admin.validation.title.size}")
     private String title;

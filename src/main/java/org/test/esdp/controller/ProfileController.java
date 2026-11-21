@@ -16,6 +16,7 @@ import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.exception.WrongPasswordException;
 import org.test.esdp.service.UserService;
 import org.test.esdp.model.User;
+import org.springframework.http.HttpHeaders;
 
 @Controller
 @RequiredArgsConstructor
@@ -115,4 +116,6 @@ public class ProfileController {
 
         return "redirect:/cabinet/profile";
     }
+
+
 }

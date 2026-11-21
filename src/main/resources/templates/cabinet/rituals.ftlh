@@ -1,60 +1,57 @@
 <#import "../macros/cabinet.ftlh" as c>
 
-<@c.cabinet title=c.t("cabinet.menu.rituals") active="rituals">
-    <div style="display: flex; flex-direction: column; gap: 20px;">
-        <#if rituals?has_content>
+<@c.cabinet title=c.t("cabinet.menu.rituals") active="rituals" redesign=true>
+    <#if rituals?has_content>
+        <div class="d-grid gap-3">
             <#list rituals as r>
-                <article class="card" style="display: flex; flex-direction: column; gap: 16px;">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+                <article class="panel ritual-card" data-reveal>
+                    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
                         <div>
-                            <span class="muted" style="font-size: 13px;">${r.courseTitle}</span>
-                            <h2 style="margin: 4px 0 0; font-size: 20px;">${r.title}</h2>
+                            <small class="text-secondary fw-bold">${r.courseTitle}</small>
+                            <h2 class="h4 mt-1 mb-0">${r.title}</h2>
                         </div>
-                        <span style="font-size: 14px; font-weight: 600; color: var(--moss); background: var(--mint); padding: 4px 12px; border-radius: 999px;">
-                            ${c.t("cabinet.rituals.progress", r.completedCount, r.targetFrequency)}
-                        </span>
+                        <#if r.completedCount gte r.targetFrequency>
+                            <span class="tag tag--success">
+                                <i class="bi bi-check2"></i> ${c.t("cabinet.rituals.targetReached")} (${r.completedCount}/${r.targetFrequency})
+                            </span>
+                        <#else>
+                            <span class="tag tag--blue">
+                                ${c.t("cabinet.rituals.progress", r.completedCount, r.targetFrequency)}
+                            </span>
+                        </#if>
                     </div>
 
                     <#if r.instructions?has_content>
-                        <p style="margin: 0; color: var(--mut); font-size: 15px; white-space: pre-line;">${r.instructions}</p>
+                        <div class="ritual-card__instr">${r.instructions}</div>
                     </#if>
 
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--line);">
-                        <!-- 7 квадратиков за неделю -->
-                        <div style="display: flex; gap: 8px; align-items: center;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+                        <div class="week" aria-label="${c.t("cabinet.rituals.week.aria")}">
                             <#list r.days as d>
-                                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                                    <div style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
-                                    <#if d.completed>
-                                            background: var(--moss); color: var(--w); border: 2px solid var(--moss);
-                                    <#elseif d.today>
-                                            background: var(--w); color: var(--ink); border: 2px solid var(--amber);
-                                    <#else>
-                                            background: var(--bg); color: var(--mut); border: 1px solid var(--line);
-                                    </#if>"
+                                <#assign dayNum = (d.dayOfWeek)!(d.date.dayOfWeek.value)>
+                                <#assign isFuture = (d.future)!(d.date.isAfter(.now?date))>
+                                <div class="week__day<#if d.today> is-today</#if><#if isFuture> is-future</#if>">
+                                    <div class="week__box<#if d.completed> is-done</#if><#if d.today> is-today</#if><#if isFuture> is-future</#if>"
                                          title="${d.date}">
-                                        <#if d.completed>✓<#else></#if>
+                                        <#if d.completed><i class="bi bi-check-lg"></i></#if>
                                     </div>
-                                    <span style="font-size: 11px; color: var(--mut); font-weight: <#if d.today>700<#else>500</#if>;">
-                                        ${d.dayName}
-                                    </span>
+                                    ${c.t("cabinet.rituals.day." + dayNum)}
                                 </div>
                             </#list>
                         </div>
 
-                        <!-- Кнопка отметки -->
                         <div>
                             <#if r.doneToday>
-                                <span class="btn btn-secondary sm" style="cursor: default; opacity: 0.9; color: var(--moss); border-color: var(--moss);">
-                                    ✓ ${c.t("lesson.ritual.doneToday")}
+                                <span class="done-pill">
+                                    <i class="bi bi-check-circle-fill"></i> ${c.t("lesson.ritual.doneToday")}
                                 </span>
                             <#else>
-                                <form method="post" action="/cabinet/rituals/${r.ritualId?c}/done" style="margin: 0;">
+                                <form method="post" action="/cabinet/rituals/${r.ritualId?c}/done">
                                     <#if _csrf??>
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     </#if>
-                                    <button type="submit" class="btn btn--primary sm">
-                                        ${c.t("lesson.ritual.markDone")}
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check2-circle me-1"></i> ${c.t("lesson.ritual.markDone")}
                                     </button>
                                 </form>
                             </#if>
@@ -62,15 +59,15 @@
                     </div>
                 </article>
             </#list>
-        <#else>
-            <div class="card" style="text-align: center; padding: 48px 20px;">
-                <p style="color: var(--mut); font-size: 16px; margin: 0 0 16px;">
-                    ${c.t("cabinet.rituals.empty")}
-                </p>
-                <a href="/cabinet/courses" class="btn btn--primary">
-                    ${c.t("cabinet.menu.courses")}
-                </a>
-            </div>
-        </#if>
-    </div>
+        </div>
+    <#else>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-clock-history"></i></div>
+            <h2 class="h4">${c.t("cabinet.rituals.emptyTitle")}</h2>
+            <p>${c.t("cabinet.rituals.empty")}</p>
+            <a href="/cabinet/courses" class="btn btn-primary">
+                ${c.t("cabinet.menu.courses")} <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </#if>
 </@c.cabinet>

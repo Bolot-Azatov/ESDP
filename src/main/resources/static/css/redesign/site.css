@@ -314,6 +314,14 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
     .page-head { padding: 7rem 0 3rem; }
 }
 
+/* ---------- Переключатель состояний макета (только для демонстрации, удалить при переносе) ---------- */
+.mock-switch { position: fixed; left: 1rem; bottom: 1rem; z-index: 1035; padding: .5rem .6rem; border-radius: 1rem; background: rgba(17, 24, 39, .88); color: #fff; font-size: .75rem; box-shadow: var(--be-shadow); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; max-width: calc(100vw - 6rem); }
+.mock-switch span { opacity: .65; padding: 0 .25rem; }
+.mock-switch button { border: 0; border-radius: 999px; padding: .25rem .6rem; background: rgba(255, 255, 255, .12); color: #fff; font-weight: 700; }
+.mock-switch button.active { background: #fff; color: var(--be-gray-900); }
+.mock-switch__hub { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; border-radius: 999px; background: var(--be-blue-600); color: #fff; font-weight: 700; text-decoration: none; margin-right: .2rem; }
+.mock-switch__hub:hover { background: var(--be-blue-500); color: #fff; }
+
 /* =====================================================================
    Базовые компоненты (общие для всех страниц, см. ui-kit/index.html)
    ===================================================================== */
@@ -456,6 +464,7 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 
 
 /* ---------- Состояния для переключателя макета ---------- */
+[data-view-state]:not(.is-active) { display: none !important; }
 
 /* ---------- Иконка-статус: круг с кольцом, галочка и крестик рисуются линией ---------- */
 /* Иконка-статус */

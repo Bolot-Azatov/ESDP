@@ -76,13 +76,14 @@
                 <@af.baseNote isNew=true/>
             <#else>
                 <@af.versionTabs current="ru" editUrl="/admin/items/${item.id?c}/edit"
-                    translationsUrl="/admin/items/${item.id?c}/translations/" statuses=translationStatuses kind="item"/>
+                translationsUrl="/admin/items/${item.id?c}/translations/" statuses=translationStatuses kind="item"/>
                 <@af.baseNote/>
             </#if>
 
-            <form method="post"
+            <form enctype="multipart/form-data" method="post"
                   action="<#if isNew>/admin/modules/${module.id?c}/items<#else>/admin/items/${item.id?c}</#if>"
                   class="card">
+                <@af.errors "itemForm"/>
                 <#if _csrf??>
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 </#if>
@@ -101,6 +102,22 @@
                         </select>
                         <@af.errors "itemForm.itemType"/>
                     </label>
+
+                    <#if !isNew>
+                        <label class="field adm-form__full">
+                            ${c.t("admin.itemForm.module")}
+                            <select class="input" name="moduleId">
+                                <#list modules as m>
+                                    <option value="${m.id?c}"
+                                            <#if itemForm.moduleId?? && itemForm.moduleId == m.id>selected</#if>>
+                                        ${m.orderIndex?c}. ${m.title}
+                                    </option>
+                                </#list>
+                            </select>
+                            <span class="adm-hint">${c.t("admin.itemForm.moduleHint")}</span>
+                            <@af.errors "itemForm.moduleId"/>
+                        </label>
+                    </#if>
 
                     <label class="field">
                         ${c.t("admin.orderIndex")}
@@ -172,6 +189,8 @@
                                value="${itemForm.attachmentUrl!''}" placeholder="test.pdf">
                         <span class="adm-hint">${c.t("admin.itemForm.pdfHint")}</span>
                         <@af.errors "itemForm.attachmentUrl"/>
+                        <input class="input" type="file" name="pdfFile" accept="application/pdf,.pdf">
+                        <span class="adm-hint">${c.t("admin.upload.keepExisting")}</span>
                     </label>
 
                     <div class="field adm-form__full">

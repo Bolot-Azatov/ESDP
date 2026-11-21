@@ -3,297 +3,178 @@
 <#import "../macros/format.ftlh" as f>
 <#import "../macros/pagination.ftlh" as pg>
 
-<@c.cabinet title=c.t("cabinet.state.title") active="state">
-    <style>
-        .state-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 8px;
-            border-radius: 999px;
-            outline: none;
-            padding: 0 !important;
-            border: none !important;
-            margin: 10px 0 6px !important;
-            cursor: pointer;
-        }
-
-        /* Ползунок в Chrome, Safari, Edge */
-        .state-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--moss);
-            cursor: pointer;
-            border: 2px solid var(--w);
-            box-shadow: 0 1px 4px rgba(20, 48, 58, 0.25);
-            transition: transform 0.1s ease;
-        }
-
-        .state-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-        }
-
-        /* Ползунок в Firefox */
-        .state-slider::-moz-range-thumb {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--moss);
-            cursor: pointer;
-            border: 2px solid var(--w);
-            box-shadow: 0 1px 4px rgba(20, 48, 58, 0.25);
-        }
-    </style>
-
-    <div style="max-width: 680px; display: flex; flex-direction: column; gap: 20px;">
-
-        <div>
-            <span class="eyebrow">${c.t("cabinet.state.eyebrow")}</span>
-            <h1 class="h2" style="margin: 0 0 8px;">${c.t("cabinet.state.title")}</h1>
-            <p class="muted" style="margin: 0;">${c.t("cabinet.state.subtitle")}</p>
-        </div>
-
-        <#if stateSaved?? && stateSaved>
-            <div class="alert alert--success">
-                ${c.t("cabinet.state.saved")}
-            </div>
-        </#if>
-
-        <form method="post" action="/cabinet/state" class="card" style="display: flex; flex-direction: column; gap: 24px;">
-            <#if _csrf??>
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+<#macro trendMetric label cur prev=0.0 isInverse=false>
+    <div class="trend-tile">
+        <small>${label}</small>
+        <b>${cur?string["0.0"]}</b>
+        <#if (prev > 0)>
+            <#local diff = cur - prev>
+            <#if (diff > 0.05)>
+                <span class="trend <#if isInverse>trend--down<#else>trend--up</#if>"><#if isInverse>↓<#else>↑</#if> ${prev?string["0.0"]}</span>
+            <#elseif (diff < -0.05)>
+                <span class="trend <#if isInverse>trend--up<#else>trend--down</#if>"><#if isInverse>↑<#else>↓</#if> ${prev?string["0.0"]}</span>
+            <#else>
+                <span class="trend trend--same">= ${prev?string["0.0"]}</span>
             </#if>
-
-            <!-- Энергия -->
-            <div>
-                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-                    <label for="energyLevel" style="margin: 0; font-weight: 600;">
-                        ${c.t("cabinet.state.energy")}
-                    </label>
-                    <output id="energyVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.energyLevel!5}</output>
-                </div>
-                <input type="range" id="energyLevel" name="energyLevel" min="1" max="10" step="1"
-                       class="state-slider"
-                       value="${stateForm.energyLevel!5}">
-                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
-                    <span>1 — ${c.t("cabinet.state.min")}</span>
-                    <span>10 — ${c.t("cabinet.state.max")}</span>
-                </div>
-                <@spring.bind "stateForm.energyLevel"/>
-                <#list spring.status.errorMessages as error>
-                    <span class="field-error">${error}</span>
-                </#list>
-            </div>
-
-            <!-- Ясность ума -->
-            <div>
-                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-                    <label for="mentalClarity" style="margin: 0; font-weight: 600;">
-                        ${c.t("cabinet.state.clarity")}
-                    </label>
-                    <output id="clarityVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.mentalClarity!5}</output>
-                </div>
-                <input type="range" id="mentalClarity" name="mentalClarity" min="1" max="10" step="1"
-                       class="state-slider"
-                       value="${stateForm.mentalClarity!5}">
-                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
-                    <span>1 — ${c.t("cabinet.state.min")}</span>
-                    <span>10 — ${c.t("cabinet.state.max")}</span>
-                </div>
-                <@spring.bind "stateForm.mentalClarity"/>
-                <#list spring.status.errorMessages as error>
-                    <span class="field-error">${error}</span>
-                </#list>
-            </div>
-
-            <!-- Уровень стресса -->
-            <div>
-                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-                    <label for="stressLevel" style="margin: 0; font-weight: 600;">
-                        ${c.t("cabinet.state.stress")}
-                    </label>
-                    <output id="stressVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.stressLevel!5}</output>
-                </div>
-                <input type="range" id="stressLevel" name="stressLevel" min="1" max="10" step="1"
-                       class="state-slider"
-                       value="${stateForm.stressLevel!5}">
-                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
-                    <span>1 — ${c.t("cabinet.state.stressMin")}</span>
-                    <span>10 — ${c.t("cabinet.state.stressMax")}</span>
-                </div>
-                <@spring.bind "stateForm.stressLevel"/>
-                <#list spring.status.errorMessages as error>
-                    <span class="field-error">${error}</span>
-                </#list>
-            </div>
-
-            <!-- Качество сна -->
-            <div>
-                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
-                    <label for="sleepQuality" style="margin: 0; font-weight: 600;">
-                        ${c.t("cabinet.state.sleep")}
-                    </label>
-                    <output id="sleepVal" style="font-size: 18px; font-weight: 700; color: var(--moss);">${stateForm.sleepQuality!5}</output>
-                </div>
-                <input type="range" id="sleepQuality" name="sleepQuality" min="1" max="10" step="1"
-                       class="state-slider"
-                       value="${stateForm.sleepQuality!5}">
-                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut);">
-                    <span>1 — ${c.t("cabinet.state.min")}</span>
-                    <span>10 — ${c.t("cabinet.state.max")}</span>
-                </div>
-                <@spring.bind "stateForm.sleepQuality"/>
-                <#list spring.status.errorMessages as error>
-                    <span class="field-error">${error}</span>
-                </#list>
-            </div>
-
-            <!-- Заметка -->
-            <div>
-                <label for="notes" style="font-weight: 600; margin-bottom: 6px;">
-                    ${c.t("cabinet.state.notes")}
-                </label>
-                <textarea id="notes" name="notes" class="input" rows="3" maxlength="1000"
-                          placeholder="${c.t("cabinet.state.notesPlaceholder")}">${stateForm.notes!''}</textarea>
-                <@spring.bind "stateForm.notes"/>
-                <#list spring.status.errorMessages as error>
-                    <span class="field-error">${error}</span>
-                </#list>
-            </div>
-
-            <button type="submit" class="btn btn--primary" style="align-self: flex-start;">
-                <#if hasToday>${c.t("cabinet.state.update")}<#else>${c.t("cabinet.state.submit")}</#if>
-            </button>
-        </form>
-
-        <!-- Блок сравнения средних за 7 дней -->
-        <#if comparison.currentWeek??>
-            <div class="card" style="display: flex; flex-direction: column; gap: 14px;">
-                <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
-                    <h2 style="margin: 0; font-size: 18px;">${c.t("cabinet.state.dynamicsTitle")}</h2>
-                    <span class="muted" style="font-size: 13px;">${c.t("cabinet.state.dynamicsSubtitle")}</span>
-                </div>
-
-                <#macro trend cur prev=0.0 isInverse=false>
-                    <#if (prev > 0)>
-                        <#local diff = cur - prev>
-                        <#if (diff > 0.05)>
-                            <span style="font-weight: 700; color: <#if isInverse>#C62828<#else>var(--moss)</#if>;">↑ ${cur?string["0.0"]} <small style="font-weight: 400; color: var(--mut);">(${prev?string["0.0"]})</small></span>
-                        <#elseif (diff < -0.05)>
-                            <span style="font-weight: 700; color: <#if isInverse>var(--moss)<#else>#C62828</#if>;">↓ ${cur?string["0.0"]} <small style="font-weight: 400; color: var(--mut);">(${prev?string["0.0"]})</small></span>
-                        <#else>
-                            <span style="font-weight: 700; color: var(--mut);">= ${cur?string["0.0"]} <small style="font-weight: 400; color: var(--mut);">(${prev?string["0.0"]})</small></span>
-                        </#if>
-                    <#else>
-                        <span style="font-weight: 700; color: var(--moss);">${cur?string["0.0"]}</span>
-                    </#if>
-                </#macro>
-
-                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;">
-                    <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
-                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.state.energy")}</span>
-                        <div style="font-size: 16px; margin-top: 4px;">
-                            <@trend cur=comparison.currentWeek.energy prev=(comparison.previousWeek.energy)!0.0/>
-                        </div>
-                    </div>
-
-                    <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
-                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.state.clarity")}</span>
-                        <div style="font-size: 16px; margin-top: 4px;">
-                            <@trend cur=comparison.currentWeek.clarity prev=(comparison.previousWeek.clarity)!0.0/>
-                        </div>
-                    </div>
-
-                    <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
-                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.state.stress")}</span>
-                        <div style="font-size: 16px; margin-top: 4px;">
-                            <@trend cur=comparison.currentWeek.stress prev=(comparison.previousWeek.stress)!0.0 isInverse=true/>
-                        </div>
-                    </div>
-
-                    <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
-                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.state.sleep")}</span>
-                        <div style="font-size: 16px; margin-top: 4px;">
-                            <@trend cur=comparison.currentWeek.sleep prev=(comparison.previousWeek.sleep)!0.0/>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </#if>
-
-        <!-- Таблица истории записей -->
-        <#if historyPage.content?has_content>
-            <div class="card" style="padding: 0; overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
-                    <thead>
-                    <tr style="border-bottom: 2px solid var(--line);">
-                        <th style="padding: 12px 14px;">${c.t("cabinet.state.history.date")}</th>
-                        <th style="padding: 12px 10px; text-align: center;">${c.t("cabinet.state.history.energy")}</th>
-                        <th style="padding: 12px 10px; text-align: center;">${c.t("cabinet.state.history.clarity")}</th>
-                        <th style="padding: 12px 10px; text-align: center;">${c.t("cabinet.state.history.stress")}</th>
-                        <th style="padding: 12px 10px; text-align: center;">${c.t("cabinet.state.history.sleep")}</th>
-                        <th style="padding: 12px 14px;">${c.t("cabinet.state.history.notes")}</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <#list historyPage.content as item>
-                        <tr style="border-bottom: 1px solid var(--line);">
-                            <td style="padding: 12px 14px; font-weight: 600; white-space: nowrap;">
-                                ${f.date(item.assessmentDate)}
-                            </td>
-                            <td style="padding: 12px 10px; text-align: center; font-weight: 700; color: var(--moss);">${item.energyLevel}</td>
-                            <td style="padding: 12px 10px; text-align: center; font-weight: 700; color: var(--moss);">${item.mentalClarity}</td>
-                            <td style="padding: 12px 10px; text-align: center; font-weight: 700; color: var(--ink);">${item.stressLevel}</td>
-                            <td style="padding: 12px 10px; text-align: center; font-weight: 700; color: var(--moss);">${item.sleepQuality}</td>
-                            <td style="padding: 12px 14px; color: var(--mut); max-width: 260px; overflow-wrap: anywhere;">
-                                ${(item.notes)!'—'}
-                            </td>
-                        </tr>
-                    </#list>
-                    </tbody>
-                </table>
-            </div>
-
-            <@pg.pager page=historyPage url="/cabinet/state"/>
-
-            <!-- Обязательное примечание из ТЗ -->
-            <p style="font-size: 13px; color: var(--mut); margin: 4px 0 0; text-align: center;">
-                ${c.t("cabinet.state.disclaimer")}
-            </p>
         </#if>
     </div>
+</#macro>
 
-    <script>
-        function updateSlider(slider, outputId) {
-            const min = parseFloat(slider.min) || 1;
-            const max = parseFloat(slider.max) || 10;
-            const val = parseFloat(slider.value) || min;
-            const percent = ((val - min) / (max - min)) * 100;
-            slider.style.background = 'linear-gradient(to right, var(--moss) 0%, var(--moss) ' + percent + '%, var(--mint) ' + percent + '%, var(--mint) 100%)';
-            const out = document.getElementById(outputId);
-            if (out) {
-                out.value = slider.value;
-            }
-        }
+<@c.cabinet title=c.t("cabinet.state.title") active="state" redesign=true>
+    <#if stateSaved?? && stateSaved>
+        <div class="be-alert be-alert--success mb-3">
+            <i class="bi bi-check-circle"></i>
+            <span>${c.t("cabinet.state.saved")}</span>
+        </div>
+    </#if>
 
-        const sliders = [
-            { id: 'energyLevel', out: 'energyVal' },
-            { id: 'mentalClarity', out: 'clarityVal' },
-            { id: 'stressLevel', out: 'stressVal' },
-            { id: 'sleepQuality', out: 'sleepVal' }
-        ];
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <form class="panel h-100" method="post" action="/cabinet/state" novalidate>
+                <#if _csrf??>
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                </#if>
 
-        sliders.forEach(function (item) {
-            const el = document.getElementById(item.id);
-            if (el) {
-                updateSlider(el, item.out);
-                el.addEventListener('input', function () {
-                    updateSlider(el, item.out);
-                });
-            }
-        });
-    </script>
+                <span class="eyebrow mb-1">${c.t("cabinet.state.eyebrow")}</span>
+                <p class="text-secondary">${c.t("cabinet.state.subtitle", scaleMin?c, scaleMax?c)}</p>
+
+                <!-- Уровень энергии -->
+                <div class="state-slider">
+                    <div class="state-slider__head">
+                        <label for="energyLevel"><i class="bi bi-lightning-charge"></i> ${c.t("cabinet.state.energy")}</label>
+                        <output for="energyLevel" id="energyLevelOut">${(stateForm.energyLevel!scaleMiddle)?c}</output>
+                    </div>
+                    <@spring.bind "stateForm.energyLevel"/>
+                    <input type="range" class="be-range<#if spring.status.error> is-invalid</#if>" id="energyLevel" name="energyLevel" min="${scaleMin?c}" max="${scaleMax?c}" step="1" value="${(stateForm.energyLevel!scaleMiddle)?c}" data-state-range>
+                    <div class="state-slider__ends">
+                        <span>${scaleMin?c} — ${c.t("cabinet.state.min")}</span>
+                        <span>${scaleMax?c} — ${c.t("cabinet.state.max")}</span>
+                    </div>
+                    <#list spring.status.errorMessages as error>
+                        <div class="invalid-feedback d-block">${error}</div>
+                    </#list>
+                </div>
+
+                <!-- Ясность ума и концентрация -->
+                <div class="state-slider">
+                    <div class="state-slider__head">
+                        <label for="mentalClarity"><i class="bi bi-lightbulb"></i> ${c.t("cabinet.state.clarity")}</label>
+                        <output for="mentalClarity" id="mentalClarityOut">${(stateForm.mentalClarity!scaleMiddle)?c}</output>
+                    </div>
+                    <@spring.bind "stateForm.mentalClarity"/>
+                    <input type="range" class="be-range<#if spring.status.error> is-invalid</#if>" id="mentalClarity" name="mentalClarity" min="${scaleMin?c}" max="${scaleMax?c}" step="1" value="${(stateForm.mentalClarity!scaleMiddle)?c}" data-state-range>
+                    <div class="state-slider__ends">
+                        <span>${scaleMin?c} — ${c.t("cabinet.state.min")}</span>
+                        <span>${scaleMax?c} — ${c.t("cabinet.state.max")}</span>
+                    </div>
+                    <#list spring.status.errorMessages as error>
+                        <div class="invalid-feedback d-block">${error}</div>
+                    </#list>
+                </div>
+
+                <!-- Уровень стресса -->
+                <div class="state-slider">
+                    <div class="state-slider__head">
+                        <label for="stressLevel"><i class="bi bi-activity"></i> ${c.t("cabinet.state.stress")}</label>
+                        <output for="stressLevel" id="stressLevelOut">${(stateForm.stressLevel!scaleMiddle)?c}</output>
+                    </div>
+                    <@spring.bind "stateForm.stressLevel"/>
+                    <input type="range" class="be-range be-range--stress<#if spring.status.error> is-invalid</#if>" id="stressLevel" name="stressLevel" min="${scaleMin?c}" max="${scaleMax?c}" step="1" value="${(stateForm.stressLevel!scaleMiddle)?c}" data-state-range>
+                    <div class="state-slider__ends">
+                        <span>${scaleMin?c} — ${c.t("cabinet.state.stressMin")}</span>
+                        <span>${scaleMax?c} — ${c.t("cabinet.state.stressMax")}</span>
+                    </div>
+                    <#list spring.status.errorMessages as error>
+                        <div class="invalid-feedback d-block">${error}</div>
+                    </#list>
+                </div>
+
+                <!-- Качество сна -->
+                <div class="state-slider">
+                    <div class="state-slider__head">
+                        <label for="sleepQuality"><i class="bi bi-moon-stars"></i> ${c.t("cabinet.state.sleep")}</label>
+                        <output for="sleepQuality" id="sleepQualityOut">${(stateForm.sleepQuality!scaleMiddle)?c}</output>
+                    </div>
+                    <@spring.bind "stateForm.sleepQuality"/>
+                    <input type="range" class="be-range<#if spring.status.error> is-invalid</#if>" id="sleepQuality" name="sleepQuality" min="${scaleMin?c}" max="${scaleMax?c}" step="1" value="${(stateForm.sleepQuality!scaleMiddle)?c}" data-state-range>
+                    <div class="state-slider__ends">
+                        <span>${scaleMin?c} — ${c.t("cabinet.state.min")}</span>
+                        <span>${scaleMax?c} — ${c.t("cabinet.state.max")}</span>
+                    </div>
+                    <#list spring.status.errorMessages as error>
+                        <div class="invalid-feedback d-block">${error}</div>
+                    </#list>
+                </div>
+
+                <!-- Заметка о дне -->
+                <div class="form-floating mt-3 mb-3">
+                    <@spring.bind "stateForm.notes"/>
+                    <textarea class="form-control<#if spring.status.error> is-invalid</#if>" id="notes" name="notes" maxlength="1000" placeholder="${c.t("cabinet.state.notesPlaceholder")}" style="height:90px">${(stateForm.notes)!''}</textarea>
+                    <label for="notes">${c.t("cabinet.state.notes")}</label>
+                    <#list spring.status.errorMessages as error>
+                        <div class="invalid-feedback d-block">${error}</div>
+                    </#list>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <#if hasToday>${c.t("cabinet.state.update")}<#else>${c.t("cabinet.state.submit")}</#if>
+                </button>
+            </form>
+        </div>
+
+        <!-- Динамика самооценки -->
+        <div class="col-xl-5">
+            <section class="panel h-100">
+                <h2 class="h5 mb-1">${c.t("cabinet.state.dynamicsTitle")}</h2>
+                <p class="text-secondary small">${c.t("cabinet.state.dynamicsSubtitle")}</p>
+                <#if comparison.currentWeek??>
+                    <div class="row g-2">
+                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.energy") cur=comparison.currentWeek.energy prev=(comparison.previousWeek.energy)!0.0/></div>
+                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.clarity") cur=comparison.currentWeek.clarity prev=(comparison.previousWeek.clarity)!0.0/></div>
+                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.stress") cur=comparison.currentWeek.stress prev=(comparison.previousWeek.stress)!0.0 isInverse=true/></div>
+                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.sleep") cur=comparison.currentWeek.sleep prev=(comparison.previousWeek.sleep)!0.0/></div>
+                    </div>
+                <#else>
+                    <p class="text-secondary mb-0">${c.t("progress.noData")}</p>
+                </#if>
+            </section>
+        </div>
+    </div>
+
+    <!-- Таблица истории -->
+    <#if historyPage.content?has_content>
+        <h3 class="h5 mt-4 mb-3">${c.t("cabinet.state.history.title")}</h3>
+        <div class="be-table-wrap mb-3">
+            <table class="be-table be-table--stack">
+                <thead>
+                <tr>
+                    <th>${c.t("cabinet.state.history.date")}</th>
+                    <th>${c.t("cabinet.state.history.energy")}</th>
+                    <th>${c.t("cabinet.state.history.clarity")}</th>
+                    <th>${c.t("cabinet.state.history.stress")}</th>
+                    <th>${c.t("cabinet.state.history.sleep")}</th>
+                    <th>${c.t("cabinet.state.history.notes")}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <#list historyPage.content as item>
+                    <tr>
+                        <td data-label="${c.t("cabinet.state.history.date")}" class="text-nowrap fw-bold">${f.date(item.assessmentDate)}</td>
+                        <td data-label="${c.t("cabinet.state.history.energy")}">${item.energyLevel}</td>
+                        <td data-label="${c.t("cabinet.state.history.clarity")}">${item.mentalClarity}</td>
+                        <td data-label="${c.t("cabinet.state.history.stress")}">${item.stressLevel}</td>
+                        <td data-label="${c.t("cabinet.state.history.sleep")}">${item.sleepQuality}</td>
+                        <td data-label="${c.t("cabinet.state.history.notes")}" class="text-secondary">${(item.notes)!'—'}</td>
+                    </tr>
+                </#list>
+                </tbody>
+            </table>
+        </div>
+
+        <@pg.pager page=historyPage url="/cabinet/state"/>
+
+        <div class="disclaimer mt-3">
+            <i class="bi bi-info-circle text-primary fs-5"></i> ${c.t("cabinet.state.disclaimer")}
+        </div>
+    </#if>
 </@c.cabinet>

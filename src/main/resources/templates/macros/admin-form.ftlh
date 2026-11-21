@@ -54,12 +54,8 @@
 </#macro>
 
 <#macro formatToolbar>
-    <script src="/js/format-toolbar.js"
-            data-bold="${c.t("admin.fmt.bold")}" data-bold-title="${c.t("admin.fmt.boldTitle")}" data-bold-sample="${c.t("admin.fmt.boldSample")}"
-            data-italic="${c.t("admin.fmt.italic")}" data-italic-title="${c.t("admin.fmt.italicTitle")}" data-italic-sample="${c.t("admin.fmt.italicSample")}"
-            data-heading="${c.t("admin.fmt.heading")}" data-heading-sample="${c.t("admin.fmt.headingSample")}"
-            data-list="${c.t("admin.fmt.list")}" data-list-sample="${c.t("admin.fmt.listSample")}"
-            data-link="${c.t("admin.fmt.link")}" data-link-prompt="${c.t("admin.fmt.linkPrompt")}" data-link-sample="${c.t("admin.fmt.linkSample")}"
-            data-preview="${c.t("admin.fmt.preview")}" data-preview-title="${c.t("admin.fmt.previewTitle")}"
-            data-preview-empty="${c.t("admin.fmt.previewEmpty")}" data-preview-error="${c.t("admin.fmt.previewError")}"></script>
+    <link rel="stylesheet" href="https://uicdn.toast.com/editor/3.2.2/toastui-editor.min.css">
+    <script src="https://uicdn.toast.com/editor/3.2.2/toastui-editor-all.min.js"></script>
+    <script src="https://uicdn.toast.com/editor/3.2.2/i18n/ru-ru.js"></script>
+    <script src="/js/format-toolbar.js"></script>
 </#macro>

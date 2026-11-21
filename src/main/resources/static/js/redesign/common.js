@@ -1,11 +1,11 @@
-/* Общие скрипты макета: шапка, прогресс прокрутки, «наверх», появление, счётчики, наклон карточек */
+/* Общие скрипты редизайна: навигация, скролл, анимации появления, тултипы и утилиты */
 (function () {
     "use strict";
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.BE = { reduceMotion };
 
-    /* ---------- Навбар, прогресс прокрутки, «наверх» ---------- */
+    /* ---------- Навбар, прогресс прокрутки, кнопка «наверх» ---------- */
     const nav = document.getElementById("mainNav");
     const progress = document.getElementById("scrollProgress");
     const toTop = document.getElementById("toTop");
@@ -19,9 +19,12 @@
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    if (toTop) toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-    // Закрывать мобильное меню по клику на пункт
+    if (toTop) {
+        toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    }
+
+    // Закрывать мобильное меню при переходе
     const menu = document.getElementById("navMenu");
     if (menu) {
         menu.querySelectorAll(".nav-link").forEach(link => link.addEventListener("click", () => {
@@ -29,16 +32,20 @@
         }));
     }
 
-    /* ---------- Появление при прокрутке ---------- */
+    /* ---------- Появление элементов при прокрутке ---------- */
     const revealObserver = new IntersectionObserver(entries => {
         entries.forEach(e => {
-            if (e.isIntersecting) { e.target.classList.add("is-visible"); revealObserver.unobserve(e.target); }
+            if (e.isIntersecting) {
+                e.target.classList.add("is-visible");
+                revealObserver.unobserve(e.target);
+            }
         });
     }, { threshold: 0.12 });
+
     window.BE.observeReveal = el => revealObserver.observe(el);
     document.querySelectorAll("[data-reveal]").forEach(el => revealObserver.observe(el));
 
-    /* ---------- Счётчики ---------- */
+    /* ---------- Анимированные счётчики ---------- */
     function animateCount(el) {
         const target = +el.dataset.count;
         if (reduceMotion) { el.textContent = target.toLocaleString("ru-RU"); return; }
@@ -50,19 +57,25 @@
         };
         requestAnimationFrame(step);
     }
+
     const countObserver = new IntersectionObserver(entries => {
-        entries.forEach(e => { if (e.isIntersecting) { animateCount(e.target); countObserver.unobserve(e.target); } });
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                animateCount(e.target);
+                countObserver.unobserve(e.target);
+            }
+        });
     }, { threshold: 0.6 });
     document.querySelectorAll("[data-count]").forEach(el => countObserver.observe(el));
 
-    /* ---------- 3D-наклон карточек (только мышь) ---------- */
+    /* ---------- 3D-наклон карточек ---------- */
     window.BE.bindTilt = function (root) {
         if (reduceMotion || !window.matchMedia("(hover: hover)").matches) return;
         (root || document).querySelectorAll("[data-tilt]").forEach(card => {
             if (card.dataset.tiltBound) return;
             card.dataset.tiltBound = "1";
             card.addEventListener("mousemove", e => {
-                if (card.closest(".is-list")) return;   // в режиме списка не наклоняем
+                if (card.closest(".is-list")) return;
                 const r = card.getBoundingClientRect();
                 const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
                 card.style.transform = "perspective(900px) rotateX(" + ((.5 - y) * 5) + "deg) rotateY(" + ((x - .5) * 6) + "deg) translateY(-4px)";
@@ -74,9 +87,10 @@
     };
     window.BE.bindTilt();
 
-    /* ---------- Показать / скрыть пароль ---------- */
+    /* ---------- Переключение отображения пароля ---------- */
     document.querySelectorAll("[data-pw-toggle]").forEach(btn => btn.addEventListener("click", () => {
         const input = document.getElementById(btn.dataset.pwToggle);
+        if (!input) return;
         const show = input.type === "password";
         input.type = show ? "text" : "password";
         btn.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
@@ -84,24 +98,14 @@
         input.focus();
     }));
 
-    /* ---------- Шкала надёжности пароля (подсказка, не проверка) ---------- */
-    const pwHints = ["Не менее 8 символов", "Слабый пароль", "Средний пароль", "Хороший пароль", "Надёжный пароль"];
-    document.querySelectorAll("[data-pw-meter]").forEach(input => {
-        const meter = document.getElementById(input.dataset.pwMeter);
-        const hint = meter && meter.nextElementSibling && meter.nextElementSibling.classList.contains("pw-hint") ? meter.nextElementSibling : null;
-        input.addEventListener("input", () => {
-            const v = input.value;
-            let level = 0;
-            if (v.length > 0) level = 1;
-            if (v.length >= 8) level = 2;
-            if (v.length >= 8 && /\d/.test(v) && /[a-zа-яё]/i.test(v)) level = 3;
-            if (v.length >= 12 && /\d/.test(v) && /[A-ZА-ЯЁ]/.test(v) && /[^\wа-яё]/i.test(v)) level = 4;
-            meter.dataset.level = level;
-            if (hint) hint.textContent = pwHints[level];
-        });
+    /* ---------- Сохранение query-параметров при смене языка ---------- */
+    document.querySelectorAll(".lang-switch a[data-lang]").forEach(link => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", link.dataset.lang);
+        link.href = url.pathname + url.search + url.hash;
     });
 
-    /* ---------- Склонение: 1 модуль, 2 модуля, 5 модулей ---------- */
+    /* ---------- Склонение слов ---------- */
     window.BE.plural = function (n, one, few, many) {
         const m10 = n % 10, m100 = n % 100;
         if (m10 === 1 && m100 !== 11) return one;
