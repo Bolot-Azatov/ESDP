@@ -32,3 +32,10 @@
 [data-hide-for][hidden] {
     display: none;
 }
+
+.fmt-hint {
+    margin: 6px 0 0;
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 400;
+}
