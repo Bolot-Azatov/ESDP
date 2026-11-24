@@ -144,27 +144,31 @@ class RitualServiceImplTest {
     }
 
     @Test
-    void weekSummaryCountsOnlyCompletedLogs() {
-        User user = user(1L);
-        NeuroRitual ritual = ritual(10L, 7);
-        LocalDate today = LocalDate.now();
-        LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
-        LocalDate endOfWeek = startOfWeek.plusDays(6);
+void weekSummaryCountsOnlyCompletedLogs() {
+    User user = user(1L);
+    NeuroRitual ritual = ritual(10L, 7);
+    LocalDate today = LocalDate.now();
+    LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
+    LocalDate endOfWeek = startOfWeek.plusDays(6);
 
-        mockOneCourseWithRitual(user, 100L, 500L, ritual);
-        when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, startOfWeek, endOfWeek)).thenReturn(List.of(
-                log(ritual, today, true),
-                log(ritual, startOfWeek, false),
-                log(ritual, startOfWeek.plusDays(1), true)
-        ));
+    int todayIndex = today.getDayOfWeek().getValue() - 1; // 0 (Пн) .. 6 (Вс)
+    int otherCompletedIndex = (todayIndex + 1) % 7;
+    int notCompletedIndex = (todayIndex + 2) % 7;
 
-        RitualWeekView view = ritualService.getWeekSummary(user).get(0);
+    mockOneCourseWithRitual(user, 100L, 500L, ritual);
+    when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, startOfWeek, endOfWeek)).thenReturn(List.of(
+            log(ritual, today, true),
+            log(ritual, startOfWeek.plusDays(notCompletedIndex), false),
+            log(ritual, startOfWeek.plusDays(otherCompletedIndex), true)
+    ));
 
-        assertEquals(2, view.getCompletedCount());
-        assertTrue(view.isDoneToday());
-        assertFalse(view.getDays().get(0).isCompleted());
-        assertTrue(view.getDays().get(1).isCompleted());
-    }
+    RitualWeekView view = ritualService.getWeekSummary(user).get(0);
+
+    assertEquals(2, view.getCompletedCount());
+    assertTrue(view.isDoneToday());
+    assertFalse(view.getDays().get(notCompletedIndex).isCompleted());
+    assertTrue(view.getDays().get(otherCompletedIndex).isCompleted());
+}
 
     @Test
     void weekSummaryNotDoneTodayWhenTodayLogIsNotCompleted() {
