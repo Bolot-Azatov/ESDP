@@ -23,7 +23,16 @@
 
             <div class="course-hero__main course-card--blue">
 
+                <#assign directionKey = "home.directions." + course.category.code + ".title">
                 <span class="tags">
+
+                    <span class="tag">
+                        <#if course.category.code?starts_with("legacy-")>
+                            ${course.category.title}
+                        <#else>
+                            <@spring.message directionKey/>
+                        </#if>
+                    </span>
 
                     <span class="tag">
                         <@spring.message "course.hero.course"/>

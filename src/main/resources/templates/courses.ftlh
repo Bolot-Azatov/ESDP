@@ -36,7 +36,15 @@
                                  alt="${cardTitles[course.id?c]}"
                                  style="width:100%; height:200px; object-fit:cover; border-radius:16px;">
 
+                            <#assign directionKey = "home.directions." + course.category.code + ".title">
                             <span class="tags">
+                                <span class="tag">
+                                    <#if course.category.code?starts_with("legacy-")>
+                                        ${course.category.title}
+                                    <#else>
+                                        <@spring.message directionKey/>
+                                    </#if>
+                                </span>
                                 <span class="tag">
                                     ${f.modulesLabel(activeModules)}
                                 </span>

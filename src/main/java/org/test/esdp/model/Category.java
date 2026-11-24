@@ -18,5 +18,11 @@ public class Category{
     @Column(nullable = false, length = 350)
     private String title;
 
+    @Column(nullable = false, unique = true, length = 30)
+    private String code;
+
+    @Column(name = "sort_order", nullable = false)
+    private Integer sortOrder = 0;
+
 
 }

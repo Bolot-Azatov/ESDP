@@ -1,0 +1,111 @@
+databaseChangeLog:
+  - changeSet:
+      id: 044-1-add-direction-fields
+      author: Nurbolot Abilov
+      changes:
+        - addColumn:
+            tableName: categories
+            columns:
+              - column:
+                  name: code
+                  type: varchar(30)
+              - column:
+                  name: sort_order
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 044-2-rename-existing-category
+      author: Nurbolot Abilov
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT COUNT(*) FROM categories WHERE title = 'Основные программы'
+      changes:
+        - update:
+            tableName: categories
+            columns:
+              - column: { name: title, value: 'Восстановление' }
+              - column: { name: code, value: recovery }
+              - column: { name: sort_order, valueNumeric: 1 }
+            where: title = 'Основные программы'
+
+  - changeSet:
+      id: 044-3-insert-recovery-if-missing
+      author: Nurbolot Abilov
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT COUNT(*) FROM categories WHERE code = 'recovery'
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column: { name: title, value: 'Восстановление' }
+              - column: { name: code, value: recovery }
+              - column: { name: sort_order, valueNumeric: 1 }
+
+  - changeSet:
+      id: 044-4-insert-wellness
+      author: Nurbolot Abilov
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT COUNT(*) FROM categories WHERE code = 'wellness'
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column: { name: title, value: 'Оздоровление' }
+              - column: { name: code, value: wellness }
+              - column: { name: sort_order, valueNumeric: 2 }
+
+  - changeSet:
+      id: 044-5-insert-development
+      author: Nurbolot Abilov
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: SELECT COUNT(*) FROM categories WHERE code = 'development'
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column: { name: title, value: 'Развитие' }
+              - column: { name: code, value: development }
+              - column: { name: sort_order, valueNumeric: 3 }
+
+  - changeSet:
+      id: 044-6-backfill-other-categories
+      author: Nurbolot Abilov
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM categories WHERE code IS NULL
+      changes:
+        - sql:
+            sql: >
+              UPDATE categories
+              SET code = 'legacy-' || id::text,
+                  sort_order = 1000
+              WHERE code IS NULL
+
+  - changeSet:
+      id: 044-7-constraints
+      author: Nurbolot Abilov
+      changes:
+        - addNotNullConstraint:
+            tableName: categories
+            columnName: code
+            columnDataType: varchar(30)
+        - addUniqueConstraint:
+            tableName: categories
+            columnNames: code
+            constraintName: uq_categories_code
