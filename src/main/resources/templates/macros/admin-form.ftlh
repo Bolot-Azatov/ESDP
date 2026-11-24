@@ -57,5 +57,5 @@
     <link rel="stylesheet" href="https://uicdn.toast.com/editor/3.2.2/toastui-editor.min.css">
     <script src="https://uicdn.toast.com/editor/3.2.2/toastui-editor-all.min.js"></script>
     <script src="https://uicdn.toast.com/editor/3.2.2/i18n/ru-ru.js"></script>
-    <script src="/js/format-toolbar.js"></script>
+    <script src="/js/format-toolbar.js" data-hint="${c.t("admin.fmt.hint")}"></script>
 </#macro>

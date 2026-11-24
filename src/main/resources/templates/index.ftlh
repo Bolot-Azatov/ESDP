@@ -114,6 +114,16 @@
                 <article class="card feature">
     <span class="feature__icon">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12h4l2-5 4 10 2-5h6"/>
+        </svg>
+    </span>
+                    <h3><@spring.message "home.directions.brain.title"/></h3>
+                    <p><@spring.message "home.directions.brain.description"/></p>
+                </article>
+
+                <article class="card feature">
+    <span class="feature__icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7"/>
             <path d="M3 4v5h5"/>
         </svg>

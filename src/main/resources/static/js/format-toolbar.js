@@ -1,5 +1,8 @@
 (function () {
 
+    // Подсказка под редактором (175.3): текст приходит из файлов переводов через data-hint
+    var hint = (document.currentScript && document.currentScript.dataset.hint) || '';
+
     function cleanMarkdown(markdown) {
         return markdown.replace(/<br\s*\/?>/gi, '');
     }
@@ -25,6 +28,13 @@
         box.className = 'fmt-editor';
         area.after(box);
         area.hidden = true;
+
+        if (hint) {
+            var note = document.createElement('p');
+            note.className = 'fmt-hint';
+            note.textContent = hint;
+            box.after(note);
+        }
 
         var minHeight = '200px';
         if (area.rows > 8) {
