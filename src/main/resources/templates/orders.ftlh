@@ -2,53 +2,41 @@
 <#import "macros/format.ftlh" as f>
 <#import "macros/pagination.ftlh" as pg>
 
-<@c.cabinet title=c.t("cabinet.menu.orders") active="orders">
+<#assign statusTag = {"PENDING":"tag--warning","PAID":"tag--success","REFUNDED":"tag--danger"}>
+
+<@c.cabinet title=c.t("cabinet.menu.orders") active="orders" redesign=true>
 
     <#if orderCreated??>
-        <div class="alert alert--success">
-            ${c.t("cabinet.orders.created")}
+        <div class="be-alert be-alert--success mb-3">
+            <i class="bi bi-bag-check"></i>
+            <span>${c.t("cabinet.orders.created")}</span>
         </div>
     </#if>
 
     <#if orders?has_content>
-        <div class="card">
-            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <div class="be-table-wrap mb-3">
+            <table class="be-table be-table--stack be-table--stack-xl">
                 <thead>
-                <tr style="border-bottom: 2px solid var(--line);">
-                    <th style="padding: 12px 8px;">${c.t("cabinet.orders.course")}</th>
-                    <th style="padding: 12px 8px;">${c.t("cabinet.orders.amount")}</th>
-                    <th style="padding: 12px 8px;">${c.t("cabinet.orders.status")}</th>
-                    <th style="padding: 12px 8px;">${c.t("cabinet.orders.date")}</th>
-                    <th style="padding: 12px 8px;">${c.t("cabinet.orders.access")}</th>
+                <tr>
+                    <th>${c.t("cabinet.orders.course")}</th>
+                    <th>${c.t("cabinet.orders.amount")}</th>
+                    <th>${c.t("cabinet.orders.status")}</th>
+                    <th>${c.t("cabinet.orders.date")}</th>
+                    <th>${c.t("cabinet.orders.access")}</th>
                 </tr>
                 </thead>
                 <tbody>
                 <#list orders as order>
-                    <tr style="border-bottom: 1px solid var(--line);">
-                        <td style="padding: 14px 8px; font-weight: 600;">
-                            ${order.course.title}
+                    <#assign status = order.status?string>
+                    <tr>
+                        <td data-label="${c.t("cabinet.orders.course")}" class="fw-bold">${order.course.title}</td>
+                        <td data-label="${c.t("cabinet.orders.amount")}" class="text-nowrap">${order.amount} ${order.currency}</td>
+                        <td data-label="${c.t("cabinet.orders.status")}">
+                            <span class="tag ${statusTag[status]!""}">${c.t("cabinet.order.status." + status)}</span>
                         </td>
-                        <td style="padding: 14px 8px;">
-                            ${order.amount} ${order.currency}
-                        </td>
-                        <td style="padding: 14px 8px;">
-                            <#if order.status == "PENDING">
-                                <span style="color: var(--amber); font-weight: 600;">${c.t("cabinet.order.status.PENDING")}</span>
-                            <#elseif order.status == "PAID">
-                                <span style="color: var(--moss); font-weight: 600;">${c.t("cabinet.order.status.PAID")}</span>
-                            <#elseif order.status == "CANCELLED">
-                                <span style="color: var(--color-muted);">${c.t("cabinet.order.status.CANCELLED")}</span>
-                            <#elseif order.status == "REFUNDED">
-                                <span style="color: #C62828;">${c.t("cabinet.order.status.REFUNDED")}</span>
-                            <#else>
-                                ${order.status}
-                            </#if>
-                        </td>
-                        <td style="padding: 14px 8px; color: var(--color-muted);">
-                            ${f.dateTime(order.createdAt)}
-                        </td>
-                        <td style="padding: 14px 8px;">
-                            <#if order.status == "PAID" && accessEndDates[order.course.id?c]??>
+                        <td data-label="${c.t("cabinet.orders.date")}" class="text-secondary text-nowrap">${f.dateTime(order.createdAt)}</td>
+                        <td data-label="${c.t("cabinet.orders.access")}" class="text-nowrap">
+                            <#if status == "PAID" && accessEndDates[order.course.id?c]??>
                                 ${f.date(accessEndDates[order.course.id?c])}
                             <#else>
                                 —
@@ -59,13 +47,12 @@
                 </tbody>
             </table>
         </div>
-        <@pg.pager page=page url="/cabinet/orders"/>
+        <@pg.bePager page=page url="/cabinet/orders"/>
     <#else>
-        <div class="card" style="text-align: center; padding: 48px 20px;">
-            <p style="font-size: 18px; margin-bottom: 20px; color: var(--color-muted);">
-                ${c.t("cabinet.orders.empty")}
-            </p>
-            <a href="/courses" class="btn btn--primary">${c.t("cabinet.courses.browse")}</a>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-bag"></i></div>
+            <h3 class="h4">${c.t("cabinet.orders.empty")}</h3>
+            <a href="/courses" class="btn btn-primary">${c.t("cabinet.courses.browse")} <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </#if>
 
