@@ -1,86 +1,94 @@
 <#import "../macros/cabinet.ftlh" as c>
 
-<#macro metric label percent=-1 detail="">
-    <div class="progress-metric">
-        <div class="progress-metric__head">
-            <span class="progress-metric__label">${label}</span>
+<#macro metric icon label percent=-1 detail="" ring=false>
+    <div class="col-sm-6 col-xl-3">
+        <div class="metric">
+            <div class="metric__head">
+                <div class="icon-badge"><i class="bi ${icon}"></i></div>
+                <b>${label}</b>
+            </div>
             <#if percent gte 0>
-                <b class="progress-metric__value">${percent}%</b>
+                <#if detail?has_content>
+                    <span class="metric__what">${detail}</span>
+                </#if>
+                <#if ring>
+                    <div class="mt-auto">
+                        <div class="ring-progress" style="--p:${percent?c};--size:76px"><b>${percent}%</b></div>
+                    </div>
+                <#else>
+                    <div class="metric__value mt-auto">${percent}%</div>
+                    <div class="be-progress"><span class="be-progress__fill" data-progress="${percent?c}" style="width:0"></span></div>
+                </#if>
             <#else>
-                <span class="progress-metric__empty">${c.t("progress.noData")}</span>
+                <span class="metric__what mt-auto">${c.t("progress.noData")}</span>
             </#if>
         </div>
-        <#if percent gte 0>
-            <div class="bar"><i style="width:${percent}%"></i></div>
-            <#if detail?has_content>
-                <p class="progress-metric__detail">${detail}</p>
-            </#if>
-        </#if>
     </div>
 </#macro>
 
-<#macro stateValue value="">
-    <#if value?has_content>
-        <b class="progress-state__value">${c.t("progress.state.value", value?string("0.0"), scaleMax?c)}</b>
-    <#else>
-        <span class="progress-metric__empty">${c.t("progress.noData")}</span>
-    </#if>
+<#macro stateValue label value="">
+    <div class="col-sm-6">
+        <div class="metric">
+            <span class="metric__what">${label}</span>
+            <#if value?has_content>
+                <div class="metric__value">${c.t("progress.state.value", value?string("0.0"), scaleMax?c)}</div>
+            <#else>
+                <span class="text-secondary">${c.t("progress.noData")}</span>
+            </#if>
+        </div>
+    </div>
 </#macro>
 
-<@c.cabinet title=c.t("cabinet.menu.progress") active="progress" css="progress.css">
+<@c.cabinet title=c.t("cabinet.menu.progress") active="progress" redesign=true>
 
     <#if courses?has_content>
         <#if courses?size gt 1>
-            <nav class="progress-courses" aria-label="${c.t("progress.courses")}">
+            <nav class="nav be-pills mb-4" aria-label="${c.t("progress.courses")}">
                 <#list courses as course>
                     <a href="/cabinet/progress?courseId=${course.id?c}"
-                       class="progress-courses__item<#if course.id == selectedCourse.id> is-active</#if>"
+                       class="nav-link<#if course.id == selectedCourse.id> active</#if>"
                        <#if course.id == selectedCourse.id>aria-current="page"</#if>>${courseTitles[course.id?c]}</a>
                 </#list>
             </nav>
         <#else>
-            <p class="progress-course">${courseTitles[selectedCourse.id?c]}</p>
+            <p class="cab-page-sub">${courseTitles[selectedCourse.id?c]}</p>
         </#if>
 
-        <section class="card progress-block">
-            <h2 class="progress-block__title">${c.t("progress.learning.title")}</h2>
-            <p class="progress-block__hint">${c.t("progress.learning.hint")}</p>
+        <div class="be-alert be-alert--info mb-4">
+            <i class="bi bi-info-circle"></i>
+            <span>${c.t("progress.note")}</span>
+        </div>
 
-            <div class="progress-metrics">
-                <@metric label=c.t("progress.metric.learning") percent=summary.learningPercent!-1
-                         detail=c.t("progress.metric.learningDetail")/>
-                <@metric label=c.t("progress.metric.practices") percent=summary.practicePercent!-1
-                         detail=c.t("progress.metric.practicesDetail", summary.practiceApproved, summary.practiceTotal)/>
-                <@metric label=c.t("progress.metric.tests") percent=summary.quizPercent!-1
-                         detail=c.t("progress.metric.testsDetail", summary.quizTaken, summary.quizTotal)/>
-                <@metric label=c.t("progress.metric.rituals") percent=summary.ritualPercent!-1
-                         detail=c.t("progress.metric.ritualsDetail", summary.ritualDone, summary.ritualPlanned)/>
-            </div>
-        </section>
+        <h2 class="h5 mb-1">${c.t("progress.learning.title")}</h2>
+        <p class="text-secondary small mb-3">${c.t("progress.learning.hint")}</p>
 
-        <section class="card progress-block progress-block--state">
-            <h2 class="progress-block__title">${c.t("progress.state.title")}</h2>
-            <p class="progress-block__hint">${c.t("progress.state.hint", scaleMin?c, scaleMax?c)}</p>
+        <div class="row g-3 mb-4">
+            <@metric icon="bi-journal-check" label=c.t("progress.metric.learning") percent=summary.learningPercent!-1
+                     detail=c.t("progress.metric.learningDetail") ring=true/>
+            <@metric icon="bi-clipboard-check" label=c.t("progress.metric.practices") percent=summary.practicePercent!-1
+                     detail=c.t("progress.metric.practicesDetail", summary.practiceApproved, summary.practiceTotal)/>
+            <@metric icon="bi-ui-checks" label=c.t("progress.metric.tests") percent=summary.quizPercent!-1
+                     detail=c.t("progress.metric.testsDetail", summary.quizTaken, summary.quizTotal)/>
+            <@metric icon="bi-clock-history" label=c.t("progress.metric.rituals") percent=summary.ritualPercent!-1
+                     detail=c.t("progress.metric.ritualsDetail", summary.ritualDone, summary.ritualPlanned)/>
+        </div>
 
-            <div class="progress-state">
-                <div class="progress-state__item">
-                    <span class="progress-metric__label">${c.t("progress.state.first")}</span>
-                    <@stateValue value=summary.stateFirst!""/>
-                </div>
-                <div class="progress-state__item">
-                    <span class="progress-metric__label">${c.t("progress.state.current")}</span>
-                    <@stateValue value=summary.stateCurrent!""/>
-                </div>
+        <section class="panel selfcheck">
+            <h2 class="panel__title mb-1">${c.t("progress.state.title")}</h2>
+            <p class="text-secondary small">${c.t("progress.state.hint", scaleMin?c, scaleMax?c)}</p>
+
+            <div class="row g-3 mb-3">
+                <@stateValue label=c.t("progress.state.first") value=summary.stateFirst!""/>
+                <@stateValue label=c.t("progress.state.current") value=summary.stateCurrent!""/>
             </div>
 
-            <a href="/cabinet/state" class="btn btn-secondary">${c.t("progress.state.link")}</a>
+            <a href="/cabinet/state" class="btn btn-sm btn-outline-primary">${c.t("progress.state.link")}</a>
         </section>
-
-        <p class="progress-note">${c.t("progress.note")}</p>
     <#else>
-        <div class="card progress-empty">
-            <p>${c.t("progress.empty")}</p>
-            <a href="/courses" class="btn btn--primary">${c.t("progress.toCatalog")}</a>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-graph-up"></i></div>
+            <h3 class="h4">${c.t("progress.empty")}</h3>
+            <a href="/courses" class="btn btn-primary">${c.t("progress.toCatalog")} <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </#if>
 
