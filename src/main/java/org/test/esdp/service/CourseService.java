@@ -3,6 +3,7 @@ package org.test.esdp.service;
 import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.DirectionView;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.ModuleItem;
 
@@ -22,6 +23,10 @@ public interface CourseService {
     Course getByIdForAdmin(Long courseId);
 
     Page<Course> findPublishedPage(int requestedPage);
+
+    Page<Course> findPublishedPageByDirection(int requestedPage, String code);
+
+    List<DirectionView> getDirections();
 
     List<Course> findPublishedCourses();
 }

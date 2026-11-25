@@ -3,16 +3,19 @@ package org.test.esdp.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.DirectionView;
 import org.test.esdp.dto.ModuleView;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
+import org.test.esdp.repository.CategoryRepository;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.service.CourseService;
@@ -20,12 +23,16 @@ import org.test.esdp.service.CourseService;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
+    private final CategoryRepository categoryRepository;
     private final ModuleItemRepository moduleItemRepository;
     private static final int CATALOG_PAGE_SIZE = 12;
 
@@ -115,29 +122,56 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional(readOnly = true)
     public Page<Course> findPublishedPage(int requestedPage) {
-
-        Page<Course> firstPage =
-                courseRepository.findByIsPublishedTrueOrderBySortOrderAsc(
-                        PageRequest.of(0, CATALOG_PAGE_SIZE)
-                );
-
-        int lastPage = Math.max(
-                0,
-                firstPage.getTotalPages() - 1
+        return publishedPage(
+                requestedPage,
+                courseRepository::findByIsPublishedTrueOrderBySortOrderAsc
         );
+    }
 
-        int safePage = Math.max(
-                0,
-                Math.min(requestedPage, lastPage)
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Course> findPublishedPageByDirection(int requestedPage, String code) {
+        return publishedPage(
+                requestedPage,
+                pageable -> courseRepository
+                        .findByIsPublishedTrueAndCategoryCodeOrderBySortOrderAsc(code, pageable)
         );
+    }
 
-        if (safePage == 0) {
-            return firstPage;
-        }
+    // Одинаковые правила пагинации для общего каталога и фильтра по направлению.
+    private Page<Course> publishedPage(
+            int requestedPage,
+            Function<Pageable, Page<Course>> fetch
+    ) {
+        Page<Course> firstPage = fetch.apply(PageRequest.of(0, CATALOG_PAGE_SIZE));
 
-        return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc(
-                PageRequest.of(safePage, CATALOG_PAGE_SIZE)
-        );
+        int lastPage = Math.max(0, firstPage.getTotalPages() - 1);
+        int safePage = Math.max(0, Math.min(requestedPage, lastPage));
+
+        return safePage == 0
+                ? firstPage
+                : fetch.apply(PageRequest.of(safePage, CATALOG_PAGE_SIZE));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DirectionView> getDirections() {
+        // Один запрос за направлениями и один — за всеми опубликованными курсами.
+        Map<String, List<Course>> coursesByDirection = courseRepository
+                .findByIsPublishedTrueOrderBySortOrderAsc()
+                .stream()
+                .filter(course -> Boolean.TRUE.equals(course.getIsPublished()))
+                .collect(Collectors.groupingBy(
+                        course -> course.getCategory().getCode()
+                ));
+
+        return categoryRepository.findAllByOrderBySortOrderAsc()
+                .stream()
+                .map(category -> new DirectionView(
+                        category.getCode(),
+                        coursesByDirection.getOrDefault(category.getCode(), List.of())
+                ))
+                .toList();
     }
 
     @Override

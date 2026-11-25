@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.CourseText;
+import org.test.esdp.dto.DirectionView;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.User;
@@ -24,6 +25,7 @@ import org.test.esdp.service.UserService;
 
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -39,12 +41,20 @@ public class CatalogController {
     @GetMapping("/courses")
     public String courses(
             @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String direction,
             Locale locale,
             Model model
     ) {
+        List<DirectionView> directions = courseService.getDirections();
+        String selectedDirection = directions.stream()
+                .map(DirectionView::getCode)
+                .filter(code -> code.equals(direction))
+                .findFirst()
+                .orElse(null);
 
-        Page<Course> coursePage =
-                courseService.findPublishedPage(page);
+        Page<Course> coursePage = selectedDirection == null
+                ? courseService.findPublishedPage(page)
+                : courseService.findPublishedPageByDirection(page, selectedDirection);
 
         Map<Long, CourseText> texts = contentTranslationService.getCourseTexts(
                 coursePage.getContent(),
@@ -68,6 +78,8 @@ public class CatalogController {
             );
         }
 
+        model.addAttribute("directions", directions);
+        model.addAttribute("direction", selectedDirection);
         model.addAttribute("page", coursePage);
         model.addAttribute("cardTitles", cardTitles);
         model.addAttribute("cardTexts", cardTexts);

@@ -101,13 +101,17 @@
                 <@pg.pager
                 page=page
                 url="/courses"
-                extra=""
+                extra=(direction??)?then("direction=" + direction + "&", "")
                 />
 
             <#else>
 
                 <p>
-                    <@spring.message "catalog.page.empty"/>
+                    <#if direction??>
+                        <@spring.message "catalog.directions.empty"/>
+                    <#else>
+                        <@spring.message "catalog.page.empty"/>
+                    </#if>
                 </p>
 
             </#if>

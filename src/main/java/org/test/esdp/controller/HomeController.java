@@ -53,6 +53,7 @@ public class HomeController {
             }
         }
 
+        model.addAttribute("directions", courseService.getDirections());
         model.addAttribute("courses", courses);
         model.addAttribute("cardTitles", cardTitles);
         model.addAttribute("cardTexts", cardTexts);
