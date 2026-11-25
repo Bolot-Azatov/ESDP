@@ -420,6 +420,7 @@ body.lesson-body { background: var(--be-gray-100); }
 .week__day.is-future { opacity: .55; }
 
 .lesson-card .eyebrow::before,
-.continue-card .eyebrow::before {
+.continue-card .eyebrow::before,
+.best-card .eyebrow::before {
     display: none;
 }

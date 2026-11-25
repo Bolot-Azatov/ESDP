@@ -2,107 +2,95 @@
 <#import "../macros/format.ftlh" as f>
 <#import "../macros/pagination.ftlh" as pg>
 
-<@c.cabinet title=c.t("cabinet.trainings.title") active="trainings">
-    <div style="display: flex; flex-direction: column; gap: 20px;">
+<@c.cabinet title=c.t("cabinet.trainings.title") active="trainings" redesign=true>
 
-        <div>
-            <span class="eyebrow">${c.t("cabinet.trainings.eyebrow")}</span>
-            <h1 class="h2" style="margin: 0 0 8px;">${c.t("cabinet.trainings.title")}</h1>
-            <p class="muted" style="margin: 0;">${c.t("cabinet.trainings.subtitle")}</p>
+    <p class="cab-page-sub mt-0">${c.t("cabinet.trainings.subtitle")}</p>
+
+    <#if best??>
+        <section class="best-card mb-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-5">
+                    <span class="eyebrow mb-2"><i class="bi bi-star-fill"></i> ${c.t("cabinet.trainings.bestHeader")}</span>
+                    <h2 class="h3 mb-1">${best.moduleItem.title}</h2>
+                    <p class="opacity-75 mb-3">${best.moduleItem.module.course.title}</p>
+                    <a href="/learn/${best.moduleItem.module.course.id?c}/lessons/${best.moduleItem.id?c}" class="btn btn-light text-primary">
+                        ${c.t("cabinet.trainings.trainMore")} <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="col-lg-7">
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <div class="best-stat">
+                                <small>${c.t("cabinet.trainings.col.time")}</small>
+                                <b>${(best.reactionTimeMs / 1000)?string["0.0"]} ${c.t("cabinet.trainings.seconds")}</b>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="best-stat">
+                                <small>${c.t("cabinet.trainings.col.accuracy")}</small>
+                                <b>${best.accuracyPercentage?string["0.0"]}%</b>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="best-stat">
+                                <small>${c.t("cabinet.trainings.col.date")}</small>
+                                <b class="fs-6">${f.dateTime(best.createdAt)}</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </#if>
+
+    <#if historyPage.content?has_content>
+        <div class="be-table-wrap mb-3">
+            <table class="be-table be-table--stack be-table--stack-xl">
+                <thead>
+                <tr>
+                    <th>${c.t("cabinet.trainings.col.date")}</th>
+                    <th>${c.t("cabinet.trainings.col.trainer")}</th>
+                    <th>${c.t("cabinet.trainings.col.time")}</th>
+                    <th>${c.t("cabinet.trainings.col.accuracy")}</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <#list historyPage.content as h>
+                    <tr>
+                        <td data-label="${c.t("cabinet.trainings.col.date")}" class="text-nowrap">${f.dateTime(h.createdAt)}</td>
+                        <td data-label="${c.t("cabinet.trainings.col.trainer")}">
+                            <b class="d-block">${h.moduleItem.title}</b>
+                            <small class="text-secondary">${h.moduleItem.module.course.title}</small>
+                        </td>
+                        <td data-label="${c.t("cabinet.trainings.col.time")}" class="fw-bold text-nowrap">
+                            ${(h.reactionTimeMs / 1000)?string["0.0"]} ${c.t("cabinet.trainings.seconds")}
+                        </td>
+                        <td data-label="${c.t("cabinet.trainings.col.accuracy")}" class="text-nowrap">${h.accuracyPercentage?string["0.0"]}%</td>
+                        <td data-label="" class="text-end">
+                            <a href="/learn/${h.moduleItem.module.course.id?c}/lessons/${h.moduleItem.id?c}" class="btn btn-sm btn-outline-primary">
+                                ${c.t("cabinet.trainings.toLesson")}
+                            </a>
+                        </td>
+                    </tr>
+                </#list>
+                </tbody>
+            </table>
         </div>
 
-        <#if best??>
-            <!-- Карточка с лучшим результатом -->
-            <article class="card" style="display: flex; flex-direction: column; gap: 16px; border-left: 4px solid var(--moss);">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
-                    <div>
-                        <span style="font-size: 13px; font-weight: 700; color: var(--moss); text-transform: uppercase; letter-spacing: 0.05em;">
-                            ★ ${c.t("cabinet.trainings.bestHeader")}
-                        </span>
-                        <h2 style="margin: 4px 0 0; font-size: 20px;">${best.moduleItem.title}</h2>
-                        <span class="muted" style="font-size: 13px;">${best.moduleItem.module.course.title}</span>
-                    </div>
+        <@pg.bePager page=historyPage url="/cabinet/trainings"/>
+    <#else>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-grid-3x3"></i></div>
+            <p>${c.t("cabinet.trainings.empty")}</p>
+            <#if trainingItem??>
+                <a href="/learn/${trainingItem.module.course.id?c}/lessons/${trainingItem.id?c}" class="btn btn-primary">
+                    ${c.t("cabinet.trainings.startFirst")} <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            <#else>
+                <a href="/cabinet/courses" class="btn btn-primary">${c.t("cabinet.menu.courses")} <i class="bi bi-arrow-right ms-1"></i></a>
+            </#if>
+        </div>
+    </#if>
 
-                    <a href="/learn/${best.moduleItem.module.course.id?c}/lessons/${best.moduleItem.id?c}" class="btn btn--primary sm">
-                        ${c.t("cabinet.trainings.trainMore")} →
-                    </a>
-                </div>
-
-                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; padding-top: 12px; border-top: 1px solid var(--line);">
-                    <div style="background: var(--bg); padding: 12px; border-radius: 10px;">
-                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.trainings.col.time")}</span>
-                        <b style="font-size: 20px; color: var(--moss);">${(best.reactionTimeMs / 1000)?string["0.0"]} ${c.t("cabinet.trainings.seconds")}</b>
-                    </div>
-                    <div style="background: var(--bg); padding: 12px; border-radius: 10px;">
-                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.trainings.col.accuracy")}</span>
-                        <b style="font-size: 20px; color: var(--ink);">${best.accuracyPercentage?string["0.0"]}%</b>
-                    </div>
-                    <div style="background: var(--bg); padding: 12px; border-radius: 10px;">
-                        <span class="muted" style="font-size: 12px; display: block;">${c.t("cabinet.trainings.col.date")}</span>
-                        <span style="font-size: 14px; font-weight: 600; color: var(--ink);">${f.dateTime(best.createdAt)}</span>
-                    </div>
-                </div>
-            </article>
-        </#if>
-
-        <#if historyPage.content?has_content>
-            <!-- Таблица всех попыток -->
-            <div class="card" style="padding: 0; overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
-                    <thead>
-                    <tr style="border-bottom: 2px solid var(--line);">
-                        <th style="padding: 12px 16px;">${c.t("cabinet.trainings.col.date")}</th>
-                        <th style="padding: 12px 14px;">${c.t("cabinet.trainings.col.trainer")}</th>
-                        <th style="padding: 12px 14px; text-align: center;">${c.t("cabinet.trainings.col.time")}</th>
-                        <th style="padding: 12px 14px; text-align: center;">${c.t("cabinet.trainings.col.accuracy")}</th>
-                        <th style="padding: 12px 16px; text-align: right;"></th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <#list historyPage.content as h>
-                        <tr style="border-bottom: 1px solid var(--line);">
-                            <td style="padding: 14px 16px; color: var(--color-muted); white-space: nowrap;">
-                                ${f.dateTime(h.createdAt)}
-                            </td>
-                            <td style="padding: 14px 14px;">
-                                <div style="font-weight: 600;">${h.moduleItem.title}</div>
-                                <div class="muted" style="font-size: 12px;">${h.moduleItem.module.course.title}</div>
-                            </td>
-                            <td style="padding: 14px 14px; text-align: center; font-weight: 700; color: var(--moss); white-space: nowrap;">
-                                ${(h.reactionTimeMs / 1000)?string["0.0"]} ${c.t("cabinet.trainings.seconds")}
-                            </td>
-                            <td style="padding: 14px 14px; text-align: center; font-weight: 600; white-space: nowrap;">
-                                ${h.accuracyPercentage?string["0.0"]}%
-                            </td>
-                            <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
-                                <a href="/learn/${h.moduleItem.module.course.id?c}/lessons/${h.moduleItem.id?c}" class="btn btn-secondary sm" style="padding: 5px 12px; font-size: 13px;">
-                                    ${c.t("cabinet.trainings.toLesson")}
-                                </a>
-                            </td>
-                        </tr>
-                    </#list>
-                    </tbody>
-                </table>
-            </div>
-
-            <@pg.pager page=historyPage url="/cabinet/trainings"/>
-        <#else>
-            <!-- Пустое состояние -->
-            <div class="card" style="text-align: center; padding: 48px 20px;">
-                <p style="font-size: 16px; color: var(--mut); margin: 0 0 16px;">
-                    ${c.t("cabinet.trainings.empty")}
-                </p>
-                <#if trainingItem??>
-                    <a href="/learn/${trainingItem.module.course.id?c}/lessons/${trainingItem.id?c}" class="btn btn--primary">
-                        ${c.t("cabinet.trainings.startFirst")}
-                    </a>
-                <#else>
-                    <a href="/cabinet/courses" class="btn btn--primary">
-                        ${c.t("cabinet.menu.courses")}
-                    </a>
-                </#if>
-            </div>
-        </#if>
-
-    </div>
 </@c.cabinet>
