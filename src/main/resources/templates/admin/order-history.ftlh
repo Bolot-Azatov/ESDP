@@ -1,89 +1,106 @@
-<#import "../layout.ftlh" as l>
 <#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/admin.ftlh" as a>
 
-<@l.main title=c.t("admin.order.title", order.id?c)>
-    <section class="section">
-        <div class="wrap">
+<#assign orderTitle = c.t("admin.order.title", order.id?c)>
+<#assign crumbs = [
+{"label": c.t("admin.menu.orders"), "url": "/admin/orders"},
+{"label": orderTitle, "url": ""}
+]>
 
-            <p style="font-size: 14px; color: var(--color-muted); margin-bottom: 12px;">
-                <a href="/admin/orders" style="color: var(--color-muted);">${c.t("admin.menu.orders")}</a> / ${c.t("admin.order.title", order.id?c)}
-            </p>
+<@a.admin title=orderTitle
+active="orders"
+crumbs=crumbs
+topActionUrl="/admin/orders"
+topActionLabel=c.t("admin.menu.orders")
+topActionIcon="bi-arrow-left">
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
-                <h2 class="h2" style="margin-bottom: 0;">${c.t("admin.order.title", order.id?c)}</h2>
-                <span class="muted">${c.t("admin.order.subtitle")}</span>
-            </div>
-
-            <div class="card" style="margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
-                <div>
-                    <div style="font-size: 13px; color: var(--color-muted);">${c.t("admin.student")}</div>
-                    <div style="font-weight: 600;">${order.user.firstName} ${order.user.lastName}</div>
-                    <div style="font-size: 14px;">${order.user.email}</div>
-                </div>
-                <div>
-                    <div style="font-size: 13px; color: var(--color-muted);">${c.t("admin.course")}</div>
-                    <div style="font-weight: 600;">${order.course.title}</div>
-                </div>
-                <div>
-                    <div style="font-size: 13px; color: var(--color-muted);">${c.t("admin.amount")}</div>
-                    <div style="font-weight: 600;">${order.amount} ${order.currency}</div>
-                </div>
-                <div>
-                    <div style="font-size: 13px; color: var(--color-muted);">${c.t("admin.status")}</div>
-                    <div style="font-weight: 600;">${f.label(order.status)}</div>
-                    <div style="font-size: 14px; color: var(--color-muted);">${c.t("admin.order.created", f.dateTime(order.createdAt))}</div>
+    <section class="panel mb-3">
+        <div class="row g-3">
+            <div class="col-sm-6 col-xl-3">
+                <div class="panel panel--soft p-3 h-100">
+                    <small class="text-secondary fw-bold d-block">${c.t("admin.student")}</small>
+                    <b>${order.user.firstName} ${order.user.lastName}</b>
+                    <small class="d-block text-secondary">${order.user.email}</small>
                 </div>
             </div>
 
-            <#if events?has_content>
-                <div class="card admin-table-wrap">
-                    <table class="admin-table">
-                        <thead>
-                        <tr>
-                            <th>${c.t("admin.date")}</th>
-                            <th>${c.t("admin.orders.col.action")}</th>
-                            <th>${c.t("admin.status")}</th>
-                            <th>${c.t("admin.order.col.who")}</th>
-                            <th>${c.t("admin.order.col.comment")}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <#list events as event>
-                            <tr>
-                                <td style="color: var(--color-muted); white-space: nowrap;">${f.dateTime(event.createdAt)}</td>
-                                <td style="font-weight: 600;">${f.label(event.action)}</td>
-                                <td style="white-space: nowrap;">
-                                    <#if event.oldStatus?? || event.newStatus??>
+            <div class="col-sm-6 col-xl-3">
+                <div class="panel panel--soft p-3 h-100">
+                    <small class="text-secondary fw-bold d-block">${c.t("admin.course")}</small>
+                    <b>${order.course.title}</b>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="panel panel--soft p-3 h-100">
+                    <small class="text-secondary fw-bold d-block">${c.t("admin.amount")}</small>
+                    <b class="fs-5">${order.amount} ${order.currency}</b>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="panel panel--soft p-3 h-100">
+                    <small class="text-secondary fw-bold d-block mb-1">${c.t("admin.status")}</small>
+                    <#if order.status == "PENDING">
+                        <span class="tag tag--warning">${f.label(order.status)}</span>
+                    <#elseif order.status == "PAID">
+                        <span class="tag tag--success">${f.label(order.status)}</span>
+                    <#elseif order.status == "CANCELLED">
+                        <span class="tag">${f.label(order.status)}</span>
+                    <#elseif order.status == "REFUNDED">
+                        <span class="tag tag--danger">${f.label(order.status)}</span>
+                    <#else>
+                        <span class="tag">${order.status}</span>
+                    </#if>
+                    <small class="d-block text-secondary mt-2">${c.t("admin.order.created", f.dateTime(order.createdAt))}</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel__title">${c.t("admin.order.subtitle")}</h2>
+
+        <#if events?has_content>
+            <ul class="timeline">
+                <#list events as event>
+                    <#assign act = event.action.name()>
+                    <#assign dotClass = (act == "CREATED")?then("timeline__dot--blue", (act == "CANCELLED")?then("timeline__dot--red", "timeline__dot--green"))>
+                    <#assign iconClass = (act == "CREATED")?then("bi-plus-lg", (act == "PAID")?then("bi-check-lg", (act == "ACCESS_GRANTED")?then("bi-key", "bi-x-lg")))>
+                    <li>
+                        <span class="timeline__dot ${dotClass}">
+                            <i class="bi ${iconClass}"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div>
+                                <b>${f.label(event.action)}</b>
+                                <#if event.oldStatus?? || event.newStatus??>
+                                    <span class="tag ms-1">
                                         <#if event.oldStatus??>${f.label(event.oldStatus)}<#else>—</#if>
                                         →
                                         <#if event.newStatus??>${f.label(event.newStatus)}<#else>—</#if>
-                                    <#else>
-                                        —
-                                    </#if>
-                                </td>
-                                <td>
-                                    <#if event.actor??>
-                                        ${event.actor.firstName} ${event.actor.lastName}
-                                        <div style="font-size: 13px; color: var(--color-muted);">${event.actor.email}</div>
-                                    <#else>
-                                        <span style="color: var(--color-muted);">${c.t("admin.order.system")}</span>
-                                    </#if>
-                                </td>
-                                <td>${event.comment!'—'}</td>
-                            </tr>
-                        </#list>
-                        </tbody>
-                    </table>
-                </div>
-            <#else>
-                <div class="card" style="text-align: center; padding: 40px 20px;">
-                    <p style="color: var(--color-muted);">
-                        ${c.t("admin.order.empty")}
-                    </p>
-                </div>
-            </#if>
-
-        </div>
+                                    </span>
+                                </#if>
+                            </div>
+                            <small class="mt-1">
+                                ${f.dateTime(event.createdAt)} ·
+                                <#if event.actor??>
+                                    ${event.actor.firstName} ${event.actor.lastName}, ${event.actor.email}
+                                <#else>
+                                    ${c.t("admin.order.system")}
+                                </#if>
+                            </small>
+                            <#if event.comment?has_content>
+                                <div class="small mt-1">${event.comment}</div>
+                            </#if>
+                        </div>
+                    </li>
+                </#list>
+            </ul>
+        <#else>
+            <p class="text-secondary mb-0">${c.t("admin.order.empty")}</p>
+        </#if>
     </section>
-</@l.main>
+
+</@a.admin>

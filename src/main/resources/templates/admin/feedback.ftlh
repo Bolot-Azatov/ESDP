@@ -1,54 +1,45 @@
-<#import "../layout.ftlh" as l>
 <#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/admin.ftlh" as a>
 <#import "../macros/pagination.ftlh" as pg>
 
-<@l.main title=c.t("admin.menu.feedback")>
-    <section class="section">
-        <div class="wrap">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
-                <div>
-                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
-                    <h1 class="h2" style="margin-bottom: 0;">${c.t("admin.feedback.title")}</h1>
-                </div>
-                <span class="muted">${c.t("admin.feedback.hint")}</span>
-            </div>
+<@a.admin title=c.t("admin.menu.feedback")
+pageTitle=c.t("admin.feedback.title")
+subtitle=c.t("admin.feedback.hint")
+active="feedback">
 
-            <#if messages?has_content>
-                <div class="card" style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
-                        <thead>
-                        <tr style="border-bottom: 2px solid var(--line);">
-                            <th style="padding: 12px 10px;">${c.t("admin.date")}</th>
-                            <th style="padding: 12px 10px;">${c.t("admin.feedback.col.name")}</th>
-                            <th style="padding: 12px 10px;">Email</th>
-                            <th style="padding: 12px 10px; min-width: 280px;">${c.t("admin.feedback.col.message")}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <#list messages as m>
-                            <tr style="border-bottom: 1px solid var(--line); vertical-align: top;">
-                                <td style="padding: 12px 10px; color: var(--color-muted); white-space: nowrap;">
-                                    ${f.dateTime(m.createdAt)}
-                                </td>
-                                <td style="padding: 12px 10px; font-weight: 600;">${m.name}</td>
-                                <td style="padding: 12px 10px;">
-                                    <a href="mailto:${m.email}" style="color: var(--moss);">${m.email}</a>
-                                </td>
-                                <td style="padding: 12px 10px; white-space: pre-line;">${m.message}</td>
-                            </tr>
-                        </#list>
-                        </tbody>
-                    </table>
-                </div>
+    <#if messages?has_content>
+        <p class="text-secondary small fw-bold mb-2">${c.t("admin.feedback.total", page.totalElements?c)}</p>
 
-                <p style="margin: 16px 0 0; font-size: 14px; color: var(--color-muted);">${c.t("admin.feedback.total", page.totalElements?c)}</p>
-                <@pg.pager page=page url="/admin/feedback"/>
-            <#else>
-                <div class="card" style="text-align: center; padding: 48px 20px;">
-                    <p style="font-size: 18px; color: var(--color-muted);">${c.t("admin.feedback.empty")}</p>
-                </div>
-            </#if>
+        <div class="d-grid gap-3 mb-3">
+            <#list messages as m>
+                <#assign cleanName = (m.name!'')?trim>
+                <#assign mInitial = (cleanName?has_content)?then(cleanName?substring(0, 1)?upper_case, "?")>
+                <article class="panel req-card" data-reveal>
+                    <div class="req-card__head">
+                        <span class="avatar avatar--sm">${mInitial}</span>
+                        <b>${m.name}</b>
+                        <div class="req-card__meta ms-auto">
+                            <a href="mailto:${m.email}"><i class="bi bi-envelope me-1"></i>${m.email}</a>
+                            <span><i class="bi bi-clock me-1"></i>${f.dateTime(m.createdAt)}</span>
+                        </div>
+                    </div>
+                    <div class="req-card__body">${m.message}</div>
+                    <div>
+                        <a href="mailto:${m.email}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-reply me-1"></i> ${c.t("admin.feedback.reply")}
+                        </a>
+                    </div>
+                </article>
+            </#list>
         </div>
-    </section>
-</@l.main>
+
+        <@pg.pager page=page url="/admin/feedback"/>
+    <#else>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-envelope"></i></div>
+            <h2 class="h4">${c.t("admin.feedback.empty")}</h2>
+        </div>
+    </#if>
+
+</@a.admin>
