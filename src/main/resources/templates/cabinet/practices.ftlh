@@ -76,12 +76,12 @@
                 <tbody>
                 <#list practices as p>
                     <tr class="pr-row" data-detail-url="/cabinet/practices/${p.submissionId}" title="${c.t("cabinet.practices.openHint")}">
-                        <td data-label="${c.t("cabinet.practices.lesson")}">
+                        <td data-label="${c.t("cabinet.practices.lesson")}" style="min-width: 10rem">
                             ${p.itemTitle}<#if !p.feedbackViewed><span class="pr-new">${c.t("cabinet.practices.new")}</span></#if>
                         </td>
                         <td data-label="${c.t("cabinet.practices.courseCol")}" class="text-secondary d-none d-xxl-table-cell">${p.courseTitle}</td>
                         <td data-label="${c.t("cabinet.practices.date")}" class="text-nowrap">${f.dateTime(p.submittedAt)}</td>
-                        <td data-label="${c.t("cabinet.practices.status")}">
+                        <td data-label="${c.t("cabinet.practices.status")}" class="text-nowrap">
                             <span class="tag ${statusTag[p.status?string]!""}">${c.t("lesson.practice.status." + p.status)}</span>
                         </td>
                         <td data-label="${c.t("cabinet.practices.feedback")}" class="text-secondary">
@@ -111,4 +111,3 @@
     </#if>
 
     <script src="/js/practices.js"></script>
-</@c.cabinet>

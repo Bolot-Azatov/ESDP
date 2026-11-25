@@ -1,6 +1,6 @@
 <section class="quiz">
     <#if quizError??>
-        <div class="alert alert--error">${quizError}</div>
+        <div class="be-alert be-alert--error mb-3"><i class="bi bi-exclamation-circle"></i><span>${quizError}</span></div>
     </#if>
 
     <#assign result = quiz.lastResult!>
@@ -14,7 +14,7 @@
                 <#if result.passed>${c.t("quiz.result.passed")}<#else>${c.t("quiz.result.failed")}</#if>
             </p>
             <#if result.passed && canComplete>
-                <a href="/learn/${structure.course.id?c}/lessons/${item.id?c}?retake=true" class="btn btn-secondary">${c.t("quiz.retake")}</a>
+                <a href="/learn/${structure.course.id?c}/lessons/${item.id?c}?retake=true" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i> ${c.t("quiz.retake")}</a>
             </#if>
         </div>
     </#if>
@@ -42,9 +42,9 @@
 
             <#if canComplete>
                 <div class="quiz__actions">
-                    <button type="submit" class="btn btn--primary">${c.t("quiz.submit")}</button>
+                    <button type="submit" class="btn btn-primary">${c.t("quiz.submit")}</button>
                     <#if retake && result?has_content>
-                        <a href="/learn/${structure.course.id?c}/lessons/${item.id?c}" class="btn btn-secondary">${c.t("quiz.cancel")}</a>
+                        <a href="/learn/${structure.course.id?c}/lessons/${item.id?c}" class="btn btn-outline-primary">${c.t("quiz.cancel")}</a>
                     </#if>
                 </div>
             </#if>

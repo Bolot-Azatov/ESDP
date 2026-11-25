@@ -1,6 +1,6 @@
 <section class="diagnostic">
     <#if diagnosticError??>
-        <div class="alert alert--error">${diagnosticError}</div>
+        <div class="be-alert be-alert--error mb-3"><i class="bi bi-exclamation-circle"></i><span>${diagnosticError}</span></div>
     </#if>
 
     <#if diagnostic.completed && !retake>
@@ -12,7 +12,7 @@
                 <p>${c.t("diagnostic.level." + diagnostic.level + ".text")}</p>
             </div>
             <#if canComplete && diagnostic.questions?has_content>
-                <a href="/learn/${structure.course.id}/lessons/${item.id}?retake=true" class="btn btn-secondary">${c.t("diagnostic.retake")}</a>
+                <a href="/learn/${structure.course.id}/lessons/${item.id}?retake=true" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i> ${c.t("diagnostic.retake")}</a>
             </#if>
         </div>
     <#elseif diagnostic.questions?has_content>
@@ -39,9 +39,9 @@
 
             <#if canComplete>
                 <div class="diagnostic__actions">
-                    <button type="submit" class="btn btn--primary">${c.t("diagnostic.submit")}</button>
+                    <button type="submit" class="btn btn-primary">${c.t("diagnostic.submit")}</button>
                     <#if diagnostic.completed>
-                        <a href="/learn/${structure.course.id}/lessons/${item.id}" class="btn btn-secondary">${c.t("diagnostic.cancel")}</a>
+                        <a href="/learn/${structure.course.id}/lessons/${item.id}" class="btn btn-outline-primary">${c.t("diagnostic.cancel")}</a>
                     </#if>
                 </div>
             </#if>
