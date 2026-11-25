@@ -1,33 +1,43 @@
 <#import "macros/cabinet.ftlh" as c>
 
-<@c.cabinet title=c.t("cabinet.menu.courses") active="courses">
+<@c.cabinet title=c.t("cabinet.menu.courses") active="courses" redesign=true>
 
     <#if courses?has_content>
-        <div class="my-courses">
+        <div class="d-grid gap-3">
             <#list courses as item>
-                <section class="card my-course">
-                    <h2>${item.title}</h2>
-
-                    <div class="big-bar" role="progressbar" aria-valuenow="${item.percent?c}" aria-valuemin="0" aria-valuemax="100">
-                        <div class="big-bar__fill" style="width: ${item.percent?c}%"></div>
+                <section class="panel my-course" data-reveal>
+                    <div class="my-course__cover<#if item?is_even_item> my-course__cover--alt</#if>">
+                        <i class="bi bi-journal-bookmark"></i>
                     </div>
-                    <p class="my-course__meta">${c.t("cabinet.progress", item.percent)}</p>
-                    <p class="my-course__meta">${c.t("cabinet.courses.access", item.accessEndDateText)}</p>
-
-                    <#if item.lastItem??>
-                        <a href="/learn/${item.course.id?c}/lessons/${item.lastItem.id?c}" class="btn btn--primary">${c.t("cabinet.courses.open")}</a>
-                    <#else>
-                        <p class="my-course__meta">${c.t("cabinet.materials.soon")}</p>
-                    </#if>
+                    <div>
+                        <h3>${item.title}</h3>
+                        <div class="be-progress" role="progressbar" aria-valuenow="${item.percent?c}" aria-valuemin="0" aria-valuemax="100">
+                            <span class="be-progress__fill" data-progress="${item.percent?c}" style="width:0"></span>
+                        </div>
+                        <div class="my-course__meta">
+                            <span><i class="bi bi-graph-up"></i> ${c.t("cabinet.progress", item.percent)}</span>
+                            <span><i class="bi bi-calendar-check"></i> ${c.t("cabinet.courses.access", item.accessEndDateText)}</span>
+                        </div>
+                        <div class="mt-3">
+                            <#if item.lastItem??>
+                                <a href="/learn/${item.course.id?c}/lessons/${item.lastItem.id?c}" class="btn btn-primary">
+                                    ${c.t("cabinet.courses.open")} <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            <#else>
+                                <p class="text-secondary mb-0">
+                                    <i class="bi bi-hourglass-split me-1"></i> ${c.t("cabinet.materials.soon")}
+                                </p>
+                            </#if>
+                        </div>
+                    </div>
                 </section>
             </#list>
         </div>
     <#else>
-        <div class="card" style="text-align: center; padding: 48px 20px;">
-            <p style="font-size: 18px; margin-bottom: 20px; color: var(--color-muted);">
-                ${c.t("cabinet.courses.empty")}
-            </p>
-            <a href="/courses" class="btn btn--primary">${c.t("cabinet.courses.browse")}</a>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-journal-bookmark"></i></div>
+            <h3 class="h4">${c.t("cabinet.courses.empty")}</h3>
+            <a href="/courses" class="btn btn-primary">${c.t("cabinet.courses.browse")} <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </#if>
 
