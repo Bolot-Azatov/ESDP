@@ -20,10 +20,7 @@ import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.service.CourseService;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -35,6 +32,8 @@ public class CourseServiceImpl implements CourseService {
     private final CategoryRepository categoryRepository;
     private final ModuleItemRepository moduleItemRepository;
     private static final int CATALOG_PAGE_SIZE = 12;
+    private static final Set<String> COURSE_DIRECTIONS =
+            Set.of("recovery", "wellness", "development");
 
     @Override
     @Transactional(readOnly = true)
@@ -138,7 +137,7 @@ public class CourseServiceImpl implements CourseService {
         );
     }
 
-    // Одинаковые правила пагинации для общего каталога и фильтра по направлению.
+
     private Page<Course> publishedPage(
             int requestedPage,
             Function<Pageable, Page<Course>> fetch
@@ -153,10 +152,11 @@ public class CourseServiceImpl implements CourseService {
                 : fetch.apply(PageRequest.of(safePage, CATALOG_PAGE_SIZE));
     }
 
+
     @Override
     @Transactional(readOnly = true)
     public List<DirectionView> getDirections() {
-        // Один запрос за направлениями и один — за всеми опубликованными курсами.
+
         Map<String, List<Course>> coursesByDirection = courseRepository
                 .findByIsPublishedTrueOrderBySortOrderAsc()
                 .stream()
@@ -167,12 +167,18 @@ public class CourseServiceImpl implements CourseService {
 
         return categoryRepository.findAllByOrderBySortOrderAsc()
                 .stream()
+                .filter(category ->
+                        COURSE_DIRECTIONS.contains(category.getCode()))
                 .map(category -> new DirectionView(
                         category.getCode(),
-                        coursesByDirection.getOrDefault(category.getCode(), List.of())
+                        coursesByDirection.getOrDefault(
+                                category.getCode(),
+                                List.of()
+                        )
                 ))
                 .toList();
     }
+
 
     @Override
     @Transactional(readOnly = true)
