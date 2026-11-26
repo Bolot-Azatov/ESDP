@@ -821,139 +821,85 @@
 </#macro>
 
 
-<#macro auth title="" tab="">
+<#macro auth title="" tab="" status=false>
 
     <!DOCTYPE html>
     <html lang="${.lang}">
 
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport"
-              content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title>${title} · Brain Ecology</title>
 
-        <link rel="stylesheet" href="/css/style.css">
-        <link rel="stylesheet" href="/css/lang-switch.css">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link href="/css/redesign/site.css" rel="stylesheet">
+        <link href="/css/redesign/auth.css" rel="stylesheet">
     </head>
 
-    <body>
+    <body class="auth-body">
 
     <main class="auth">
 
-        <section class="auth__brand">
+        <section class="auth-brand">
+            <canvas id="authCanvas" aria-hidden="true"></canvas>
+            <a href="/" class="auth-brand__logo"><@spring.message "site.name"/></a>
 
-            <a href="/" class="logo logo--light">
-                Brain Ecology
-            </a>
-
-            <div class="auth__promo">
-
-                <h1>
-                    <@spring.message "auth.layout.heading"/>
-                </h1>
-
-                <p>
-                    <@spring.message "auth.layout.description"/>
-                </p>
-
-                <ul class="auth__perks">
-
-                    <li>
-                        <@spring.message "auth.layout.perk1"/>
-                    </li>
-
-                    <li>
-                        <@spring.message "auth.layout.perk2"/>
-                    </li>
-
-                    <li>
-                        <@spring.message "auth.layout.perk3"/>
-                    </li>
-
+            <div class="auth-brand__main">
+                <h1><@spring.message "auth.layout.heading"/></h1>
+                <p class="auth-brand__lead"><@spring.message "auth.layout.description"/></p>
+                <ul class="auth-perks">
+                    <li class="glass"><i class="bi bi-grid-1x2"></i> <@spring.message "auth.layout.perk1"/></li>
+                    <li class="glass"><i class="bi bi-chat-heart"></i> <@spring.message "auth.layout.perk2"/></li>
+                    <li class="glass"><i class="bi bi-skip-forward"></i> <@spring.message "auth.layout.perk3"/></li>
                 </ul>
-
             </div>
 
-            <span class="auth__slogan">
-            <@spring.message "auth.layout.slogan"/>
-        </span>
-
+            <span class="auth-brand__slogan"><@spring.message "auth.layout.slogan"/></span>
         </section>
 
-
-        <section class="auth__form-wrap">
-
-            <div class="auth__card">
-
-                <nav class="lang-switch"
-                     aria-label="Language"
-                     style="justify-content: flex-end;
-                        margin-bottom: 16px;">
-
-                    <a href="?lang=ky"
-                       data-lang="ky"
-                       class="lang-switch__link<#if .lang == 'ky'> is-active</#if>">
-                        КЫР
-                    </a>
-
-                    <a href="?lang=ru"
-                       data-lang="ru"
-                       class="lang-switch__link<#if .lang == 'ru'> is-active</#if>">
-                        РУС
-                    </a>
-
-                    <a href="?lang=en"
-                       data-lang="en"
-                       class="lang-switch__link<#if .lang == 'en'> is-active</#if>">
-                        ENG
-                    </a>
-
+        <section class="auth-main">
+            <div class="auth-top">
+                <a href="/" class="auth-back"><i class="bi bi-arrow-left"></i> <@spring.message "auth.layout.back"/></a>
+                <nav class="lang-switch" aria-label="Language">
+                    <a href="?lang=ky" data-lang="ky"<#if .lang == "ky"> class="active" aria-current="true"</#if>>КЫР</a>
+                    <a href="?lang=ru" data-lang="ru"<#if .lang == "ru"> class="active" aria-current="true"</#if>>РУС</a>
+                    <a href="?lang=en" data-lang="en"<#if .lang == "en"> class="active" aria-current="true"</#if>>ENG</a>
                 </nav>
-
-                <nav class="tabs" aria-label="Authentication">
-
-                    <a href="/login"
-                       class="tabs__btn"
-                       <#if tab == "login">aria-current="page"</#if>>
-
-                        <@spring.message "auth.layout.login"/>
-
-                    </a>
-
-                    <a href="/register"
-                       class="tabs__btn"
-                       <#if tab == "register">aria-current="page"</#if>>
-
-                        <@spring.message "auth.layout.register"/>
-
-                    </a>
-
-                </nav>
-
-                <#nested>
-
             </div>
 
+            <div class="auth-card<#if status> auth-card--status</#if>">
+                <#if tab == "login" || tab == "register">
+                    <nav class="auth-tabs" data-active="${tab}" aria-label="<@spring.message "auth.layout.tabs"/>">
+                        <span class="auth-tabs__indicator"></span>
+                        <a href="/login"<#if tab == "login"> aria-current="page"<#else> data-tab-link</#if>><@spring.message "auth.layout.login"/></a>
+                        <a href="/register"<#if tab == "register"> aria-current="page"<#else> data-tab-link</#if>><@spring.message "auth.layout.register"/></a>
+                    </nav>
+                </#if>
+
+                <#nested>
+            </div>
         </section>
 
     </main>
 
-    <script>
-        document.querySelectorAll(
-            ".lang-switch__link[data-lang]"
-        ).forEach(function (link) {
-
-            const url = new URL(window.location.href);
-
-            url.searchParams.set("lang", link.dataset.lang);
-
-            link.href =
-                url.pathname + url.search + url.hash;
-        });
-    </script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/redesign/common.js"></script>
+    <script src="/js/redesign/auth.js"></script>
     </body>
     </html>
 
+</#macro>
+
+
+<#-- Кнопка «показать / скрыть пароль» для полей входа; обработчик — в common.js -->
+<#macro pwToggle id>
+    <button type="button" class="pw-toggle" data-pw-toggle="${id}"
+            aria-label="<@spring.message "auth.password.show"/>"
+            data-label-show="<@spring.message "auth.password.show"/>"
+            data-label-hide="<@spring.message "auth.password.hide"/>"><i class="bi bi-eye"></i></button>
 </#macro>
