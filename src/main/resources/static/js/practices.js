@@ -1,5 +1,3 @@
-// 128.4: клик по строке раскрывает рецензию под ней, без перехода на другую страницу.
-// 128.5: при первом открытии новой рецензии уменьшаем бейдж в меню.
 document.querySelectorAll(".pr-row").forEach(function (row) {
     row.addEventListener("click", function (event) {
         if (event.target.closest("a")) {
@@ -9,12 +7,14 @@ document.querySelectorAll(".pr-row").forEach(function (row) {
         var detailRow = row.nextElementSibling;
         if (!detailRow.hidden) {
             detailRow.hidden = true;
+            row.classList.remove("is-open");
             return;
         }
 
         var cell = detailRow.querySelector("td");
         if (cell.dataset.loaded) {
             detailRow.hidden = false;
+            row.classList.add("is-open");
             return;
         }
 
@@ -29,6 +29,7 @@ document.querySelectorAll(".pr-row").forEach(function (row) {
                 cell.innerHTML = html;
                 cell.dataset.loaded = "true";
                 detailRow.hidden = false;
+                row.classList.add("is-open");
 
                 var mark = row.querySelector(".pr-new");
                 if (mark) {

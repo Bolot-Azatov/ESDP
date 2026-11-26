@@ -1,34 +1,30 @@
 <#import "../macros/cabinet.ftlh" as c>
 
-<@c.cabinet title=c.t("cabinet.menu.materials") active="materials" css="materials.css">
+<@c.cabinet title=c.t("cabinet.menu.materials") active="materials" redesign=true>
 
     <#if materials?has_content>
-        <p class="mat-hint">${c.t("cabinet.materials.hint")}</p>
+        <p class="cab-page-sub mt-0">${c.t("cabinet.materials.hint")}</p>
 
-        <div class="mat-grid">
+        <div class="row g-3">
             <#list materials as m>
-                <article class="card mat-card">
-                    <span class="mat-card__icon" aria-hidden="true">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
-                        <span class="mat-card__badge">PDF</span>
-                    </span>
-
-                    <div class="mat-card__body">
-                        <h2 class="mat-card__title">${m.itemTitle}</h2>
-                        <p class="mat-card__meta">${m.courseTitle}</p>
-                        <p class="mat-card__meta">${m.moduleTitle}</p>
-                    </div>
-
-                    <a href="${m.downloadUrl}" class="btn btn--primary mat-card__btn">
-                        ${c.t("cabinet.materials.download")}
-                    </a>
-                </article>
+                <div class="col-sm-6 col-xl-4" data-reveal>
+                    <article class="panel mat-card">
+                        <div class="file-icon"><i class="bi bi-file-earmark-text"></i><span>PDF</span></div>
+                        <h3>${m.itemTitle}</h3>
+                        <small><i class="bi bi-journal-bookmark me-1"></i>${m.courseTitle}</small>
+                        <small><i class="bi bi-collection me-1"></i>${m.moduleTitle}</small>
+                        <a href="${m.downloadUrl}" class="btn btn-sm btn-outline-primary mt-auto align-self-start">
+                            <i class="bi bi-download me-1"></i> ${c.t("cabinet.materials.download")}
+                        </a>
+                    </article>
+                </div>
             </#list>
         </div>
     <#else>
-        <div class="card mat-empty">
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-file-earmark-arrow-down"></i></div>
             <p>${c.t("cabinet.materials.empty")}</p>
-            <a href="/cabinet/courses" class="btn btn--primary">${c.t("cabinet.menu.courses")}</a>
+            <a href="/cabinet/courses" class="btn btn-primary">${c.t("cabinet.menu.courses")} <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </#if>
 
