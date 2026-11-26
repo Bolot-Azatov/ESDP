@@ -1,7 +1,9 @@
 package org.test.esdp.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,7 +21,12 @@ public class ContactController {
     private final FeedbackService feedbackService;
 
     @GetMapping("/contacts")
-    public String contacts(Model model) {
+    public String contacts(HttpServletRequest request, Model model) {
+        request.getSession();
+        CsrfToken csrf = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+        if (csrf != null) {
+            csrf.getToken();
+        }
 
         if(!model.containsAttribute("feedbackForm")) {
             model.addAttribute("feedbackForm", new FeedbackForm());
