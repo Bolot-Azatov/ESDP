@@ -1,35 +1,32 @@
-<#import "../layout.ftlh" as l>
+<#import "../macros/curator.ftlh" as cur>
 <#import "../macros/i18n.ftlh" as i>
 <#import "../macros/format.ftlh" as f>
 <#import "../macros/thread.ftlh" as t>
 <#import "../macros/pagination.ftlh" as pg>
 
-<@l.main title=i.t("curator.questions.pageTitle")>
-    <link rel="stylesheet" href="/css/messages.css">
-    <section class="section">
-        <div class="wrap">
-            <span class="eyebrow">${i.t("curator.eyebrow")}</span>
-            <h1 class="h2">${i.t("curator.questions.title")}</h1>
+<@cur.curator title=i.t("curator.questions.title") active="questions">
 
-            <#if threads?has_content>
-                <div class="card msg-list">
-                    <#list threads as th>
-                        <a class="msg-list__row msg-list__row--curator" href="/curator/questions/${th.id}">
-                            <span>
-                                <span class="msg-list__subject">${th.subject}</span>
-                                <span class="msg-list__student">${th.student.firstName} ${th.student.lastName}</span>
-                            </span>
-                            <@t.status th.status/>
-                            <span class="msg-list__date">${f.dateTime(th.updatedAt)}</span>
-                        </a>
-                    </#list>
-                </div>
-                <@pg.pager page=page url="/curator/questions"/>
-            <#else>
-                <div class="card msg-empty">
-                    <p>${i.t("curator.questions.empty")}</p>
-                </div>
-            </#if>
+    <#if threads?has_content>
+        <div class="be-table-wrap q-list mb-3">
+            <#list threads as th>
+                <a href="/curator/questions/${th.id?c}"<#if th.status == "WAITING_CURATOR"> class="is-waiting"</#if>>
+                    <span class="avatar">${t.initials(th.student)}</span>
+                    <div class="min-w-0">
+                        <div class="q-list__subject text-truncate">${th.subject}</div>
+                        <div class="q-list__meta">${th.student.firstName} ${th.student.lastName} · ${f.dateTime(th.updatedAt)}</div>
+                    </div>
+                    <span class="ms-auto flex-shrink-0"><@t.status th.status/></span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </#list>
         </div>
-    </section>
-</@l.main>
+
+        <@pg.bePager page=page url="/curator/questions"/>
+    <#else>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-chat-dots"></i></div>
+            <h3 class="h4">${i.t("curator.questions.empty")}</h3>
+        </div>
+    </#if>
+
+</@cur.curator>

@@ -94,3 +94,9 @@
 .chat--curator .msg--theirs .msg__body { background: var(--be-gray-100); border-bottom-left-radius: .3rem; }
 .review .panel--soft { background: var(--be-blue-50); border: 1px solid var(--be-blue-100); }
 .mod-list .accordion-button > span:not(.mod-num):not(.mod-count) { flex: 1; min-width: 0; }
+
+/* Условие задания приходит из редактора в HTML: переносы строк задают сами абзацы */
+.task-box.content { white-space: normal; }
+.task-box.content > :last-child { margin-bottom: 0; }
+/* Текущая рецензия куратора */
+.review-current { white-space: pre-line; line-height: 1.7; }
