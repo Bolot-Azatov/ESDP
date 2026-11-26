@@ -21,6 +21,7 @@ import org.test.esdp.model.Course;
 import org.test.esdp.service.AdminCourseService;
 import org.test.esdp.service.AdminTranslationService;
 import org.test.esdp.service.FileStorageService;
+import org.test.esdp.service.MarkdownService;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,6 +33,7 @@ public class AdminCourseController {
     private final AdminTranslationService adminTranslationService;
     private final MessageSourceAccessor messages;
     private final FileStorageService fileStorageService;
+    private final MarkdownService markdownService;
 
     @GetMapping("/admin/courses")
     public String courses(@RequestParam(defaultValue = "0") int page, Model model) {
@@ -57,12 +59,16 @@ public class AdminCourseController {
 
     @GetMapping("/admin/courses/{id}/edit")
     public String editCourse(@PathVariable Long id, Model model) {
-        model.addAttribute("courseForm", adminCourseService.toForm(id));
+        CourseForm form = adminCourseService.toForm(id);
+        form.setDescription(toEditorHtml(form.getDescription()));
+        form.setCuratorInfo(toEditorHtml(form.getCuratorInfo()));
+        form.setCertificateRules(toEditorHtml(form.getCertificateRules()));
+
+        model.addAttribute("courseForm", form);
         addEditData(id, model);
         addFormData(model);
         return "admin/course-form";
     }
-
 
     @PostMapping("/admin/courses")
     public String createCourse(
@@ -144,6 +150,9 @@ public class AdminCourseController {
         return "redirect:/admin/courses/" + id + "/edit";
     }
 
+    private String toEditorHtml(String value) {
+        return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);
+    }
 
     private void addEditData(Long courseId, Model model) {
         model.addAttribute("courseId", courseId);

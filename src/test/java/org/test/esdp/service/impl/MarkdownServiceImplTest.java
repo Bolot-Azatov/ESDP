@@ -74,4 +74,22 @@ class MarkdownServiceImplTest {
 
         assertEquals("жирный и курсив", text);
     }
+
+    @Test
+    void richHtmlFromEditorIsKeptAndSanitized() {
+        String html = markdownService.toHtml(
+                "<p><strong>Важно</strong>: текст</p><script>alert(1)</script><p onclick=\"alert(1)\"><a href=\"javascript:alert(1)\">ссылка</a></p>");
+
+        assertTrue(html.contains("<strong>Важно</strong>"));
+        assertFalse(html.contains("<script"));
+        assertFalse(html.contains("onclick"));
+        assertFalse(html.contains("javascript:"));
+    }
+
+    @Test
+    void richHtmlToPlainTextRemovesTags() {
+        String plain = markdownService.toPlainText("<h2>Заголовок</h2><p>Первый <strong>абзац</strong></p>");
+
+        assertEquals("Заголовок Первый абзац", plain);
+    }
 }

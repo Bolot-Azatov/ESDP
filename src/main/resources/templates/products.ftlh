@@ -17,7 +17,7 @@
 
                 <div class="grid grid--2">
                     <#list page.content as product>
-                        <#assign text = product.description!"">
+                        <#assign text = (cardTexts[product.id?c])!product.description!"">
 
                         <article class="course-card ${(product?index % 2 == 0)?then('course-card--blue', 'course-card--mint')}">
 

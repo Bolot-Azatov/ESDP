@@ -1,0 +1,67 @@
+package org.test.esdp.controller;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.test.esdp.model.Order;
+import org.test.esdp.model.User;
+import org.test.esdp.service.OrderService;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(controllers = OrderController.class)
+class OrderControllerTest extends ControllerTestBase {
+
+    @MockitoBean
+    private OrderService orderService;
+
+    @Test
+    void guestMustLogInToBuy() throws Exception {
+        mockMvc.perform(post("/courses/5/buy").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+
+        verify(orderService, never()).create(any(), anyLong());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void studentCreatesOrder() throws Exception {
+        User student = user(1L, STUDENT);
+        when(userService.getByEmail(STUDENT)).thenReturn(student);
+        when(orderService.create(student, 5L)).thenReturn(Order.builder().build());
+
+        mockMvc.perform(post("/courses/5/buy").with(csrf()))
+                .andExpect(redirectedUrl("/cabinet/orders"))
+                .andExpect(flash().attributeExists("orderCreated"));
+
+        verify(orderService).create(student, 5L);
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void buyWithoutCsrfIsForbidden() throws Exception {
+        mockMvc.perform(post("/courses/5/buy"))
+                .andExpect(status().isForbidden());
+
+        verify(orderService, never()).create(any(), anyLong());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void openingBuyLinkReturnsToCourse() throws Exception {
+        mockMvc.perform(get("/courses/5/buy"))
+                .andExpect(redirectedUrl("/courses/5"));
+    }
+}

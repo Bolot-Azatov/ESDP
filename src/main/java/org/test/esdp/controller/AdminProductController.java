@@ -12,14 +12,15 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.ProductForm;
 import org.test.esdp.model.Product;
 import org.test.esdp.service.AdminCourseService;
-import org.test.esdp.service.ProductService;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.service.FileStorageService;
+import org.test.esdp.service.MarkdownService;
+import org.test.esdp.service.ProductService;
 
 @Controller
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public class AdminProductController {
     private final AdminCourseService adminCourseService;
     private final MessageSourceAccessor messages;
     private final FileStorageService fileStorageService;
+    private final MarkdownService markdownService;
 
     @GetMapping("/admin/products")
     public String products(@RequestParam(defaultValue = "0") int page, Model model) {
@@ -56,12 +58,13 @@ public class AdminProductController {
 
     @GetMapping("/admin/products/{id}/edit")
     public String editProduct(@PathVariable Long id, Model model) {
-        model.addAttribute("productForm", productService.toForm(id));
+        ProductForm form = productService.toForm(id);
+        form.setDescription(toEditorHtml(form.getDescription()));
+        model.addAttribute("productForm", form);
         model.addAttribute("productId", id);
         addFormData(model);
         return "admin/product-form";
     }
-
 
     @PostMapping("/admin/products")
     public String createProduct(
@@ -143,6 +146,9 @@ public class AdminProductController {
         return "redirect:/admin/products/" + id + "/edit";
     }
 
+    private String toEditorHtml(String value) {
+        return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);
+    }
 
     private void addFormData(Model model) {
         model.addAttribute("productTypes", Product.ProductType.values());
