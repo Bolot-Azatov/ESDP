@@ -1,126 +1,114 @@
-<#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "macros/i18n.ftlh" as i>
 
-<#assign pageTitle><@spring.message "about.page.title"/></#assign>
+<#macro text key>
+    <#assign value = i.t(key)>
+    <#if value?starts_with("[")>
+        <span class="placeholder-text">${value}</span>
+    <#else>
+        ${value}
+    </#if>
+</#macro>
 
-<@l.main title=pageTitle>
+<#assign steps = [
+    {"num":"1", "icon":"bi-clipboard2-pulse"},
+    {"num":"2", "icon":"bi-play-circle"},
+    {"num":"3", "icon":"bi-puzzle"},
+    {"num":"4", "icon":"bi-arrow-repeat"},
+    {"num":"5", "icon":"bi-trophy"}
+]>
+
+<#assign values = [
+    {"key":"science", "icon":"bi-search-heart"},
+    {"key":"care", "icon":"bi-feather"},
+    {"key":"support", "icon":"bi-chat-heart"}
+]>
+
+<@l.main title=i.t("about.page.title") redesign=true pages=true>
+
+    <header class="page-head">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">${i.t("nav.home")}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">${i.t("about.page.title")}</li>
+                </ol>
+            </nav>
+            <h1>${i.t("about.page.title")}</h1>
+        </div>
+    </header>
 
     <section class="section" id="mission">
-        <div class="wrap split">
-
-            <div class="split__head">
-
-                <span class="eyebrow">
-                    <@spring.message "about.mission.eyebrow"/>
-                </span>
-
-                <h2 class="h2">
-                    <@spring.message "about.mission.title"/>
-                </h2>
-
+        <div class="container">
+            <div class="row g-4 g-lg-5 align-items-center">
+                <div class="col-lg-5" data-reveal="left">
+                    <span class="eyebrow">${i.t("about.mission.eyebrow")}</span>
+                    <h2 class="section-title">${i.t("about.mission.title")}</h2>
+                    <a href="/expert" class="btn btn-outline-primary mt-2">${i.t("footer.aboutExpert")} <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+                <div class="col-lg-7" data-reveal="right">
+                    <div class="about-quote">
+                        <p><@text key="about.mission.description"/></p>
+                    </div>
+                </div>
             </div>
-
-            <div class="split__body">
-                <p class="lead">
-                    <@spring.message "about.mission.description"/>
-                </p>
-            </div>
-
         </div>
     </section>
 
-
-    <section class="section section--soft" id="method">
-        <div class="wrap">
-
-            <div class="section__head">
-
-                <span class="eyebrow">
-                    <@spring.message "about.method.eyebrow"/>
-                </span>
-
-                <h2 class="h2">
-                    Brain Ecology Learning System
-                </h2>
-
-                <p class="lead">
-                    <@spring.message "about.method.description"/>
-                </p>
-
+    <section class="section section--gray" id="method">
+        <div class="container">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-5">
+                    <div class="position-sticky" style="top:100px" data-reveal>
+                        <span class="eyebrow">${i.t("about.method.eyebrow")}</span>
+                        <h2 class="section-title">Brain Ecology Learning System</h2>
+                        <p class="lead-muted"><@text key="about.method.description"/></p>
+                        <a href="/courses" class="btn btn-primary mt-2">${i.t("footer.allCourses")} <i class="bi bi-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <ol class="v-steps" data-v-steps>
+                        <span class="v-steps__fill" aria-hidden="true"></span>
+                        <#list steps as step>
+                            <li class="v-step" data-reveal style="--d:${(step?index * 0.05)?c}s">
+                                <span class="v-step__num"><i class="bi ${step.icon}"></i></span>
+                                <div class="v-step__body">
+                                    <b>${i.t("about.method.step" + step.num + ".title")}</b>
+                                    <span>${i.t("about.method.step" + step.num + ".description")}</span>
+                                </div>
+                            </li>
+                        </#list>
+                    </ol>
+                </div>
             </div>
-
-            <ol class="steps">
-
-                <li class="step">
-                    <span class="step__num">1</span>
-                    <b><@spring.message "about.method.step1.title"/></b>
-                    <span><@spring.message "about.method.step1.description"/></span>
-                </li>
-
-                <li class="step">
-                    <span class="step__num">2</span>
-                    <b><@spring.message "about.method.step2.title"/></b>
-                    <span><@spring.message "about.method.step2.description"/></span>
-                </li>
-
-                <li class="step">
-                    <span class="step__num">3</span>
-                    <b><@spring.message "about.method.step3.title"/></b>
-                    <span><@spring.message "about.method.step3.description"/></span>
-                </li>
-
-                <li class="step">
-                    <span class="step__num">4</span>
-                    <b><@spring.message "about.method.step4.title"/></b>
-                    <span><@spring.message "about.method.step4.description"/></span>
-                </li>
-
-                <li class="step">
-                    <span class="step__num">5</span>
-                    <b><@spring.message "about.method.step5.title"/></b>
-                    <span><@spring.message "about.method.step5.description"/></span>
-                </li>
-
-            </ol>
-
         </div>
     </section>
-
 
     <section class="section" id="values">
-        <div class="wrap">
-
-            <div class="section__head">
-
-                <span class="eyebrow">
-                    <@spring.message "about.values.eyebrow"/>
-                </span>
-
-                <h2 class="h2">
-                    <@spring.message "about.values.title"/>
-                </h2>
-
+        <div class="container">
+            <div class="text-center mb-5" data-reveal>
+                <span class="eyebrow">${i.t("about.values.eyebrow")}</span>
+                <h2 class="section-title">${i.t("about.values.title")}</h2>
             </div>
-
-            <div class="grid grid--3">
-
-                <article class="card">
-                    <h3><@spring.message "about.values.science.title"/></h3>
-                    <p><@spring.message "about.values.science.description"/></p>
-                </article>
-
-                <article class="card">
-                    <h3><@spring.message "about.values.care.title"/></h3>
-                    <p><@spring.message "about.values.care.description"/></p>
-                </article>
-
-                <article class="card">
-                    <h3><@spring.message "about.values.support.title"/></h3>
-                    <p><@spring.message "about.values.support.description"/></p>
-                </article>
-
+            <div class="row g-4">
+                <#list values as item>
+                    <div class="col-md-4" data-reveal style="--d:${(item?index * 0.08)?c}s">
+                        <div class="flip" tabindex="0">
+                            <div class="flip__inner">
+                                <div class="flip__face flip__front">
+                                    <div class="icon-badge"><i class="bi ${item.icon}"></i></div>
+                                    <h3>${i.t("about.values." + item.key + ".title")}</h3>
+                                    <small><i class="bi bi-arrow-repeat"></i> ${i.t("home.programs.details")}</small>
+                                </div>
+                                <div class="flip__face flip__back">
+                                    <h3 class="h5 mb-2">${i.t("about.values." + item.key + ".title")}</h3>
+                                    <p><@text key="about.values." + item.key + ".description"/></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </#list>
             </div>
-
         </div>
     </section>
 

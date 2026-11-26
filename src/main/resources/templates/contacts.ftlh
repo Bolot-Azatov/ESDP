@@ -1,148 +1,109 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "macros/i18n.ftlh" as i>
 
-<#assign pageTitle><@spring.message "contacts.page.title"/></#assign>
+<#macro field path id label type="text" col="col-md-6">
+    <@spring.bind path/>
+    <#assign hasError = spring.status.errorMessages?has_content>
+    <div class="${col}">
+        <div class="form-floating">
+            <input type="${type}"
+                   class="form-control<#if hasError> is-invalid</#if>"
+                   id="${id}"
+                   name="${spring.status.expression}"
+                   placeholder="x"
+                   maxlength="100"
+                   value="${spring.status.value!''}">
+            <label for="${id}">${label}</label>
+            <#if hasError>
+                <div class="invalid-feedback">
+                    <#list spring.status.errorMessages as error>${error}<#sep><br></#list>
+                </div>
+            </#if>
+        </div>
+    </div>
+</#macro>
 
-<@l.main title=pageTitle>
+<#assign contactItems = [
+    {"icon":"bi-telephone", "label":i.t("contacts.info.phone"), "value":i.t("contacts.info.phonePlaceholder")},
+    {"icon":"bi-envelope", "label":"Email:", "value":"[Email]"},
+    {"icon":"bi-geo-alt", "label":i.t("contacts.info.address"), "value":i.t("contacts.info.addressPlaceholder")},
+    {"icon":"bi-clock", "label":i.t("contacts.info.hours"), "value":i.t("contacts.info.hoursPlaceholder")}
+]>
+
+<@l.main title=i.t("contacts.page.title") redesign=true pages=true>
+
+    <header class="page-head">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">${i.t("nav.home")}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">${i.t("contacts.page.title")}</li>
+                </ol>
+            </nav>
+            <h1>${i.t("contacts.page.title")}</h1>
+        </div>
+    </header>
 
     <section class="section">
-        <div class="wrap">
-
-            <h1>
-                <@spring.message "contacts.page.title"/>
-            </h1>
-
-            <div class="grid">
-
-                <div class="card">
-
-                    <h3>
-                        <@spring.message "contacts.info.title"/>
-                    </h3>
-
-                    <ul class="contact-list">
-
-                        <li>
-                            <b><@spring.message "contacts.info.phone"/></b>
-                            <@spring.message "contacts.info.phonePlaceholder"/>
-                        </li>
-
-                        <li>
-                            <b>Email:</b>
-                            [Email]
-                        </li>
-
-                        <li>
-                            <b><@spring.message "contacts.info.address"/></b>
-                            <@spring.message "contacts.info.addressPlaceholder"/>
-                        </li>
-
-                        <li>
-                            <b><@spring.message "contacts.info.hours"/></b>
-                            <@spring.message "contacts.info.hoursPlaceholder"/>
-                        </li>
-
-                    </ul>
-
+        <div class="container">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-5">
+                    <h2 class="section-title">${i.t("contacts.info.title")}</h2>
+                    <div class="d-grid gap-2 mt-4">
+                        <#list contactItems as item>
+                            <div class="contact-card" data-reveal style="--d:${((item?index + 1) * 0.05)?c}s">
+                                <div class="icon-badge"><i class="bi ${item.icon}"></i></div>
+                                <div>
+                                    <small>${item.label}</small>
+                                    <b><#if item.value?starts_with("[")><span class="placeholder-text">${item.value}</span><#else>${item.value}</#if></b>
+                                </div>
+                            </div>
+                        </#list>
+                    </div>
                 </div>
 
-
-                <div class="card">
-
-                    <h3>
-                        <@spring.message "contacts.form.title"/>
-                    </h3>
-
-                    <#if feedbackSent?? && feedbackSent>
-
-                        <div class="alert alert--success">
-                            <@spring.message "contacts.form.success"/>
-                        </div>
-
-                    </#if>
-
-
-                    <form class="contact-form"
-                          method="post"
-                          action="/contacts">
-
+                <div class="col-lg-7" data-reveal="right">
+                    <form class="panel" method="post" action="/contacts" novalidate>
                         <#if _csrf??>
-                            <input type="hidden"
-                                   name="${_csrf.parameterName}"
-                                   value="${_csrf.token}"/>
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                         </#if>
 
-                        <label class="field">
+                        <h2 class="h4 mb-3">${i.t("contacts.form.title")}</h2>
 
-                            <@spring.message "contacts.form.name"/>
+                        <#if feedbackSent?? && feedbackSent>
+                            <div class="be-alert be-alert--success mb-3">
+                                <i class="bi bi-check-circle"></i>
+                                <span>${i.t("contacts.form.success")}</span>
+                            </div>
+                        </#if>
 
-                            <input class="input"
-                                   type="text"
-                                   id="name"
-                                   name="name"
-                                   value="${(feedbackForm.name)!''}"
-                                   placeholder="<@spring.message 'contacts.form.namePlaceholder'/>">
-
-                            <@spring.bind "feedbackForm.name"/>
-
-                            <#list spring.status.errorMessages as error>
-                                <span class="field-error">${error}</span>
-                            </#list>
-
-                        </label>
-
-
-                        <label class="field">
-
-                            Email
-
-                            <input class="input"
-                                   type="email"
-                                   id="email"
-                                   name="email"
-                                   value="${(feedbackForm.email)!''}"
-                                   placeholder="name@example.com">
-
-                            <@spring.bind "feedbackForm.email"/>
-
-                            <#list spring.status.errorMessages as error>
-                                <span class="field-error">${error}</span>
-                            </#list>
-
-                        </label>
-
-
-                        <label class="field">
-
-                            <@spring.message "contacts.form.message"/>
-
-                            <textarea class="input"
-                                      id="message"
-                                      name="message"
-                                      placeholder="<@spring.message 'contacts.form.messagePlaceholder'/>">${(feedbackForm.message)!''}</textarea>
+                        <div class="row g-3">
+                            <@field path="feedbackForm.name" id="name" label=i.t("contacts.form.name")/>
+                            <@field path="feedbackForm.email" id="email" label="Email" type="email"/>
 
                             <@spring.bind "feedbackForm.message"/>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <textarea class="form-control<#if spring.status.errorMessages?has_content> is-invalid</#if>"
+                                              id="message" name="message" placeholder="x" style="height:180px"
+                                              maxlength="5000">${spring.status.value!''}</textarea>
+                                    <label for="message">${i.t("contacts.form.message")}</label>
+                                    <#if spring.status.errorMessages?has_content>
+                                        <div class="invalid-feedback">
+                                            <#list spring.status.errorMessages as error>${error}<#sep><br></#list>
+                                        </div>
+                                    </#if>
+                                </div>
+                            </div>
 
-                            <#list spring.status.errorMessages as error>
-                                <span class="field-error">${error}</span>
-                            </#list>
-
-                        </label>
-
-
-                        <button type="submit"
-                                class="btn btn--primary btn--block">
-
-                            <@spring.message "contacts.form.submit"/>
-
-                        </button>
-
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg">${i.t("contacts.form.submit")} <i class="bi bi-send ms-1"></i></button>
+                            </div>
+                        </div>
                     </form>
-
                 </div>
-
             </div>
-
         </div>
     </section>
 

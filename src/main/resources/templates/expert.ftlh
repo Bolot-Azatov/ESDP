@@ -1,178 +1,102 @@
-<#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "macros/i18n.ftlh" as i>
 
-<#assign pageTitle><@spring.message "expert.page.title"/></#assign>
+<#macro text key>
+    <#assign value = i.t(key)>
+    <#if value?contains("[")>
+        <span class="placeholder-text">${value}</span>
+    <#else>
+        ${value}
+    </#if>
+</#macro>
 
-<@l.main title=pageTitle>
+<#assign bio = [
+    {"key":"education", "icon":"bi-mortarboard"},
+    {"key":"experience", "icon":"bi-briefcase"},
+    {"key":"achievements", "icon":"bi-award"}
+]>
 
-    <section class="section" id="expert">
+<#assign approach = [
+    {"key":"science", "icon":"bi-search-heart"},
+    {"key":"personal", "icon":"bi-person-heart"},
+    {"key":"practice", "icon":"bi-calendar-check"}
+]>
 
-        <div class="wrap expert">
+<@l.main title=i.t("expert.page.title") redesign=true pages=true>
 
-            <div class="expert__photo">
-
-                <img src="/css/images/expert-placeholder.svg"
-                     alt="<@spring.message 'expert.photo.alt'/>">
-
-                <div class="expert__caption">
-
-                    <b>
-                        <@spring.message "expert.profile.name"/>
-                    </b>
-
-                    <span>
-                        <@spring.message "expert.profile.founder"/>
-                    </span>
-
+    <header class="page-head expert-hero">
+        <div class="container">
+            <div class="row g-4 g-lg-5 align-items-center">
+                <div class="col-lg-7">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/">${i.t("nav.home")}</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">${i.t("expert.page.eyebrow")}</li>
+                        </ol>
+                    </nav>
+                    <span class="eyebrow mt-3" style="color:#A9C6FF">${i.t("expert.profile.title")}</span>
+                    <h1><@text key="expert.profile.name"/></h1>
+                    <p class="page-head__lead"><@text key="expert.profile.founder"/></p>
+                    <p class="page-head__lead"><@text key="expert.profile.description"/></p>
                 </div>
-
-            </div>
-
-
-            <div class="expert__info">
-
-                <span class="eyebrow">
-                    <@spring.message "expert.page.eyebrow"/>
-                </span>
-
-                <h1 class="h2">
-                    <@spring.message "expert.profile.title"/>
-                </h1>
-
-                <p class="lead">
-                    <@spring.message "expert.profile.description"/>
-                </p>
-
-
-                <div class="grid grid--3">
-
-                    <div class="tile">
-                        <b class="big">
-                            <@spring.message "expert.stats.years"/>
-                        </b>
-                        <span>
-                            <@spring.message "expert.stats.practice"/>
-                        </span>
+                <div class="col-lg-5" data-reveal="zoom">
+                    <div class="expert-photo">
+                        <div class="expert-photo__ring"></div>
+                        <div class="expert-photo__ring"></div>
+                        <i class="bi bi-person" aria-hidden="true"></i>
+                        <div class="expert-photo__caption">
+                            <b class="d-block"><@text key="expert.profile.name"/></b>
+                            <small>${i.t("expert.photo.alt")}</small>
+                        </div>
                     </div>
-
-                    <div class="tile">
-                        <b class="big">[N]</b>
-                        <span>
-                            <@spring.message "expert.stats.students"/>
-                        </span>
-                    </div>
-
-                    <div class="tile">
-                        <b class="big">[N]</b>
-                        <span>
-                            <@spring.message "expert.stats.publications"/>
-                        </span>
-                    </div>
-
                 </div>
-
             </div>
-
         </div>
+    </header>
 
+    <section class="section" id="biography">
+        <div class="container">
+            <div class="row g-4 g-lg-5">
+                <div class="col-lg-4" data-reveal="left">
+                    <span class="eyebrow">${i.t("expert.bio.eyebrow")}</span>
+                    <h2 class="section-title">${i.t("expert.bio.title")}</h2>
+                </div>
+                <div class="col-lg-8">
+                    <ol class="bio">
+                        <#list bio as item>
+                            <li data-reveal style="--d:${(item?index * 0.08)?c}s">
+                                <div class="icon-badge"><i class="bi ${item.icon}"></i></div>
+                                <div><p class="mb-0 mt-2"><@text key="expert.bio." + item.key/></p></div>
+                            </li>
+                        </#list>
+                    </ol>
+                </div>
+            </div>
+        </div>
     </section>
 
-
-    <section class="section section--soft" id="biography">
-
-        <div class="wrap split">
-
-            <div class="split__head">
-
-                <span class="eyebrow">
-                    <@spring.message "expert.bio.eyebrow"/>
-                </span>
-
-                <h2 class="h2">
-                    <@spring.message "expert.bio.title"/>
-                </h2>
-
+    <section class="section section--gray" id="approach">
+        <div class="container">
+            <div class="text-center mb-5" data-reveal>
+                <span class="eyebrow">${i.t("expert.approach.eyebrow")}</span>
+                <h2 class="section-title">${i.t("expert.approach.title")}</h2>
             </div>
-
-            <div class="split__body">
-
-                <p class="lead">
-                    <@spring.message "expert.bio.education"/>
-                </p>
-
-                <p class="lead">
-                    <@spring.message "expert.bio.experience"/>
-                </p>
-
-                <p class="lead">
-                    <@spring.message "expert.bio.achievements"/>
-                </p>
-
+            <div class="row g-4">
+                <#list approach as item>
+                    <div class="col-md-4" data-reveal style="--d:${(item?index * 0.08)?c}s">
+                        <div class="feature-card">
+                            <div class="icon-badge"><i class="bi ${item.icon}"></i></div>
+                            <h3>${i.t("expert.approach." + item.key + ".title")}</h3>
+                            <p class="mb-0"><@text key="expert.approach." + item.key + ".description"/></p>
+                        </div>
+                    </div>
+                </#list>
             </div>
-
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-5" data-reveal>
+                <a href="/courses" class="btn btn-primary btn-lg">${i.t("footer.allCourses")} <i class="bi bi-arrow-right ms-1"></i></a>
+                <a href="/about" class="btn btn-outline-primary btn-lg">${i.t("nav.about")}</a>
+            </div>
         </div>
-
-    </section>
-
-
-    <section class="section" id="approach">
-
-        <div class="wrap">
-
-            <div class="section__head">
-
-                <span class="eyebrow">
-                    <@spring.message "expert.approach.eyebrow"/>
-                </span>
-
-                <h2 class="h2">
-                    <@spring.message "expert.approach.title"/>
-                </h2>
-
-            </div>
-
-            <div class="grid grid--3">
-
-                <article class="card">
-
-                    <h3>
-                        <@spring.message "expert.approach.science.title"/>
-                    </h3>
-
-                    <p>
-                        <@spring.message "expert.approach.science.description"/>
-                    </p>
-
-                </article>
-
-                <article class="card">
-
-                    <h3>
-                        <@spring.message "expert.approach.personal.title"/>
-                    </h3>
-
-                    <p>
-                        <@spring.message "expert.approach.personal.description"/>
-                    </p>
-
-                </article>
-
-                <article class="card">
-
-                    <h3>
-                        <@spring.message "expert.approach.practice.title"/>
-                    </h3>
-
-                    <p>
-                        <@spring.message "expert.approach.practice.description"/>
-                    </p>
-
-                </article>
-
-            </div>
-
-        </div>
-
     </section>
 
 </@l.main>

@@ -8,7 +8,7 @@
 </#macro>
 
 
-<#macro main title="" redesign=false>
+<#macro main title="" redesign=false pages=false>
 
 
     <#local curatorArea = (currentPath!"")?starts_with("/curator")>
@@ -31,6 +31,9 @@
             <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
             <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
             <link href="/css/redesign/site.css" rel="stylesheet">
+            <#if pages>
+                <link href="/css/redesign/pages.css" rel="stylesheet">
+            </#if>
         <#else>
             <link rel="stylesheet" href="/css/style.css">
             <link rel="stylesheet" href="/css/side-menu.css">
@@ -590,6 +593,9 @@
     <#if redesign>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="/js/redesign/common.js"></script>
+        <#if pages>
+            <script src="/js/redesign/pages.js"></script>
+        </#if>
     </#if>
 
     </body>
