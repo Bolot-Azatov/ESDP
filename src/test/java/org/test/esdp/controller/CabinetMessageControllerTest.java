@@ -51,6 +51,12 @@ class CabinetMessageControllerTest extends ControllerTestBase {
     }
 
     @Test
+    void guestOnUnknownPageGetsNotFound() throws Exception {
+        mockMvc.perform(get("/cabinet/no-such-page"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @WithMockUser(username = STUDENT, roles = "STUDENT")
     void messagesPageShowsThreads() throws Exception {
         SupportThread thread = new SupportThread();

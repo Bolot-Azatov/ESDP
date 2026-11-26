@@ -1,5 +1,6 @@
 package org.test.esdp.config;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -10,13 +11,17 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
+import org.springframework.web.servlet.HandlerMapping;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            @Qualifier("requestMappingHandlerMapping") HandlerMapping handlerMapping
+    ) throws Exception {
 
         http
                 .authorizeHttpRequests(a -> a
@@ -51,6 +56,9 @@ public class SecurityConfig {
                         .requestMatchers("/curator", "/curator/**").hasAnyRole("CURATOR", "ADMIN")
                         .requestMatchers("/cabinet", "/cabinet/**", "/learn/**").authenticated()
                         .anyRequest().authenticated()
+                )
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(new NotFoundAwareEntryPoint(handlerMapping))
                 )
                 .formLogin(f -> f
                         .loginPage("/login")
@@ -88,4 +96,4 @@ public class SecurityConfig {
     public HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();
     }
-}
+}
