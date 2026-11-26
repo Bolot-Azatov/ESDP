@@ -111,3 +111,4 @@
     </#if>
 
     <script src="/js/practices.js"></script>
+</@c.cabinet>
