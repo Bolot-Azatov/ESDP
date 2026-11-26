@@ -20,4 +20,9 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     Page<Course> findByIsPublishedTrueOrderBySortOrderAsc(
             Pageable pageable
     );
+
+    Page<Course> findByIsPublishedTrueAndCategoryCodeOrderBySortOrderAsc(
+            String code,
+            Pageable pageable
+    );
 }

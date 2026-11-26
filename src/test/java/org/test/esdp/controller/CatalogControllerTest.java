@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.CourseText;
 import org.test.esdp.dto.CourseTexts;
+import org.test.esdp.dto.DirectionView;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.User;
@@ -87,6 +88,35 @@ class CatalogControllerTest extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("cardTitles", Map.of("5", "Нейрофитнес")))
                 .andExpect(model().attribute("cardTexts", Map.of("5", "Описание")));
+    }
+
+    @Test
+    void catalogFiltersByDirection() throws Exception {
+        Page<Course> page = new PageImpl<>(List.of(course));
+        List<DirectionView> directions = List.of(new DirectionView("recovery", "Восстановление", List.of(course)));
+        when(courseService.isDirection("recovery")).thenReturn(true);
+        when(courseService.findPublishedPage("recovery", 0)).thenReturn(page);
+        when(courseService.getDirections()).thenReturn(directions);
+        when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of());
+
+        mockMvc.perform(get("/courses").param("direction", "recovery"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attribute("direction", "recovery"))
+                .andExpect(model().attribute("directions", directions));
+    }
+
+    @Test
+    void catalogIgnoresUnknownDirection() throws Exception {
+        Page<Course> page = new PageImpl<>(List.of(course));
+        when(courseService.isDirection("space")).thenReturn(false);
+        when(courseService.findPublishedPage(0)).thenReturn(page);
+        when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of());
+
+        mockMvc.perform(get("/courses").param("direction", "space"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attributeDoesNotExist("direction"));
     }
 
     @Test

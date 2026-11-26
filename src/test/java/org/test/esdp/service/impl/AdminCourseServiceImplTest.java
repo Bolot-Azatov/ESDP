@@ -206,7 +206,7 @@ class AdminCourseServiceImplTest {
     @Test
     void categoriesAndCurrencies() {
         List<Category> categories = List.of(category());
-        when(categoryRepository.findAllByOrderByTitleAsc()).thenReturn(categories);
+        when(categoryRepository.findAllByOrderBySortOrderAsc()).thenReturn(categories);
 
         assertSame(categories, service.getCategories());
         assertEquals(List.of("KGS", "RUB", "USD"), service.getCurrencies());

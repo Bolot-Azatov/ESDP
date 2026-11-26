@@ -1,0 +1,64 @@
+databaseChangeLog:
+  - changeSet:
+      id: "044-1"
+      author: Ozodbek
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: categories
+                columnName: code
+      changes:
+        - addColumn:
+            tableName: categories
+            columns:
+              - column:
+                  name: code
+                  type: varchar(30)
+              - column:
+                  name: sort_order
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: "044-2"
+      author: Ozodbek
+      changes:
+        - sql:
+            sql: >
+              UPDATE categories SET title = 'Восстановление', code = 'recovery', sort_order = 1
+              WHERE title = 'Основные программы' AND NOT EXISTS (SELECT 1 FROM categories WHERE code = 'recovery')
+        - sql:
+            sql: >
+              INSERT INTO categories (title, code, sort_order)
+              SELECT 'Восстановление', 'recovery', 1
+              WHERE NOT EXISTS (SELECT 1 FROM categories WHERE code = 'recovery')
+        - sql:
+            sql: >
+              INSERT INTO categories (title, code, sort_order)
+              SELECT 'Оздоровление', 'wellness', 2
+              WHERE NOT EXISTS (SELECT 1 FROM categories WHERE code = 'wellness')
+        - sql:
+            sql: >
+              INSERT INTO categories (title, code, sort_order)
+              SELECT 'Развитие', 'development', 3
+              WHERE NOT EXISTS (SELECT 1 FROM categories WHERE code = 'development')
+        - sql:
+            sql: >
+              UPDATE categories SET code = CONCAT('category-', id), sort_order = 100
+              WHERE code IS NULL
+
+  - changeSet:
+      id: "044-3"
+      author: Ozodbek
+      changes:
+        - addNotNullConstraint:
+            tableName: categories
+            columnName: code
+            columnDataType: varchar(30)
+        - addUniqueConstraint:
+            tableName: categories
+            columnNames: code
+            constraintName: uk_categories_code
