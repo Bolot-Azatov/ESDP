@@ -14,6 +14,7 @@ import org.test.esdp.dto.PracticeSubmissionDetailView;
 import org.test.esdp.dto.SubmissionRowView;
 import org.test.esdp.model.PracticeSubmission;
 import org.test.esdp.model.User;
+import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
 
@@ -25,6 +26,7 @@ public class CuratorSubmissionController {
 
     private final PracticeService practiceService;
     private final UserService userService;
+    private final MarkdownService markdownService;
 
     @GetMapping("/curator/submissions")
     public String submissions(
@@ -52,6 +54,7 @@ public class CuratorSubmissionController {
         PracticeSubmissionDetailView submission = practiceService.getSubmissionForCurator(id, user);
 
         model.addAttribute("sub", submission);
+        model.addAttribute("taskConditionHtml", markdownService.toHtml(submission.getTaskCondition()));
         return "curator/submission";
     }
 

@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.test.esdp.config.SecurityConfig;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
+import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
 
@@ -36,6 +37,9 @@ class CuratorSubmissionControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private MarkdownService markdownService;
 
     @Test
     @WithMockUser(username = "curator@test.local", roles = "CURATOR")

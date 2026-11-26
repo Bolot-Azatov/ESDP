@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.ArticleForm;
 import org.test.esdp.model.Article;
 import org.test.esdp.service.ArticleService;
+import org.test.esdp.service.MarkdownService;
 
 @Controller
 @RequiredArgsConstructor
@@ -25,6 +26,7 @@ public class AdminArticleController {
 
     private final ArticleService articleService;
     private final MessageSourceAccessor messages;
+    private final MarkdownService markdownService;
 
     @GetMapping("/admin/articles")
     public String articles(@RequestParam(defaultValue = "0") int page, Model model) {
@@ -49,7 +51,9 @@ public class AdminArticleController {
 
     @GetMapping("/admin/articles/{id}/edit")
     public String editArticle(@PathVariable Long id, Model model) {
-        model.addAttribute("articleForm", articleService.toForm(id));
+        ArticleForm form = articleService.toForm(id);
+        form.setContent(toEditorHtml(form.getContent()));
+        model.addAttribute("articleForm", form);
         model.addAttribute("articleId", id);
         return "admin/article-form";
     }
@@ -81,5 +85,9 @@ public class AdminArticleController {
         articleService.update(id, articleForm);
         redirectAttributes.addFlashAttribute("articleMessage", messages.getMessage("admin.articles.saved"));
         return "redirect:/admin/articles";
+    }
+
+    private String toEditorHtml(String value) {
+        return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);
     }
 }

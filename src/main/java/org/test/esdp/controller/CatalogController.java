@@ -117,6 +117,14 @@ public class CatalogController {
                 "descriptionHtml",
                 markdownService.toHtml(text.getDescription())
         );
+        model.addAttribute(
+                "curatorInfoHtml",
+                markdownService.toHtml(text.getCuratorInfo())
+        );
+        model.addAttribute(
+                "certificateRulesHtml",
+                markdownService.toHtml(text.getCertificateRules())
+        );
 
         model.addAttribute("structure", structure);
         model.addAttribute("hasAccess", hasAccess);

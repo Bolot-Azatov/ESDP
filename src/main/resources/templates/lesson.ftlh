@@ -133,8 +133,12 @@
                 <h2 class="practice__title" style="margin-bottom: 8px;">${ritual.title}</h2>
 
                 <#if ritual.instructions?has_content>
-                    <div style="margin: 12px 0 16px; font-size: 15px; line-height: 1.6; white-space: pre-line; background: var(--w); border: 1px solid var(--line); padding: 14px; border-radius: 8px;">
-                        ${ritual.instructions}
+                    <div class="content" style="margin: 12px 0 16px; font-size: 15px; line-height: 1.6; background: var(--w); border: 1px solid var(--line); padding: 14px; border-radius: 8px;">
+                        <#if (ritualInstructionsHtml!'')?has_content>
+                            ${ritualInstructionsHtml?no_esc}
+                        <#else>
+                            ${ritual.instructions}
+                        </#if>
                     </div>
                 </#if>
 
