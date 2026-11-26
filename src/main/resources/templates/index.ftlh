@@ -87,12 +87,16 @@
         </div>
     </section>
 
-    <#assign directions = [
-        {"code": "brain", "icon": "bi-cpu", "points": 0},
-        {"code": "recovery", "icon": "bi-arrow-counterclockwise", "points": 4},
-        {"code": "wellness", "icon": "bi-flower1", "points": 3},
-        {"code": "development", "icon": "bi-graph-up-arrow", "points": 3}
-    ]>
+    <#assign directionMeta = {
+        "recovery": {"icon": "bi-arrow-counterclockwise", "points": 4},
+        "wellness": {"icon": "bi-flower1", "points": 3},
+        "development": {"icon": "bi-graph-up-arrow", "points": 3}
+    }>
+    <#assign homeDirections = [{"code": "brain", "title": "", "icon": "bi-cpu", "points": 0, "courses": [], "fixed": true}]>
+    <#list directions![] as item>
+        <#assign meta = directionMeta[item.code()]!{"icon": "bi-journal-bookmark", "points": 0}>
+        <#assign homeDirections = homeDirections + [{"code": item.code(), "title": item.title(), "icon": meta.icon, "points": meta.points, "courses": item.courses(), "fixed": false}]>
+    </#list>
 
     <section class="section section--gray" id="directions">
         <div class="container">
@@ -103,12 +107,12 @@
             <div class="row g-4 align-items-stretch">
                 <div class="col-lg-5" data-reveal="left">
                     <div class="nav flex-column dir-tabs gap-2" role="tablist">
-                        <#list directions as direction>
+                        <#list homeDirections as direction>
                             <button class="nav-link<#if direction?is_first> active</#if>" data-bs-toggle="pill"
                                     data-bs-target="#dir-${direction.code}" type="button" role="tab"
                                     aria-selected="${direction?is_first?c}">
                                 <span class="num">0${direction?counter}</span>
-                                <@spring.message "home.directions." + direction.code + ".title"/>
+                                <@spring.messageText "home.directions." + direction.code + ".title", direction.title/>
                                 <i class="bi bi-arrow-right arr"></i>
                             </button>
                         </#list>
@@ -116,13 +120,13 @@
                 </div>
                 <div class="col-lg-7" data-reveal="right">
                     <div class="tab-content h-100">
-                        <#list directions as direction>
+                        <#list homeDirections as direction>
                             <div class="tab-pane fade h-100<#if direction?is_first> show active</#if>" id="dir-${direction.code}" role="tabpanel">
                                 <div class="dir-panel h-100">
                                     <i class="bi ${direction.icon} dir-panel__bg"></i>
                                     <div class="dir-panel__icon"><i class="bi ${direction.icon}"></i></div>
-                                    <h3 class="h2"><@spring.message "home.directions." + direction.code + ".title"/></h3>
-                                    <p class="fs-5 opacity-75"><@spring.message "home.directions." + direction.code + ".description"/></p>
+                                    <h3 class="h2"><@spring.messageText "home.directions." + direction.code + ".title", direction.title/></h3>
+                                    <p class="fs-5 opacity-75"><@spring.messageText "home.directions." + direction.code + ".description", ""/></p>
                                     <#if direction.points gt 0>
                                         <ul>
                                             <#list 1..direction.points as point>
@@ -130,15 +134,15 @@
                                             </#list>
                                         </ul>
                                     </#if>
-                                    <#if direction.code == "recovery" && courses?has_content>
+                                    <#if direction.courses?has_content>
                                         <div class="dir-panel__courses">
-                                            <#list courses as course>
+                                            <#list direction.courses as course>
                                                 <a href="/courses/${course.id?c}" class="dir-panel__course">
                                                     <i class="bi bi-journal-bookmark"></i> ${cardTitles[course.id?c]!course.title}
                                                 </a>
                                             </#list>
                                         </div>
-                                    <#elseif direction.code != "brain">
+                                    <#elseif !direction.fixed>
                                         <p class="dir-panel__soon"><i class="bi bi-hourglass-split"></i> <@spring.message "home.directions.soon"/></p>
                                     </#if>
                                 </div>

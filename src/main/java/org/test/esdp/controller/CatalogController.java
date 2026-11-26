@@ -39,12 +39,22 @@ public class CatalogController {
     @GetMapping("/courses")
     public String courses(
             @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String direction,
             Locale locale,
             Model model
     ) {
 
-        Page<Course> coursePage =
-                courseService.findPublishedPage(page);
+        String currentDirection = null;
+        if (courseService.isDirection(direction)) {
+            currentDirection = direction;
+        }
+
+        Page<Course> coursePage;
+        if (currentDirection == null) {
+            coursePage = courseService.findPublishedPage(page);
+        } else {
+            coursePage = courseService.findPublishedPage(currentDirection, page);
+        }
 
         Map<Long, CourseText> texts = contentTranslationService.getCourseTexts(
                 coursePage.getContent(),
@@ -74,6 +84,8 @@ public class CatalogController {
         model.addAttribute("page", coursePage);
         model.addAttribute("cardTitles", cardTitles);
         model.addAttribute("cardTexts", cardTexts);
+        model.addAttribute("directions", courseService.getDirections());
+        model.addAttribute("direction", currentDirection);
 
         return "courses";
     }
@@ -134,4 +146,4 @@ public class CatalogController {
 
         return "course";
     }
-}
+}

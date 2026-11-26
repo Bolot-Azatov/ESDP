@@ -9,10 +9,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.DirectionView;
 import org.test.esdp.dto.ModuleView;
+import org.test.esdp.model.Category;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
+import org.test.esdp.repository.CategoryRepository;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.service.CourseService;
@@ -27,6 +30,7 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final ModuleItemRepository moduleItemRepository;
+    private final CategoryRepository categoryRepository;
     private static final int CATALOG_PAGE_SIZE = 12;
 
     @Override
@@ -146,4 +150,69 @@ public class CourseServiceImpl implements CourseService {
         return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
     }
 
-}
+    @Override
+    @Transactional(readOnly = true)
+    public List<DirectionView> getDirections() {
+
+        List<Category> categories = categoryRepository.findAllByOrderBySortOrderAsc();
+        List<Course> courses = courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
+
+        List<DirectionView> directions = new ArrayList<>();
+
+        for (Category category : categories) {
+
+            List<Course> directionCourses = new ArrayList<>();
+
+            for (Course course : courses) {
+                if (course.getCategory() != null
+                        && category.getId().equals(course.getCategory().getId())) {
+                    directionCourses.add(course);
+                }
+            }
+
+            directions.add(new DirectionView(
+                    category.getCode(),
+                    category.getTitle(),
+                    directionCourses
+            ));
+        }
+
+        return directions;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isDirection(String code) {
+        return code != null
+                && !code.isBlank()
+                && categoryRepository.existsByCode(code);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Course> findPublishedPage(String direction, int requestedPage) {
+
+        if (!isDirection(direction)) {
+            return findPublishedPage(requestedPage);
+        }
+
+        Page<Course> firstPage =
+                courseRepository.findByIsPublishedTrueAndCategoryCodeOrderBySortOrderAsc(
+                        direction,
+                        PageRequest.of(0, CATALOG_PAGE_SIZE)
+                );
+
+        int lastPage = Math.max(0, firstPage.getTotalPages() - 1);
+        int safePage = Math.max(0, Math.min(requestedPage, lastPage));
+
+        if (safePage == 0) {
+            return firstPage;
+        }
+
+        return courseRepository.findByIsPublishedTrueAndCategoryCodeOrderBySortOrderAsc(
+                direction,
+                PageRequest.of(safePage, CATALOG_PAGE_SIZE)
+        );
+    }
+
+}

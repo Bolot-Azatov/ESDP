@@ -5,10 +5,7 @@
 
 <#assign pageTitle><@spring.message "catalog.page.title"/></#assign>
 
-<#assign directionCodes = ["recovery", "wellness", "development"]>
-<#assign requestedDirection = (RequestParameters.direction)!"">
-<#assign currentDirection = directionCodes?seq_contains(requestedDirection)?then(requestedDirection, "")>
-<#assign showCourses = currentDirection == "" || currentDirection == "recovery">
+<#assign currentDirection = direction!"">
 <#assign directionExtra = (currentDirection == "")?then("", "direction=" + currentDirection + "&")>
 
 <@l.main title=pageTitle redesign=true
@@ -38,22 +35,20 @@
                 <a href="/courses" class="dir-filter__link<#if currentDirection == ""> is-active</#if>"<#if currentDirection == ""> aria-current="page"</#if>>
                     <@spring.message "catalog.directions.all"/>
                 </a>
-                <#list directionCodes as code>
-                    <a href="/courses?direction=${code}" class="dir-filter__link<#if currentDirection == code> is-active</#if>"<#if currentDirection == code> aria-current="page"</#if>>
-                        <@spring.message "home.directions." + code + ".title"/>
+                <#list directions![] as item>
+                    <a href="/courses?direction=${item.code()}" class="dir-filter__link<#if currentDirection == item.code()> is-active</#if>"<#if currentDirection == item.code()> aria-current="page"</#if>>
+                        <@spring.messageText "home.directions." + item.code() + ".title", item.title()/>
                     </a>
                 </#list>
             </nav>
-            <#if showCourses>
-                <span class="toolbar__count"><@spring.message "catalog.total"/> <b>${page.totalElements?c}</b></span>
-            </#if>
+            <span class="toolbar__count"><@spring.message "catalog.total"/> <b>${page.totalElements?c}</b></span>
         </div>
     </div>
 
     <section class="section pt-5">
         <div class="container">
 
-            <#if showCourses && page.content?has_content>
+            <#if page.content?has_content>
 
                 <div class="row g-4 catalog-grid" id="catalogGrid">
                     <#list page.content as course>
@@ -75,8 +70,8 @@
                                 </div>
                                 <div class="course-card__body">
                                     <div class="d-flex flex-wrap gap-2">
-                                        <#if (course.category.title)??>
-                                            <span class="tag tag--blue"><i class="bi bi-bookmark"></i> ${course.category.title}</span>
+                                        <#if (course.category.code)??>
+                                            <span class="tag tag--blue"><i class="bi bi-bookmark"></i> <@spring.messageText "home.directions." + course.category.code + ".title", course.category.title/></span>
                                         </#if>
                                         <span class="tag"><i class="bi bi-collection"></i> ${f.modulesLabel(activeModules?size)}</span>
                                         <span class="tag"><i class="bi bi-person-check"></i> <@spring.message "home.programs.curator"/></span>
