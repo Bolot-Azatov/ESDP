@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.CorporateRequestForm;
 import org.test.esdp.service.CorporateRequestService;
@@ -22,17 +23,23 @@ public class CorporateRequestController {
     @PostMapping("/corporate-request")
     public String createRequest(@Valid @ModelAttribute(FORM_NAME) CorporateRequestForm form,
                                 BindingResult result,
+                                @RequestParam(defaultValue = "") String from,
                                 RedirectAttributes redirectAttributes) {
+
+        String redirectUrl = "redirect:/#corporate";
+        if (from.equals("corporate")) {
+            redirectUrl = "redirect:/corporate#request";
+        }
 
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute(BINDING_RESULT_KEY, result);
             redirectAttributes.addFlashAttribute(FORM_NAME, form);
-            return "redirect:/#corporate";
+            return redirectUrl;
         }
 
         corporateRequestService.createRequest(form);
         redirectAttributes.addFlashAttribute("corporateSent", true);
 
-        return "redirect:/#corporate";
+        return redirectUrl;
     }
 }
