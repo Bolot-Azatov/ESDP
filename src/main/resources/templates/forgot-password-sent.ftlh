@@ -3,22 +3,27 @@
 
 <#assign pageTitle><@spring.message "auth.forgotSent.title"/></#assign>
 
-<@l.auth title=pageTitle tab="">
+<@l.auth title=pageTitle status=true>
 
-    <div class="tab-panel">
+    <div class="status-icon"><span class="envelope"><i class="bi bi-envelope-paper"></i></span><span class="badge-dot">1</span></div>
 
-        <h2>
-            <@spring.message "auth.forgotSent.title"/>
-        </h2>
+    <div>
+        <h2><@spring.message "auth.forgotSent.title"/></h2>
+        <p class="auth-card__sub"><@spring.message "auth.forgotSent.description"/></p>
+    </div>
 
-        <div class="alert alert--success">
-            <@spring.message "auth.forgotSent.description"/>
-        </div>
+    <ol class="next-steps">
+        <li><@spring.message "auth.forgotSent.step1"/></li>
+        <li><@spring.message "auth.forgotSent.step2"/></li>
+        <li><@spring.message "auth.forgotSent.step3"/></li>
+    </ol>
 
-        <a href="/login" class="back-link">
-            <@spring.message "auth.forgot.back"/>
-        </a>
-
+    <div>
+        <p class="text-secondary small mb-0">
+            <@spring.message "auth.forgotSent.noLetter"/>
+            <a href="/forgot-password" class="fw-bold text-decoration-none"><@spring.message "auth.forgotSent.resend"/></a>
+        </p>
+        <a href="/login" class="back-link"><i class="bi bi-arrow-left"></i> <@spring.message "auth.forgot.back"/></a>
     </div>
 
 </@l.auth>

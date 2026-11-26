@@ -1,0 +1,144 @@
+/* Вход, регистрация, восстановление пароля и подтверждение почты (21–23). Общие стили — в site.css */
+
+body.auth-body { background: var(--be-gray-100); }
+.auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+
+/* ---------- Левая панель бренда ---------- */
+.auth-brand {
+    position: sticky; top: 0; height: 100vh; overflow: hidden; color: #fff; padding: 2.5rem clamp(2rem, 4vw, 4rem);
+    display: flex; flex-direction: column;
+    background:
+        radial-gradient(800px 400px at 100% 0%, rgba(91, 140, 242, .45), transparent 60%),
+        radial-gradient(700px 400px at 0% 100%, rgba(47, 107, 234, .35), transparent 60%),
+        linear-gradient(160deg, var(--be-blue-900), var(--be-blue-700));
+}
+.auth-brand canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .6; }
+.auth-brand > *:not(canvas) { position: relative; z-index: 1; }
+.auth-brand__logo { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.3rem; display: inline-flex; align-items: center; gap: .55rem; }
+.auth-brand__logo:hover { color: #fff; }
+.auth-brand__main { margin: auto 0; max-width: 520px; }
+.auth-brand h1 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; margin-bottom: 1rem; }
+.auth-brand__lead { color: rgba(255, 255, 255, .75); font-size: 1.08rem; }
+.auth-perks { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: .75rem; }
+.auth-perks li { display: flex; gap: .9rem; align-items: center; padding: .85rem 1rem; border-radius: 1rem; font-weight: 600; }
+.auth-perks i { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; background: #fff; color: var(--be-blue-600); font-size: 1.15rem; }
+.auth-brand__slogan { color: rgba(255, 255, 255, .55); font-size: .9rem; font-weight: 600; }
+
+/* ---------- Правая часть с формой ---------- */
+.auth-main { display: flex; flex-direction: column; padding: 1.5rem clamp(1rem, 4vw, 3rem); background: #fff; }
+.auth-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.auth-back { color: var(--be-gray-500); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; font-size: .92rem; }
+.auth-back:hover { color: var(--be-blue-600); }
+.auth-back i { transition: transform .25s var(--be-ease); }
+.auth-back:hover i { transform: translateX(-3px); }
+.auth-main .lang-switch { background: var(--be-gray-100); }
+.auth-main .lang-switch a { color: var(--be-gray-500); }
+.auth-main .lang-switch a.active { background: var(--be-blue-600); color: #fff; }
+
+.auth-card { width: 100%; max-width: 440px; margin: auto; padding: 2.5rem 0; }
+.auth-card h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin-bottom: .35rem; }
+.auth-card__sub { color: var(--be-gray-500); margin-bottom: 1.75rem; }
+
+/* Вкладки «Вход / Регистрация» с переезжающим индикатором */
+.auth-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--be-gray-100); margin-bottom: 2rem; }
+.auth-tabs a { position: relative; z-index: 1; text-align: center; padding: .7rem 1rem; border-radius: 999px; font-weight: 700; color: var(--be-gray-500); text-decoration: none; transition: color .3s; }
+.auth-tabs a[aria-current="page"] { color: var(--be-blue-700); }
+.auth-tabs__indicator { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #fff; box-shadow: var(--be-shadow-sm); transition: transform .45s var(--be-ease); }
+.auth-tabs[data-active="register"] .auth-tabs__indicator { transform: translateX(100%); }
+
+/* Поля */
+.auth-form .form-floating > .form-control { border-radius: .9rem; border-color: var(--be-gray-300); background: var(--be-gray-100); height: 58px; }
+.auth-form .form-floating > .form-control:focus { background: #fff; border-color: var(--be-blue-400); box-shadow: 0 0 0 .25rem rgba(47, 107, 234, .15); }
+.auth-form .form-floating > label { color: var(--be-gray-500); }
+.auth-form .form-control.is-invalid { background-color: #FFF7F7; border-color: #E5484D; }
+.auth-form .invalid-feedback { font-weight: 600; font-size: .83rem; }
+.forgot-link { font-weight: 700; font-size: .9rem; text-decoration: none; }
+
+.agreement { display: flex; gap: .7rem; align-items: flex-start; font-size: .9rem; color: var(--be-gray-700); }
+.agreement .form-check-input { width: 1.25rem; height: 1.25rem; margin-top: .1rem; flex-shrink: 0; border-color: var(--be-gray-300); }
+.agreement .form-check-input:checked { background-color: var(--be-blue-600); border-color: var(--be-blue-600); }
+.agreement a { font-weight: 700; text-decoration: none; }
+.agreement a:hover { text-decoration: underline; }
+
+/* Сообщения */
+.auth-alert { display: flex; gap: .75rem; align-items: flex-start; padding: .9rem 1rem; border-radius: .9rem; font-weight: 600; font-size: .92rem; margin-bottom: 1.25rem; animation: alertIn .45s var(--be-ease); }
+.auth-alert i { font-size: 1.15rem; line-height: 1.3; }
+.auth-alert--success { background: #E8F7EF; color: #17663F; }
+.auth-alert--error { background: #FDECEC; color: #B4232A; }
+.auth-alert--info { background: var(--be-blue-50); color: var(--be-blue-700); }
+@keyframes alertIn { from { opacity: 0; transform: translateY(-8px); } }
+.shake { animation: shake .45s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* Кнопка отправки с загрузкой */
+.btn-submit { position: relative; height: 56px; font-size: 1.05rem; }
+.btn-submit .spinner-border { display: none; width: 1.2rem; height: 1.2rem; border-width: .15em; }
+.btn-submit.is-loading { pointer-events: none; opacity: .85; }
+.btn-submit.is-loading .spinner-border { display: inline-block; }
+.btn-submit.is-loading .btn-submit__text { opacity: .7; }
+
+.auth-switch { text-align: center; color: var(--be-gray-500); margin-top: 1.5rem; font-size: .95rem; }
+.auth-switch a { font-weight: 700; text-decoration: none; }
+
+/* Появление формы */
+.auth-card > * { animation: wordIn .6s var(--be-ease) both; }
+.auth-card > *:nth-child(2) { animation-delay: .05s; }
+.auth-card > *:nth-child(3) { animation-delay: .1s; }
+.auth-card > *:nth-child(4) { animation-delay: .15s; }
+.auth-card > *:nth-child(5) { animation-delay: .2s; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 991.98px) {
+    .auth { grid-template-columns: 1fr; }
+    .auth-brand { position: relative; height: auto; padding: 1.25rem 1rem 2rem; }
+    .auth-brand__main { margin: 1.5rem 0 0; }
+    .auth-brand h1 { font-size: 1.6rem; margin-bottom: .5rem; }
+    .auth-brand__lead { font-size: .95rem; margin: 0; }
+    .auth-perks, .auth-brand__slogan { display: none; }
+    .auth-main { padding: 1rem; border-radius: 1.5rem 1.5rem 0 0; margin-top: -1.25rem; position: relative; z-index: 2; }
+    .auth-top .auth-back { display: none; }
+    .auth-top { justify-content: flex-end; }
+    .auth-card { padding: 1rem 0 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .auth-card > * { animation: none; }
+}
+
+/* =====================================================================
+   Страницы-статусы: восстановление пароля, подтверждение почты
+   ===================================================================== */
+.auth-card--status { text-align: center; }
+.auth-card--status .auth-card__sub { max-width: 380px; margin-left: auto; margin-right: auto; }
+.auth-card--status .auth-alert { text-align: left; }
+
+/* Конверт: прилетает и покачивается */
+.status-icon .envelope { display: inline-block; animation: envIn .9s var(--be-ease) both, envBob 3.5s 1s ease-in-out infinite; }
+@keyframes envIn { from { opacity: 0; transform: translate(-40px, 20px) rotate(-18deg) scale(.6); } }
+@keyframes envBob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+.status-icon .badge-dot { position: absolute; top: 18px; right: 18px; width: 22px; height: 22px; border-radius: 50%; background: var(--be-blue-600); color: #fff; font-size: .7rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 3px #fff; animation: pop .4s 1s var(--be-ease) both; }
+@keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.25); } }
+
+/* Ключ / замок: лёгкое покачивание */
+.status-icon .wiggle { display: inline-block; animation: wiggle 2.8s 1s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-12deg); } 85% { transform: rotate(10deg); } 92% { transform: rotate(-4deg); } }
+
+/* Почта пользователя */
+.email-pill { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .85rem; border-radius: 999px; background: var(--be-gray-100); color: var(--be-gray-900); font-weight: 700; word-break: break-all; }
+
+/* Шаги «что дальше» */
+.next-steps { list-style: none; padding: 0; margin: 0 0 1.75rem; text-align: left; counter-reset: step; border-radius: 1rem; background: var(--be-gray-100); padding: 1rem 1.1rem; }
+.next-steps li { counter-increment: step; display: flex; gap: .8rem; align-items: flex-start; padding: .4rem 0; font-size: .92rem; color: var(--be-gray-700); font-weight: 600; }
+.next-steps li::before { content: counter(step); width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: #fff; color: var(--be-blue-600); font-size: .78rem; font-weight: 800; }
+
+/* Кнопка повторной отправки с таймером */
+.btn-resend:disabled { opacity: 1; background: var(--be-gray-100); border-color: var(--be-gray-100); color: var(--be-gray-500); }
+.btn-resend .timer { font-variant-numeric: tabular-nums; }
+
+.back-link { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.25rem; font-weight: 700; text-decoration: none; color: var(--be-gray-500); }
+.back-link:hover { color: var(--be-blue-600); }
+.back-link i { transition: transform .25s var(--be-ease); }
+.back-link:hover i { transform: translateX(-3px); }
+
+/* Конфетти при успешном подтверждении */
+.confetti { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; animation: confetti 1.1s var(--be-ease) forwards; }
+@keyframes confetti { from { transform: translate(-50%, -50%) rotate(0); opacity: 1; } to { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0; } }
