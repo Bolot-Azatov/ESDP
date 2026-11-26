@@ -1,0 +1,120 @@
+/* Страница курса — стили страницы (общие стили в ../assets/site.css) */
+
+/* ---------- Первый экран ---------- */
+.course-hero { padding-bottom: 4.5rem; }
+.course-hero h1 { font-size: clamp(2rem, 4.4vw, 3.3rem); }
+.course-hero .tag { background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .18); }
+.course-hero .tag--blue { background: #fff; color: var(--be-blue-700); border-color: #fff; }
+.hero-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-top: 2rem; max-width: 620px; }
+.hero-fact { padding: 1rem 1.1rem; border-radius: 1rem; }
+.hero-fact small { display: block; color: rgba(255, 255, 255, .65); font-size: .78rem; font-weight: 600; margin-bottom: .2rem; }
+.hero-fact b { font-size: 1.05rem; }
+.hero-fact i { color: #A9C6FF; margin-right: .35rem; }
+
+/* ---------- Карточка покупки ---------- */
+.buy-col { position: relative; }
+.buy-card { position: relative; z-index: 5; background: #fff; color: var(--be-gray-900); border-radius: 1.5rem; padding: 1.25rem; box-shadow: var(--be-shadow-lg); }
+.buy-card__cover { position: relative; height: 200px; border-radius: 1rem; overflow: hidden; display: grid; place-items: center; color: #fff; font-size: 4.5rem; background: linear-gradient(135deg, var(--be-blue-500), var(--be-blue-800)); }
+.buy-card__cover::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 14px); }
+.buy-card__cover i { position: relative; z-index: 1; animation: breathe 6s ease-in-out infinite; border-radius: 50%; }
+.buy-card__body { padding: 1.25rem .5rem .5rem; }
+.buy-card__price { font-size: 2.2rem; font-weight: 800; color: var(--be-blue-800); line-height: 1.1; }
+.buy-card__label { font-size: .82rem; font-weight: 600; color: var(--be-gray-500); }
+.buy-card__perks { list-style: none; padding: 0; margin: 1.25rem 0 0; border-top: 1px dashed var(--be-gray-300); padding-top: 1rem; }
+.buy-card__perks li { display: flex; gap: .6rem; align-items: center; padding: .3rem 0; font-size: .92rem; color: var(--be-gray-700); font-weight: 600; }
+.buy-card__perks i { color: var(--be-blue-600); }
+.buy-state { display: none; }
+.buy-state.is-active { display: block; animation: wordIn .35s var(--be-ease); }
+.access-badge { display: flex; gap: .6rem; align-items: center; padding: .75rem 1rem; border-radius: .9rem; background: #E8F7EF; color: #17663F; font-weight: 700; font-size: .92rem; margin-bottom: .75rem; }
+
+/* ---------- Меню разделов ---------- */
+.course-tabs { position: sticky; top: 64px; z-index: 1010; background: rgba(255, 255, 255, .94); backdrop-filter: saturate(180%) blur(12px); border-bottom: 1px solid var(--be-gray-200); }
+.course-tabs .nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: .25rem; }
+.course-tabs .nav::-webkit-scrollbar { display: none; }
+.course-tabs .nav-link { white-space: nowrap; color: var(--be-gray-500); font-weight: 700; padding: 1.1rem .9rem; border-bottom: 3px solid transparent; border-radius: 0; transition: color .2s, border-color .2s; }
+.course-tabs .nav-link:hover { color: var(--be-blue-600); }
+.course-tabs .nav-link.active { color: var(--be-blue-700); border-bottom-color: var(--be-blue-600); background: none; }
+.section-anchor { scroll-margin-top: 140px; }
+.course-tabs__buy { display: flex; align-items: center; gap: 1rem; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .3s, transform .3s var(--be-ease); }
+.course-tabs__buy.show { opacity: 1; transform: none; pointer-events: auto; }
+.course-tabs__buy b { font-size: 1.15rem; color: var(--be-blue-800); white-space: nowrap; }
+
+/* ---------- Для кого / задачи ---------- */
+.persona { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem; border-radius: 1.25rem; background: #fff; border: 1px solid var(--be-gray-200); height: 100%; transition: transform .3s var(--be-ease), box-shadow .3s; }
+.persona:hover { transform: translateY(-4px); box-shadow: var(--be-shadow); }
+.persona .icon-badge { margin: 0; flex-shrink: 0; }
+.persona p { margin: 0; font-weight: 600; color: var(--be-gray-700); }
+.problem-list { list-style: none; padding: 0; margin: 0; }
+.problem-list li { display: flex; gap: .9rem; align-items: flex-start; padding: 1rem 0; border-bottom: 1px solid var(--be-gray-200); font-weight: 600; }
+.problem-list li:last-child { border-bottom: 0; }
+.problem-list i { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: var(--be-blue-600); color: #fff; font-size: .85rem; }
+
+/* ---------- Результаты ---------- */
+.outcome { position: relative; padding: 1.75rem; border-radius: 1.25rem; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); height: 100%; transition: background-color .3s, transform .3s var(--be-ease); }
+.outcome:hover { background: rgba(255, 255, 255, .1); transform: translateY(-4px); }
+.outcome__num { font-size: 2.6rem; font-weight: 800; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px rgba(169, 198, 255, .7); }
+.outcome p { margin: 1rem 0 0; font-weight: 600; font-size: 1.05rem; }
+
+/* ---------- Программа ---------- */
+.mod-goal { display: flex; gap: .6rem; align-items: flex-start; }
+.mod-goal i { color: var(--be-blue-600); margin-top: .1rem; }
+.mod-parts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.mod-parts span { font-size: .78rem; font-weight: 700; padding: .25rem .65rem; border-radius: 999px; background: #fff; color: var(--be-blue-700); border: 1px solid var(--be-blue-100); }
+
+.every-module { border-radius: 1.5rem; padding: 1.75rem; background: var(--be-gray-100); position: sticky; top: 150px; }
+.part-tile { display: flex; gap: .85rem; align-items: center; padding: .8rem; border-radius: 1rem; background: #fff; transition: transform .25s var(--be-ease), box-shadow .25s; }
+.part-tile:hover { transform: translateX(4px); box-shadow: var(--be-shadow-sm); }
+.part-tile .icon-badge { width: 44px; height: 44px; font-size: 1.15rem; margin: 0; border-radius: 12px; }
+.part-tile b { font-size: .98rem; }
+
+/* ---------- Материалы ---------- */
+.material { text-align: center; padding: 1.75rem 1rem; border-radius: 1.25rem; border: 1px solid var(--be-gray-200); background: #fff; height: 100%; transition: transform .3s var(--be-ease), box-shadow .3s, border-color .3s; }
+.material:hover { transform: translateY(-6px); box-shadow: var(--be-shadow); border-color: transparent; }
+.material .icon-badge { margin: 0 auto 1rem; width: 60px; height: 60px; font-size: 1.6rem; border-radius: 18px; }
+.material:hover .icon-badge { background: var(--be-blue-600); color: #fff; transform: rotate(-8deg); }
+.material b { display: block; }
+.material small { color: var(--be-gray-500); }
+
+/* ---------- Куратор и сертификат ---------- */
+.info-card { height: 100%; border-radius: 1.5rem; padding: 2rem; background: #fff; border: 1px solid var(--be-gray-200); }
+.curator-avatars { display: flex; }
+.curator-avatars span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 3px solid #fff; margin-left: -10px; background: var(--be-blue-100); color: var(--be-blue-600); font-size: 1.2rem; }
+.curator-avatars span:first-child { margin-left: 0; }
+.curator-avatars span:nth-child(2) { background: var(--be-gray-200); color: var(--be-gray-700); }
+.curator-avatars span:nth-child(3) { background: var(--be-blue-600); color: #fff; }
+.chat-bubble { max-width: 85%; padding: .75rem 1rem; border-radius: 1rem; font-size: .92rem; margin-top: .6rem; }
+.chat-bubble--in { background: var(--be-gray-100); border-bottom-left-radius: .25rem; }
+.chat-bubble--out { background: var(--be-blue-600); color: #fff; margin-left: auto; border-bottom-right-radius: .25rem; }
+
+/* ---------- Финальный призыв ---------- */
+.final-cta { border-radius: 2rem; padding: clamp(1.75rem, 5vw, 3.5rem); color: #fff; text-align: center; position: relative; overflow: hidden; background: radial-gradient(600px 300px at 50% 0%, rgba(91, 140, 242, .5), transparent 70%), linear-gradient(160deg, var(--be-blue-800), var(--be-blue-900)); }
+.final-cta__price { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; }
+
+/* ---------- Нижняя панель покупки (мобильные) ---------- */
+.buy-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px); box-shadow: 0 -8px 24px rgba(10, 31, 68, .1); display: flex; align-items: center; justify-content: space-between; gap: 1rem; transform: translateY(110%); transition: transform .35s var(--be-ease); }
+.buy-bar.show { transform: none; }
+.buy-bar b { font-size: 1.25rem; color: var(--be-blue-800); display: block; line-height: 1.1; }
+.buy-bar small { color: var(--be-gray-500); font-size: .75rem; font-weight: 600; }
+body.has-buy-bar .to-top { bottom: 5.5rem; }
+body.has-buy-bar .mock-switch { bottom: 5.5rem; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 991.98px) {
+    .course-hero { padding-bottom: 3rem; }
+    .course-tabs { top: 58px; }
+    .every-module { position: static; }
+}
+@media (min-width: 992px) {
+    .buy-bar { display: none; }
+}
+@media (max-width: 575.98px) {
+    .hero-facts { grid-template-columns: 1fr 1fr; }
+    .hero-facts .hero-fact:last-child { grid-column: 1 / -1; }
+    .buy-card__cover { height: 150px; }
+    .program-acc .accordion-body { padding-left: 1.25rem; }
+    .info-card { padding: 1.5rem; }
+}
+
+/* шапка свёрнута в бургер до 1200px — она ниже */
+.course-tabs { top: 65px; }
+@media (max-width: 575.98px) { .course-tabs { top: 61px; } }
