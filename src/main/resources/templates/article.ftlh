@@ -2,32 +2,53 @@
 <#import "layout.ftlh" as l>
 <#import "macros/format.ftlh" as f>
 
-<@l.main title=article.title>
-    <link rel="stylesheet" href="/css/content.css">
-    <link rel="stylesheet" href="/css/blog.css">
+<@l.main title=article.title redesign=true styles=["/css/redesign/knowledge.css"] scripts=["/js/redesign/article.js"]>
+    <div class="read-progress" id="readProgress"></div>
 
-    <section class="section">
-        <div class="wrap article">
-
-            <a class="article__back" href="/blog">← <@spring.message "blog.article.back"/></a>
-
-            <#if article.publishedAt??>
-                <time class="blog-card__date">${f.date(article.publishedAt)}</time>
-            </#if>
-            <h1 class="h2 article__title">${article.title}</h1>
-
-            <#if article.summary?has_content>
-                <p class="article__summary">${article.summary}</p>
-            </#if>
-
-            <#if article.coverUrl?has_content>
-                <img class="article__cover" src="${article.coverUrl}" alt="${article.title}">
-            </#if>
-
-            <div class="content article__content">
-                ${contentHtml?no_esc}
+    <header class="page-head">
+        <div class="container">
+            <nav aria-label="<@spring.message "blog.page.title"/>">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/"><@spring.message "course.crumbs.home"/></a></li>
+                    <li class="breadcrumb-item"><a href="/blog"><@spring.message "blog.page.title"/></a></li>
+                    <li class="breadcrumb-item active" aria-current="page">${article.title}</li>
+                </ol>
+            </nav>
+            <h1>${article.title}</h1>
+            <div class="post-meta">
+                <#if article.publishedAt??>
+                    <span><i class="bi bi-calendar3 me-1"></i>${f.date(article.publishedAt)}</span>
+                </#if>
+                <span><i class="bi bi-clock me-1"></i>${((article.content!"")?word_list?size / 180)?ceiling} <@spring.message "blog.article.minutesRead"/></span>
             </div>
+        </div>
+    </header>
 
+    <section class="section pt-5">
+        <div class="container">
+            <div class="article-layout">
+                <article class="article-body" data-article>
+                    <#if article.coverUrl?has_content>
+                        <img class="article-cover" src="${article.coverUrl}" alt="">
+                    </#if>
+                    <#if article.summary?has_content>
+                        <p class="lead-in">${article.summary}</p>
+                    </#if>
+                    ${contentHtml?no_esc}
+                    <div class="disclaimer mt-4"><i class="bi bi-info-circle text-primary fs-5"></i> <@spring.message "blog.article.disclaimer"/></div>
+                </article>
+                <aside class="article-side">
+                    <nav class="toc panel p-3" data-toc hidden aria-label="<@spring.message "blog.article.toc"/>">
+                        <b class="d-block mb-2 small text-uppercase text-secondary"><@spring.message "blog.article.toc"/></b>
+                        <div data-toc-list></div>
+                    </nav>
+                    <a href="/courses" class="panel p-3 text-decoration-none d-block" style="background:var(--be-blue-50)">
+                        <b class="d-block text-primary"><@spring.message "blog.article.coursesTitle"/></b>
+                        <small class="text-secondary"><@spring.message "blog.article.coursesText"/></small>
+                    </a>
+                    <a href="/blog" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i><@spring.message "blog.article.back"/></a>
+                </aside>
+            </div>
         </div>
     </section>
 </@l.main>

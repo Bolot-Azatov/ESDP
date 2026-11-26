@@ -1,5 +1,6 @@
 <#import "macros/cabinet.ftlh" as c>
 <#import "/spring.ftl" as spring>
+<#import "macros/brand.ftlh" as b>
 
 <#-- Общие элементы сайта переводятся и внутри /admin.
      Сохраняем аргументы для совместимости с существующими вызовами. -->
@@ -8,7 +9,7 @@
 </#macro>
 
 
-<#macro main title="" redesign=false pages=false>
+<#macro main title="" redesign=false pages=false styles=[] scripts=[]>
 
 
     <#local curatorArea = (currentPath!"")?starts_with("/curator")>
@@ -34,6 +35,11 @@
             <#if pages>
                 <link href="/css/redesign/pages.css" rel="stylesheet">
             </#if>
+            <link href="/css/redesign/brand.css" rel="stylesheet">
+            <#list styles as style>
+                <link href="${style}" rel="stylesheet">
+            </#list>
+            <link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
         <#else>
             <link rel="stylesheet" href="/css/style.css">
             <link rel="stylesheet" href="/css/side-menu.css">
@@ -596,6 +602,9 @@
         <#if pages>
             <script src="/js/redesign/pages.js"></script>
         </#if>
+        <#list scripts as script>
+            <script src="${script}"></script>
+        </#list>
     </#if>
 
     </body>
@@ -652,7 +661,7 @@
             <div class="container">
 
                 <a class="navbar-brand" href="/">
-                    <@spring.message "site.name"/>
+                    <@b.logo/>
                 </a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
@@ -785,7 +794,7 @@
             <div class="row g-4">
 
                 <div class="col-lg-4">
-                    <a href="/" class="footer__brand"><@spring.message "site.name"/></a>
+                    <a href="/" class="footer__brand"><@b.logo/></a>
                     <p class="mt-3 mb-1"><@spring.message "footer.tagline"/></p>
                     <p><@spring.message "footer.countries"/></p>
                 </div>
@@ -845,6 +854,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
         <link href="/css/redesign/site.css" rel="stylesheet">
         <link href="/css/redesign/auth.css" rel="stylesheet">
+        <link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
     </head>
 
     <body class="auth-body">
