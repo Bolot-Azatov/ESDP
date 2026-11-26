@@ -172,3 +172,4 @@ a.contact-card:hover { border-color: var(--be-blue-400); box-shadow: var(--be-sh
 .share-row a, .share-row button { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--be-gray-200); background: #fff; color: var(--be-gray-700); transition: all .2s; text-decoration: none; }
 .share-row a:hover, .share-row button:hover { border-color: var(--be-blue-400); color: var(--be-blue-600); }
 @media (max-width: 991.98px) { .article-layout { grid-template-columns: 1fr; } .article-side { position: static; } .toc { display: none; } }
+.page-head .expert-photo__caption .placeholder-text { color: var(--be-gray-500); }
