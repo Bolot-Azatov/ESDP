@@ -3,6 +3,8 @@
 <#import "../macros/format.ftlh" as f>
 
 <@l.main title=i.t("curator.submission.pageTitle", sub.itemTitle)>
+    <link rel="stylesheet" href="/css/content.css">
+
     <section class="section">
         <div class="wrap" style="max-width: 860px;">
             <div style="margin-bottom: 20px;">
@@ -54,7 +56,13 @@
                 <h3 style="margin-bottom: 12px; font-size: 16px; color: var(--mut); text-transform: uppercase; letter-spacing: 0.05em;">
                     ${i.t("curator.submission.condition")}
                 </h3>
-                <div style="font-size: 16px; line-height: 1.6; white-space: pre-line;">${sub.taskCondition}</div>
+                <div class="content" style="font-size: 16px; line-height: 1.6;">
+                    <#if (taskConditionHtml!'')?has_content>
+                        ${taskConditionHtml?no_esc}
+                    <#else>
+                        ${sub.taskCondition}
+                    </#if>
+                </div>
             </div>
 
             <!-- Ответ ученика -->

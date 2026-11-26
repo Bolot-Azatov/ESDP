@@ -3,6 +3,7 @@
 <#import "macros/format.ftlh" as f>
 
 <@l.main title=text.title>
+    <link rel="stylesheet" href="/css/content.css">
 
     <section class="wrap">
 
@@ -43,7 +44,6 @@
                 <h1>${text.title}</h1>
 
                 <#if descriptionHtml?has_content>
-                    <link rel="stylesheet" href="/css/content.css">
                     <div class="lead content">${descriptionHtml?no_esc}</div>
                 </#if>
 
@@ -380,8 +380,8 @@
 
 <#-- Материалы, куратор и сертификат -->
     <#if text.materialsInfo?has_content
-    || text.curatorInfo?has_content
-    || text.certificateRules?has_content>
+    || (curatorInfoHtml!'')?has_content
+    || (certificateRulesHtml!'')?has_content>
 
         <section class="section section--soft">
 
@@ -418,7 +418,7 @@
                 </#if>
 
 
-                <#if text.curatorInfo?has_content>
+                <#if (curatorInfoHtml!'')?has_content>
 
                     <div class="curator-band">
 
@@ -432,7 +432,7 @@
                                 <@spring.message "course.curator.title"/>
                             </b>
 
-                            <p>${text.curatorInfo}</p>
+                            <div style="margin-top: 6px;">${curatorInfoHtml?no_esc}</div>
 
                         </div>
 
@@ -441,7 +441,7 @@
                 </#if>
 
 
-                <#if text.certificateRules?has_content>
+                <#if (certificateRulesHtml!'')?has_content>
 
                     <div class="cert">
 
@@ -454,7 +454,7 @@
                                 <@spring.message "course.certificate.title"/>
                             </b>
 
-                            <span>${text.certificateRules}</span>
+                            <div class="content">${certificateRulesHtml?no_esc}</div>
 
                         </div>
 

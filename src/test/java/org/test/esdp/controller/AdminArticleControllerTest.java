@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.dto.ArticleForm;
 import org.test.esdp.model.Article;
 import org.test.esdp.service.ArticleService;
+import org.test.esdp.service.MarkdownService;
 
 import java.util.List;
 
@@ -34,6 +35,8 @@ class AdminArticleControllerTest extends ControllerTestBase {
 
     @MockitoBean
     private ArticleService articleService;
+    @MockitoBean
+    private MarkdownService markdownService;
 
     @Test
     @WithMockUser(username = STUDENT, roles = "STUDENT")

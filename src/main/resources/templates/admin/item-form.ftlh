@@ -100,7 +100,8 @@ topActionUrl="/admin/modules/" + module.id?c + "/items"
 topActionLabel=c.t("admin.items.title")
 topActionIcon="bi-arrow-left"
 css=["content.css"]
-js=["diagnostic-builder.js", "unsaved-guard.js"]>
+js=["diagnostic-builder.js", "unsaved-guard.js"]
+hasRichEditor=true>
 
     <form enctype="multipart/form-data" method="post" action="${formAction}" data-dirty-form novalidate>
         <#if _csrf??>
@@ -251,32 +252,11 @@ js=["diagnostic-builder.js", "unsaved-guard.js"]>
 
                         <div class="col-12" data-hide-for="DIAGNOSTIC">
                             <label class="form-label" for="content">${c.t("admin.content")}</label>
-                            <div class="md-editor"
-                                 data-md
-                                 data-preview-url="/admin/markdown/preview"
-                                    <#if _csrf??>
-                                        data-csrf-name="${_csrf.parameterName}"
-                                        data-csrf-token="${_csrf.token}"
-                                    </#if>
-                                 data-empty-text="${c.t("admin.fmt.previewEmpty")}"
-                                 data-error-text="${c.t("admin.fmt.previewError")}">
-                                <div class="md-toolbar" role="toolbar" aria-label="${c.t("admin.content")}">
-                                    <button type="button" data-md-cmd="bold" data-sample="${c.t("admin.fmt.boldSample")}" title="${c.t("admin.fmt.boldTitle")}"><i class="bi bi-type-bold"></i></button>
-                                    <button type="button" data-md-cmd="italic" data-sample="${c.t("admin.fmt.italicSample")}" title="${c.t("admin.fmt.italicTitle")}"><i class="bi bi-type-italic"></i></button>
-                                    <span class="sep"></span>
-                                    <button type="button" data-md-cmd="heading" data-sample="${c.t("admin.fmt.headingSample")}" title="${c.t("admin.fmt.heading")}"><i class="bi bi-type-h2"></i></button>
-                                    <button type="button" data-md-cmd="list" data-sample="${c.t("admin.fmt.listSample")}" title="${c.t("admin.fmt.list")}"><i class="bi bi-list-ul"></i></button>
-                                    <button type="button" data-md-cmd="quote" data-sample="${c.t("admin.md.quoteSample")}" title="${c.t("admin.md.quoteTitle")}"><i class="bi bi-blockquote-left"></i></button>
-                                    <button type="button" data-md-cmd="link" data-sample="${c.t("admin.fmt.linkSample")}" title="${c.t("admin.fmt.link")}"><i class="bi bi-link-45deg"></i></button>
-                                    <nav class="nav be-pills" role="tablist">
-                                        <button type="button" class="nav-link active" data-md-tab="write">${c.t("admin.md.write")}</button>
-                                        <button type="button" class="nav-link" data-md-tab="preview">${c.t("admin.fmt.preview")}</button>
-                                    </nav>
-                                </div>
-                                <textarea class="form-control" id="content" name="content" rows="10">${itemForm.content!''}</textarea>
-                                <div class="md-preview d-none content" aria-live="polite"></div>
-                            </div>
-                            <div class="form-text">${c.t("admin.itemForm.contentHint")}</div>
+                            <textarea class="form-control"
+                                      id="content"
+                                      name="content"
+                                      data-rich-editor="380"
+                                      rows="10">${itemForm.content!''}</textarea>
                         </div>
 
                         <div class="col-12" data-hint-for="MATERIAL_PDF">
@@ -396,6 +376,7 @@ js=["diagnostic-builder.js", "unsaved-guard.js"]>
                             <textarea class="form-control<#if isFieldInvalid("itemForm.ritualInstructions")> is-invalid</#if>"
                                       id="ritualInstructions"
                                       name="ritualInstructions"
+                                      data-rich-editor="240"
                                       rows="4"
                                       placeholder="${c.t("admin.itemForm.ritualInstructionsPlaceholder")}">${itemForm.ritualInstructions!''}</textarea>
                             <@fieldErrors "itemForm.ritualInstructions"/>

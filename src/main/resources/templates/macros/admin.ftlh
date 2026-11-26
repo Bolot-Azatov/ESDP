@@ -1,6 +1,7 @@
 <#import "cabinet.ftlh" as c>
 
-<#macro admin title="" active="" pageTitle="" subtitle="" crumbs=[] topActionUrl="" topActionLabel="" topActionIcon="" topActionBlank=false secondaryActionUrl="" secondaryActionLabel="" secondaryActionIcon="" secondaryActionBlank=false css=[] js=[] hasConfirmModal=false>    <#local path = currentPath!"">
+<#macro admin title="" active="" pageTitle="" subtitle="" crumbs=[] topActionUrl="" topActionLabel="" topActionIcon="" topActionBlank=false secondaryActionUrl="" secondaryActionLabel="" secondaryActionIcon="" secondaryActionBlank=false css=[] js=[] hasConfirmModal=false hasRichEditor=false>
+    <#local path = currentPath!"">
     <#local resolvedTitle = pageTitle?has_content?then(pageTitle, title)>
     <#local isCoursesActive = active == "courses"
     || path?starts_with("/admin/courses")
@@ -199,6 +200,10 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/redesign/common.js"></script>
     <script src="/js/redesign/admin.js"></script>
+    <#if hasRichEditor>
+        <script src="https://cdn.jsdelivr.net/npm/tinymce@7.9.1/tinymce.min.js" referrerpolicy="origin"></script>
+        <script src="/js/redesign/rich-editor.js" defer></script>
+    </#if>
     <#list js as jsFile>
         <script src="/js/${jsFile}" defer></script>
     </#list>

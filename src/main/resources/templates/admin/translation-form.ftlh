@@ -24,19 +24,24 @@
     </#if>
 </#macro>
 
-<#macro originalBlock baseVal>
+<#macro originalBlock baseVal htmlKey="">
     <#if baseVal?has_content>
         <details class="mt-2">
             <summary class="small fw-bold text-secondary">${c.t("admin.translation.original")}</summary>
-            <div class="source-text mt-2">${baseVal}</div>
+            <#if htmlKey?has_content && originalHtml?? && (originalHtml[htmlKey]!'')?has_content>
+                <div class="source-text content mt-2" style="white-space: normal;">${originalHtml[htmlKey]?no_esc}</div>
+            <#else>
+                <div class="source-text mt-2">${baseVal}</div>
+            </#if>
         </details>
     <#else>
         <div class="form-text">${c.t("admin.translation.originalEmpty")}</div>
     </#if>
 </#macro>
 
-<#macro textAreaField name label baseVal>
+<#macro textAreaField name label baseVal richHeight=0>
     <#assign transVal = (translationForm[name]!'')>
+    <#assign htmlFieldKey = (richHeight gt 0)?then(name, "")>
     <div class="col-12">
         <div class="d-flex justify-content-between gap-2">
             <label class="form-label" for="t_${name}">${c.t(label)}</label>
@@ -45,9 +50,10 @@
         <textarea class="form-control<#if isFieldInvalid("translationForm." + name)> is-invalid</#if>"
                   id="t_${name}"
                   name="${name}"
+                  <#if richHeight gt 0>data-rich-editor="${richHeight?c}"</#if>
                   rows="4">${transVal}</textarea>
         <@fieldErrors "translationForm." + name/>
-        <@originalBlock baseVal=baseVal/>
+        <@originalBlock baseVal=baseVal htmlKey=htmlFieldKey/>
     </div>
 </#macro>
 
@@ -111,7 +117,8 @@ topActionLabel=c.t("admin.cancel")
 topActionIcon="bi-arrow-left"
 css=["content.css"]
 js=["unsaved-guard.js"]
-hasConfirmModal=true>
+hasConfirmModal=true
+hasRichEditor=(kind != "module")>
 
     <#if versionMessage??>
         <div class="be-alert be-alert--success mb-3">
@@ -194,32 +201,12 @@ hasConfirmModal=true>
                             <label class="form-label" for="t_description">${c.t("admin.description")}</label>
                             <@fieldStatus baseVal=(course.description!'') transVal=(translationForm.description!'')/>
                         </div>
-                        <div class="md-editor"
-                             data-md
-                             data-preview-url="/admin/markdown/preview"
-                                <#if _csrf??>
-                                    data-csrf-name="${_csrf.parameterName}"
-                                    data-csrf-token="${_csrf.token}"
-                                </#if>
-                             data-empty-text="${c.t("admin.fmt.previewEmpty")}"
-                             data-error-text="${c.t("admin.fmt.previewError")}">
-                            <div class="md-toolbar" role="toolbar" aria-label="${c.t("admin.description")}">
-                                <button type="button" data-md-cmd="bold" data-sample="${c.t("admin.fmt.boldSample")}" title="${c.t("admin.fmt.boldTitle")}"><i class="bi bi-type-bold"></i></button>
-                                <button type="button" data-md-cmd="italic" data-sample="${c.t("admin.fmt.italicSample")}" title="${c.t("admin.fmt.italicTitle")}"><i class="bi bi-type-italic"></i></button>
-                                <span class="sep"></span>
-                                <button type="button" data-md-cmd="heading" data-sample="${c.t("admin.fmt.headingSample")}" title="${c.t("admin.fmt.heading")}"><i class="bi bi-type-h2"></i></button>
-                                <button type="button" data-md-cmd="list" data-sample="${c.t("admin.fmt.listSample")}" title="${c.t("admin.fmt.list")}"><i class="bi bi-list-ul"></i></button>
-                                <button type="button" data-md-cmd="quote" data-sample="${c.t("admin.md.quoteSample")}" title="${c.t("admin.md.quoteTitle")}"><i class="bi bi-blockquote-left"></i></button>
-                                <button type="button" data-md-cmd="link" data-sample="${c.t("admin.fmt.linkSample")}" title="${c.t("admin.fmt.link")}"><i class="bi bi-link-45deg"></i></button>
-                                <nav class="nav be-pills" role="tablist">
-                                    <button type="button" class="nav-link active" data-md-tab="write">${c.t("admin.md.write")}</button>
-                                    <button type="button" class="nav-link" data-md-tab="preview">${c.t("admin.fmt.preview")}</button>
-                                </nav>
-                            </div>
-                            <textarea class="form-control" id="t_description" name="description" rows="8">${translationForm.description!''}</textarea>
-                            <div class="md-preview d-none content" aria-live="polite"></div>
-                        </div>
-                        <@originalBlock baseVal=(course.description!'')/>
+                        <textarea class="form-control"
+                                  id="t_description"
+                                  name="description"
+                                  data-rich-editor="320"
+                                  rows="8">${translationForm.description!''}</textarea>
+                        <@originalBlock baseVal=(course.description!'') htmlKey="description"/>
                     </div>
 
                     <div class="col-12 pt-2">
@@ -262,8 +249,8 @@ hasConfirmModal=true>
                     </div>
 
                     <@textAreaField name="materialsInfo" label="admin.courseForm.materials" baseVal=(course.materialsInfo!'')/>
-                    <@textAreaField name="curatorInfo" label="admin.courseForm.curator" baseVal=(course.curatorInfo!'')/>
-                    <@textAreaField name="certificateRules" label="admin.courseForm.certificate" baseVal=(course.certificateRules!'')/>
+                    <@textAreaField name="curatorInfo" label="admin.courseForm.curator" baseVal=(course.curatorInfo!'') richHeight=220/>
+                    <@textAreaField name="certificateRules" label="admin.courseForm.certificate" baseVal=(course.certificateRules!'') richHeight=220/>
 
                 <#elseif kind == "module">
                     <@textAreaField name="goal" label="admin.modules.goal" baseVal=(module.goal!'')/>
@@ -291,32 +278,12 @@ hasConfirmModal=true>
                             <label class="form-label" for="t_content">${c.t("admin.content")}</label>
                             <@fieldStatus baseVal=(item.content!'') transVal=(translationForm.content!'')/>
                         </div>
-                        <div class="md-editor"
-                             data-md
-                             data-preview-url="/admin/markdown/preview"
-                                <#if _csrf??>
-                                    data-csrf-name="${_csrf.parameterName}"
-                                    data-csrf-token="${_csrf.token}"
-                                </#if>
-                             data-empty-text="${c.t("admin.fmt.previewEmpty")}"
-                             data-error-text="${c.t("admin.fmt.previewError")}">
-                            <div class="md-toolbar" role="toolbar" aria-label="${c.t("admin.content")}">
-                                <button type="button" data-md-cmd="bold" data-sample="${c.t("admin.fmt.boldSample")}" title="${c.t("admin.fmt.boldTitle")}"><i class="bi bi-type-bold"></i></button>
-                                <button type="button" data-md-cmd="italic" data-sample="${c.t("admin.fmt.italicSample")}" title="${c.t("admin.fmt.italicTitle")}"><i class="bi bi-type-italic"></i></button>
-                                <span class="sep"></span>
-                                <button type="button" data-md-cmd="heading" data-sample="${c.t("admin.fmt.headingSample")}" title="${c.t("admin.fmt.heading")}"><i class="bi bi-type-h2"></i></button>
-                                <button type="button" data-md-cmd="list" data-sample="${c.t("admin.fmt.listSample")}" title="${c.t("admin.fmt.list")}"><i class="bi bi-list-ul"></i></button>
-                                <button type="button" data-md-cmd="quote" data-sample="${c.t("admin.md.quoteSample")}" title="${c.t("admin.md.quoteTitle")}"><i class="bi bi-blockquote-left"></i></button>
-                                <button type="button" data-md-cmd="link" data-sample="${c.t("admin.fmt.linkSample")}" title="${c.t("admin.fmt.link")}"><i class="bi bi-link-45deg"></i></button>
-                                <nav class="nav be-pills" role="tablist">
-                                    <button type="button" class="nav-link active" data-md-tab="write">${c.t("admin.md.write")}</button>
-                                    <button type="button" class="nav-link" data-md-tab="preview">${c.t("admin.fmt.preview")}</button>
-                                </nav>
-                            </div>
-                            <textarea class="form-control" id="t_content" name="content" rows="10">${translationForm.content!''}</textarea>
-                            <div class="md-preview d-none content" aria-live="polite"></div>
-                        </div>
-                        <@originalBlock baseVal=(item.content!'')/>
+                        <textarea class="form-control"
+                                  id="t_content"
+                                  name="content"
+                                  data-rich-editor="380"
+                                  rows="10">${translationForm.content!''}</textarea>
+                        <@originalBlock baseVal=(item.content!'') htmlKey="content"/>
                     </div>
 
                     <div class="col-12">

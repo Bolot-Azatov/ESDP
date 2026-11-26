@@ -6,11 +6,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.PracticeSubmissionDetailView;
 import org.test.esdp.dto.SubmissionRowView;
 import org.test.esdp.model.PracticeSubmission;
 import org.test.esdp.model.User;
+import org.test.esdp.service.MarkdownService;
 
 import java.util.List;
 
@@ -40,6 +42,9 @@ class CuratorSubmissionControllerTest extends ControllerTestBase {
         curator = user(2L, CURATOR);
         when(userService.getByEmail(CURATOR)).thenReturn(curator);
     }
+
+    @MockitoBean
+    private MarkdownService markdownService;
 
     @Test
     void guestRedirectedToLogin() throws Exception {

@@ -17,6 +17,7 @@ import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.TranslationStatus;
 import org.test.esdp.service.AdminModuleService;
 import org.test.esdp.service.AdminTranslationService;
+import org.test.esdp.service.MarkdownService;
 
 import java.util.List;
 import java.util.Map;
@@ -42,6 +43,8 @@ class AdminTranslationControllerTest extends ControllerTestBase {
     private AdminTranslationService adminTranslationService;
     @MockitoBean
     private AdminModuleService adminModuleService;
+    @MockitoBean
+    private MarkdownService markdownService;
 
     private final String longTitle = "a".repeat(256);
     private Map<String, TranslationStatus> itemStatus;

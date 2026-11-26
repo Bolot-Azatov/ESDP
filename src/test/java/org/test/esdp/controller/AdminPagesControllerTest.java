@@ -13,17 +13,13 @@ import org.test.esdp.dto.RevenueMonthRow;
 import org.test.esdp.model.FeedbackMessage;
 import org.test.esdp.service.AdminDashboardService;
 import org.test.esdp.service.FeedbackService;
-import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.RevenueService;
 
 import java.util.List;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,8 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = {
         AdminDashboardController.class,
         AdminFeedbackController.class,
-        AdminRevenueController.class,
-        AdminMarkdownController.class
+        AdminRevenueController.class
 })
 class AdminPagesControllerTest extends ControllerTestBase {
 
@@ -43,8 +38,6 @@ class AdminPagesControllerTest extends ControllerTestBase {
     private RevenueService revenueService;
     @MockitoBean
     private FeedbackService feedbackService;
-    @MockitoBean
-    private MarkdownService markdownService;
 
     @Test
     void guestIsRedirectedToLogin() throws Exception {
@@ -114,23 +107,5 @@ class AdminPagesControllerTest extends ControllerTestBase {
                 .andExpect(model().attribute("months", months))
                 .andExpect(model().attribute("total", total))
                 .andExpect(model().attribute("courses", courses));
-    }
-
-    @Test
-    @WithMockUser(username = ADMIN, roles = "ADMIN")
-    void markdownPreviewReturnsHtml() throws Exception {
-        when(markdownService.toHtml("**жирный**")).thenReturn("<p><strong>жирный</strong></p>");
-
-        mockMvc.perform(post("/admin/markdown/preview").with(csrf()).param("text", "**жирный**"))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith("text/html"))
-                .andExpect(content().string("<p><strong>жирный</strong></p>"));
-    }
-
-    @Test
-    @WithMockUser(username = ADMIN, roles = "ADMIN")
-    void markdownPreviewWithoutCsrfIsForbidden() throws Exception {
-        mockMvc.perform(post("/admin/markdown/preview").param("text", "x"))
-                .andExpect(status().isForbidden());
     }
 }

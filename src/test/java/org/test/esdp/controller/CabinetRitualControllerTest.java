@@ -15,6 +15,7 @@ import org.test.esdp.model.NeuroRitual;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.RitualService;
 
@@ -45,6 +46,8 @@ class CabinetRitualControllerTest extends ControllerTestBase {
     private EnrollmentService enrollmentService;
     @MockitoBean
     private ProgressService progressService;
+    @MockitoBean
+    private MarkdownService markdownService;
 
     private User student;
     private NeuroRitual ritual;

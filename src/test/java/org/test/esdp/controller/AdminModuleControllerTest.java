@@ -19,6 +19,7 @@ import org.test.esdp.model.ModuleItem;
 import org.test.esdp.service.AdminModuleService;
 import org.test.esdp.service.AdminTranslationService;
 import org.test.esdp.service.FileStorageService;
+import org.test.esdp.service.MarkdownService;
 
 import java.util.List;
 import java.util.Map;
@@ -50,6 +51,8 @@ class AdminModuleControllerTest extends ControllerTestBase {
     private AdminTranslationService adminTranslationService;
     @MockitoBean
     private FileStorageService fileStorageService;
+    @MockitoBean
+    private MarkdownService markdownService;
 
     private Course course;
     private Module module;

@@ -18,6 +18,7 @@ import org.test.esdp.model.Course;
 import org.test.esdp.service.AdminCourseService;
 import org.test.esdp.service.AdminTranslationService;
 import org.test.esdp.service.FileStorageService;
+import org.test.esdp.service.MarkdownService;
 
 import java.util.List;
 import java.util.Map;
@@ -48,6 +49,8 @@ class AdminCourseControllerTest extends ControllerTestBase {
     private AdminTranslationService adminTranslationService;
     @MockitoBean
     private FileStorageService fileStorageService;
+    @MockitoBean
+    private MarkdownService markdownService;
 
     private final MockMultipartFile cover = new MockMultipartFile("coverFile", "cover.png", "image/png", new byte[]{1, 2});
 

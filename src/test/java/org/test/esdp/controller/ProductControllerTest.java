@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.model.Product;
+import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.ProductService;
 
 import java.util.List;
@@ -21,6 +22,8 @@ class ProductControllerTest extends ControllerTestBase {
 
     @MockitoBean
     private ProductService productService;
+    @MockitoBean
+    private MarkdownService markdownService;
 
     @Test
     void guestSeesPublishedProducts() throws Exception {

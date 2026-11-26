@@ -16,6 +16,7 @@ import org.test.esdp.dto.ProductForm;
 import org.test.esdp.model.Product;
 import org.test.esdp.service.AdminCourseService;
 import org.test.esdp.service.FileStorageService;
+import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.ProductService;
 
 import java.util.List;
@@ -46,6 +47,8 @@ class AdminProductControllerTest extends ControllerTestBase {
     private AdminCourseService adminCourseService;
     @MockitoBean
     private FileStorageService fileStorageService;
+    @MockitoBean
+    private MarkdownService markdownService;
 
     private final MockMultipartFile cover = new MockMultipartFile("coverFile", "cover.png", "image/png", new byte[]{1, 2});
 
