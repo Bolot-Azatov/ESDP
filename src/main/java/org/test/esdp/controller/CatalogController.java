@@ -57,6 +57,9 @@ public class CatalogController {
         for (Course course : coursePage.getContent()) {
 
             CourseText text = texts.get(course.getId());
+            if (text == null) {
+                continue;
+            }
 
             cardTitles.put(String.valueOf(course.getId()), text.getTitle());
 
