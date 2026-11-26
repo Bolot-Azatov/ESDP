@@ -7,5 +7,7 @@ import java.util.List;
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
 
-    List<Category> findAllByOrderByTitleAsc();
-}
+    List<Category> findAllByOrderBySortOrderAsc();
+
+    boolean existsByCode(String code);
+}

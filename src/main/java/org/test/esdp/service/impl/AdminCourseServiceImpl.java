@@ -105,7 +105,7 @@ public class AdminCourseServiceImpl implements AdminCourseService {
     @Override
     @Transactional(readOnly = true)
     public List<Category> getCategories() {
-        return categoryRepository.findAllByOrderByTitleAsc();
+        return categoryRepository.findAllByOrderBySortOrderAsc();
     }
 
     @Override
@@ -175,4 +175,4 @@ public class AdminCourseServiceImpl implements AdminCourseService {
         }
         return value.trim();
     }
-}
+}
