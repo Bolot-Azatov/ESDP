@@ -1,12 +1,6 @@
-<#import "../layout.ftlh" as l>
+<#import "_page.ftlh" as e>
+<#import "../macros/i18n.ftlh" as i>
 
-<@l.main title="Доступ запрещён">
-    <section class="section">
-        <div class="wrap">
-            <span class="eyebrow">Ошибка 403</span>
-            <h1 class="h2">Доступ запрещён</h1>
-            <p class="lead">У вас нет прав для просмотра этой страницы.</p>
-            <a href="/" class="btn btn--primary">На главную</a>
-        </div>
-    </section>
-</@l.main>
+<@e.page code="403">
+    <a href="/login" class="btn btn-outline-light btn-lg">${i.t("error.login")}</a>
+</@e.page>
