@@ -13,7 +13,6 @@
 <@l.main title=pageTitle>
     <link rel="stylesheet" href="/css/admin-courses.css">
     <link rel="stylesheet" href="/css/content.css">
-    <link rel="stylesheet" href="/css/format-toolbar.css">
 
     <section class="section">
         <div class="wrap">
@@ -44,7 +43,7 @@
 
                 <label class="field">
                     ${c.t("admin.articles.field.content")}
-                    <textarea class="input" name="content" data-format rows="14">${(articleForm.content)!''}</textarea>
+                    <textarea class="input" name="content" data-rich-editor="420" rows="14">${(articleForm.content)!''}</textarea>
                     <@af.errors "articleForm.content"/>
                 </label>
 
@@ -67,4 +66,5 @@
         </div>
     </section>
     <@af.formatToolbar/>
+    <script src="/js/unsaved-guard.js" defer></script>
 </@l.main>

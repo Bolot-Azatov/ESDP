@@ -43,7 +43,8 @@ topActionUrl=topUrl
 topActionLabel=topLabel
 topActionIcon=topIcon
 css=["content.css"]
-js=["unsaved-guard.js"]>
+js=["unsaved-guard.js"]
+hasRichEditor=true>
 
     <form enctype="multipart/form-data" method="post" action="${formAction}" data-dirty-form novalidate>
         <#if _csrf??>
@@ -146,36 +147,12 @@ js=["unsaved-guard.js"]>
 
                         <div class="col-12">
                             <label class="form-label" for="description">${c.t("admin.description")}</label>
-                            <div class="md-editor"
-                                 data-md
-                                 data-preview-url="/admin/markdown/preview"
-                                    <#if _csrf??>
-                                        data-csrf-name="${_csrf.parameterName}"
-                                        data-csrf-token="${_csrf.token}"
-                                    </#if>
-                                 data-empty-text="${c.t("admin.fmt.previewEmpty")}"
-                                 data-error-text="${c.t("admin.fmt.previewError")}">
-                                <div class="md-toolbar" role="toolbar" aria-label="${c.t("admin.description")}">
-                                    <button type="button" data-md-cmd="bold" data-sample="${c.t("admin.fmt.boldSample")}" title="${c.t("admin.fmt.boldTitle")}"><i class="bi bi-type-bold"></i></button>
-                                    <button type="button" data-md-cmd="italic" data-sample="${c.t("admin.fmt.italicSample")}" title="${c.t("admin.fmt.italicTitle")}"><i class="bi bi-type-italic"></i></button>
-                                    <span class="sep"></span>
-                                    <button type="button" data-md-cmd="heading" data-sample="${c.t("admin.fmt.headingSample")}" title="${c.t("admin.fmt.heading")}"><i class="bi bi-type-h2"></i></button>
-                                    <button type="button" data-md-cmd="list" data-sample="${c.t("admin.fmt.listSample")}" title="${c.t("admin.fmt.list")}"><i class="bi bi-list-ul"></i></button>
-                                    <button type="button" data-md-cmd="quote" data-sample="${c.t("admin.md.quoteSample")}" title="${c.t("admin.md.quoteTitle")}"><i class="bi bi-blockquote-left"></i></button>
-                                    <button type="button" data-md-cmd="link" data-sample="${c.t("admin.fmt.linkSample")}" title="${c.t("admin.fmt.link")}"><i class="bi bi-link-45deg"></i></button>
-                                    <nav class="nav be-pills" role="tablist">
-                                        <button type="button" class="nav-link active" data-md-tab="write">${c.t("admin.md.write")}</button>
-                                        <button type="button" class="nav-link" data-md-tab="preview">${c.t("admin.fmt.preview")}</button>
-                                    </nav>
-                                </div>
-                                <textarea class="form-control<#if isFieldInvalid("courseForm.description")> is-invalid</#if>"
-                                          id="description"
-                                          name="description"
-                                          rows="6">${(courseForm.description)!''}</textarea>
-                                <div class="md-preview d-none content" aria-live="polite"></div>
-                            </div>
+                            <textarea class="form-control<#if isFieldInvalid("courseForm.description")> is-invalid</#if>"
+                                      id="description"
+                                      name="description"
+                                      data-rich-editor="320"
+                                      rows="8">${(courseForm.description)!''}</textarea>
                             <@fieldErrors "courseForm.description"/>
-                            <div class="form-text">${c.t("admin.fmt.hint")}</div>
                         </div>
 
                         <div class="col-6 col-md-3">
@@ -284,7 +261,7 @@ js=["unsaved-guard.js"]>
                             <div class="char-count" data-count-for="durationInfo"></div>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-12">
                             <label class="form-label" for="materialsInfo">${c.t("admin.courseForm.materials")}</label>
                             <textarea class="form-control<#if isFieldInvalid("courseForm.materialsInfo")> is-invalid</#if>"
                                       id="materialsInfo"
@@ -293,21 +270,23 @@ js=["unsaved-guard.js"]>
                             <@fieldErrors "courseForm.materialsInfo"/>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-12">
                             <label class="form-label" for="curatorInfo">${c.t("admin.courseForm.curator")}</label>
                             <textarea class="form-control<#if isFieldInvalid("courseForm.curatorInfo")> is-invalid</#if>"
                                       id="curatorInfo"
                                       name="curatorInfo"
-                                      rows="3">${(courseForm.curatorInfo)!''}</textarea>
+                                      data-rich-editor="220"
+                                      rows="4">${(courseForm.curatorInfo)!''}</textarea>
                             <@fieldErrors "courseForm.curatorInfo"/>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-12">
                             <label class="form-label" for="certificateRules">${c.t("admin.courseForm.certificate")}</label>
                             <textarea class="form-control<#if isFieldInvalid("courseForm.certificateRules")> is-invalid</#if>"
                                       id="certificateRules"
                                       name="certificateRules"
-                                      rows="3">${(courseForm.certificateRules)!''}</textarea>
+                                      data-rich-editor="220"
+                                      rows="4">${(courseForm.certificateRules)!''}</textarea>
                             <@fieldErrors "courseForm.certificateRules"/>
                         </div>
                     </div>

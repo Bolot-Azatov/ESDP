@@ -2,6 +2,7 @@ package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,8 +10,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.CourseTexts;
 import org.test.esdp.dto.ItemText;
@@ -23,7 +24,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import org.springframework.http.ResponseEntity;
 
 @Controller
 @RequiredArgsConstructor
@@ -142,6 +142,7 @@ public class LessonController {
             if (ritualOpt.isPresent()) {
                 NeuroRitual ritual = ritualOpt.get();
                 model.addAttribute("ritual", ritual);
+                model.addAttribute("ritualInstructionsHtml", markdownService.toHtml(ritual.getInstructions()));
                 model.addAttribute("ritualDoneToday", ritualService.isDoneToday(user, ritual.getId()));
             }
         }
@@ -155,7 +156,6 @@ public class LessonController {
 
         return "lesson";
     }
-
 
     @PostMapping("/learn/{courseId}/lessons/{itemId}/complete")
     public String completeLesson(
@@ -334,7 +334,6 @@ public class LessonController {
         return "redirect:/learn/" + courseId + "/lessons/" + itemId;
     }
 
-
     @PostMapping("/learn/{courseId}/lessons/{itemId}/position")
     public ResponseEntity<Void> saveVideoPosition(
             @PathVariable Long courseId,
@@ -346,5 +345,4 @@ public class LessonController {
         videoPositionService.savePosition(user, courseId, itemId, seconds);
         return ResponseEntity.noContent().build();
     }
-
 }

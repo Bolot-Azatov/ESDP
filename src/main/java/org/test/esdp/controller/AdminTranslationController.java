@@ -23,8 +23,11 @@ import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.TranslationStatus;
 import org.test.esdp.service.AdminModuleService;
 import org.test.esdp.service.AdminTranslationService;
+import org.test.esdp.service.MarkdownService;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -33,12 +36,19 @@ public class AdminTranslationController {
     private final AdminTranslationService adminTranslationService;
     private final AdminModuleService adminModuleService;
     private final MessageSourceAccessor messages;
+    private final MarkdownService markdownService;
 
     @GetMapping("/admin/courses/{id}/translations/{lang}")
     public String courseForm(@PathVariable Long id, @PathVariable String lang, Model model) {
         ContentLanguage language = language(lang);
         addCoursePage(id, language, model);
-        model.addAttribute("translationForm", adminTranslationService.getCourseForm(id, language));
+
+        CourseTranslationForm form = adminTranslationService.getCourseForm(id, language);
+        form.setDescription(toEditorHtml(form.getDescription()));
+        form.setCuratorInfo(toEditorHtml(form.getCuratorInfo()));
+        form.setCertificateRules(toEditorHtml(form.getCertificateRules()));
+
+        model.addAttribute("translationForm", form);
         return "admin/translation-form";
     }
 
@@ -111,7 +121,11 @@ public class AdminTranslationController {
     public String itemForm(@PathVariable Long id, @PathVariable String lang, Model model) {
         ContentLanguage language = language(lang);
         addItemPage(id, language, model);
-        model.addAttribute("translationForm", adminTranslationService.getItemForm(id, language));
+
+        ItemTranslationForm form = adminTranslationService.getItemForm(id, language);
+        form.setContent(toEditorHtml(form.getContent()));
+
+        model.addAttribute("translationForm", form);
         return "admin/translation-form";
     }
 
@@ -150,6 +164,10 @@ public class AdminTranslationController {
         return ContentLanguage.translations();
     }
 
+    private String toEditorHtml(String value) {
+        return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);
+    }
+
     private ContentLanguage language(String code) {
         return ContentLanguage.of(code)
                 .filter(language -> !language.isBase())
@@ -168,8 +186,14 @@ public class AdminTranslationController {
 
     private void addCoursePage(Long courseId, ContentLanguage language, Model model) {
         Course course = adminModuleService.getCourse(courseId);
+        Map<String, String> originalHtml = new HashMap<>();
+        originalHtml.put("description", markdownService.toHtml(course.getDescription()));
+        originalHtml.put("curatorInfo", markdownService.toHtml(course.getCuratorInfo()));
+        originalHtml.put("certificateRules", markdownService.toHtml(course.getCertificateRules()));
+
         model.addAttribute("kind", "course");
         model.addAttribute("course", course);
+        model.addAttribute("originalHtml", originalHtml);
         model.addAttribute("language", language);
         model.addAttribute("action", "/admin/courses/" + courseId + "/translations/" + language.getCode());
         model.addAttribute("backUrl", "/admin/courses/" + courseId + "/modules");
@@ -192,10 +216,14 @@ public class AdminTranslationController {
 
     private void addItemPage(Long itemId, ContentLanguage language, Model model) {
         ModuleItem item = adminModuleService.getItem(itemId);
+        Map<String, String> originalHtml = new HashMap<>();
+        originalHtml.put("content", markdownService.toHtml(item.getContent()));
+
         model.addAttribute("kind", "item");
         model.addAttribute("course", item.getModule().getCourse());
         model.addAttribute("module", item.getModule());
         model.addAttribute("item", item);
+        model.addAttribute("originalHtml", originalHtml);
         model.addAttribute("language", language);
         model.addAttribute("action", "/admin/items/" + itemId + "/translations/" + language.getCode());
         model.addAttribute("backUrl", "/admin/modules/" + item.getModule().getId() + "/items");

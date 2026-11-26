@@ -57,6 +57,9 @@ public class CatalogController {
         for (Course course : coursePage.getContent()) {
 
             CourseText text = texts.get(course.getId());
+            if (text == null) {
+                continue;
+            }
 
             cardTitles.put(String.valueOf(course.getId()), text.getTitle());
 
@@ -116,6 +119,14 @@ public class CatalogController {
         model.addAttribute(
                 "descriptionHtml",
                 markdownService.toHtml(text.getDescription())
+        );
+        model.addAttribute(
+                "curatorInfoHtml",
+                markdownService.toHtml(text.getCuratorInfo())
+        );
+        model.addAttribute(
+                "certificateRulesHtml",
+                markdownService.toHtml(text.getCertificateRules())
         );
 
         model.addAttribute("structure", structure);
