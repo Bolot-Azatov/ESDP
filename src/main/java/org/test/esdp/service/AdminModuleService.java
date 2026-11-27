@@ -24,4 +24,6 @@ public interface AdminModuleService {
     ModuleItem createItem(Long moduleId, ModuleItemForm form);
     ModuleItemForm toItemForm(Long itemId);
     ModuleItem updateItem(Long itemId, ModuleItemForm form);
+    Module moveModule(Long moduleId, boolean up);
+    ModuleItem moveItem(Long itemId, boolean up);
 }

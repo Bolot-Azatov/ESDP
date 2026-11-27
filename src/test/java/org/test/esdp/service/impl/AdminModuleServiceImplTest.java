@@ -334,6 +334,97 @@ class AdminModuleServiceImplTest {
         assertSame(items, adminModuleService.getItems(10L));
     }
 
+    @Test
+    void moveModuleSwapsOrderWithNeighbor() {
+        Course course = course(1L);
+        Module first = module(10L, course);
+        first.setOrderIndex(1);
+        Module second = module(20L, course);
+        second.setOrderIndex(2);
+
+        when(moduleRepository.findById(20L)).thenReturn(Optional.of(second));
+        when(moduleRepository.findByCourseIdOrderByOrderIndexAscIdAsc(1L)).thenReturn(List.of(first, second));
+
+        adminModuleService.moveModule(20L, true);
+
+        assertEquals(1, second.getOrderIndex());
+        assertEquals(2, first.getOrderIndex());
+        verify(moduleRepository).save(second);
+        verify(moduleRepository).save(first);
+    }
+
+    @Test
+    void moveModuleFirstUpDoesNothing() {
+        Course course = course(1L);
+        Module first = module(10L, course);
+        first.setOrderIndex(1);
+        Module second = module(20L, course);
+        second.setOrderIndex(2);
+
+        when(moduleRepository.findById(10L)).thenReturn(Optional.of(first));
+        when(moduleRepository.findByCourseIdOrderByOrderIndexAscIdAsc(1L)).thenReturn(List.of(first, second));
+
+        adminModuleService.moveModule(10L, true);
+
+        assertEquals(1, first.getOrderIndex());
+        verify(moduleRepository, never()).save(any());
+        verify(moduleRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void moveModuleWithEqualOrderIndexesRenumbersList() {
+        Course course = course(1L);
+        Module first = module(10L, course);
+        first.setOrderIndex(1);
+        Module second = module(20L, course);
+        second.setOrderIndex(1);
+
+        when(moduleRepository.findById(10L)).thenReturn(Optional.of(first));
+        when(moduleRepository.findByCourseIdOrderByOrderIndexAscIdAsc(1L))
+                .thenReturn(new java.util.ArrayList<>(List.of(first, second)));
+
+        adminModuleService.moveModule(10L, false);
+
+        assertEquals(1, second.getOrderIndex());
+        assertEquals(2, first.getOrderIndex());
+        verify(moduleRepository).saveAll(any());
+    }
+
+    @Test
+    void moveItemSwapsOrderWithNeighbor() {
+        Course course = course(1L);
+        Module module = module(10L, course);
+        ModuleItem first = item(100L, module, 1, "А");
+        ModuleItem second = item(200L, module, 3, "Б");
+
+        when(moduleItemRepository.findById(100L)).thenReturn(Optional.of(first));
+        when(moduleItemRepository.findByModuleIdOrderByOrderIndexAscIdAsc(10L)).thenReturn(List.of(first, second));
+
+        adminModuleService.moveItem(100L, false);
+
+        assertEquals(3, first.getOrderIndex());
+        assertEquals(1, second.getOrderIndex());
+        verify(moduleItemRepository).save(first);
+        verify(moduleItemRepository).save(second);
+    }
+
+    @Test
+    void moveItemLastDownDoesNothing() {
+        Course course = course(1L);
+        Module module = module(10L, course);
+        ModuleItem first = item(100L, module, 1, "А");
+        ModuleItem second = item(200L, module, 2, "Б");
+
+        when(moduleItemRepository.findById(200L)).thenReturn(Optional.of(second));
+        when(moduleItemRepository.findByModuleIdOrderByOrderIndexAscIdAsc(10L)).thenReturn(List.of(first, second));
+
+        adminModuleService.moveItem(200L, false);
+
+        assertEquals(2, second.getOrderIndex());
+        verify(moduleItemRepository, never()).save(any());
+        verify(moduleItemRepository, never()).saveAll(any());
+    }
+
     private static Course course(Long id) {
         Course course = new Course();
         course.setId(id);

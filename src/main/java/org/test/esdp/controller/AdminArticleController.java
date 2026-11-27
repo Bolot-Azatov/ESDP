@@ -87,6 +87,11 @@ public class AdminArticleController {
         return "redirect:/admin/articles";
     }
 
+    @ModelAttribute("rubrics")
+    public Article.Rubric[] rubrics() {
+        return Article.Rubric.values();
+    }
+
     private String toEditorHtml(String value) {
         return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);
     }

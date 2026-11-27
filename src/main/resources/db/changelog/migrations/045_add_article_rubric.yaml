@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: "045"
+      author: Bolot
+      changes:
+        - addColumn:
+            tableName: articles
+            columns:
+              - column:
+                  name: rubric
+                  type: varchar(30)

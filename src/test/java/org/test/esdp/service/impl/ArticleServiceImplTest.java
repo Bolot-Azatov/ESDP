@@ -179,4 +179,27 @@ class ArticleServiceImplTest {
         assertFalse(article.getIsPublished());
         verify(articleRepository, times(2)).save(article);
     }
+
+    @Test
+    void filteredByRubricCallsRubricQuery() {
+        Page<Article> sleepPage = page(0, 5);
+        when(articleRepository.findByIsPublishedTrueAndRubricOrderByPublishedAtDesc(
+                Article.Rubric.SLEEP, PageRequest.of(0, 9))).thenReturn(sleepPage);
+
+        assertSame(sleepPage, service.findPublishedPage(Article.Rubric.SLEEP, 0));
+        verify(articleRepository, never()).findByIsPublishedTrueOrderByPublishedAtDesc(any());
+    }
+
+    @Test
+    void createAndToFormKeepRubric() {
+        ArticleForm form = form(true);
+        form.setRubric(Article.Rubric.STRESS);
+
+        Article created = service.create(form);
+
+        assertEquals(Article.Rubric.STRESS, created.getRubric());
+
+        when(articleRepository.findById(5L)).thenReturn(Optional.of(created));
+        assertEquals(Article.Rubric.STRESS, service.toForm(5L).getRubric());
+    }
 }

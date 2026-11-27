@@ -36,6 +36,19 @@
                 </label>
 
                 <label class="field">
+                    ${c.t("admin.articles.field.rubric")}
+                    <select class="input" name="rubric">
+                        <option value="">${c.t("admin.articles.rubricEmpty")}</option>
+                        <#list rubrics as r>
+                            <option value="${r.name()}" <#if articleForm.rubric?? && articleForm.rubric == r>selected</#if>>
+                                ${c.t("blog.rubric." + r.name())}
+                            </option>
+                        </#list>
+                    </select>
+                    <@af.errors "articleForm.rubric"/>
+                </label>
+
+                <label class="field">
                     ${c.t("admin.articles.field.summary")}
                     <textarea class="input" name="summary" rows="3" maxlength="500">${(articleForm.summary)!''}</textarea>
                     <@af.errors "articleForm.summary"/>

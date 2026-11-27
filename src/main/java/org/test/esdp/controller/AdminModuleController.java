@@ -3,6 +3,7 @@ package org.test.esdp.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.support.MessageSourceAccessor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -230,6 +231,40 @@ public class AdminModuleController {
         return "redirect:/admin/items/" + id + "/edit";
     }
 
+    @PostMapping("/admin/modules/{id}/move")
+    public String moveModule(
+            @PathVariable Long id,
+            @RequestParam String direction,
+            RedirectAttributes redirectAttributes
+    ) {
+        boolean up = parseDirection(direction);
+        Module module = adminModuleService.moveModule(id, up);
+        redirectAttributes.addFlashAttribute("moduleMessage", messages.getMessage("admin.orderChanged"));
+        return "redirect:/admin/courses/" + module.getCourse().getId() + "/modules";
+    }
+
+    @PostMapping("/admin/items/{id}/move")
+    public String moveItem(
+            @PathVariable Long id,
+            @RequestParam String direction,
+            RedirectAttributes redirectAttributes
+    ) {
+        boolean up = parseDirection(direction);
+        ModuleItem item = adminModuleService.moveItem(id, up);
+        redirectAttributes.addFlashAttribute("itemMessage", messages.getMessage("admin.orderChanged"));
+        return "redirect:/admin/modules/" + item.getModule().getId() + "/items";
+    }
+
+    private boolean parseDirection(String direction) {
+        if ("up".equalsIgnoreCase(direction)) {
+            return true;
+        }
+        if ("down".equalsIgnoreCase(direction)) {
+            return false;
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Некорректное направление");
+    }
+
     private String toEditorHtml(String value) {
         return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);
     }
@@ -323,4 +358,6 @@ public class AdminModuleController {
         model.addAttribute("courseTranslationStatuses", adminTranslationService.getCourseStatuses(courseId));
         model.addAttribute("translationStatuses", adminTranslationService.getModuleStatuses(courseId));
     }
+
+
 }

@@ -11,9 +11,19 @@
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item"><a href="/"><@spring.message "course.crumbs.home"/></a></li>
                     <li class="breadcrumb-item"><a href="/blog"><@spring.message "blog.page.title"/></a></li>
+                    <#if article.rubric??>
+                        <li class="breadcrumb-item">
+                            <a href="/blog?rubric=${article.rubric.name()}"><@spring.message "blog.rubric." + article.rubric.name()/></a>
+                        </li>
+                    </#if>
                     <li class="breadcrumb-item active" aria-current="page">${article.title}</li>
                 </ol>
             </nav>
+            <#if article.rubric??>
+                <a href="/blog?rubric=${article.rubric.name()}" class="tag tag--blue mt-3 text-decoration-none">
+                    <@spring.message "blog.rubric." + article.rubric.name()/>
+                </a>
+            </#if>
             <h1>${article.title}</h1>
             <div class="post-meta">
                 <#if article.publishedAt??>
@@ -42,6 +52,24 @@
                         <b class="d-block mb-2 small text-uppercase text-secondary"><@spring.message "blog.article.toc"/></b>
                         <div data-toc-list></div>
                     </nav>
+                    <div class="panel p-3">
+                        <b class="d-block mb-2 small text-uppercase text-secondary"><@spring.message "blog.article.share"/></b>
+                        <div class="share-row">
+                            <a href="${telegramShareUrl!'#'}" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                                <i class="bi bi-telegram"></i>
+                            </a>
+                            <a href="${whatsappShareUrl!'#'}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                                <i class="bi bi-whatsapp"></i>
+                            </a>
+                            <button type="button"
+                                    data-copy-link="${shareUrl!''}"
+                                    data-copied-label="<@spring.message "blog.article.copied"/>"
+                                    aria-label="<@spring.message "blog.article.copyLink"/>"
+                                    title="<@spring.message "blog.article.copyLink"/>">
+                                <i class="bi bi-link-45deg"></i>
+                            </button>
+                        </div>
+                    </div>
                     <a href="/courses" class="panel p-3 text-decoration-none d-block" style="background:var(--be-blue-50)">
                         <b class="d-block text-primary"><@spring.message "blog.article.coursesTitle"/></b>
                         <small class="text-secondary"><@spring.message "blog.article.coursesText"/></small>
