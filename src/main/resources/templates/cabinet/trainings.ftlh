@@ -43,6 +43,27 @@
         </section>
     </#if>
 
+    <#if lastAttempts?? && (lastAttempts?size >= 2) && bestChartTimeMs??>
+        <section class="panel mb-4">
+            <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 class="h5 mb-1">${c.t("cabinet.trainings.chart.title")}</h2>
+                    <small class="text-secondary">${lastAttempts[0].moduleItem.title}</small>
+                </div>
+                <small class="text-secondary">${c.t("cabinet.trainings.chart.subtitle")}</small>
+            </div>
+            <div class="spark" role="img" aria-label="${c.t('cabinet.trainings.chart.title')}" >
+                <#list lastAttempts as attempt>
+                    <#assign percent = (100 * bestChartTimeMs / attempt.reactionTimeMs)?round>
+                    <#assign barHeight = (percent < 20)?then(20, percent)>
+                    <#assign tip = (attempt.reactionTimeMs / 1000)?string["0.0"] + " " + c.t("cabinet.trainings.seconds") + " · " + f.dateTime(attempt.createdAt)>
+                    <span class="<#if attempt.reactionTimeMs == bestChartTimeMs>is-best</#if>"
+                          style="height:${barHeight?c}%" title="${tip}" aria-label="${tip}"></span>
+                </#list>
+            </div>
+        </section>
+    </#if>
+
     <#if historyPage.content?has_content>
         <div class="be-table-wrap mb-3">
             <table class="be-table be-table--stack be-table--stack-xl">

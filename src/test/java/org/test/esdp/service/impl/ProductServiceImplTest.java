@@ -69,6 +69,32 @@ class ProductServiceImplTest {
     }
 
     @Test
+    void typeFilterUsesTypeQuery() {
+        Page<Product> first = page(0, 3);
+        when(productRepository.findByIsPublishedTrueAndProductTypeOrderBySortOrderAsc(Product.ProductType.GUIDE, PageRequest.of(0, 12))).thenReturn(first);
+
+        assertSame(first, service.findPublishedPage(Product.ProductType.GUIDE, 5));
+        verify(productRepository, never()).findByIsPublishedTrueOrderBySortOrderAsc(any(Pageable.class));
+    }
+
+    @Test
+    void typeFilterGoesToLastPage() {
+        Page<Product> last = page(1, 20);
+        when(productRepository.findByIsPublishedTrueAndProductTypeOrderBySortOrderAsc(Product.ProductType.WORKSHOP, PageRequest.of(0, 12))).thenReturn(page(0, 20));
+        when(productRepository.findByIsPublishedTrueAndProductTypeOrderBySortOrderAsc(Product.ProductType.WORKSHOP, PageRequest.of(1, 12))).thenReturn(last);
+
+        assertSame(last, service.findPublishedPage(Product.ProductType.WORKSHOP, 9));
+    }
+
+    @Test
+    void noTypeShowsAllProducts() {
+        Page<Product> first = page(0, 3);
+        when(productRepository.findByIsPublishedTrueOrderBySortOrderAsc(PageRequest.of(0, 12))).thenReturn(first);
+
+        assertSame(first, service.findPublishedPage(null, 0));
+    }
+
+    @Test
     void tooBigPageGoesToLastPage() {
         Page<Product> last = page(2, 30);
         when(productRepository.findByIsPublishedTrueOrderBySortOrderAsc(PageRequest.of(0, 12))).thenReturn(page(0, 30));

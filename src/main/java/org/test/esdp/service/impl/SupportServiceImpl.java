@@ -164,6 +164,31 @@ public class SupportServiceImpl implements SupportService {
                 user.getId(), first, PageRequest.of(p, size)), page);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Page<SupportThread> getCuratorThreads(User user, SupportThread.ThreadStatus status, int page, int size) {
+        if (status == null) {
+            return getCuratorThreads(user, page, size);
+        }
+        if (user == null) {
+            return Page.empty();
+        }
+        int safePage = Math.max(page, 0);
+        Page<SupportThread> result = loadByStatus(user, status, safePage, size);
+        if (result.getTotalPages() > 0 && result.getNumber() >= result.getTotalPages()) {
+            result = loadByStatus(user, status, result.getTotalPages() - 1, size);
+        }
+        return result;
+    }
+
+    private Page<SupportThread> loadByStatus(User user, SupportThread.ThreadStatus status, int page, int size) {
+        if (user.getRole() == User.Role.ADMIN) {
+            return supportThreadRepository.findByStatusOrderByUpdatedAtDescIdDesc(status, PageRequest.of(page, size));
+        }
+        return supportThreadRepository.findByCuratorIdAndStatusOrderByUpdatedAtDescIdDesc(
+                user.getId(), status, PageRequest.of(page, size));
+    }
+
     private Page<SupportThread> loadClamped(IntFunction<Page<SupportThread>> loader, int page) {
         Page<SupportThread> result = loader.apply(Math.max(page, 0));
         if (result.getTotalPages() > 0 && result.getNumber() >= result.getTotalPages()) {

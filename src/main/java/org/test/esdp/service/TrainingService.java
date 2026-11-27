@@ -6,6 +6,7 @@ import org.test.esdp.model.NeuroTrainingLog;
 import org.test.esdp.model.User;
 
 import java.util.Optional;
+import java.util.List;
 
 public interface TrainingService {
 
@@ -18,6 +19,8 @@ public interface TrainingService {
     Page<NeuroTrainingLog> getHistory(User user, int page, int size);
 
     Optional<NeuroTrainingLog> getBestOverall(User user);
+
+    List<NeuroTrainingLog> getLastAttempts(User user);
 
     Optional<ModuleItem> findFirstTrainingItem(User user);
 

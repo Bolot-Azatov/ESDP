@@ -295,6 +295,44 @@ class SupportServiceImplTest {
     }
 
     @Test
+    void curatorThreadsByStatus_adminSeesAllCuratorSeesOwn() {
+        User curator = user(2L, "curator@test.local", User.Role.CURATOR);
+        User admin = user(3L, "admin@test.local", User.Role.ADMIN);
+        Page<SupportThread> all = new PageImpl<>(List.of(new SupportThread()), PageRequest.of(0, 20), 1);
+        Page<SupportThread> own = new PageImpl<>(List.of(new SupportThread()), PageRequest.of(0, 20), 1);
+        when(supportThreadRepository.findByStatusOrderByUpdatedAtDescIdDesc(
+                SupportThread.ThreadStatus.CLOSED, PageRequest.of(0, 20))).thenReturn(all);
+        when(supportThreadRepository.findByCuratorIdAndStatusOrderByUpdatedAtDescIdDesc(
+                2L, SupportThread.ThreadStatus.WAITING_CURATOR, PageRequest.of(0, 20))).thenReturn(own);
+
+        assertSame(all, supportService.getCuratorThreads(admin, SupportThread.ThreadStatus.CLOSED, -1, 20));
+        assertSame(own, supportService.getCuratorThreads(curator, SupportThread.ThreadStatus.WAITING_CURATOR, 0, 20));
+    }
+
+    @Test
+    void curatorThreadsByStatus_tooBigPageGoesToLastPage() {
+        User curator = user(2L, "curator@test.local", User.Role.CURATOR);
+        Page<SupportThread> empty = new PageImpl<>(List.of(), PageRequest.of(7, 20), 25);
+        Page<SupportThread> last = new PageImpl<>(List.of(new SupportThread()), PageRequest.of(1, 20), 25);
+        when(supportThreadRepository.findByCuratorIdAndStatusOrderByUpdatedAtDescIdDesc(
+                2L, SupportThread.ThreadStatus.CLOSED, PageRequest.of(7, 20))).thenReturn(empty);
+        when(supportThreadRepository.findByCuratorIdAndStatusOrderByUpdatedAtDescIdDesc(
+                2L, SupportThread.ThreadStatus.CLOSED, PageRequest.of(1, 20))).thenReturn(last);
+
+        assertSame(last, supportService.getCuratorThreads(curator, SupportThread.ThreadStatus.CLOSED, 7, 20));
+    }
+
+    @Test
+    void curatorThreadsByStatus_withoutStatusUsesOldOrder() {
+        User curator = user(2L, "curator@test.local", User.Role.CURATOR);
+        Page<SupportThread> own = new PageImpl<>(List.of(new SupportThread()), PageRequest.of(0, 20), 1);
+        when(supportThreadRepository.findCuratorPage(2L, SupportThread.ThreadStatus.WAITING_CURATOR, PageRequest.of(0, 20))).thenReturn(own);
+
+        assertSame(own, supportService.getCuratorThreads(curator, null, 0, 20));
+        assertTrue(supportService.getCuratorThreads(null, SupportThread.ThreadStatus.CLOSED, 0, 20).isEmpty());
+    }
+
+    @Test
     void countAnsweredReturnsAnsweredThreadsOfStudent() {
         User student = user(1L, "student@test.local", User.Role.STUDENT);
         when(supportThreadRepository.countByStudentIdAndStatus(1L, SupportThread.ThreadStatus.ANSWERED)).thenReturn(2L);

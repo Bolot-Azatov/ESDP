@@ -79,4 +79,35 @@
             </div>
         </div>
     </section>
+
+    <#if related?has_content>
+        <#assign relatedIcons = ["bi-lightbulb", "bi-moon-stars", "bi-activity"]>
+        <#assign relatedGradients = ["", "post-card__img--3", "post-card__img--2"]>
+        <section class="section pt-0">
+            <div class="container">
+                <h2 class="section-title mb-4"><@spring.message "blog.article.related"/></h2>
+                <div class="row g-4">
+                    <#list related as post>
+                        <div class="col-md-4" data-reveal style="--d:${(post?index * 0.06)?c}s">
+                            <a href="/blog/${post.id?c}" class="post-card">
+                                <div class="post-card__img ${relatedGradients[post?index % 3]}">
+                                    <#if post.coverUrl?has_content>
+                                        <img src="${post.coverUrl}" alt="">
+                                    <#else>
+                                        <i class="bi ${relatedIcons[post?index % 3]}"></i>
+                                    </#if>
+                                </div>
+                                <div class="post-card__body">
+                                    <h3>${post.title}</h3>
+                                    <div class="post-meta">
+                                        <span><i class="bi bi-clock me-1"></i>${((post.content!"")?word_list?size / 180)?ceiling} <@spring.message "blog.article.minutes"/></span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </#list>
+                </div>
+            </div>
+        </section>
+    </#if>
 </@l.main>

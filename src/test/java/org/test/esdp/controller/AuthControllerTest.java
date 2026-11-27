@@ -1,6 +1,7 @@
 package org.test.esdp.controller;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -110,6 +111,27 @@ class AuthControllerTest extends ControllerTestBase {
         mockMvc.perform(registerRequest("secret123", "other1234"))
                 .andExpect(view().name("register"))
                 .andExpect(model().attributeHasFieldErrorCode("registerForm", "confirmPassword", "auth.password.mismatch"));
+    }
+
+    @Test
+    void wrongPhoneReturnsFormWithError() throws Exception {
+        mockMvc.perform(registerRequest("secret123", "secret123").param("phone", "call me"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("register"))
+                .andExpect(model().attributeHasFieldErrors("registerForm", "phone"));
+
+        verify(userService, never()).register(any());
+    }
+
+    @Test
+    void phoneIsPassedToService() throws Exception {
+        mockMvc.perform(registerRequest("secret123", "secret123").param("phone", "+996 (555) 12-34-56"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?registered"));
+
+        ArgumentCaptor<RegisterForm> captor = ArgumentCaptor.forClass(RegisterForm.class);
+        verify(userService).register(captor.capture());
+        assertEquals("+996 (555) 12-34-56", captor.getValue().getPhone());
     }
 
     @Test

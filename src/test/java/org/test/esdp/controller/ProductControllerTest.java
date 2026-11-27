@@ -28,11 +28,34 @@ class ProductControllerTest extends ControllerTestBase {
     @Test
     void guestSeesPublishedProducts() throws Exception {
         Page<Product> page = new PageImpl<>(List.of());
-        when(productService.findPublishedPage(0)).thenReturn(page);
+        when(productService.findPublishedPage(null, 0)).thenReturn(page);
 
         mockMvc.perform(get("/products"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("products"))
-                .andExpect(model().attribute("page", page));
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attributeDoesNotExist("type"));
+    }
+
+    @Test
+    void typeTabFiltersProducts() throws Exception {
+        Page<Product> page = new PageImpl<>(List.of());
+        when(productService.findPublishedPage(Product.ProductType.INTENSIVE, 1)).thenReturn(page);
+
+        mockMvc.perform(get("/products").param("type", "INTENSIVE").param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attribute("type", "INTENSIVE"));
+    }
+
+    @Test
+    void unknownTypeShowsAllProducts() throws Exception {
+        Page<Product> page = new PageImpl<>(List.of());
+        when(productService.findPublishedPage(null, 0)).thenReturn(page);
+
+        mockMvc.perform(get("/products").param("type", "SECRET"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attributeDoesNotExist("type"));
     }
 }

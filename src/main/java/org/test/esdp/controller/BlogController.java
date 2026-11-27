@@ -61,6 +61,7 @@ public class BlogController {
 
         model.addAttribute("article", article);
         model.addAttribute("contentHtml", markdownService.toHtml(article.getContent()));
+        model.addAttribute("related", articleService.getRelated(id));
         model.addAttribute("shareUrl", shareUrl);
         model.addAttribute("telegramShareUrl", telegramShareUrl);
         model.addAttribute("whatsappShareUrl", whatsappShareUrl);

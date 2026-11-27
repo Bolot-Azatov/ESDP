@@ -5,6 +5,8 @@
 <#assign pageTitle><@spring.message "products.page.title"/></#assign>
 <#assign typeIcons = {"GUIDE": "bi-file-earmark-pdf", "INTENSIVE": "bi-lightning-charge", "WORKSHOP": "bi-people"}>
 <#assign typeCovers = {"GUIDE": "guide", "INTENSIVE": "intensive", "WORKSHOP": "workshop"}>
+<#assign currentType = type!"">
+<#assign typeExtra = (currentType == "")?then("", "type=" + currentType + "&")>
 
 <@l.main title=pageTitle redesign=true styles=["/css/redesign/knowledge.css"]>
     <header class="page-head">
@@ -36,6 +38,13 @@
                 </#list>
             </div>
 
+            <nav class="nav be-pills mb-4" aria-label="<@spring.message "products.filter.label"/>">
+                <a class="nav-link<#if currentType == ""> active</#if>" href="/products"<#if currentType == ""> aria-current="page"</#if>><@spring.message "products.filter.all"/></a>
+                <#list types![] as item>
+                    <a class="nav-link<#if currentType == item?string> active</#if>" href="/products?type=${item?string}"<#if currentType == item?string> aria-current="page"</#if>><@spring.message "products.typePlural." + item?string/></a>
+                </#list>
+            </nav>
+
             <#if page.content?has_content>
                 <div class="row g-4 mb-4">
                     <#list page.content as product>
@@ -66,7 +75,7 @@
                     </#list>
                 </div>
 
-                <@pg.bePager page=page url="/products" extra=""/>
+                <@pg.bePager page=page url="/products" extra=typeExtra/>
             <#else>
                 <div class="be-empty">
                     <div class="be-empty__icon"><i class="bi bi-box-seam"></i></div>

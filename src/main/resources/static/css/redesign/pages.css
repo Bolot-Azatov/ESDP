@@ -73,9 +73,9 @@ a.contact-card:hover { border-color: var(--be-blue-400); box-shadow: var(--be-sh
 .contact-card b { font-size: 1.05rem; word-break: break-word; }
 .copy-btn { margin-left: auto; align-self: center; }
 .map-box { position: relative; min-height: 260px; height: 100%; border-radius: 1.5rem; overflow: hidden; background:
-    linear-gradient(0deg, rgba(243, 247, 254, .7), rgba(243, 247, 254, .7)),
-    repeating-linear-gradient(0deg, transparent 0 38px, var(--be-blue-100) 38px 40px),
-    repeating-linear-gradient(90deg, transparent 0 38px, var(--be-blue-100) 38px 40px), var(--be-blue-50); display: grid; place-items: center; }
+        linear-gradient(0deg, rgba(243, 247, 254, .7), rgba(243, 247, 254, .7)),
+        repeating-linear-gradient(0deg, transparent 0 38px, var(--be-blue-100) 38px 40px),
+        repeating-linear-gradient(90deg, transparent 0 38px, var(--be-blue-100) 38px 40px), var(--be-blue-50); display: grid; place-items: center; }
 .map-pin { position: relative; width: 56px; height: 56px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--be-blue-600); display: grid; place-items: center; box-shadow: var(--be-shadow); animation: pinDrop 1s var(--be-ease) both; }
 .map-pin i { transform: rotate(45deg); color: #fff; font-size: 1.4rem; }
 .map-pin::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 2px solid rgba(47, 107, 234, .35); animation: ring 2.2s ease-out infinite; }
@@ -173,3 +173,28 @@ a.contact-card:hover { border-color: var(--be-blue-400); box-shadow: var(--be-sh
 .share-row a:hover, .share-row button:hover { border-color: var(--be-blue-400); color: var(--be-blue-600); }
 @media (max-width: 991.98px) { .article-layout { grid-template-columns: 1fr; } .article-side { position: static; } .toc { display: none; } }
 .page-head .expert-photo__caption .placeholder-text { color: var(--be-gray-500); }
+
+.cta-strip {
+    border-radius: 1.75rem;
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    color: #fff;
+    background: radial-gradient(500px 260px at 100% 0%, rgba(91,140,242,.45), transparent 60%),
+    linear-gradient(140deg, var(--be-blue-800), var(--be-blue-900));
+}
+.cta-strip h2 { color: #fff; }
+.contact-card > div:nth-child(2) { min-width: 0; flex: 1; }
+.contact-card .copy-btn { position: relative; }
+.contact-card .copy-btn.copy-done::after {
+    content: attr(data-copied-label);
+    position: absolute;
+    top: calc(100% + .4rem);
+    right: 0;
+    padding: .3rem .6rem;
+    border-radius: .5rem;
+    background: var(--be-blue-900);
+    color: white;
+    white-space: nowrap;
+    font-size: .75rem;
+    z-index: 3;
+    pointer-events: none;
+}

@@ -40,6 +40,25 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    public Page<Product> findPublishedPage(Product.ProductType type, int requestedPage) {
+        if (type == null) {
+            return findPublishedPage(requestedPage);
+        }
+
+        Page<Product> firstPage = productRepository.findByIsPublishedTrueAndProductTypeOrderBySortOrderAsc(type, PageRequest.of(0, PAGE_SIZE));
+
+        int lastPage = Math.max(0, firstPage.getTotalPages() - 1);
+        int safePage = Math.max(0, Math.min(requestedPage, lastPage));
+
+        if (safePage == 0) {
+            return firstPage;
+        }
+
+        return productRepository.findByIsPublishedTrueAndProductTypeOrderBySortOrderAsc(type, PageRequest.of(safePage, PAGE_SIZE));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Page<Product> getProducts(int page, int size) {
         Sort sort = Sort.by("sortOrder").ascending().and(Sort.by("id").ascending());
         Page<Product> products = productRepository.findAll(PageRequest.of(Math.max(page, 0), size, sort));

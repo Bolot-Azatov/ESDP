@@ -25,10 +25,10 @@
 </#macro>
 
 <#assign contactItems = [
-    {"icon":"bi-telephone", "label":i.t("contacts.info.phone"), "value":i.t("contacts.info.phonePlaceholder")},
-    {"icon":"bi-envelope", "label":"Email:", "value":"[Email]"},
-    {"icon":"bi-geo-alt", "label":i.t("contacts.info.address"), "value":i.t("contacts.info.addressPlaceholder")},
-    {"icon":"bi-clock", "label":i.t("contacts.info.hours"), "value":i.t("contacts.info.hoursPlaceholder")}
+{"icon":"bi-telephone", "label":i.t("contacts.info.phone"), "value":i.t("contacts.info.phonePlaceholder")},
+{"icon":"bi-envelope", "label":"Email:", "value":i.t("contacts.info.emailValue")},
+{"icon":"bi-geo-alt", "label":i.t("contacts.info.address"), "value":i.t("contacts.info.addressPlaceholder")},
+{"icon":"bi-clock", "label":i.t("contacts.info.hours"), "value":i.t("contacts.info.hoursPlaceholder")}
 ]>
 
 <@l.main title=i.t("contacts.page.title") redesign=true pages=true>
@@ -42,6 +42,7 @@
                 </ol>
             </nav>
             <h1>${i.t("contacts.page.title")}</h1>
+            <p class="page-head__lead">${i.t("contacts.page.lead")}</p>
         </div>
     </header>
 
@@ -52,13 +53,25 @@
                     <h2 class="section-title">${i.t("contacts.info.title")}</h2>
                     <div class="d-grid gap-2 mt-4">
                         <#list contactItems as item>
-                            <div class="contact-card" data-reveal style="--d:${((item?index + 1) * 0.05)?c}s">
-                                <div class="icon-badge"><i class="bi ${item.icon}"></i></div>
-                                <div>
-                                    <small>${item.label}</small>
-                                    <b><#if item.value?starts_with("[")><span class="placeholder-text">${item.value}</span><#else>${item.value}</#if></b>
+                            <#if item.value?has_content && !item.value?starts_with("[")>
+                                <div class="contact-card" data-reveal style="--d:${((item?index + 1) * 0.05)?c}s">
+                                    <div class="icon-badge"><i class="bi ${item.icon}"></i></div>
+                                    <div>
+                                        <small>${item.label}</small>
+                                        <b>${item.value}</b>
+                                    </div>
+                                    <#if item.icon != "bi-clock">
+                                        <button type="button" class="copy-btn btn btn-sm btn-outline-primary"
+                                                data-contact-copy data-copy-text="${item.value}"
+                                                data-copy-label="${i.t('contacts.info.copy')}"
+                                                data-copied-label="${i.t('contacts.info.copied')}"
+                                                aria-label="${i.t('contacts.info.copy')}"
+                                                title="${i.t('contacts.info.copy')}">
+                                            <i class="bi bi-copy" aria-hidden="true"></i>
+                                        </button>
+                                    </#if>
                                 </div>
-                            </div>
+                            </#if>
                         </#list>
                     </div>
                 </div>
@@ -69,7 +82,8 @@
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                         </#if>
 
-                        <h2 class="h4 mb-3">${i.t("contacts.form.title")}</h2>
+                        <h2 class="h4 mb-1">${i.t("contacts.form.title")}</h2>
+                        <p class="text-secondary mb-3">${i.t("contacts.form.emailNotice")}</p>
 
                         <#if feedbackSent?? && feedbackSent>
                             <div class="be-alert be-alert--success mb-3">

@@ -8,4 +8,6 @@ import org.test.esdp.model.Product;
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Page<Product> findByIsPublishedTrueOrderBySortOrderAsc(Pageable pageable);
+
+    Page<Product> findByIsPublishedTrueAndProductTypeOrderBySortOrderAsc(Product.ProductType productType, Pageable pageable);
 }

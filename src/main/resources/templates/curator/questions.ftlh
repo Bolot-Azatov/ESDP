@@ -4,7 +4,16 @@
 <#import "../macros/thread.ftlh" as t>
 <#import "../macros/pagination.ftlh" as pg>
 
+<#assign currentTab = tab!"all">
+<#assign tabExtra = (currentTab == "all")?then("", "status=" + currentTab + "&")>
+
 <@cur.curator title=i.t("curator.questions.title") active="questions">
+
+    <nav class="nav be-pills mb-3" aria-label="${i.t("curator.questions.tabs")}">
+        <a class="nav-link<#if currentTab == "all"> active</#if>" href="/curator/questions"<#if currentTab == "all"> aria-current="page"</#if>>${i.t("curator.questions.tabAll")}</a>
+        <a class="nav-link<#if currentTab == "waiting"> active</#if>" href="/curator/questions?status=waiting"<#if currentTab == "waiting"> aria-current="page"</#if>>${i.t("curator.questions.tabWaiting")}<#if (curatorWaitingQuestions!0) gt 0> <span class="count-badge ms-1">${curatorWaitingQuestions?c}</span></#if></a>
+        <a class="nav-link<#if currentTab == "closed"> active</#if>" href="/curator/questions?status=closed"<#if currentTab == "closed"> aria-current="page"</#if>>${i.t("curator.questions.tabClosed")}</a>
+    </nav>
 
     <#if threads?has_content>
         <div class="be-table-wrap q-list mb-3">
@@ -21,7 +30,7 @@
             </#list>
         </div>
 
-        <@pg.bePager page=page url="/curator/questions"/>
+        <@pg.bePager page=page url="/curator/questions" extra=tabExtra/>
     <#else>
         <div class="be-empty">
             <div class="be-empty__icon"><i class="bi bi-chat-dots"></i></div>

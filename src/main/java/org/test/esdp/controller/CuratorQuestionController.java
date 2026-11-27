@@ -27,14 +27,26 @@ public class CuratorQuestionController {
     @GetMapping("/curator/questions")
     public String questions(
             @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String status,
             Authentication authentication,
             Model model
     ) {
         User user = userService.getByEmail(authentication.getName());
 
-        Page<SupportThread> threadsPage = supportService.getCuratorThreads(user, page, PAGE_SIZE);
+        String tab = "all";
+        SupportThread.ThreadStatus threadStatus = null;
+        if ("waiting".equals(status)) {
+            tab = "waiting";
+            threadStatus = SupportThread.ThreadStatus.WAITING_CURATOR;
+        } else if ("closed".equals(status)) {
+            tab = "closed";
+            threadStatus = SupportThread.ThreadStatus.CLOSED;
+        }
+
+        Page<SupportThread> threadsPage = supportService.getCuratorThreads(user, threadStatus, page, PAGE_SIZE);
         model.addAttribute("threads", threadsPage.getContent());
         model.addAttribute("page", threadsPage);
+        model.addAttribute("tab", tab);
 
         return "curator/questions";
     }

@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -75,6 +76,32 @@ class UserServiceImplTest {
         assertEquals("Айгерим", saved.getFirstName());
         assertEquals("Садыкова", saved.getLastName());
         verify(emailVerificationService).sendVerification(saved);
+    }
+
+    @Test
+    void registerSavesTrimmedPhone() {
+        when(userRepository.existsByEmail(EMAIL)).thenReturn(false);
+        when(passwordEncoder.encode("password1")).thenReturn("encoded-password");
+        when(userRepository.save(any(User.class))).thenAnswer(call -> call.getArgument(0));
+        RegisterForm form = registerForm(EMAIL, "password1", "password1");
+        form.setPhone("  +996 555 123 456 ");
+
+        User saved = userService.register(form);
+
+        assertEquals("+996 555 123 456", saved.getPhone());
+    }
+
+    @Test
+    void registerWithBlankPhoneSavesNoPhone() {
+        when(userRepository.existsByEmail(EMAIL)).thenReturn(false);
+        when(passwordEncoder.encode("password1")).thenReturn("encoded-password");
+        when(userRepository.save(any(User.class))).thenAnswer(call -> call.getArgument(0));
+        RegisterForm form = registerForm(EMAIL, "password1", "password1");
+        form.setPhone("   ");
+
+        User saved = userService.register(form);
+
+        assertNull(saved.getPhone());
     }
 
     @Test

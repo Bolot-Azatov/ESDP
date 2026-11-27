@@ -4,6 +4,7 @@ package org.test.esdp.dto;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -37,6 +38,16 @@ public class RegisterForm {
             message = "{auth.register.email.size}"
     )
     private String email;
+
+    @Size(
+            max = 30,
+            message = "{auth.register.phone.size}"
+    )
+    @Pattern(
+            regexp = "^[0-9+()\\-\\s]*$",
+            message = "{auth.register.phone.pattern}"
+    )
+    private String phone;
 
     @NotBlank(message = "{auth.register.password.required}")
     @Size(

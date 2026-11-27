@@ -108,12 +108,20 @@ public class UserServiceImpl implements UserService {
     }
 
 
+    private String cleanPhone(String phone) {
+        if (phone == null || phone.isBlank()) {
+            return null;
+        }
+        return phone.trim();
+    }
+
     private User fromDtoToEntity(RegisterForm registerForm, String email) {
         return User.builder()
                 .email(email)
                 .password(passwordEncoder.encode(registerForm.getPassword()))
                 .firstName(registerForm.getName().trim())
                 .lastName(registerForm.getLastName().trim())
+                .phone(cleanPhone(registerForm.getPhone()))
                 .role(User.Role.STUDENT)
                 .language(ContentLanguage.from(LocaleContextHolder.getLocale()).getCode())
                 .build();

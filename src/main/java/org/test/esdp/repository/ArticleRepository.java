@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.test.esdp.model.Article;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ArticleRepository extends JpaRepository<Article, Long> {
@@ -13,5 +14,6 @@ public interface ArticleRepository extends JpaRepository<Article, Long> {
 
     Optional<Article> findByIdAndIsPublishedTrue(Long id);
 
+    List<Article> findTop4ByIsPublishedTrueOrderByPublishedAtDesc();
     Page<Article> findByIsPublishedTrueAndRubricOrderByPublishedAtDesc(Article.Rubric rubric, Pageable pageable);
 }

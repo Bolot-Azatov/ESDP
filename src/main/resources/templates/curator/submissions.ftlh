@@ -21,9 +21,7 @@
             </div>
             <div class="col-md-6 col-xl-4 d-flex gap-2">
                 <button type="submit" class="btn btn-primary">${i.t("curator.submissions.show")}</button>
-                <#if selectedStatus != "SUBMITTED">
-                    <a href="/curator/submissions" class="btn btn-outline-primary">${i.t("curator.submissions.reset")}</a>
-                </#if>
+                <a href="/curator/submissions" class="btn btn-outline-primary">${i.t("curator.submissions.reset")}</a>
             </div>
         </div>
     </form>

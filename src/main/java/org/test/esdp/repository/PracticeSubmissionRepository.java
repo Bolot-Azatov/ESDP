@@ -35,6 +35,13 @@ public interface PracticeSubmissionRepository extends JpaRepository<PracticeSubm
             Pageable pageable
     );
 
+    long countByStatus(PracticeSubmission.ReviewStatus status);
+
+    long countByEnrollmentAssignedCuratorIdAndStatus(
+            Long curatorId,
+            PracticeSubmission.ReviewStatus status
+    );
+
     Page<PracticeSubmission> findByEnrollmentAssignedCuratorIdAndStatus(
             Long curatorId,
             PracticeSubmission.ReviewStatus status,

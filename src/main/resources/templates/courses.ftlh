@@ -6,7 +6,12 @@
 <#assign pageTitle><@spring.message "catalog.page.title"/></#assign>
 
 <#assign currentDirection = direction!"">
+<#assign currentQuery = query!"">
+<#assign currentSort = sort!"order">
+<#assign queryExtra = (currentQuery == "")?then("", "q=" + currentQuery?url + "&")>
+<#assign sortExtra = (currentSort == "order")?then("", "sort=" + currentSort + "&")>
 <#assign directionExtra = (currentDirection == "")?then("", "direction=" + currentDirection + "&")>
+<#assign pageExtra = directionExtra + queryExtra + sortExtra>
 
 <@l.main title=pageTitle redesign=true
          styles=["/css/redesign/public.css", "/css/redesign/catalog.css"]
@@ -14,17 +19,34 @@
 
     <header class="page-head">
         <div class="container">
-            <nav aria-label="<@spring.message "course.crumbs.courses"/>">
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="/"><@spring.message "course.crumbs.home"/></a></li>
-                    <li class="breadcrumb-item active" aria-current="page"><@spring.message "course.crumbs.courses"/></li>
-                </ol>
-            </nav>
-            <h1 class="hero__title-anim"><@spring.message "catalog.page.title"/></h1>
-            <p class="page-head__lead"><@spring.message "catalog.page.lead"/></p>
-            <div class="page-head__facts">
-                <span><i class="bi bi-laptop"></i> <@spring.message "course.hero.online"/></span>
-                <span><i class="bi bi-person-check"></i> <@spring.message "home.programs.curator"/></span>
+            <div class="row g-4 g-lg-5 align-items-end">
+                <div class="col-lg-6">
+                    <nav aria-label="<@spring.message "course.crumbs.courses"/>">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/"><@spring.message "course.crumbs.home"/></a></li>
+                            <li class="breadcrumb-item active" aria-current="page"><@spring.message "course.crumbs.courses"/></li>
+                        </ol>
+                    </nav>
+                    <h1 class="hero__title-anim"><@spring.message "catalog.page.title"/></h1>
+                    <p class="page-head__lead"><@spring.message "catalog.page.lead"/></p>
+                    <div class="page-head__facts">
+                        <span><i class="bi bi-laptop"></i> <@spring.message "course.hero.online"/></span>
+                        <#if accessDays??>
+                            <span><i class="bi bi-calendar-check"></i> <@spring.message "course.facts.access"/> ${accessDays?c} <@spring.message "course.buy.days"/></span>
+                        </#if>
+                        <span><i class="bi bi-person-check"></i> <@spring.message "home.programs.curator"/></span>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <form class="search-box glass" role="search" action="/courses" method="get">
+                        <i class="bi bi-search"></i>
+                        <label for="searchInput" class="visually-hidden"><@spring.message "catalog.search.label"/></label>
+                        <input type="search" class="form-control" id="searchInput" name="q" value="${currentQuery}" maxlength="100"
+                               placeholder="<@spring.message "catalog.search.placeholder"/>" autocomplete="off">
+                        <#if currentDirection != ""><input type="hidden" name="direction" value="${currentDirection}"></#if>
+                        <#if currentSort != "order"><input type="hidden" name="sort" value="${currentSort}"></#if>
+                    </form>
+                </div>
             </div>
         </div>
     </header>
@@ -32,16 +54,33 @@
     <div class="toolbar">
         <div class="container d-flex flex-wrap align-items-center gap-2 gap-md-3">
             <nav class="dir-filter me-auto" aria-label="<@spring.message "catalog.directions.label"/>">
-                <a href="/courses" class="dir-filter__link<#if currentDirection == ""> is-active</#if>"<#if currentDirection == ""> aria-current="page"</#if>>
+                <a href="/courses<#if queryExtra + sortExtra != "">?${(queryExtra + sortExtra)?keep_before_last("&")}</#if>" class="dir-filter__link<#if currentDirection == ""> is-active</#if>"<#if currentDirection == ""> aria-current="page"</#if>>
                     <@spring.message "catalog.directions.all"/>
                 </a>
                 <#list directions![] as item>
-                    <a href="/courses?direction=${item.code()}" class="dir-filter__link<#if currentDirection == item.code()> is-active</#if>"<#if currentDirection == item.code()> aria-current="page"</#if>>
+                    <a href="/courses?${queryExtra}${sortExtra}direction=${item.code()}" class="dir-filter__link<#if currentDirection == item.code()> is-active</#if>"<#if currentDirection == item.code()> aria-current="page"</#if>>
                         <@spring.messageText "home.directions." + item.code() + ".title", item.title()/>
                     </a>
                 </#list>
             </nav>
             <span class="toolbar__count"><@spring.message "catalog.total"/> <b>${page.totalElements?c}</b></span>
+            <form class="d-flex" action="/courses" method="get" data-sort-form>
+                <#if currentDirection != ""><input type="hidden" name="direction" value="${currentDirection}"></#if>
+                <#if currentQuery != ""><input type="hidden" name="q" value="${currentQuery}"></#if>
+                <label for="sortSelect" class="visually-hidden"><@spring.message "catalog.sort.label"/></label>
+                <select class="form-select w-auto" id="sortSelect" name="sort">
+                    <#list sorts![] as option>
+                        <option value="${option}"<#if option == currentSort> selected</#if>><@spring.message "catalog.sort." + option/></option>
+                    </#list>
+                </select>
+                <noscript><button type="submit" class="btn btn-sm btn-primary ms-2"><@spring.message "catalog.sort.label"/></button></noscript>
+            </form>
+            <#assign gridTitle><@spring.message "catalog.view.grid"/></#assign>
+            <#assign listTitle><@spring.message "catalog.view.list"/></#assign>
+            <div class="view-toggle d-none d-md-inline-flex" role="group" aria-label="<@spring.message "catalog.view.label"/>">
+                <button type="button" class="active" data-view="grid" aria-label="${gridTitle}" data-bs-toggle="tooltip" data-bs-title="${gridTitle}"><i class="bi bi-grid"></i></button>
+                <button type="button" data-view="list" aria-label="${listTitle}" data-bs-toggle="tooltip" data-bs-title="${listTitle}"><i class="bi bi-list-ul"></i></button>
+            </div>
         </div>
     </div>
 
@@ -134,16 +173,21 @@
                 </div>
 
                 <div class="mt-5">
-                    <@pg.bePager page=page url="/courses" extra=directionExtra/>
+                    <@pg.bePager page=page url="/courses" extra=pageExtra/>
                 </div>
 
             <#else>
 
                 <div class="be-empty">
                     <div class="be-empty__icon"><i class="bi bi-journal-bookmark"></i></div>
-                    <h2 class="h4"><@spring.message (currentDirection == "")?then("catalog.page.empty", "catalog.directions.empty")/></h2>
-                    <#if currentDirection != "">
-                        <a href="/courses" class="btn btn-outline-primary"><@spring.message "catalog.directions.all"/></a>
+                    <#if currentQuery != "">
+                        <h2 class="h4"><@spring.message "catalog.search.empty"/></h2>
+                        <a href="/courses" class="btn btn-outline-primary"><@spring.message "catalog.search.reset"/></a>
+                    <#else>
+                        <h2 class="h4"><@spring.message (currentDirection == "")?then("catalog.page.empty", "catalog.directions.empty")/></h2>
+                        <#if currentDirection != "">
+                            <a href="/courses" class="btn btn-outline-primary"><@spring.message "catalog.directions.all"/></a>
+                        </#if>
                     </#if>
                 </div>
 

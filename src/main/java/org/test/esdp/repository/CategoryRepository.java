@@ -10,4 +10,4 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     List<Category> findAllByOrderBySortOrderAsc();
 
     boolean existsByCode(String code);
-}
+}

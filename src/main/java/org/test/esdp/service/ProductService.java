@@ -8,6 +8,8 @@ public interface ProductService {
 
     Page<Product> findPublishedPage(int requestedPage);
 
+    Page<Product> findPublishedPage(Product.ProductType type, int requestedPage);
+
     Page<Product> getProducts(int page, int size);
 
     ProductForm toForm(Long productId);
