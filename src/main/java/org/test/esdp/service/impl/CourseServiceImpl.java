@@ -368,4 +368,4 @@ public class CourseServiceImpl implements CourseService {
             return Integer.compare(orderOf(first), orderOf(second));
         }
     }
-}
+}

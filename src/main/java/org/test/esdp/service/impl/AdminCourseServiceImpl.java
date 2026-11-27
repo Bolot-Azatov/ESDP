@@ -175,4 +175,4 @@ public class AdminCourseServiceImpl implements AdminCourseService {
         }
         return value.trim();
     }
-}
+}

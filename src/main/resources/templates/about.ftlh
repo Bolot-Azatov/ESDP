@@ -11,17 +11,17 @@
 </#macro>
 
 <#assign steps = [
-    {"num":"1", "icon":"bi-clipboard2-pulse"},
-    {"num":"2", "icon":"bi-play-circle"},
-    {"num":"3", "icon":"bi-puzzle"},
-    {"num":"4", "icon":"bi-arrow-repeat"},
-    {"num":"5", "icon":"bi-trophy"}
+{"num":"1", "icon":"bi-clipboard2-pulse"},
+{"num":"2", "icon":"bi-play-circle"},
+{"num":"3", "icon":"bi-puzzle"},
+{"num":"4", "icon":"bi-arrow-repeat"},
+{"num":"5", "icon":"bi-trophy"}
 ]>
 
 <#assign values = [
-    {"key":"science", "icon":"bi-search-heart"},
-    {"key":"care", "icon":"bi-feather"},
-    {"key":"support", "icon":"bi-chat-heart"}
+{"key":"science", "icon":"bi-search-heart"},
+{"key":"care", "icon":"bi-feather"},
+{"key":"support", "icon":"bi-chat-heart"}
 ]>
 
 <@l.main title=i.t("about.page.title") redesign=true pages=true>
@@ -35,6 +35,7 @@
                 </ol>
             </nav>
             <h1>${i.t("about.page.title")}</h1>
+            <p class="page-head__lead">${i.t("about.page.lead")}</p>
         </div>
     </header>
 
@@ -108,6 +109,18 @@
                         </div>
                     </div>
                 </#list>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-5">
+        <div class="container">
+            <div class="cta-strip d-flex flex-column flex-md-row align-items-md-center gap-3 gap-md-4" data-reveal="zoom">
+                <div class="flex-grow-1">
+                    <h2 class="h3 mb-1">${i.t("about.cta.title")}</h2>
+                </div>
+                <a class="btn btn-light text-primary flex-shrink-0" href="/courses">${i.t("footer.allCourses")} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light flex-shrink-0" href="/expert">${i.t("footer.aboutExpert")}</a>
             </div>
         </div>
     </section>

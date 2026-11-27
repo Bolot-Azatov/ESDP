@@ -14,6 +14,7 @@ import org.test.esdp.service.TrainingService;
 import org.test.esdp.service.UserService;
 
 import java.util.Optional;
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -33,6 +34,14 @@ public class CabinetTrainingController {
         Page<NeuroTrainingLog> historyPage = trainingService.getHistory(user, page, 20);
         Optional<NeuroTrainingLog> bestOpt = trainingService.getBestOverall(user);
         Optional<ModuleItem> itemOpt = trainingService.findFirstTrainingItem(user);
+        List<NeuroTrainingLog> lastAttempts = trainingService.getLastAttempts(user);
+        model.addAttribute("lastAttempts", lastAttempts);
+        if (lastAttempts.size() >= 2) {
+            int bestChartTimeMs = lastAttempts.stream()
+                    .mapToInt(NeuroTrainingLog::getReactionTimeMs)
+                    .min().orElseThrow();
+            model.addAttribute("bestChartTimeMs", bestChartTimeMs);
+        }
 
         model.addAttribute("historyPage", historyPage);
         bestOpt.ifPresent(best -> model.addAttribute("best", best));

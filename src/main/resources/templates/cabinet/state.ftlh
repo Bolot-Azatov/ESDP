@@ -3,18 +3,19 @@
 <#import "../macros/format.ftlh" as f>
 <#import "../macros/pagination.ftlh" as pg>
 
-<#macro trendMetric label cur prev=0.0 isInverse=false>
+<#macro trendMetric label cur prev=0.0 hasPrevious=false isInverse=false>
     <div class="trend-tile">
         <small>${label}</small>
         <b>${cur?string["0.0"]}</b>
-        <#if (prev > 0)>
+        <#if hasPrevious>
             <#local diff = cur - prev>
-            <#if (diff > 0.05)>
-                <span class="trend <#if isInverse>trend--down<#else>trend--up</#if>"><#if isInverse>↓<#else>↑</#if> ${prev?string["0.0"]}</span>
-            <#elseif (diff < -0.05)>
-                <span class="trend <#if isInverse>trend--up<#else>trend--down</#if>"><#if isInverse>↑<#else>↓</#if> ${prev?string["0.0"]}</span>
+            <p class="small text-secondary mb-1">${c.t("cabinet.state.previousWeek")}: ${prev?string["0.0"]}</p>
+            <#if diff gt 0.05>
+                <span class="trend <#if isInverse>trend--down<#else>trend--up</#if>">▲ +${diff?string["0.0"]}</span>
+            <#elseif diff lt -0.05>
+                <span class="trend <#if isInverse>trend--up<#else>trend--down</#if>">▼ ${diff?string["0.0"]}</span>
             <#else>
-                <span class="trend trend--same">= ${prev?string["0.0"]}</span>
+                <span class="trend trend--same">= 0.0</span>
             </#if>
         </#if>
     </div>
@@ -129,10 +130,10 @@
                 <p class="text-secondary small">${c.t("cabinet.state.dynamicsSubtitle")}</p>
                 <#if comparison.currentWeek??>
                     <div class="row g-2">
-                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.energy") cur=comparison.currentWeek.energy prev=(comparison.previousWeek.energy)!0.0/></div>
-                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.clarity") cur=comparison.currentWeek.clarity prev=(comparison.previousWeek.clarity)!0.0/></div>
-                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.stress") cur=comparison.currentWeek.stress prev=(comparison.previousWeek.stress)!0.0 isInverse=true/></div>
-                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.sleep") cur=comparison.currentWeek.sleep prev=(comparison.previousWeek.sleep)!0.0/></div>
+                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.energy") cur=comparison.currentWeek.energy prev=(comparison.previousWeek.energy)!0.0 hasPrevious=comparison.previousWeek??/></div>
+                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.clarity") cur=comparison.currentWeek.clarity prev=(comparison.previousWeek.clarity)!0.0 hasPrevious=comparison.previousWeek??/></div>
+                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.stress") cur=comparison.currentWeek.stress prev=(comparison.previousWeek.stress)!0.0 hasPrevious=comparison.previousWeek?? isInverse=true/></div>
+                        <div class="col-6"><@trendMetric label=c.t("cabinet.state.sleep") cur=comparison.currentWeek.sleep prev=(comparison.previousWeek.sleep)!0.0 hasPrevious=comparison.previousWeek??/></div>
                     </div>
                 <#else>
                     <p class="text-secondary mb-0">${c.t("progress.noData")}</p>

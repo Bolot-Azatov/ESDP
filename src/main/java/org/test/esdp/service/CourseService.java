@@ -36,4 +36,4 @@ public interface CourseService {
     Page<Course> searchPublished(String direction, String query, String sort, ContentLanguage language, int requestedPage);
 
     Integer getCommonAccessDays();
-}
+}

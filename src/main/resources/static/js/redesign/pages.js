@@ -25,6 +25,30 @@
         if (window.matchMedia("(hover: none)").matches) card.classList.toggle("is-flipped");
     }));
 
+    // Ticket 26: copy only confirmed values shown in the contacts section.
+    document.querySelectorAll("[data-contact-copy]").forEach(button => {
+        button.addEventListener("click", async () => {
+            const value = button.dataset.copyText;
+            if (!value || value.trim().startsWith("[")) return;
+            try {
+                await navigator.clipboard.writeText(value);
+                const original = button.getAttribute("title") || button.dataset.copyLabel;
+                button.setAttribute("title", button.dataset.copiedLabel);
+                button.setAttribute("aria-label", button.dataset.copiedLabel);
+                button.classList.add("copy-done");
+                // Show a short visible hint, then restore the original label.
+                window.setTimeout(() => {
+                    button.setAttribute("title", original);
+                    button.setAttribute("aria-label", original);
+                    button.classList.remove("copy-done");
+                }, 1800);
+            } catch (e) {
+                // Clipboard may be unavailable over HTTP or blocked by permissions.
+                button.setAttribute("title", button.dataset.copyLabel);
+            }
+        });
+    });
+
     const canvas = document.getElementById("errorCanvas");
     if (canvas) {
         const reduceMotion = window.BE.reduceMotion;

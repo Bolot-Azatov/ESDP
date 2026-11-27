@@ -164,4 +164,4 @@ public class CatalogController {
 
         return "course";
     }
-}
+}
