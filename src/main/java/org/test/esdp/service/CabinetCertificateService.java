@@ -1,5 +1,6 @@
 package org.test.esdp.service;
 
+import org.test.esdp.dto.PendingCertificateView;
 import org.test.esdp.dto.StudentCertificateView;
 import org.test.esdp.model.Certificate;
 import org.test.esdp.model.ContentLanguage;
@@ -12,6 +13,11 @@ import java.util.Optional;
 public interface CabinetCertificateService {
 
     List<StudentCertificateView> getStudentCertificates(
+            User user,
+            ContentLanguage language
+    );
+
+    List<PendingCertificateView> getPendingCertificates(
             User user,
             ContentLanguage language
     );

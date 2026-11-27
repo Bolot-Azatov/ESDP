@@ -49,6 +49,14 @@ public class CabinetCertificateController {
                 )
         );
 
+        model.addAttribute(
+                "pending",
+                certificateService.getPendingCertificates(
+                        user,
+                        ContentLanguage.from(locale)
+                )
+        );
+
         return "cabinet/certificates";
     }
 

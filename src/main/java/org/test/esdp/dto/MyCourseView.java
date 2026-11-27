@@ -19,6 +19,8 @@ public class MyCourseView {
     private int percent;
     private LocalDateTime accessEndDate;
     private ModuleItem lastItem;
+    private int completedModules;
+    private int moduleCount;
 
     public String getAccessEndDateText() {
         return accessEndDate.format(DATE_FORMAT);

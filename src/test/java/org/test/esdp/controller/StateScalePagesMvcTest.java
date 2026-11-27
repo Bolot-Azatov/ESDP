@@ -22,6 +22,7 @@ import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CuratorDashboardService;
+import org.test.esdp.service.CourseService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.ProgressSummaryService;
 import org.test.esdp.service.StateService;
@@ -71,6 +72,8 @@ class StateScalePagesMvcTest {
     private ProgressSummaryService progressSummaryService;
     @MockitoBean
     private ContentTranslationService contentTranslationService;
+    @MockitoBean
+    private CourseService courseService;
 
     private User user;
 

@@ -21,4 +21,6 @@ public interface ProgressService {
     Set<Long> getCompletedItemIds(Long enrollmentId);
 
     Set<Long> getCompletedIds(Long enrollmentId);
+
+    int countCompletedModules(Enrollment enrollment, CourseStructure structure);
 }

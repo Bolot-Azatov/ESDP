@@ -38,4 +38,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     int changeStatus(@Param("id") Long id,
                      @Param("oldStatus") Order.OrderStatus oldStatus,
                      @Param("newStatus") Order.OrderStatus newStatus);
+
+    long countByStatusAndUpdatedAtAfter(Order.OrderStatus status, LocalDateTime date);
+
+    long countByStatusAndUpdatedAtGreaterThanEqualAndUpdatedAtLessThan(
+            Order.OrderStatus status,
+            LocalDateTime from,
+            LocalDateTime to
+    );
 }

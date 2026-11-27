@@ -27,12 +27,17 @@ import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.RitualService;
 import org.test.esdp.service.StateService;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -140,5 +145,45 @@ class ProgressSummaryServiceImplTest {
                 .build();
         item.setId(id);
         return item;
+    }
+
+    @Test
+    void modulesShowCompletedItemsOfEachModule() {
+        when(progressService.getCompletedItemIds(8L)).thenReturn(Set.of(51L, 52L));
+
+        ProgressSummary summary = progressSummaryService.build(user, 5L);
+
+        assertEquals(1, summary.getModules().size());
+        assertEquals(2, summary.getModules().get(0).getCompletedItems());
+        assertEquals(6, summary.getModules().get(0).getTotalItems());
+        assertFalse(summary.getModules().get(0).isCompleted());
+    }
+
+    @Test
+    void moduleIsCompletedWhenAllItemsAreDone() {
+        when(progressService.getCompletedItemIds(8L)).thenReturn(Set.of(51L, 52L, 53L, 54L, 55L, 56L));
+
+        ProgressSummary summary = progressSummaryService.build(user, 5L);
+
+        assertTrue(summary.getModules().get(0).isCompleted());
+    }
+
+    @Test
+    void stateWeeksAreEmptyWithoutAssessments() {
+        ProgressSummary summary = progressSummaryService.build(user, 5L);
+
+        assertTrue(summary.getStateWeeks().isEmpty());
+    }
+
+    @Test
+    void stateWeeksHaveEightWeeksWhenThereIsAScore() {
+        LocalDate today = LocalDate.now();
+        when(stateService.getAverageScore(any(), eq(today.minusDays(6)), eq(today))).thenReturn(7.5);
+
+        ProgressSummary summary = progressSummaryService.build(user, 5L);
+
+        assertEquals(8, summary.getStateWeeks().size());
+        assertEquals(7.5, summary.getStateWeeks().get(7).getAverage());
+        assertNull(summary.getStateWeeks().get(0).getAverage());
     }
 }

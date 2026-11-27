@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.test.esdp.model.Article;
 
 @Data
 @NoArgsConstructor
@@ -23,4 +24,6 @@ public class ArticleForm {
     private String coverUrl;
 
     private Boolean isPublished = false;
+
+    private Article.Rubric rubric;
 }

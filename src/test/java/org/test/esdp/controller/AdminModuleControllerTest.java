@@ -26,9 +26,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -394,5 +392,56 @@ class AdminModuleControllerTest extends ControllerTestBase {
                 .andExpect(model().attribute("item", item));
 
         verify(adminModuleService, never()).updateItem(anyLong(), any());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void moduleIsMovedUpAndDown() throws Exception {
+        when(adminModuleService.moveModule(3L, true)).thenReturn(module);
+        when(adminModuleService.moveModule(3L, false)).thenReturn(module);
+
+        mockMvc.perform(post("/admin/modules/3/move").with(csrf()).param("direction", "up"))
+                .andExpect(redirectedUrl("/admin/courses/5/modules"))
+                .andExpect(flash().attributeExists("moduleMessage"));
+
+        mockMvc.perform(post("/admin/modules/3/move").with(csrf()).param("direction", "down"))
+                .andExpect(redirectedUrl("/admin/courses/5/modules"))
+                .andExpect(flash().attributeExists("moduleMessage"));
+
+        verify(adminModuleService).moveModule(3L, true);
+        verify(adminModuleService).moveModule(3L, false);
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void itemIsMovedUpAndDown() throws Exception {
+        when(adminModuleService.moveItem(20L, true)).thenReturn(item);
+
+        mockMvc.perform(post("/admin/items/20/move").with(csrf()).param("direction", "up"))
+                .andExpect(redirectedUrl("/admin/modules/3/items"))
+                .andExpect(flash().attributeExists("itemMessage"));
+
+        verify(adminModuleService).moveItem(20L, true);
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void invalidMoveDirectionGives400() throws Exception {
+        mockMvc.perform(post("/admin/modules/3/move").with(csrf()).param("direction", "left"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/admin/items/20/move").with(csrf()).param("direction", "sideways"))
+                .andExpect(status().isBadRequest());
+
+        verify(adminModuleService, never()).moveModule(anyLong(), anyBoolean());
+        verify(adminModuleService, never()).moveItem(anyLong(), anyBoolean());
+    }
+
+    @Test
+    @WithMockUser(username = CURATOR, roles = "CURATOR")
+    void nonAdminCannotMoveModuleOrItem() throws Exception {
+        mockMvc.perform(post("/admin/modules/3/move").with(csrf()).param("direction", "up"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/admin/items/20/move").with(csrf()).param("direction", "down"))
+                .andExpect(status().isForbidden());
     }
 }

@@ -19,4 +19,5 @@ public interface SupportService {
     Page<SupportThread> getCuratorThreads(User user, int page, int size);
 
     Page<SupportThread> getCuratorThreads(User user, SupportThread.ThreadStatus status, int page, int size);
+    long countAnswered(User student);
 }

@@ -143,6 +143,15 @@ public class SupportServiceImpl implements SupportService {
 
     @Override
     @Transactional(readOnly = true)
+    public long countAnswered(User student) {
+        if (student == null) {
+            return 0;
+        }
+        return supportThreadRepository.countByStudentIdAndStatus(student.getId(), SupportThread.ThreadStatus.ANSWERED);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Page<SupportThread> getCuratorThreads(User user, int page, int size) {
         if (user == null) {
             return Page.empty();

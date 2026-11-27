@@ -30,4 +30,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByRole(User.Role role);
 
+    long countByCreatedAtAfter(java.time.LocalDateTime date);
+
+    long countByRoleAndCreatedAtAfter(User.Role role, java.time.LocalDateTime date);
+
 }

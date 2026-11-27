@@ -128,9 +128,8 @@ active="enrollments">
         </select>
 
         <button type="submit" class="btn btn-primary">${c.t("admin.show")}</button>
-        <#if selectedCourseId??>
-            <a href="/admin/enrollments" class="btn btn-outline-primary">${c.t("admin.reset")}</a>
-        </#if>
+        <button type="submit" class="btn btn-primary">${c.t("admin.show")}</button>
+        <a href="/admin/enrollments" class="btn btn-outline-primary">${c.t("admin.reset")}</a>
     </form>
 
     <#if page.content?has_content>

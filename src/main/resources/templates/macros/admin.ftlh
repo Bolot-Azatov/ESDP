@@ -73,6 +73,9 @@
                     <div class="cab-nav__group">${c.t("admin.menu.group.sales")}</div>
                     <a href="/admin/orders"<#if active == "orders" || path?starts_with("/admin/orders")> class="is-active" aria-current="page"</#if>>
                         <i class="bi bi-bag"></i> ${c.t("admin.menu.orders")}
+                        <#if (adminPendingOrdersCount!0) gt 0>
+                            <span class="count-badge">${adminPendingOrdersCount?c}</span>
+                        </#if>
                     </a>
                     <a href="/admin/stats/revenue"<#if active == "revenue" || path?starts_with("/admin/stats/revenue")> class="is-active" aria-current="page"</#if>>
                         <i class="bi bi-graph-up"></i> ${c.t("admin.menu.revenue")}
@@ -82,6 +85,9 @@
                     </a>
                     <a href="/admin/corporate-requests"<#if active == "corporate" || path?starts_with("/admin/corporate-requests")> class="is-active" aria-current="page"</#if>>
                         <i class="bi bi-building"></i> ${c.t("admin.menu.corporate")}
+                        <#if (adminNewCorporateCount!0) gt 0>
+                            <span class="count-badge">${adminNewCorporateCount?c}</span>
+                        </#if>
                     </a>
 
                     <div class="cab-nav__group">${c.t("admin.menu.group.links")}</div>

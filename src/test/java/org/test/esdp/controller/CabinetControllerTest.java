@@ -8,6 +8,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.ModuleView;
 import org.test.esdp.dto.MyCourseView;
+import org.test.esdp.dto.StudentPracticeStatsView;
 import org.test.esdp.dto.TodayTaskView;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
@@ -18,6 +19,7 @@ import org.test.esdp.service.AccessService;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.ProgressService;
+import org.test.esdp.service.SupportService;
 import org.test.esdp.service.TodayService;
 
 import java.time.LocalDateTime;
@@ -46,6 +48,8 @@ class CabinetControllerTest extends ControllerTestBase {
     private ContentTranslationService contentTranslationService;
     @MockitoBean
     private TodayService todayService;
+    @MockitoBean
+    private SupportService supportService;
 
     private User student;
     private Course course;
@@ -75,6 +79,7 @@ class CabinetControllerTest extends ControllerTestBase {
         when(contentTranslationService.getCourseTitle(any(), any())).thenReturn("Нейрофитнес");
         when(progressService.getProgressPercent(enrollment, structure)).thenReturn(40);
         when(progressService.getLastOpenedItem(enrollment, structure)).thenReturn(lesson);
+        when(practiceService.getStudentStats(any(), any())).thenReturn(StudentPracticeStatsView.builder().build());
     }
 
     @Test
@@ -163,5 +168,63 @@ class CabinetControllerTest extends ControllerTestBase {
         mockMvc.perform(get("/cabinet/courses"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void cabinetShowsPracticeAndAnswerCounters() throws Exception {
+        when(accessService.getActiveEnrollments(student)).thenReturn(List.of(enrollment));
+        when(practiceService.getStudentStats(student, null)).thenReturn(StudentPracticeStatsView.builder()
+                .revisionNeededCount(1)
+                .submittedCount(2)
+                .build());
+        when(supportService.countAnswered(student)).thenReturn(3L);
+
+        mockMvc.perform(get("/cabinet"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("revisionCount", 1L))
+                .andExpect(model().attribute("reviewCount", 2L))
+                .andExpect(model().attribute("answeredCount", 3L));
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void myCoursesShowsCompletedModules() throws Exception {
+        when(accessService.getActiveEnrollments(student)).thenReturn(List.of(enrollment));
+        when(progressService.countCompletedModules(enrollment, structure)).thenReturn(1);
+
+        List<?> courses = (List<?>) mockMvc.perform(get("/cabinet/courses"))
+                .andReturn().getModelAndView().getModel().get("courses");
+
+        MyCourseView view = (MyCourseView) courses.get(0);
+        assertEquals(1, view.getCompletedModules());
+        assertEquals(1, view.getModuleCount());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void doneTabHidesNotFinishedCourse() throws Exception {
+        when(accessService.getActiveEnrollments(student)).thenReturn(List.of(enrollment));
+
+        List<?> courses = (List<?>) mockMvc.perform(get("/cabinet/courses").param("tab", "done"))
+                .andExpect(model().attribute("tab", "done"))
+                .andReturn().getModelAndView().getModel().get("courses");
+
+        assertEquals(0, courses.size());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void activeTabHidesFinishedCourse() throws Exception {
+        when(accessService.getActiveEnrollments(student)).thenReturn(List.of(enrollment));
+        when(progressService.getProgressPercent(enrollment, structure)).thenReturn(100);
+
+        List<?> active = (List<?>) mockMvc.perform(get("/cabinet/courses").param("tab", "active"))
+                .andReturn().getModelAndView().getModel().get("courses");
+        List<?> done = (List<?>) mockMvc.perform(get("/cabinet/courses").param("tab", "done"))
+                .andReturn().getModelAndView().getModel().get("courses");
+
+        assertEquals(0, active.size());
+        assertEquals(1, done.size());
     }
 }

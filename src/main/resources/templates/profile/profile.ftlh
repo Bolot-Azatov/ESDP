@@ -60,6 +60,13 @@
                 <div class="row g-3">
                     <@field path="profileForm.name" id="name" label=c.t("cabinet.profile.name") col="col-sm-6"/>
                     <@field path="profileForm.lastName" id="lastName" label=c.t("cabinet.profile.lastName") col="col-sm-6"/>
+                    <div class="col-12">
+                        <div class="form-floating">
+                            <input type="email" class="form-control" id="profileEmail" value="${profileUser.email}" placeholder="x" disabled readonly>
+                            <label for="profileEmail">${c.t("cabinet.profile.email")}</label>
+                        </div>
+                        <div class="form-text">${c.t("cabinet.profile.emailReadonly")}</div>
+                    </div>
                     <@field path="profileForm.phone" id="phone" label=c.t("cabinet.profile.phone") type="tel"/>
                 </div>
 

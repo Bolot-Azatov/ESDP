@@ -39,6 +39,7 @@ public interface SupportThreadRepository extends JpaRepository<SupportThread, Lo
     Page<SupportThread> findByCuratorIdAndStatusOrderByUpdatedAtDescIdDesc(Long curatorId,
                                                                           SupportThread.ThreadStatus status,
                                                                           Pageable pageable);
+    long countByStudentIdAndStatus(Long studentId, SupportThread.ThreadStatus status);
 
     @Query("select t from SupportThread t where t.student.id = :studentId "
             + "and t.moduleItem.module.course.id = :courseId and t.status <> :closed")

@@ -73,17 +73,57 @@
                      detail=c.t("progress.metric.ritualsDetail", summary.ritualDone, summary.ritualPlanned)/>
         </div>
 
-        <section class="panel selfcheck">
-            <h2 class="panel__title mb-1">${c.t("progress.state.title")}</h2>
-            <p class="text-secondary small">${c.t("progress.state.hint", scaleMin?c, scaleMax?c)}</p>
+        <div class="row g-3">
+            <#if (summary.modules)?? && summary.modules?has_content>
+                <div class="col-xl-7">
+                    <section class="panel h-100">
+                        <h2 class="panel__title">${c.t("progress.modules.title")}</h2>
+                        <#list summary.modules as m>
+                            <div class="mod-progress">
+                                <span class="mod-num<#if m.completed> is-done</#if>"><#if m.completed><i class="bi bi-check-lg"></i><#else>${m.number?string("00")}</#if></span>
+                                <div class="min-w-0">
+                                    <div class="text-truncate fw-semibold">${moduleTitles[m.module.id?c]!m.module.title}</div>
+                                    <div class="be-progress be-progress--sm mt-1"><span class="be-progress__fill" data-progress="${m.percent?c}" style="width:0"></span></div>
+                                </div>
+                                <b>${c.t("progress.modules.items", m.completedItems, m.totalItems)}</b>
+                            </div>
+                        </#list>
+                    </section>
+                </div>
+            </#if>
+            <div class="<#if (summary.modules)?? && summary.modules?has_content>col-xl-5<#else>col-12</#if>">
+                <section class="panel selfcheck h-100">
+                    <h2 class="panel__title mb-1">${c.t("progress.state.title")}</h2>
+                    <p class="text-secondary small">${c.t("progress.state.hint", scaleMin?c, scaleMax?c)}</p>
 
-            <div class="row g-3 mb-3">
-                <@stateValue label=c.t("progress.state.first") value=summary.stateFirst!""/>
-                <@stateValue label=c.t("progress.state.current") value=summary.stateCurrent!""/>
+                    <div class="row g-3 mb-3">
+                        <@stateValue label=c.t("progress.state.first") value=summary.stateFirst!""/>
+                        <@stateValue label=c.t("progress.state.current") value=summary.stateCurrent!""/>
+                    </div>
+
+                    <#if (summary.stateWeeks)?? && summary.stateWeeks?has_content>
+                        <h3 class="h6 mb-0">${c.t("progress.state.chart")}</h3>
+                        <div class="state-bars mb-3">
+                            <#list summary.stateWeeks as w>
+                                <div class="state-bars__col">
+                                    <div class="state-bars__track">
+                                        <#if w.average??>
+                                            <span class="state-bars__value">${w.average?string("0.0")}</span>
+                                            <span class="state-bars__bar" style="height:${(w.average * 100 / scaleMax)?round?c}%"></span>
+                                        <#else>
+                                            <span class="state-bars__bar is-empty"></span>
+                                        </#if>
+                                    </div>
+                                    <span class="state-bars__label">${w.label}</span>
+                                </div>
+                            </#list>
+                        </div>
+                    </#if>
+
+                    <a href="/cabinet/state" class="btn btn-sm btn-outline-primary">${c.t("progress.state.link")}</a>
+                </section>
             </div>
-
-            <a href="/cabinet/state" class="btn btn-sm btn-outline-primary">${c.t("progress.state.link")}</a>
-        </section>
+        </div>
     <#else>
         <div class="be-empty">
             <div class="be-empty__icon"><i class="bi bi-graph-up"></i></div>

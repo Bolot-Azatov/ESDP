@@ -15,4 +15,5 @@ public interface ArticleRepository extends JpaRepository<Article, Long> {
     Optional<Article> findByIdAndIsPublishedTrue(Long id);
 
     List<Article> findTop4ByIsPublishedTrueOrderByPublishedAtDesc();
+    Page<Article> findByIsPublishedTrueAndRubricOrderByPublishedAtDesc(Article.Rubric rubric, Pageable pageable);
 }

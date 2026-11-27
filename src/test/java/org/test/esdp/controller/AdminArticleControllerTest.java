@@ -142,4 +142,26 @@ class AdminArticleControllerTest extends ControllerTestBase {
 
         verify(articleService, never()).update(anyLong(), any());
     }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void newArticleFormHasRubrics() throws Exception {
+        mockMvc.perform(get("/admin/articles/new"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("rubrics", Article.Rubric.values()));
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void articleWithRubricIsCreated() throws Exception {
+        mockMvc.perform(post("/admin/articles").with(csrf())
+                        .param("title", "Сон и мозг")
+                        .param("rubric", "SLEEP")
+                        .param("content", "Текст статьи"))
+                .andExpect(redirectedUrl("/admin/articles"));
+
+        ArgumentCaptor<ArticleForm> captor = ArgumentCaptor.forClass(ArticleForm.class);
+        verify(articleService).create(captor.capture());
+        assertEquals(Article.Rubric.SLEEP, captor.getValue().getRubric());
+    }
 }

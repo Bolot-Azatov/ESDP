@@ -58,6 +58,34 @@ secondaryActionBlank=true>
         <div class="struct-list mb-4">
             <#list modules as module>
                 <div class="struct-row<#if !module.isActive> is-inactive</#if>">
+                    <div class="struct-row__order">
+                        <#if !module?is_first>
+                            <form method="post" action="/admin/modules/${module.id?c}/move">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <input type="hidden" name="direction" value="up"/>
+                                <button type="submit" title="${c.t("admin.moveUp")}" aria-label="${c.t("admin.moveUp")}">
+                                    <i class="bi bi-chevron-up"></i>
+                                </button>
+                            </form>
+                        <#else>
+                            <span class="struct-row__order-empty" aria-hidden="true"></span>
+                        </#if>
+                        <#if !module?is_last>
+                            <form method="post" action="/admin/modules/${module.id?c}/move">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <input type="hidden" name="direction" value="down"/>
+                                <button type="submit" title="${c.t("admin.moveDown")}" aria-label="${c.t("admin.moveDown")}">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </form>
+                        <#else>
+                            <span class="struct-row__order-empty" aria-hidden="true"></span>
+                        </#if>
+                    </div>
                     <span class="num-pill">${module.orderIndex?c}</span>
 
                     <div class="struct-row__title">

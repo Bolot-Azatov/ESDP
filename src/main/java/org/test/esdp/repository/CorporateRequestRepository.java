@@ -12,4 +12,6 @@ public interface CorporateRequestRepository extends JpaRepository<CorporateReque
     Page<CorporateRequest> findAllByOrderByCreatedAtDescIdDesc(Pageable pageable);
 
     Page<CorporateRequest> findByStatusOrderByCreatedAtDescIdDesc(CorporateRequest.Status status, Pageable pageable);
+
+    long countByStatus(CorporateRequest.Status status);
 }
