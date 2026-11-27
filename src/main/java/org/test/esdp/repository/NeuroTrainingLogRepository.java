@@ -16,4 +16,9 @@ public interface NeuroTrainingLogRepository extends JpaRepository<NeuroTrainingL
     Optional<NeuroTrainingLog> findFirstByUserIdAndModuleItemIdOrderByCreatedAtDesc(Long userId, Long itemId);
 
     Optional<NeuroTrainingLog> findFirstByUserIdOrderByReactionTimeMsAsc(Long userId);
+
+    Optional<NeuroTrainingLog> findFirstByUserIdOrderByCreatedAtDesc(Long userId);
+
+    Page<NeuroTrainingLog> findByUserIdAndModuleItemIdOrderByCreatedAtDesc(
+            Long userId, Long moduleItemId, Pageable pageable);
 }

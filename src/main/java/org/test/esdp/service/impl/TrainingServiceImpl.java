@@ -18,6 +18,8 @@ import org.test.esdp.repository.NeuroTrainingLogRepository;
 import org.test.esdp.service.*;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Optional;
 
 @Service
@@ -114,6 +116,31 @@ public class TrainingServiceImpl implements TrainingService {
             return Optional.empty();
         }
         return neuroTrainingLogRepository.findFirstByUserIdOrderByReactionTimeMsAsc(user.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NeuroTrainingLog> getLastAttempts(User user) {
+        if (user == null || user.getId() == null) {
+            return List.of();
+        }
+
+        // Different trainers can have different times: do not mix them on one chart.
+        Optional<NeuroTrainingLog> last = neuroTrainingLogRepository
+                .findFirstByUserIdOrderByCreatedAtDesc(user.getId());
+        if (last.isEmpty()) {
+            return List.of();
+        }
+
+        Long itemId = last.get().getModuleItem().getId();
+        List<NeuroTrainingLog> attempts = new ArrayList<>(
+                neuroTrainingLogRepository.findByUserIdAndModuleItemIdOrderByCreatedAtDesc(
+                        user.getId(), itemId, PageRequest.of(0, 10)).getContent()
+        );
+        attempts.removeIf(attempt -> attempt.getReactionTimeMs() == null
+                || attempt.getReactionTimeMs() <= 0);
+        Collections.reverse(attempts); // old -> new for the left-to-right chart
+        return attempts;
     }
 
     @Override

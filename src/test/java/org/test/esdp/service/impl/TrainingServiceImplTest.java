@@ -1,6 +1,8 @@
 package org.test.esdp.service.impl;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -19,6 +21,7 @@ import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.ProgressService;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
 class TrainingServiceImplTest {
@@ -114,6 +118,62 @@ class TrainingServiceImplTest {
         trainingService.saveResult(user(1L), 5L, 20L, 4000, 0);
 
         verify(progressService, never()).completeItem(any(), any());
+    }
+
+    @Test
+    void lastAttemptsAreLimitedToLatestTrainerAndOrderedOldestFirst() {
+        User student = user(12L);
+        ModuleItem mostRecentTrainer = item(31L, ModuleItem.ItemType.NEURO_TRAINING);
+        NeuroTrainingLog latest = attempt(mostRecentTrainer, 2200);
+        NeuroTrainingLog middle = attempt(mostRecentTrainer, 3200);
+        NeuroTrainingLog oldest = attempt(mostRecentTrainer, 4400);
+
+        when(neuroTrainingLogRepository.findFirstByUserIdOrderByCreatedAtDesc(12L))
+                .thenReturn(Optional.of(latest));
+        when(neuroTrainingLogRepository.findByUserIdAndModuleItemIdOrderByCreatedAtDesc(
+                12L, 31L, PageRequest.of(0, 10)))
+                .thenReturn(new PageImpl<>(List.of(latest, middle, oldest)));
+
+        List<NeuroTrainingLog> result = trainingService.getLastAttempts(student);
+
+        assertEquals(List.of(oldest, middle, latest), result);
+        verify(neuroTrainingLogRepository).findByUserIdAndModuleItemIdOrderByCreatedAtDesc(
+                12L, 31L, PageRequest.of(0, 10));
+    }
+
+    @Test
+    void lastAttemptsForUnknownUserAreEmpty() {
+        assertEquals(List.of(), trainingService.getLastAttempts(null));
+        verifyNoInteractions(neuroTrainingLogRepository);
+    }
+
+    @Test
+    void lastAttemptsWhenHistoryIsEmptyAreEmpty() {
+        when(neuroTrainingLogRepository.findFirstByUserIdOrderByCreatedAtDesc(12L))
+                .thenReturn(Optional.empty());
+
+        assertEquals(List.of(), trainingService.getLastAttempts(user(12L)));
+    }
+
+    @Test
+    void invalidTimesAreNotDisplayedInTrend() {
+        ModuleItem trainer = item(31L, ModuleItem.ItemType.NEURO_TRAINING);
+        NeuroTrainingLog latest = attempt(trainer, 4000);
+        NeuroTrainingLog invalid = attempt(trainer, null);
+        when(neuroTrainingLogRepository.findFirstByUserIdOrderByCreatedAtDesc(12L))
+                .thenReturn(Optional.of(latest));
+        when(neuroTrainingLogRepository.findByUserIdAndModuleItemIdOrderByCreatedAtDesc(
+                12L, 31L, PageRequest.of(0, 10)))
+                .thenReturn(new PageImpl<>(List.of(latest, invalid)));
+
+        assertEquals(List.of(latest), trainingService.getLastAttempts(user(12L)));
+    }
+
+    private NeuroTrainingLog attempt(ModuleItem trainer, Integer timeMs) {
+        return NeuroTrainingLog.builder()
+                .moduleItem(trainer)
+                .reactionTimeMs(timeMs)
+                .build();
     }
 
     private ModuleItem mockTrainingItem() {

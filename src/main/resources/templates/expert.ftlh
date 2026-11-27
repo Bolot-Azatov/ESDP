@@ -11,15 +11,15 @@
 </#macro>
 
 <#assign bio = [
-    {"key":"education", "icon":"bi-mortarboard"},
-    {"key":"experience", "icon":"bi-briefcase"},
-    {"key":"achievements", "icon":"bi-award"}
+{"key":"education", "icon":"bi-mortarboard"},
+{"key":"experience", "icon":"bi-briefcase"},
+{"key":"achievements", "icon":"bi-award"}
 ]>
 
 <#assign approach = [
-    {"key":"science", "icon":"bi-search-heart"},
-    {"key":"personal", "icon":"bi-person-heart"},
-    {"key":"practice", "icon":"bi-calendar-check"}
+{"key":"science", "icon":"bi-search-heart"},
+{"key":"personal", "icon":"bi-person-heart"},
+{"key":"practice", "icon":"bi-calendar-check"}
 ]>
 
 <@l.main title=i.t("expert.page.title") redesign=true pages=true>
@@ -66,7 +66,10 @@
                         <#list bio as item>
                             <li data-reveal style="--d:${(item?index * 0.08)?c}s">
                                 <div class="icon-badge"><i class="bi ${item.icon}"></i></div>
-                                <div><p class="mb-0 mt-2"><@text key="expert.bio." + item.key/></p></div>
+                                <div>
+                                    <h3>${i.t("expert.bio." + item.key + ".title")}</h3>
+                                    <p class="mb-0"><@text key="expert.bio." + item.key/></p>
+                                </div>
                             </li>
                         </#list>
                     </ol>
