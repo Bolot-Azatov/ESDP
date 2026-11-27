@@ -15,6 +15,8 @@ import org.test.esdp.repository.ArticleRepository;
 import org.test.esdp.service.ArticleService;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +47,18 @@ public class ArticleServiceImpl implements ArticleService {
     public Article getPublished(Long id) {
         return articleRepository.findByIdAndIsPublishedTrue(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Статья не найдена"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Article> getRelated(Long id) {
+        List<Article> related = new ArrayList<>();
+        for (Article article : articleRepository.findTop4ByIsPublishedTrueOrderByPublishedAtDesc()) {
+            if (!article.getId().equals(id) && related.size() < 3) {
+                related.add(article);
+            }
+        }
+        return related;
     }
 
     @Override

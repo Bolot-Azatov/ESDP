@@ -21,8 +21,13 @@ public class ProductController {
     private final MarkdownService markdownService;
 
     @GetMapping("/products")
-    public String products(@RequestParam(defaultValue = "0") int page, Model model) {
-        Page<Product> productPage = productService.findPublishedPage(page);
+    public String products(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String type,
+            Model model
+    ) {
+        Product.ProductType currentType = parseType(type);
+        Page<Product> productPage = productService.findPublishedPage(currentType, page);
 
         Map<String, String> cardTexts = new HashMap<>();
         for (Product product : productPage.getContent()) {
@@ -31,6 +36,22 @@ public class ProductController {
 
         model.addAttribute("page", productPage);
         model.addAttribute("cardTexts", cardTexts);
+        model.addAttribute("types", Product.ProductType.values());
+        if (currentType != null) {
+            model.addAttribute("type", currentType.name());
+        }
         return "products";
+    }
+
+    private Product.ProductType parseType(String type) {
+        if (type == null) {
+            return null;
+        }
+        for (Product.ProductType value : Product.ProductType.values()) {
+            if (value.name().equals(type)) {
+                return value;
+            }
+        }
+        return null;
     }
 }

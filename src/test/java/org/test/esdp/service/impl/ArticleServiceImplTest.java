@@ -65,6 +65,37 @@ class ArticleServiceImplTest {
     }
 
     @Test
+    void relatedSkipsCurrentArticleAndKeepsThree() {
+        List<Article> latest = List.of(article(1L), article(2L), article(3L), article(4L));
+        when(articleRepository.findTop4ByIsPublishedTrueOrderByPublishedAtDesc()).thenReturn(latest);
+
+        List<Article> related = service.getRelated(2L);
+
+        assertEquals(List.of(latest.get(0), latest.get(2), latest.get(3)), related);
+    }
+
+    @Test
+    void relatedHasOnlyThreeWhenCurrentIsOld() {
+        List<Article> latest = List.of(article(1L), article(2L), article(3L), article(4L));
+        when(articleRepository.findTop4ByIsPublishedTrueOrderByPublishedAtDesc()).thenReturn(latest);
+
+        assertEquals(3, service.getRelated(99L).size());
+    }
+
+    @Test
+    void relatedIsEmptyWhenNoOtherArticles() {
+        when(articleRepository.findTop4ByIsPublishedTrueOrderByPublishedAtDesc()).thenReturn(List.of(article(5L)));
+
+        assertTrue(service.getRelated(5L).isEmpty());
+    }
+
+    private Article article(Long id) {
+        Article article = new Article();
+        article.setId(id);
+        return article;
+    }
+
+    @Test
     void tooBigPageGoesToLastPage() {
         Page<Article> last = page(2, 20);
         when(articleRepository.findByIsPublishedTrueOrderByPublishedAtDesc(PageRequest.of(0, 9))).thenReturn(page(0, 20));

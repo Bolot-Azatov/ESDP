@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -64,7 +66,7 @@ class CatalogControllerTest extends ControllerTestBase {
     @Test
     void catalogShowsCourseCards() throws Exception {
         Page<Course> page = new PageImpl<>(List.of(course));
-        when(courseService.findPublishedPage(2)).thenReturn(page);
+        when(courseService.searchPublished(isNull(), eq(""), eq("order"), any(), eq(2))).thenReturn(page);
         when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of(5L, text));
         when(markdownService.toPlainText("**Описание**")).thenReturn("Описание");
 
@@ -80,7 +82,7 @@ class CatalogControllerTest extends ControllerTestBase {
     void catalogSkipsCourseWithoutText() throws Exception {
         Course other = Course.builder().title("Без текста").isPublished(true).build();
         other.setId(6L);
-        when(courseService.findPublishedPage(0)).thenReturn(new PageImpl<>(List.of(course, other)));
+        when(courseService.searchPublished(isNull(), eq(""), eq("order"), any(), eq(0))).thenReturn(new PageImpl<>(List.of(course, other)));
         when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of(5L, text));
         when(markdownService.toPlainText("**Описание**")).thenReturn("Описание");
 
@@ -95,7 +97,7 @@ class CatalogControllerTest extends ControllerTestBase {
         Page<Course> page = new PageImpl<>(List.of(course));
         List<DirectionView> directions = List.of(new DirectionView("recovery", "Восстановление", List.of(course)));
         when(courseService.isDirection("recovery")).thenReturn(true);
-        when(courseService.findPublishedPage("recovery", 0)).thenReturn(page);
+        when(courseService.searchPublished(eq("recovery"), eq(""), eq("order"), any(), eq(0))).thenReturn(page);
         when(courseService.getDirections()).thenReturn(directions);
         when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of());
 
@@ -110,13 +112,52 @@ class CatalogControllerTest extends ControllerTestBase {
     void catalogIgnoresUnknownDirection() throws Exception {
         Page<Course> page = new PageImpl<>(List.of(course));
         when(courseService.isDirection("space")).thenReturn(false);
-        when(courseService.findPublishedPage(0)).thenReturn(page);
+        when(courseService.searchPublished(isNull(), eq(""), eq("order"), any(), eq(0))).thenReturn(page);
         when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of());
 
         mockMvc.perform(get("/courses").param("direction", "space"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("page", page))
                 .andExpect(model().attributeDoesNotExist("direction"));
+    }
+
+    @Test
+    void catalogPassesSearchAndSort() throws Exception {
+        Page<Course> page = new PageImpl<>(List.of(course));
+        when(courseService.searchPublished(isNull(), eq("сон"), eq("price-desc"), any(), eq(0))).thenReturn(page);
+        when(courseService.getCommonAccessDays()).thenReturn(180);
+        when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of());
+
+        mockMvc.perform(get("/courses").param("q", "  сон ").param("sort", "price-desc"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attribute("query", "сон"))
+                .andExpect(model().attribute("sort", "price-desc"))
+                .andExpect(model().attribute("accessDays", 180));
+    }
+
+    @Test
+    void catalogReplacesUnknownSortWithDefault() throws Exception {
+        Page<Course> page = new PageImpl<>(List.of());
+        when(courseService.searchPublished(isNull(), eq(""), eq("order"), any(), eq(0))).thenReturn(page);
+        when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of());
+
+        mockMvc.perform(get("/courses").param("sort", "drop table"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("sort", "order"))
+                .andExpect(model().attribute("page", page));
+    }
+
+    @Test
+    void catalogCutsTooLongQuery() throws Exception {
+        String longQuery = "а".repeat(150);
+        Page<Course> page = new PageImpl<>(List.of());
+        when(courseService.searchPublished(isNull(), eq("а".repeat(100)), eq("order"), any(), eq(0))).thenReturn(page);
+        when(contentTranslationService.getCourseTexts(any(), any())).thenReturn(Map.of());
+
+        mockMvc.perform(get("/courses").param("q", longQuery))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("query", "а".repeat(100)));
     }
 
     @Test

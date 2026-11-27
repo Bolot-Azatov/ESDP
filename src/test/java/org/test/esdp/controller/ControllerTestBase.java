@@ -11,6 +11,7 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 import org.test.esdp.config.SecurityConfig;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
+import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
 
@@ -30,6 +31,8 @@ abstract class ControllerTestBase {
     protected UserRepository userRepository;
     @MockitoBean
     protected PracticeService practiceService;
+    @MockitoBean
+    protected CuratorDashboardService curatorDashboardService;
 
     protected User user(Long id, String email) {
         User user = new User();

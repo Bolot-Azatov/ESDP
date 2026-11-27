@@ -23,6 +23,7 @@ import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.UserService;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -36,10 +37,14 @@ public class CatalogController {
     private final MarkdownService markdownService;
     private final ContentTranslationService contentTranslationService;
 
+    private static final List<String> SORTS = List.of("order", "price-asc", "price-desc", "modules");
+
     @GetMapping("/courses")
     public String courses(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(required = false) String direction,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String sort,
             Locale locale,
             Model model
     ) {
@@ -49,16 +54,25 @@ public class CatalogController {
             currentDirection = direction;
         }
 
-        Page<Course> coursePage;
-        if (currentDirection == null) {
-            coursePage = courseService.findPublishedPage(page);
-        } else {
-            coursePage = courseService.findPublishedPage(currentDirection, page);
+        String query = q == null ? "" : q.trim();
+        if (query.length() > 100) {
+            query = query.substring(0, 100);
         }
+
+        String currentSort = sort != null && SORTS.contains(sort) ? sort : "order";
+        ContentLanguage language = ContentLanguage.from(locale);
+
+        Page<Course> coursePage = courseService.searchPublished(
+                currentDirection,
+                query,
+                currentSort,
+                language,
+                page
+        );
 
         Map<Long, CourseText> texts = contentTranslationService.getCourseTexts(
                 coursePage.getContent(),
-                ContentLanguage.from(locale)
+                language
         );
 
         Map<String, String> cardTitles = new HashMap<>();
@@ -86,6 +100,10 @@ public class CatalogController {
         model.addAttribute("cardTexts", cardTexts);
         model.addAttribute("directions", courseService.getDirections());
         model.addAttribute("direction", currentDirection);
+        model.addAttribute("query", query);
+        model.addAttribute("sort", currentSort);
+        model.addAttribute("sorts", SORTS);
+        model.addAttribute("accessDays", courseService.getCommonAccessDays());
 
         return "courses";
     }

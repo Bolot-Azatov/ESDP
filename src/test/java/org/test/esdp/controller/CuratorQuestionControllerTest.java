@@ -61,13 +61,48 @@ class CuratorQuestionControllerTest extends ControllerTestBase {
     @WithMockUser(username = CURATOR, roles = "CURATOR")
     void questionsPageShowsThreads() throws Exception {
         SupportThread thread = new SupportThread();
-        when(supportService.getCuratorThreads(curator, 1, 20)).thenReturn(new PageImpl<>(List.of(thread)));
+        when(supportService.getCuratorThreads(curator, null, 1, 20)).thenReturn(new PageImpl<>(List.of(thread)));
 
         mockMvc.perform(get("/curator/questions").param("page", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("curator/questions"))
                 .andExpect(model().attribute("threads", List.of(thread)))
+                .andExpect(model().attribute("tab", "all"))
                 .andExpect(model().attributeExists("page"));
+    }
+
+    @Test
+    @WithMockUser(username = CURATOR, roles = "CURATOR")
+    void waitingTabShowsOnlyWaitingQuestions() throws Exception {
+        SupportThread thread = new SupportThread();
+        when(supportService.getCuratorThreads(curator, SupportThread.ThreadStatus.WAITING_CURATOR, 0, 20))
+                .thenReturn(new PageImpl<>(List.of(thread)));
+
+        mockMvc.perform(get("/curator/questions").param("status", "waiting"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("threads", List.of(thread)))
+                .andExpect(model().attribute("tab", "waiting"));
+    }
+
+    @Test
+    @WithMockUser(username = CURATOR, roles = "CURATOR")
+    void closedTabShowsClosedQuestions() throws Exception {
+        when(supportService.getCuratorThreads(curator, SupportThread.ThreadStatus.CLOSED, 0, 20))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        mockMvc.perform(get("/curator/questions").param("status", "closed"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("tab", "closed"));
+    }
+
+    @Test
+    @WithMockUser(username = CURATOR, roles = "CURATOR")
+    void unknownTabShowsAllQuestions() throws Exception {
+        when(supportService.getCuratorThreads(curator, null, 0, 20)).thenReturn(new PageImpl<>(List.of()));
+
+        mockMvc.perform(get("/curator/questions").param("status", "everything"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("tab", "all"));
     }
 
     @Test

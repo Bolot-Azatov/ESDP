@@ -12,6 +12,7 @@ import org.test.esdp.config.SecurityConfig;
 import org.test.esdp.model.CorporateRequest;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.CorporateRequestService;
+import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
 
@@ -49,6 +50,8 @@ class AdminCorporateRequestControllerTest {
 
     @MockitoBean
     private PracticeService practiceService;
+    @MockitoBean
+    private CuratorDashboardService curatorDashboardService;
 
     @Test
     @WithMockUser(roles = "ADMIN")

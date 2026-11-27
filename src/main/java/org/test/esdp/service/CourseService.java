@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.DirectionView;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.ModuleItem;
 
@@ -31,4 +32,8 @@ public interface CourseService {
     boolean isDirection(String code);
 
     Page<Course> findPublishedPage(String direction, int requestedPage);
+
+    Page<Course> searchPublished(String direction, String query, String sort, ContentLanguage language, int requestedPage);
+
+    Integer getCommonAccessDays();
 }

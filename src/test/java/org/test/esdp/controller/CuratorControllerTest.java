@@ -63,12 +63,16 @@ class CuratorControllerTest {
 
         when(userService.getByEmail("curator@test.local")).thenReturn(curator);
         when(curatorDashboardService.getDashboard(curator))
-                .thenReturn(new CuratorDashboardView(5, 2, false));
+                .thenReturn(new CuratorDashboardView(5, 2, 1, List.of(), List.of(), false));
+        when(curatorDashboardService.countWaitingSubmissions(curator)).thenReturn(2L);
+        when(curatorDashboardService.countWaitingQuestions(curator)).thenReturn(1L);
 
         mockMvc.perform(get("/curator"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("curator/dashboard"))
-                .andExpect(model().attributeExists("dashboard"));
+                .andExpect(model().attributeExists("dashboard"))
+                .andExpect(model().attribute("curatorWaitingSubmissions", 2L))
+                .andExpect(model().attribute("curatorWaitingQuestions", 1L));
     }
 
     @Test

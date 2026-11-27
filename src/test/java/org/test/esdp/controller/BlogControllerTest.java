@@ -43,12 +43,15 @@ class BlogControllerTest extends ControllerTestBase {
         Article article = Article.builder().title("Сон и мозг").content("# Заголовок").build();
         when(articleService.getPublished(3L)).thenReturn(article);
         when(markdownService.toHtml("# Заголовок")).thenReturn("<h1>Заголовок</h1>");
+        List<Article> related = List.of(Article.builder().title("Стресс").build());
+        when(articleService.getRelated(3L)).thenReturn(related);
 
         mockMvc.perform(get("/blog/3"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("article"))
                 .andExpect(model().attribute("article", article))
-                .andExpect(model().attribute("contentHtml", "<h1>Заголовок</h1>"));
+                .andExpect(model().attribute("contentHtml", "<h1>Заголовок</h1>"))
+                .andExpect(model().attribute("related", related));
     }
 
     @Test

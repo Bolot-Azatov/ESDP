@@ -33,6 +33,7 @@ import org.test.esdp.service.CourseService;
 import org.test.esdp.service.DiagnosticService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.MarkdownService;
+import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.QuizService;
@@ -85,6 +86,8 @@ class LessonControllerMvcTest {
     private EnrollmentService enrollmentService;
     @MockitoBean
     private PracticeService practiceService;
+    @MockitoBean
+    private CuratorDashboardService curatorDashboardService;
     @MockitoBean
     private SupportService supportService;
     @MockitoBean

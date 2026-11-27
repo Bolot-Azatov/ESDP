@@ -57,9 +57,11 @@
                     </a>
                     <a href="/curator/submissions"<#if active == "submissions"> class="is-active" aria-current="page"</#if>>
                         <i class="bi bi-clipboard-check"></i> ${c.t("curator.menu.submissions")}
+                        <#if (curatorWaitingSubmissions!0) gt 0><span class="count-badge">${curatorWaitingSubmissions?c}</span></#if>
                     </a>
                     <a href="/curator/questions"<#if active == "questions"> class="is-active" aria-current="page"</#if>>
                         <i class="bi bi-chat-dots"></i> ${c.t("curator.menu.questions")}
+                        <#if (curatorWaitingQuestions!0) gt 0><span class="count-badge">${curatorWaitingQuestions?c}</span></#if>
                     </a>
 
                     <div class="cab-nav__group">${c.t("curator.menu.group.site")}</div>

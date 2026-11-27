@@ -46,6 +46,14 @@
             <#if spring.status.error><div class="invalid-feedback">${spring.status.errorMessages?first}</div></#if>
         </div>
 
+        <@spring.bind "registerForm.phone"/>
+        <div class="form-floating mb-3">
+            <input type="tel" class="form-control<#if spring.status.error> is-invalid</#if>" id="phone" name="phone"
+                   value="${(registerForm.phone)!''}" placeholder="+996 555 123 456" autocomplete="tel" maxlength="30">
+            <label for="phone"><@spring.message "auth.register.phone"/></label>
+            <#if spring.status.error><div class="invalid-feedback">${spring.status.errorMessages?first}</div></#if>
+        </div>
+
         <@spring.bind "registerForm.password"/>
         <div class="mb-3">
             <div class="form-floating pw-field">

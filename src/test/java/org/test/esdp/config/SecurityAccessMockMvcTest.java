@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.test.esdp.repository.UserRepository;
+import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
 
@@ -35,6 +36,8 @@ class SecurityAccessMockMvcTest {
 
     @MockitoBean
     PracticeService practiceService;
+    @MockitoBean
+    CuratorDashboardService curatorDashboardService;
 
     @MockitoBean
     UserRepository userRepository;

@@ -853,6 +853,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
         <link href="/css/redesign/site.css" rel="stylesheet">
+        <link href="/css/redesign/brand.css" rel="stylesheet">
         <link href="/css/redesign/auth.css" rel="stylesheet">
         <link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
     </head>
@@ -863,7 +864,7 @@
 
         <section class="auth-brand">
             <canvas id="authCanvas" aria-hidden="true"></canvas>
-            <a href="/" class="auth-brand__logo"><@spring.message "site.name"/></a>
+            <a href="/" class="auth-brand__logo"><@b.logo/></a>
 
             <div class="auth-brand__main">
                 <h1><@spring.message "auth.layout.heading"/></h1>

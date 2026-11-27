@@ -28,6 +28,7 @@ public class BlogController {
         Article article = articleService.getPublished(id);
         model.addAttribute("article", article);
         model.addAttribute("contentHtml", markdownService.toHtml(article.getContent()));
+        model.addAttribute("related", articleService.getRelated(id));
         return "article";
     }
 }
