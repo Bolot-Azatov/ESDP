@@ -103,16 +103,28 @@ class TodayServiceImplTest {
     }
 
     @Test
-    void ritualMarkedTodayIsNotInList() {
+    void ritualMarkedTodayIsShownAsDone() {
         User user = user(1L);
         mockCourseWithRitual(user);
         when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, LocalDate.now()))
                 .thenReturn(Optional.of(new NeuroRitualLog()));
         stateDone(user);
 
-        List<String> urls = urls(todayService.getTasks(user));
+        TodayTaskView task = findByUrl(todayService.getTasks(user), "/learn/5/lessons/25");
 
-        assertFalse(urls.contains("/learn/5/lessons/25"));
+        assertTrue(task.isCompleted());
+    }
+
+    @Test
+    void ritualWithoutMarkTodayIsNotDone() {
+        User user = user(1L);
+        mockCourseWithRitual(user);
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, LocalDate.now())).thenReturn(Optional.empty());
+        stateDone(user);
+
+        TodayTaskView task = findByUrl(todayService.getTasks(user), "/learn/5/lessons/25");
+
+        assertFalse(task.isCompleted());
     }
 
     @Test
@@ -125,12 +137,52 @@ class TodayServiceImplTest {
     }
 
     @Test
-    void stateAssessmentDoneTodayGivesNoStateTask() {
+    void stateAssessmentDoneTodayIsShownAsDone() {
         User user = user(1L);
         mockSimpleCourse(user);
         stateDone(user);
 
-        assertFalse(urls(todayService.getTasks(user)).contains("/cabinet/state"));
+        TodayTaskView task = findByUrl(todayService.getTasks(user), "/cabinet/state");
+
+        assertTrue(task.isCompleted());
+    }
+
+    @Test
+    void stateTaskWithoutAssessmentIsNotDone() {
+        User user = user(1L);
+        mockSimpleCourse(user);
+        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, LocalDate.now())).thenReturn(Optional.empty());
+
+        TodayTaskView task = findByUrl(todayService.getTasks(user), "/cabinet/state");
+
+        assertFalse(task.isCompleted());
+    }
+
+    @Test
+    void allTaskTypesAreInListTogether() {
+        User user = user(1L);
+        Enrollment main = enrollment(7L, user, course(5L));
+        when(accessService.getActiveEnrollments(user)).thenReturn(List.of(main));
+        when(courseService.getStructure(5L)).thenReturn(structure(
+                item(20L, ModuleItem.ItemType.THEORY),
+                item(25L, ModuleItem.ItemType.NEURO_RITUAL)));
+        when(progressService.getCompletedItemIds(7L)).thenReturn(Set.of());
+        NeuroRitual ritual = NeuroRitual.builder().title("Дыхание").build();
+        ritual.setId(40L);
+        when(neuroRitualRepository.findByModuleItemId(25L)).thenReturn(Optional.of(ritual));
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, LocalDate.now())).thenReturn(Optional.empty());
+        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, LocalDate.now())).thenReturn(Optional.empty());
+        ModuleItem practice = item(50L, ModuleItem.ItemType.PRACTICE);
+        when(practiceSubmissionRepository.findByEnrollmentIdOrderByCreatedAtDesc(7L)).thenReturn(List.of(
+                submission(practice, PracticeSubmission.ReviewStatus.REVISION_NEEDED)));
+
+        List<String> urls = urls(todayService.getTasks(user));
+
+        assertEquals(4, urls.size());
+        assertTrue(urls.contains("/learn/5/lessons/20"));
+        assertTrue(urls.contains("/learn/5/lessons/25"));
+        assertTrue(urls.contains("/cabinet/state"));
+        assertTrue(urls.contains("/learn/5/lessons/50"));
     }
 
     @Test
@@ -181,6 +233,15 @@ class TodayServiceImplTest {
     private void stateDone(User user) {
         when(stateAssessmentRepository.findByUserIdAndAssessmentDate(user.getId(), LocalDate.now()))
                 .thenReturn(Optional.of(new StateAssessment()));
+    }
+
+    private TodayTaskView findByUrl(List<TodayTaskView> tasks, String url) {
+        for (TodayTaskView task : tasks) {
+            if (task.getUrl().equals(url)) {
+                return task;
+            }
+        }
+        return null;
     }
 
     private List<String> urls(List<TodayTaskView> tasks) {

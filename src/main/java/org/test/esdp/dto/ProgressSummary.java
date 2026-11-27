@@ -3,6 +3,8 @@ package org.test.esdp.dto;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.util.List;
+
 @Getter
 @Builder
 public class ProgressSummary {
@@ -30,4 +32,8 @@ public class ProgressSummary {
     private Double stateCurrent;
 
     private Double stateFirst;
+
+    private List<ModuleProgressView> modules;
+
+    private List<StateWeekView> stateWeeks;
 }

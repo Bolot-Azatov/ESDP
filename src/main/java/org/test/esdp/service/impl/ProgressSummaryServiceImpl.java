@@ -6,8 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.ModuleProgressView;
+import org.test.esdp.dto.ModuleView;
 import org.test.esdp.dto.ProgressSummary;
 import org.test.esdp.dto.RitualWeekView;
+import org.test.esdp.dto.StateWeekView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.PracticeSubmission;
@@ -24,6 +27,7 @@ import org.test.esdp.service.RitualService;
 import org.test.esdp.service.StateService;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -33,6 +37,7 @@ import java.util.stream.Collectors;
 public class ProgressSummaryServiceImpl implements ProgressSummaryService {
 
     private static final int WEEK_DAYS = 7;
+    private static final int STATE_WEEKS = 8;
 
     private final AccessService accessService;
     private final EnrollmentService enrollmentService;
@@ -59,6 +64,19 @@ public class ProgressSummaryServiceImpl implements ProgressSummaryService {
         if (structure.mandatoryCount() > 0) {
             summary.learningPercent(progressService.getProgressPercent(enrollment, structure));
         }
+
+        Set<Long> completedIds = progressService.getCompletedItemIds(enrollment.getId());
+        List<ModuleProgressView> modules = new ArrayList<>();
+        for (ModuleView module : structure.getModules()) {
+            int done = 0;
+            for (ModuleItem item : module.getItems()) {
+                if (completedIds.contains(item.getId())) {
+                    done++;
+                }
+            }
+            modules.add(new ModuleProgressView(module.getModule(), module.getNumber(), done, module.getItems().size()));
+        }
+        summary.modules(modules);
 
         Set<Long> practiceIds = itemIds(structure, ModuleItem.ItemType.PRACTICE);
         int approved = (int) practiceSubmissionRepository
@@ -96,6 +114,23 @@ public class ProgressSummaryServiceImpl implements ProgressSummaryService {
                 .map(first -> stateService.getAverageScore(user, first.getAssessmentDate(),
                         first.getAssessmentDate().plusDays(WEEK_DAYS - 1)))
                 .ifPresent(summary::stateFirst);
+
+        List<StateWeekView> weeks = new ArrayList<>();
+        boolean hasScores = false;
+        for (int i = STATE_WEEKS - 1; i >= 0; i--) {
+            LocalDate to = today.minusDays((long) i * WEEK_DAYS);
+            LocalDate from = to.minusDays(WEEK_DAYS - 1);
+            Double average = stateService.getAverageScore(user, from, to);
+            if (average != null) {
+                hasScores = true;
+            }
+            weeks.add(new StateWeekView(from, to, average));
+        }
+        if (hasScores) {
+            summary.stateWeeks(weeks);
+        } else {
+            summary.stateWeeks(new ArrayList<>());
+        }
 
         return summary.build();
     }

@@ -8,18 +8,24 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.ModuleView;
+import org.test.esdp.dto.PendingCertificateView;
 import org.test.esdp.dto.StudentCertificateView;
 import org.test.esdp.model.Certificate;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
+import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.CertificateRepository;
+import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.service.impl.CabinetCertificateServiceImpl;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +43,15 @@ class CabinetCertificateServiceTest {
 
     @Mock
     ContentTranslationService translations;
+
+    @Mock
+    AccessService accessService;
+
+    @Mock
+    CourseService courseService;
+
+    @Mock
+    ItemCompletionRepository itemCompletionRepository;
 
     @InjectMocks
     CabinetCertificateServiceImpl service;
@@ -158,5 +173,45 @@ class CabinetCertificateServiceTest {
                 IllegalArgumentException.class,
                 () -> service.getPdfPath(aliceCertificate)
         );
+    }
+
+    @Test
+    void pendingCardIsShownForCourseWithoutCertificate() {
+
+        Enrollment enrollment = aliceCertificate.getEnrollment();
+        when(accessService.getActiveEnrollments(alice)).thenReturn(List.of(enrollment));
+        when(repository.findByEnrollmentId(24L)).thenReturn(Optional.empty());
+        when(courseService.getStructure(12L)).thenReturn(structureWithMandatoryLessons(4));
+        when(itemCompletionRepository.countCompletedMandatory(24L)).thenReturn(3L);
+        when(translations.getCourseTitle(enrollment.getCourse(), ContentLanguage.RU)).thenReturn("Тестовый курс");
+
+        List<PendingCertificateView> pending = service.getPendingCertificates(alice, ContentLanguage.RU);
+
+        assertEquals(1, pending.size());
+        assertEquals("Тестовый курс", pending.get(0).getCourseTitle());
+        assertEquals(3, pending.get(0).getCompletedLessons());
+        assertEquals(4, pending.get(0).getRequiredLessons());
+        assertEquals(75, pending.get(0).getPercent());
+        assertFalse(pending.get(0).isLessonsDone());
+    }
+
+    @Test
+    void pendingCardDisappearsAfterCertificateIsIssued() {
+
+        Enrollment enrollment = aliceCertificate.getEnrollment();
+        when(accessService.getActiveEnrollments(alice)).thenReturn(List.of(enrollment));
+        when(repository.findByEnrollmentId(24L)).thenReturn(Optional.of(aliceCertificate));
+
+        assertTrue(service.getPendingCertificates(alice, ContentLanguage.RU).isEmpty());
+    }
+
+    private CourseStructure structureWithMandatoryLessons(int count) {
+        List<ModuleItem> items = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            ModuleItem item = ModuleItem.builder().isMandatory(true).build();
+            item.setId(100L + i);
+            items.add(item);
+        }
+        return new CourseStructure(null, List.of(new ModuleView(null, items, 1)));
     }
 }

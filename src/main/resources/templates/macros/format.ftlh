@@ -75,3 +75,8 @@
 <#function modulesLabel n>
     <#return counted(n, "catalog.card.modules")>
 </#function>
+
+<#function dayMonth value>
+    <#local month = springMacroRequestContext.getMessage("date.month." + value.monthValue?c)>
+    <#return springMacroRequestContext.getMessage("date.dayMonth", [value.dayOfMonth?c, month])>
+</#function>

@@ -92,9 +92,13 @@ public class TodayServiceImpl implements TodayService {
                     Optional<NeuroRitualLog> logOpt = neuroRitualLogRepository
                             .findByUserIdAndRitualIdAndLogDate(user.getId(), ritual.getId(), today);
 
+                    String ritualUrl = "/learn/" + enrollment.getCourse().getId() + "/lessons/" + item.getId();
                     if (logOpt.isEmpty()) {
                         String ritualText = messages.getMessage("cabinet.today.ritual", new Object[]{ritual.getTitle()});
-                        tasks.add(new TodayTaskView(ritualText, "/learn/" + enrollment.getCourse().getId() + "/lessons/" + item.getId(), false));
+                        tasks.add(new TodayTaskView(ritualText, ritualUrl, false));
+                    } else {
+                        String ritualText = messages.getMessage("cabinet.today.ritualDone", new Object[]{ritual.getTitle()});
+                        tasks.add(new TodayTaskView(ritualText, ritualUrl, true));
                     }
                 }
             }
@@ -104,6 +108,9 @@ public class TodayServiceImpl implements TodayService {
         if (stateOpt.isEmpty()) {
             String stateText = messages.getMessage("cabinet.today.state");
             tasks.add(new TodayTaskView(stateText, "/cabinet/state", false));
+        } else {
+            String stateText = messages.getMessage("cabinet.today.stateDone");
+            tasks.add(new TodayTaskView(stateText, "/cabinet/state", true));
         }
 
         for (Enrollment enrollment : enrollments) {
