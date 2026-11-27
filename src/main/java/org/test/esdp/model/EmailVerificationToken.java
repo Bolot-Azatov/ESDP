@@ -28,6 +28,10 @@ public class EmailVerificationToken {
     @Column(name = "expires_at", nullable = false)
     private LocalDateTime expiresAt;
 
+    @Builder.Default
+    @Column(name = "send_count", nullable = false)
+    private int sendCount = 1;
+
     public boolean isExpired() {
         return LocalDateTime.now().isAfter(expiresAt);
     }
