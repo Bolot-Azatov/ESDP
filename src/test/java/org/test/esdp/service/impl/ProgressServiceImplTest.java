@@ -6,6 +6,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.ModuleView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ItemCompletion;
 import org.test.esdp.model.ModuleItem;
@@ -13,6 +15,7 @@ import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.service.CertificateService;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -100,5 +103,47 @@ class ProgressServiceImplTest {
 
         verify(certificateService, times(2))
                 .issueIfCompleted(enrollment);
+    }
+
+    @Test
+    void countCompletedModulesCountsOnlyFullyCompletedModules() {
+        ModuleItem first = moduleItem(31L);
+        ModuleItem second = moduleItem(32L);
+        ModuleItem third = moduleItem(33L);
+        CourseStructure structure = new CourseStructure(null, List.of(
+                new ModuleView(null, List.of(first, second), 1),
+                new ModuleView(null, List.of(third), 2)));
+        when(itemCompletionRepository.findByEnrollmentIdAndIsCompletedTrue(9L)).thenReturn(List.of(
+                completion(first), completion(second)));
+
+        assertEquals(1, progressService.countCompletedModules(enrollment, structure));
+    }
+
+    @Test
+    void countCompletedModulesSkipsEmptyModules() {
+        CourseStructure structure = new CourseStructure(null, List.of(
+                new ModuleView(null, List.of(), 1)));
+        when(itemCompletionRepository.findByEnrollmentIdAndIsCompletedTrue(9L)).thenReturn(List.of());
+
+        assertEquals(0, progressService.countCompletedModules(enrollment, structure));
+    }
+
+    @Test
+    void countCompletedModulesWithoutEnrollmentIsZero() {
+        assertEquals(0, progressService.countCompletedModules(null, null));
+    }
+
+    private ModuleItem moduleItem(Long id) {
+        ModuleItem moduleItem = new ModuleItem();
+        moduleItem.setId(id);
+        return moduleItem;
+    }
+
+    private ItemCompletion completion(ModuleItem moduleItem) {
+        return ItemCompletion.builder()
+                .enrollment(enrollment)
+                .moduleItem(moduleItem)
+                .isCompleted(true)
+                .build();
     }
 }

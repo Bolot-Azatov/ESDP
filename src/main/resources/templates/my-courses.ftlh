@@ -1,6 +1,17 @@
 <#import "macros/cabinet.ftlh" as c>
+<#import "macros/format.ftlh" as f>
+
+<#assign tabs = ["all", "active", "done"]>
 
 <@c.cabinet title=c.t("cabinet.menu.courses") active="courses" redesign=true>
+
+    <#if courses?has_content || tab != "all">
+        <nav class="nav be-pills mb-4" aria-label="${c.t("cabinet.courses.tabs")}">
+            <#list tabs as t>
+                <a href="/cabinet/courses?tab=${t}" class="nav-link<#if t == tab> active</#if>"<#if t == tab> aria-current="page"</#if>>${c.t("cabinet.courses.tab." + t)}</a>
+            </#list>
+        </nav>
+    </#if>
 
     <#if courses?has_content>
         <div class="d-grid gap-3">
@@ -10,6 +21,9 @@
                         <i class="bi bi-journal-bookmark"></i>
                     </div>
                     <div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="tag"><i class="bi bi-collection"></i> ${c.t("cabinet.courses.modulesDone." + f.pluralForm(item.moduleCount), item.completedModules, item.moduleCount)}</span>
+                        </div>
                         <h3>${item.title}</h3>
                         <div class="be-progress" role="progressbar" aria-valuenow="${item.percent?c}" aria-valuemin="0" aria-valuemax="100">
                             <span class="be-progress__fill" data-progress="${item.percent?c}" style="width:0"></span>
@@ -33,6 +47,8 @@
                 </section>
             </#list>
         </div>
+    <#elseif tab != "all">
+        <p class="text-secondary">${c.t("cabinet.courses.emptyTab")}</p>
     <#else>
         <div class="be-empty">
             <div class="be-empty__icon"><i class="bi bi-journal-bookmark"></i></div>

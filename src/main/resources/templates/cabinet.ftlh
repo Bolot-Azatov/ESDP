@@ -1,4 +1,5 @@
 <#import "macros/cabinet.ftlh" as c>
+<#import "macros/format.ftlh" as f>
 
 <@c.cabinet title=c.t("cabinet.home.title") active="home" redesign=true>
 
@@ -70,6 +71,9 @@
                             <div class="icon-badge"><i class="bi bi-clipboard-check"></i></div>
                             <b>${c.t("cabinet.menu.practices")}</b>
                             <small>${c.t("cabinet.home.tile.practices")}</small>
+                            <#if revisionCount gt 0 || reviewCount gt 0>
+                                <span class="section-tile__value">${c.t("cabinet.home.tile.practicesValue", revisionCount, reviewCount)}</span>
+                            </#if>
                         </a>
                     </div>
                     <div class="col-sm-6" data-reveal style="--d:.1s">
@@ -77,6 +81,9 @@
                             <div class="icon-badge"><i class="bi bi-chat-heart"></i></div>
                             <b>${c.t("cabinet.menu.messages")}</b>
                             <small>${c.t("cabinet.home.tile.messages")}</small>
+                            <#if answeredCount gt 0>
+                                <span class="section-tile__value">${c.t("cabinet.home.newAnswers." + f.pluralForm(answeredCount), answeredCount)}</span>
+                            </#if>
                         </a>
                     </div>
                     <div class="col-sm-6" data-reveal style="--d:.15s">

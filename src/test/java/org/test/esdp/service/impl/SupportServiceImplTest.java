@@ -294,6 +294,19 @@ class SupportServiceImplTest {
         assertSame(own, supportService.getCuratorThreads(curator, 0, 20));
     }
 
+    @Test
+    void countAnsweredReturnsAnsweredThreadsOfStudent() {
+        User student = user(1L, "student@test.local", User.Role.STUDENT);
+        when(supportThreadRepository.countByStudentIdAndStatus(1L, SupportThread.ThreadStatus.ANSWERED)).thenReturn(2L);
+
+        assertEquals(2L, supportService.countAnswered(student));
+    }
+
+    @Test
+    void countAnsweredWithoutStudentIsZero() {
+        assertEquals(0L, supportService.countAnswered(null));
+    }
+
     private SupportThread thread(User student, User curator, SupportThread.ThreadStatus status) {
         SupportThread thread = new SupportThread();
         thread.setId(100L);

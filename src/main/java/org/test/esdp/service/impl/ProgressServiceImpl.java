@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.ModuleView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ItemCompletion;
 import org.test.esdp.model.ModuleItem;
@@ -138,5 +139,36 @@ public class ProgressServiceImpl implements ProgressService {
     @Transactional(readOnly = true)
     public Set<Long> getCompletedIds(Long enrollmentId) {
         return getCompletedItemIds(enrollmentId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int countCompletedModules(Enrollment enrollment, CourseStructure structure) {
+        if (enrollment == null || structure == null) {
+            return 0;
+        }
+
+        Set<Long> completedIds = getCompletedItemIds(enrollment.getId());
+        int count = 0;
+
+        for (ModuleView module : structure.getModules()) {
+            if (module.getItems().isEmpty()) {
+                continue;
+            }
+
+            boolean allDone = true;
+            for (ModuleItem item : module.getItems()) {
+                if (!completedIds.contains(item.getId())) {
+                    allDone = false;
+                    break;
+                }
+            }
+
+            if (allDone) {
+                count++;
+            }
+        }
+
+        return count;
     }
 }
