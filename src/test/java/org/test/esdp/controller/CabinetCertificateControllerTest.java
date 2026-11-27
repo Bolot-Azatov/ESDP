@@ -11,6 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.dto.PendingCertificateView;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.User;
 import org.test.esdp.service.CabinetCertificateService;
@@ -109,5 +110,31 @@ class CabinetCertificateControllerTest {
 
         verify(certificateService, never())
                 .getPdfPath(any());
+    }
+
+    @Test
+    void certificatesPageShowsPendingCourses() {
+
+        when(userService.getByEmail(user.getEmail()))
+                .thenReturn(user);
+
+        List<PendingCertificateView> pending = List.of(
+                new PendingCertificateView(12L, "Тестовый курс", 1, 4, 25)
+        );
+
+        when(certificateService.getPendingCertificates(
+                user,
+                ContentLanguage.RU
+        )).thenReturn(pending);
+
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        controller.certificates(
+                authentication,
+                Locale.forLanguageTag("ru"),
+                model
+        );
+
+        assertEquals(pending, model.get("pending"));
     }
 }

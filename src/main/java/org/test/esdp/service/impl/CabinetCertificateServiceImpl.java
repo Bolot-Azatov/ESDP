@@ -4,16 +4,23 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.PendingCertificateView;
 import org.test.esdp.dto.StudentCertificateView;
 import org.test.esdp.model.Certificate;
 import org.test.esdp.model.ContentLanguage;
+import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.CertificateRepository;
+import org.test.esdp.repository.ItemCompletionRepository;
+import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CabinetCertificateService;
 import org.test.esdp.service.ContentTranslationService;
+import org.test.esdp.service.CourseService;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +30,9 @@ public class CabinetCertificateServiceImpl implements CabinetCertificateService 
 
     private final CertificateRepository certificateRepository;
     private final ContentTranslationService contentTranslationService;
+    private final AccessService accessService;
+    private final CourseService courseService;
+    private final ItemCompletionRepository itemCompletionRepository;
 
     @Value("${app.upload-dir}")
     private String uploadDir;
@@ -46,6 +56,40 @@ public class CabinetCertificateServiceImpl implements CabinetCertificateService 
                         isPdfAvailable(certificate)
                 ))
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PendingCertificateView> getPendingCertificates(
+            User user,
+            ContentLanguage language
+    ) {
+        List<PendingCertificateView> result = new ArrayList<>();
+
+        for (Enrollment enrollment : accessService.getActiveEnrollments(user)) {
+            if (certificateRepository.findByEnrollmentId(enrollment.getId()).isPresent()) {
+                continue;
+            }
+
+            CourseStructure structure = courseService.getStructure(enrollment.getCourse().getId());
+            int required = structure.mandatoryCount();
+            int completed = (int) itemCompletionRepository.countCompletedMandatory(enrollment.getId());
+
+            int percent = 0;
+            if (required > 0) {
+                percent = Math.min(100, completed * 100 / required);
+            }
+
+            result.add(new PendingCertificateView(
+                    enrollment.getCourse().getId(),
+                    contentTranslationService.getCourseTitle(enrollment.getCourse(), language),
+                    completed,
+                    required,
+                    percent
+            ));
+        }
+
+        return result;
     }
 
     @Override

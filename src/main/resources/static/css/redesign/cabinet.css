@@ -424,3 +424,10 @@ body.lesson-body { background: var(--be-gray-100); }
 .best-card .eyebrow::before {
     display: none;
 }
+.state-bars { display: flex; align-items: stretch; gap: .5rem; height: 170px; margin-top: .75rem; }
+.state-bars__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.state-bars__track { flex: 1 1 auto; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .25rem; }
+.state-bars__bar { display: block; width: 100%; max-width: 34px; min-height: 4px; border-radius: .5rem .5rem .2rem .2rem; background: linear-gradient(180deg, var(--be-blue-400), var(--be-blue-600)); }
+.state-bars__bar.is-empty { height: 4px; background: var(--be-gray-200); }
+.state-bars__value { font-size: .72rem; font-weight: 800; color: var(--be-blue-800); }
+.state-bars__label { font-size: .7rem; font-weight: 700; color: var(--be-gray-500); }
