@@ -31,7 +31,7 @@
         <#list thread.messages as m>
             <#local day = f.date(m.createdAt)>
             <#if day != lastDay>
-                <div class="chat-day">${day}</div>
+                <div class="chat-day">${f.dayMonth(m.createdAt)}</div>
                 <#local lastDay = day>
             </#if>
             <#local fromStudent = m.sender.id == thread.student.id>
