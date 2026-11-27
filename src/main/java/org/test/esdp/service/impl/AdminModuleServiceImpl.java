@@ -19,6 +19,7 @@ import org.test.esdp.repository.NeuroRitualRepository;
 import org.test.esdp.service.AdminModuleService;
 import org.test.esdp.service.DiagnosticService;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -227,6 +228,79 @@ public class AdminModuleServiceImpl implements AdminModuleService {
         log.info("Учебный элемент {} изменён: «{}» ({}), модуль {}, номер {}",
                 itemId, item.getTitle(), item.getItemType(), item.getModule().getId(), item.getOrderIndex());
         return item;
+    }
+
+    @Override
+    @Transactional
+    public Module moveModule(Long moduleId, boolean up) {
+        Module current = getModule(moduleId);
+        List<Module> modules = moduleRepository.findByCourseIdOrderByOrderIndexAscIdAsc(current.getCourse().getId());
+        int index = findIndexById(modules, moduleId, Module::getId);
+        int neighborIndex = up ? index - 1 : index + 1;
+        if (index < 0 || neighborIndex < 0 || neighborIndex >= modules.size()) {
+            return current;
+        }
+
+        Module neighbor = modules.get(neighborIndex);
+        Integer currentOrder = current.getOrderIndex();
+        Integer neighborOrder = neighbor.getOrderIndex();
+
+        if (!Objects.equals(currentOrder, neighborOrder)) {
+            current.setOrderIndex(neighborOrder);
+            neighbor.setOrderIndex(currentOrder);
+            moduleRepository.save(current);
+            moduleRepository.save(neighbor);
+        } else {
+            Collections.swap(modules, index, neighborIndex);
+            for (int i = 0; i < modules.size(); i++) {
+                modules.get(i).setOrderIndex(i + 1);
+            }
+            moduleRepository.saveAll(modules);
+        }
+
+        log.info("Модуль {} перемещён {}", moduleId, up ? "вверх" : "вниз");
+        return current;
+    }
+
+    @Override
+    @Transactional
+    public ModuleItem moveItem(Long itemId, boolean up) {
+        ModuleItem current = getItem(itemId);
+        List<ModuleItem> items = moduleItemRepository.findByModuleIdOrderByOrderIndexAscIdAsc(current.getModule().getId());
+        int index = findIndexById(items, itemId, ModuleItem::getId);
+        int neighborIndex = up ? index - 1 : index + 1;
+        if (index < 0 || neighborIndex < 0 || neighborIndex >= items.size()) {
+            return current;
+        }
+
+        ModuleItem neighbor = items.get(neighborIndex);
+        Integer currentOrder = current.getOrderIndex();
+        Integer neighborOrder = neighbor.getOrderIndex();
+
+        if (!Objects.equals(currentOrder, neighborOrder)) {
+            current.setOrderIndex(neighborOrder);
+            neighbor.setOrderIndex(currentOrder);
+            moduleItemRepository.save(current);
+            moduleItemRepository.save(neighbor);
+        } else {
+            Collections.swap(items, index, neighborIndex);
+            for (int i = 0; i < items.size(); i++) {
+                items.get(i).setOrderIndex(i + 1);
+            }
+            moduleItemRepository.saveAll(items);
+        }
+
+        log.info("Учебный элемент {} перемещён {}", itemId, up ? "вверх" : "вниз");
+        return current;
+    }
+
+    private <T> int findIndexById(List<T> list, Long id, java.util.function.Function<T, Long> idExtractor) {
+        for (int i = 0; i < list.size(); i++) {
+            if (Objects.equals(idExtractor.apply(list.get(i)), id)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void fillItem(ModuleItem item, ModuleItemForm form) {

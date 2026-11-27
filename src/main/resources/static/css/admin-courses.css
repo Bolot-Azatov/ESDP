@@ -94,3 +94,14 @@
     flex-wrap: wrap;
     gap: 10px;
 }
+
+.course-form select.input {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    font: inherit;
+    margin: 6px 0 12px;
+    background: var(--w);
+}

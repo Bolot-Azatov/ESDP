@@ -31,4 +31,31 @@
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+
+    document.querySelectorAll("[data-copy-link]").forEach(btn => btn.addEventListener("click", () => {
+        const link = btn.dataset.copyLink || window.location.href;
+        const done = () => {
+            const icon = btn.querySelector("i");
+            const originalTitle = btn.getAttribute("title") || "";
+            if (icon) icon.className = "bi bi-check2 text-success";
+            if (btn.dataset.copiedLabel) btn.setAttribute("title", btn.dataset.copiedLabel);
+            setTimeout(() => {
+                if (icon) icon.className = "bi bi-link-45deg";
+                btn.setAttribute("title", originalTitle);
+            }, 1600);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(link).then(done, done);
+        } else {
+            const ta = document.createElement("textarea");
+            ta.value = link;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) { /* игнор */ }
+            ta.remove();
+            done();
+        }
+    }));
 })();

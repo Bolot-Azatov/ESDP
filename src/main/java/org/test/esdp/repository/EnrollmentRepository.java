@@ -36,4 +36,14 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     long countByStatusAndAccessEndDateAfter(Enrollment.Status status, LocalDateTime date);
 
+    long countByStatusAndAccessEndDateAfterAndCreatedAtAfter(
+            Enrollment.Status status,
+            LocalDateTime endAfter,
+            LocalDateTime createdAfter
+    );
+
+    long countByStatusAndAccessEndDateAfterAndAssignedCuratorIsNull(
+            Enrollment.Status status,
+            LocalDateTime date
+    );
 }

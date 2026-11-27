@@ -19,4 +19,6 @@ public interface ArticleService {
     void update(Long articleId, ArticleForm form);
 
     void togglePublish(Long articleId);
+
+    Page<Article> findPublishedPage(Article.Rubric rubric, int requestedPage);
 }

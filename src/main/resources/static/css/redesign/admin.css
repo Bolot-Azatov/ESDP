@@ -25,6 +25,20 @@ a.kpi:hover { transform: translateY(-3px); box-shadow: var(--be-shadow); color: 
 .rev-tile__cur { font-size: .8rem; font-weight: 700; color: var(--be-gray-500); }
 .rev-tile__val { font-size: 1.55rem; font-weight: 800; color: var(--be-blue-800); line-height: 1.15; }
 
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 180px; padding-top: 1rem; }
+.bar-chart__col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .4rem; height: 100%; justify-content: flex-end; }
+.bar-chart__bar { width: 100%; max-width: 42px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--be-blue-400), var(--be-blue-600)); transform-origin: bottom; transform: scaleY(0); transition: transform .8s var(--be-ease); }
+.bar-chart.is-visible .bar-chart__bar { transform: scaleY(1); }
+.bar-chart__col:nth-child(n) .bar-chart__bar { transition-delay: calc(var(--i, 0) * 60ms); }
+.bar-chart__col small { font-size: .72rem; color: var(--be-gray-500); font-weight: 700; }
+
+.activity { list-style: none; padding: 0; margin: 0; }
+.activity li { display: flex; gap: .8rem; align-items: center; padding: .75rem 0; border-top: 1px solid var(--be-gray-100); font-size: .92rem; }
+.activity li:first-child { border-top: 0; padding-top: 0; }
+.activity li:last-child { padding-bottom: 0; }
+.activity .icon-badge { margin: 0; width: 34px; height: 34px; font-size: .95rem; border-radius: 10px; flex-shrink: 0; }
+.activity small { display: block; color: var(--be-gray-500); }
+
 /* ---------- Панель фильтров ---------- */
 .filter-bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: .75rem; border-radius: 1.1rem; background: #fff; border: 1px solid var(--be-gray-200); margin-bottom: 1rem; }
 .filter-bar .search { position: relative; flex: 1 1 240px; min-width: 0; }
@@ -49,21 +63,24 @@ a.kpi:hover { transform: translateY(-3px); box-shadow: var(--be-shadow); color: 
 
 /* ---------- Структура курса: модули / уроки ---------- */
 .struct-list { display: grid; gap: .5rem; }
-.struct-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: .9rem; align-items: center; padding: .85rem 1rem; border-radius: 1rem; background: #fff; border: 1px solid var(--be-gray-200); transition: box-shadow .2s, border-color .2s, opacity .2s; }
+.struct-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: .9rem; align-items: center; padding: .85rem 1rem; border-radius: 1rem; background: #fff; border: 1px solid var(--be-gray-200); transition: box-shadow .2s, border-color .2s, opacity .2s; }
 .struct-row:hover { border-color: var(--be-blue-400); box-shadow: var(--be-shadow-sm); }
 .struct-row.is-inactive { opacity: .6; }
+.struct-row__order { display: grid; grid-template-rows: 22px 22px; gap: 2px; }
+.struct-row__order form { margin: 0; display: contents; }
+.struct-row__order button { border: 0; background: var(--be-gray-100); width: 28px; height: 22px; border-radius: 6px; color: var(--be-gray-500); font-size: .75rem; display: grid; place-items: center; padding: 0; transition: background-color .2s, color .2s; }
+.struct-row__order button:hover { background: var(--be-blue-100); color: var(--be-blue-700); }
+.struct-row__order-empty { display: block; width: 28px; height: 22px; }
 .struct-row__title { font-weight: 700; min-width: 0; }
 .struct-row__title a.struct-row__link { color: var(--be-gray-900); text-decoration: none; }
 .struct-row__title a.struct-row__link:hover { color: var(--be-blue-600); }
 .struct-row__title small { display: block; font-weight: 600; color: var(--be-gray-500); font-size: .8rem; margin-top: .15rem; }
 .type-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--be-blue-50); color: var(--be-blue-600); font-size: 1.1rem; }
 @media (max-width: 767.98px) {
-    .struct-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .struct-row { grid-template-columns: auto minmax(0, 1fr) auto; }
     .struct-row > .type-icon, .struct-row > .num-pill { display: none; }
-    .struct-row__meta { grid-column: 1 / -1; }
+    .struct-row .row-actions { grid-column: 2 / -1; justify-content: flex-start; }
 }
-.num-pill { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--be-gray-100); font-weight: 800; color: var(--be-gray-700); }
-
 /* ---------- Формы редактирования ---------- */
 .form-section { padding: 1.5rem; border-radius: 1.25rem; background: #fff; border: 1px solid var(--be-gray-200); }
 .form-section + .form-section { margin-top: 1rem; }

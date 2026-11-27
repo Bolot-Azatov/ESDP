@@ -114,4 +114,15 @@
         });
     }
 
+    /* ---------- Столбчатый график появляется при прокрутке ---------- */
+    const charts = document.querySelectorAll("[data-bar-chart]");
+    if (charts.length) {
+        const chartObs = new IntersectionObserver(entries => entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add("is-visible");
+            chartObs.unobserve(e.target);
+        }), { threshold: .2 });
+        charts.forEach(el => chartObs.observe(el));
+    }
+
 })();

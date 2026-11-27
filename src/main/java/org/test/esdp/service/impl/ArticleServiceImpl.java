@@ -28,7 +28,13 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     @Transactional(readOnly = true)
     public Page<Article> findPublishedPage(int requestedPage) {
-        Page<Article> firstPage = articleRepository.findByIsPublishedTrueOrderByPublishedAtDesc(PageRequest.of(0, PAGE_SIZE));
+        return findPublishedPage(null, requestedPage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Article> findPublishedPage(Article.Rubric rubric, int requestedPage) {
+        Page<Article> firstPage = loadPublishedPage(rubric, 0);
 
         int lastPage = Math.max(0, firstPage.getTotalPages() - 1);
         int safePage = Math.max(0, Math.min(requestedPage, lastPage));
@@ -37,7 +43,15 @@ public class ArticleServiceImpl implements ArticleService {
             return firstPage;
         }
 
-        return articleRepository.findByIsPublishedTrueOrderByPublishedAtDesc(PageRequest.of(safePage, PAGE_SIZE));
+        return loadPublishedPage(rubric, safePage);
+    }
+
+    private Page<Article> loadPublishedPage(Article.Rubric rubric, int page) {
+        PageRequest pageable = PageRequest.of(page, PAGE_SIZE);
+        if (rubric == null) {
+            return articleRepository.findByIsPublishedTrueOrderByPublishedAtDesc(pageable);
+        }
+        return articleRepository.findByIsPublishedTrueAndRubricOrderByPublishedAtDesc(rubric, pageable);
     }
 
     @Override
@@ -71,6 +85,7 @@ public class ArticleServiceImpl implements ArticleService {
         form.setContent(article.getContent());
         form.setCoverUrl(article.getCoverUrl());
         form.setIsPublished(article.getIsPublished());
+        form.setRubric(article.getRubric());
         return form;
     }
 
@@ -108,6 +123,7 @@ public class ArticleServiceImpl implements ArticleService {
         article.setSummary(emptyToNull(form.getSummary()));
         article.setContent(form.getContent().trim());
         article.setCoverUrl(emptyToNull(form.getCoverUrl()));
+        article.setRubric(form.getRubric());
         setPublished(article, Boolean.TRUE.equals(form.getIsPublished()));
     }
 

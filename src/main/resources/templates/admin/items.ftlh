@@ -47,6 +47,34 @@ topActionIcon="bi-plus-lg">
                 <#assign typeCode = item.itemType.name()>
                 <#assign iconClass = typeIcons[typeCode]!"bi-collection">
                 <div class="struct-row<#if !item.isActive> is-inactive</#if>">
+                    <div class="struct-row__order">
+                        <#if !item?is_first>
+                            <form method="post" action="/admin/items/${item.id?c}/move">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <input type="hidden" name="direction" value="up"/>
+                                <button type="submit" title="${c.t("admin.moveUp")}" aria-label="${c.t("admin.moveUp")}">
+                                    <i class="bi bi-chevron-up"></i>
+                                </button>
+                            </form>
+                        <#else>
+                            <span class="struct-row__order-empty" aria-hidden="true"></span>
+                        </#if>
+                        <#if !item?is_last>
+                            <form method="post" action="/admin/items/${item.id?c}/move">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <input type="hidden" name="direction" value="down"/>
+                                <button type="submit" title="${c.t("admin.moveDown")}" aria-label="${c.t("admin.moveDown")}">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </form>
+                        <#else>
+                            <span class="struct-row__order-empty" aria-hidden="true"></span>
+                        </#if>
+                    </div>
                     <span class="type-icon" data-bs-toggle="tooltip" data-bs-title="${f.label(item.itemType)}">
                         <i class="bi ${iconClass}"></i>
                     </span>

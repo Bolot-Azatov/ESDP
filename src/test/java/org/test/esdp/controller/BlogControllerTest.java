@@ -13,6 +13,7 @@ import org.test.esdp.service.MarkdownService;
 
 import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -57,5 +58,42 @@ class BlogControllerTest extends ControllerTestBase {
 
         mockMvc.perform(get("/blog/4"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void blogFiltersByRubric() throws Exception {
+        Page<Article> page = new PageImpl<>(List.of(Article.builder().title("О сне").rubric(Article.Rubric.SLEEP).build()));
+        when(articleService.findPublishedPage(Article.Rubric.SLEEP, 1)).thenReturn(page);
+
+        mockMvc.perform(get("/blog").param("rubric", "sleep").param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("blog"))
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attribute("selectedRubric", "SLEEP"))
+                .andExpect(model().attribute("rubrics", Article.Rubric.values()));
+    }
+
+    @Test
+    void unknownRubricShowsAllArticles() throws Exception {
+        Page<Article> page = new PageImpl<>(List.of());
+        when(articleService.findPublishedPage(0)).thenReturn(page);
+
+        mockMvc.perform(get("/blog").param("rubric", "WRONG"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedRubric", ""));
+    }
+
+    @Test
+    void articleHasShareLinks() throws Exception {
+        Article article = Article.builder().title("Сон и мозг").rubric(Article.Rubric.SLEEP).content("Текст").build();
+        when(articleService.getPublished(3L)).thenReturn(article);
+        when(markdownService.toHtml("Текст")).thenReturn("<p>Текст</p>");
+
+        mockMvc.perform(get("/blog/3"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("shareUrl", "http://localhost/blog/3"))
+                .andExpect(model().attribute("telegramShareUrl", containsString("https://t.me/share/url")))
+                .andExpect(model().attribute("telegramShareUrl", containsString("http://localhost/blog/3")))
+                .andExpect(model().attribute("whatsappShareUrl", containsString("https://wa.me/")));
     }
 }

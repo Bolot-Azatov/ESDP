@@ -32,4 +32,17 @@ public class Article extends BaseEntity {
 
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private Rubric rubric;
+
+    public enum Rubric {
+        ATTENTION,
+        SLEEP,
+        STRESS,
+        BURNOUT,
+        SCIENCE,
+        ERGONOMICS
+    }
 }
