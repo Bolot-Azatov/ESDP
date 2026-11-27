@@ -1,26 +1,65 @@
-<#import "../layout.ftlh" as l>
+<#import "/spring.ftl" as spring/>
 <#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/format.ftlh" as f>
-<#import "../macros/admin-form.ftlh" as af>
+<#import "../macros/admin.ftlh" as a>
+
+<#macro fieldErrors path>
+    <@spring.bind path/>
+    <#list spring.status.errorMessages as error>
+        <div class="invalid-feedback d-block">${error}</div>
+    </#list>
+</#macro>
+
+<#function isFieldInvalid path>
+    <@spring.bind path/>
+    <#return spring.status.error>
+</#function>
 
 <#assign isNew = !(item??)>
+<#assign course = module.course>
 <#if isNew>
     <#assign pageTitle = c.t("admin.itemForm.newTitle")>
+    <#assign formAction = "/admin/modules/" + module.id?c + "/items">
+    <#assign lastCrumb = c.t("admin.itemForm.newCrumb")>
 <#else>
     <#assign pageTitle = c.t("admin.itemForm.editTitle")>
+    <#assign formAction = "/admin/items/" + item.id?c>
+    <#assign lastCrumb = item.title>
 </#if>
+
+<#assign crumbs = [
+{"label": c.t("admin.menu.courses"), "url": "/admin/courses"},
+{"label": course.title, "url": "/admin/courses/" + course.id?c + "/modules"},
+{"label": module.title, "url": "/admin/modules/" + module.id?c + "/items"},
+{"label": lastCrumb, "url": ""}
+]>
+
+<#assign typeIcons = {
+"INTRODUCTION": "bi-flag",
+"THEORY": "bi-book",
+"PRACTICE": "bi-pencil-square",
+"NEURO_RITUAL": "bi-clock-history",
+"NEURO_TRAINING": "bi-grid-3x3",
+"DIAGNOSTIC": "bi-clipboard2-pulse",
+"MATERIAL_PDF": "bi-file-earmark-pdf",
+"CONTROL": "bi-patch-question",
+"FEEDBACK": "bi-chat-square-heart",
+"COMPLETION": "bi-trophy"
+}>
 
 <#macro diagOption qi oi text="" score="">
     <li class="diag-option" data-diag-option>
-        <input class="input diag-option__text" type="text" maxlength="500" data-field="text"
+        <input class="form-control diag-option__text" type="text" maxlength="500" data-field="text"
                name="diagnosticQuestions[${qi}].options[${oi}].text" value="${text}"
                placeholder="${c.t("admin.diagnostic.optionText")}" aria-label="${c.t("admin.diagnostic.optionText")}">
-        <input class="input diag-option__score" type="number" min="0" max="100" step="1" data-field="score"
+        <input class="form-control diag-option__score" type="number" min="0" max="100" step="1" data-field="score"
                name="diagnosticQuestions[${qi}].options[${oi}].score" value="${score}"
                aria-label="${c.t("admin.diagnostic.optionScore")}">
         <span class="diag-option__unit">${c.t("admin.diagnostic.pointsUnit")}</span>
         <button type="button" class="diag-option__delete" data-diag-remove-option
-                title="${c.t("admin.diagnostic.deleteOption")}" aria-label="${c.t("admin.diagnostic.deleteOption")}">×</button>
+                title="${c.t("admin.diagnostic.deleteOption")}" aria-label="${c.t("admin.diagnostic.deleteOption")}">
+            <i class="bi bi-x-lg"></i>
+        </button>
     </li>
 </#macro>
 
@@ -28,13 +67,15 @@
     <li class="diag-question" data-diag-question>
         <div class="diag-question__head">
             <span class="diag-question__number" data-diag-number></span>
-            <span class="adm-badge adm-badge--on" data-diag-question-max></span>
-            <button type="button" class="btn btn-secondary adm-btn" data-diag-remove-question>${c.t("admin.diagnostic.deleteQuestion")}</button>
+            <span class="tag tag--blue" data-diag-question-max></span>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-diag-remove-question>
+                ${c.t("admin.diagnostic.deleteQuestion")}
+            </button>
         </div>
-        <textarea class="input" rows="2" maxlength="2000" data-field="question"
+        <textarea class="form-control" rows="2" maxlength="2000" data-field="question"
                   name="diagnosticQuestions[${qi}].text"
                   placeholder="${c.t("admin.diagnostic.questionPlaceholder")}">${text}</textarea>
-        <#if qi != "__q__"><@af.errors "itemForm.diagnosticQuestions[${qi}].text"/></#if>
+        <#if qi != "__q__"><@fieldErrors "itemForm.diagnosticQuestions[${qi}].text"/></#if>
         <ul class="diag-options" data-diag-options>
             <#list options as option>
                 <#if option??>
@@ -43,212 +84,355 @@
             </#list>
         </ul>
         <p class="diag-question__warning" data-diag-no-options hidden>${c.t("admin.diagnostic.noOptions")}</p>
-        <#if qi != "__q__"><@af.errors "itemForm.diagnosticQuestions[${qi}].options"/></#if>
+        <#if qi != "__q__"><@fieldErrors "itemForm.diagnosticQuestions[${qi}].options"/></#if>
         <div>
-            <button type="button" class="btn btn-secondary adm-btn" data-diag-add-option>${c.t("admin.diagnostic.addOption")}</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-diag-add-option>
+                ${c.t("admin.diagnostic.addOption")}
+            </button>
         </div>
     </li>
 </#macro>
 
-<@l.main title=pageTitle>
-    <link rel="stylesheet" href="/css/admin-structure.css">
-    <link rel="stylesheet" href="/css/content.css">
-    <link rel="stylesheet" href="/css/format-toolbar.css">
-    <link rel="stylesheet" href="/css/diagnostic-builder.css">
-    <section class="section">
-        <div class="wrap">
-            <#assign course = module.course>
-            <nav class="crumbs adm-crumbs">
-                <a href="/admin/courses">${c.t("admin.menu.courses")}</a> /
-                <a href="/admin/courses/${course.id?c}/modules">${course.title}</a> /
-                <a href="/admin/modules/${module.id?c}/items">${module.title}</a> /
-                <#if isNew>${c.t("admin.itemForm.newCrumb")}<#else>${item.title}</#if>
-            </nav>
+<@a.admin title=pageTitle
+active="courses"
+crumbs=crumbs
+topActionUrl="/admin/modules/" + module.id?c + "/items"
+topActionLabel=c.t("admin.items.title")
+topActionIcon="bi-arrow-left"
+css=["content.css"]
+js=["diagnostic-builder.js", "unsaved-guard.js"]
+hasRichEditor=true>
 
-            <div class="adm-head">
+    <form enctype="multipart/form-data" method="post" action="${formAction}" data-dirty-form novalidate>
+        <#if _csrf??>
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+        </#if>
+
+        <#if versionMessage??>
+            <div class="be-alert be-alert--success mb-3">
+                <i class="bi bi-check-circle"></i>
+                <span>${versionMessage}</span>
+            </div>
+        </#if>
+
+        <@spring.bind "itemForm"/>
+        <#if spring.status.errorMessages?has_content>
+            <div class="be-alert be-alert--error mb-3">
+                <i class="bi bi-exclamation-circle"></i>
                 <div>
-                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
-                    <h1 class="h2">${pageTitle}</h1>
+                    <#list spring.status.errorMessages as error>
+                        <div>${error}</div>
+                    </#list>
                 </div>
             </div>
+        </#if>
 
-            <#if isNew>
-                <@af.baseNote isNew=true/>
-            <#else>
-                <@af.versionTabs current="ru" editUrl="/admin/items/${item.id?c}/edit"
-                translationsUrl="/admin/items/${item.id?c}/translations/" statuses=translationStatuses kind="item"/>
-                <@af.baseNote/>
-            </#if>
+        <#if !isNew>
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                <nav class="lang-tabs" aria-label="${c.t("admin.translation")}">
+                    <a href="/admin/items/${item.id?c}/edit" class="active">RU · ${c.t("admin.version.base")}</a>
+                    <#list languages as lang>
+                        <#assign status = translationStatuses[lang.code].name()>
+                        <#assign dotClass = (status == "READY")?then("dot-status--success", (status == "PARTIAL")?then("dot-status--warning", ""))>
+                        <a href="/admin/items/${item.id?c}/translations/${lang.code}"
+                           title="${c.t("admin.translation.linkTitle", lang.label)}">
+                            ${lang.code?upper_case}
+                            <span class="dot-status ${dotClass}">${c.t("admin.translation.status." + status)}</span>
+                        </a>
+                    </#list>
+                </nav>
+                <button type="button" class="link-btn small" data-bs-toggle="collapse" data-bs-target="#legend">
+                    <i class="bi bi-info-circle me-1"></i>${c.t("admin.version.legendTitle")}
+                </button>
+            </div>
 
-            <form enctype="multipart/form-data" method="post"
-                  action="<#if isNew>/admin/modules/${module.id?c}/items<#else>/admin/items/${item.id?c}</#if>"
-                  class="card">
-                <@af.errors "itemForm"/>
-                <#if _csrf??>
-                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                </#if>
+            <div class="collapse" id="legend">
+                <div class="panel panel--soft mb-3 small">
+                    <#list ["READY", "PARTIAL", "NONE"] as status>
+                        <#assign dotClass = (status == "READY")?then("dot-status--success", (status == "PARTIAL")?then("dot-status--warning", ""))>
+                        <div<#if !status?is_last> class="mb-1"</#if>>
+                            <span class="dot-status ${dotClass}">${c.t("admin.translation.status." + status)}</span>
+                            — ${c.t("admin.version.legend.item." + status)}
+                        </div>
+                    </#list>
+                </div>
+            </div>
+        </#if>
 
-                <div class="adm-form__grid">
-                    <label class="field">
-                        ${c.t("admin.items.col.type")}
-                        <select class="input" name="itemType">
-                            <option value="">${c.t("admin.itemForm.typePlaceholder")}</option>
-                            <#list itemTypes as type>
-                                <option value="${type.name()}"
-                                        <#if itemForm.itemType?? && itemForm.itemType == type>selected</#if>>
-                                    ${f.label(type)}
-                                </option>
-                            </#list>
-                        </select>
-                        <@af.errors "itemForm.itemType"/>
-                    </label>
+        <div class="be-alert be-alert--info mb-3">
+            <i class="bi bi-translate"></i>
+            <span>
+                ${c.t("admin.base.note")}
+                <#if isNew> ${c.t("admin.base.afterSave")}</#if>
+            </span>
+        </div>
 
-                    <#if !isNew>
-                        <label class="field adm-form__full">
-                            ${c.t("admin.itemForm.module")}
-                            <select class="input" name="moduleId">
-                                <#list modules as m>
-                                    <option value="${m.id?c}"
-                                            <#if itemForm.moduleId?? && itemForm.moduleId == m.id>selected</#if>>
-                                        ${m.orderIndex?c}. ${m.title}
-                                    </option>
-                                </#list>
-                            </select>
-                            <span class="adm-hint">${c.t("admin.itemForm.moduleHint")}</span>
-                            <@af.errors "itemForm.moduleId"/>
-                        </label>
-                    </#if>
+        <div class="row g-3">
+            <div class="col-xxl-8">
+                <section class="form-section">
+                    <h2 class="form-section__title req">${c.t("admin.items.col.type")}</h2>
+                    <p class="form-section__sub">${c.t("admin.itemForm.typeSectionHint")}</p>
 
-                    <label class="field">
-                        ${c.t("admin.orderIndex")}
-                        <input class="input" type="number" name="orderIndex" min="1"
-                               value="<#if itemForm.orderIndex??>${itemForm.orderIndex?c}</#if>">
-                        <span class="adm-hint">${c.t("admin.itemForm.orderHint")}</span>
-                        <@af.errors "itemForm.orderIndex"/>
-                    </label>
+                    <div class="type-picker" data-type-picker>
+                        <#list itemTypes as type>
+                            <#assign typeCode = type.name()>
+                            <#assign iconClass = typeIcons[typeCode]!"bi-collection">
+                            <div>
+                                <input type="radio"
+                                       name="itemType"
+                                       id="t_${typeCode}"
+                                       value="${typeCode}"
+                                       <#if itemForm.itemType?? && itemForm.itemType == type>checked</#if>>
+                                <label for="t_${typeCode}">
+                                    <i class="bi ${iconClass}"></i>${f.label(type)}
+                                </label>
+                            </div>
+                        </#list>
+                    </div>
+                    <@fieldErrors "itemForm.itemType"/>
+                </section>
 
-                    <label class="field adm-form__full">
-                        ${c.t("admin.title")}
-                        <input class="input" type="text" name="title" maxlength="255" value="${itemForm.title!''}">
-                        <@af.errors "itemForm.title"/>
-                    </label>
+                <section class="form-section">
+                    <div class="row g-3">
+                        <#if !isNew>
+                            <div class="col-12">
+                                <label class="form-label" for="moduleId">${c.t("admin.itemForm.module")}</label>
+                                <select class="form-select<#if isFieldInvalid("itemForm.moduleId")> is-invalid</#if>"
+                                        id="moduleId"
+                                        name="moduleId">
+                                    <#list modules as m>
+                                        <option value="${m.id?c}"
+                                                <#if itemForm.moduleId?? && itemForm.moduleId == m.id>selected</#if>>
+                                            ${m.orderIndex?c}. ${m.title}
+                                        </option>
+                                    </#list>
+                                </select>
+                                <@fieldErrors "itemForm.moduleId"/>
+                                <div class="form-text">${c.t("admin.itemForm.moduleHint")}</div>
+                            </div>
+                        </#if>
 
-                    <label class="field adm-form__full">
-                        ${c.t("admin.videoUrl")}
-                        <input class="input" type="text" name="videoUrl" maxlength="255" value="${itemForm.videoUrl!''}"
-                               placeholder="https://www.youtube.com/embed/...">
-                        <span class="adm-hint">${c.t("admin.itemForm.videoHint")}</span>
-                        <@af.errors "itemForm.videoUrl"/>
-                    </label>
+                        <div class="col-md-9">
+                            <label class="form-label req" for="title">${c.t("admin.title")}</label>
+                            <input type="text"
+                                   class="form-control<#if isFieldInvalid("itemForm.title")> is-invalid</#if>"
+                                   id="title"
+                                   name="title"
+                                   maxlength="255"
+                                   value="${itemForm.title!''}">
+                            <@fieldErrors "itemForm.title"/>
+                            <div class="char-count" data-count-for="title"></div>
+                        </div>
 
-                    <label class="field adm-form__full" data-hide-for="DIAGNOSTIC">
-                        ${c.t("admin.content")}
-                        <textarea class="input" name="content" rows="10" data-format>${itemForm.content!''}</textarea>
-                        <span class="adm-hint">${c.t("admin.itemForm.contentHint")}</span>
-                    </label>
+                        <div class="col-md-3">
+                            <label class="form-label req" for="orderIndex">${c.t("admin.orderIndex")}</label>
+                            <input type="number"
+                                   class="form-control<#if isFieldInvalid("itemForm.orderIndex")> is-invalid</#if>"
+                                   id="orderIndex"
+                                   name="orderIndex"
+                                   min="1"
+                                   value="<#if itemForm.orderIndex??>${itemForm.orderIndex?c}</#if>">
+                            <@fieldErrors "itemForm.orderIndex"/>
+                            <div class="form-text">${c.t("admin.itemForm.orderHint")}</div>
+                        </div>
 
-                    <div class="adm-form__full diag-builder" data-hint-for="DIAGNOSTIC" hidden data-diag-builder
+                        <div class="col-12">
+                            <label class="form-label" for="videoUrl">${c.t("admin.videoUrl")}</label>
+                            <input type="text"
+                                   class="form-control<#if isFieldInvalid("itemForm.videoUrl")> is-invalid</#if>"
+                                   id="videoUrl"
+                                   name="videoUrl"
+                                   maxlength="255"
+                                   value="${itemForm.videoUrl!''}"
+                                   placeholder="https://www.youtube.com/embed/...">
+                            <@fieldErrors "itemForm.videoUrl"/>
+                            <div class="char-count" data-count-for="videoUrl"></div>
+                            <div class="form-text">${c.t("admin.itemForm.videoHint")}</div>
+                        </div>
+
+                        <div class="col-12" data-hide-for="DIAGNOSTIC">
+                            <label class="form-label" for="content">${c.t("admin.content")}</label>
+                            <textarea class="form-control"
+                                      id="content"
+                                      name="content"
+                                      data-rich-editor="380"
+                                      rows="10">${itemForm.content!''}</textarea>
+                        </div>
+
+                        <div class="col-12" data-hint-for="MATERIAL_PDF">
+                            <div class="be-alert be-alert--info mb-0">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                                <span>${c.t("admin.upload.pdfOnlyMaterial")}</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="attachmentUrl">${c.t("admin.pdf")}</label>
+                            <input type="text"
+                                   class="form-control<#if isFieldInvalid("itemForm.attachmentUrl")> is-invalid</#if>"
+                                   id="attachmentUrl"
+                                   name="attachmentUrl"
+                                   maxlength="255"
+                                   value="${itemForm.attachmentUrl!''}"
+                                   placeholder="test.pdf">
+                            <@fieldErrors "itemForm.attachmentUrl"/>
+                            <div class="char-count" data-count-for="attachmentUrl"></div>
+                            <div class="form-text">${c.t("admin.itemForm.pdfHint")}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="pdfFile">${c.t("admin.pdf")} (upload)</label>
+                            <input class="form-control"
+                                   type="file"
+                                   id="pdfFile"
+                                   name="pdfFile"
+                                   accept="application/pdf,.pdf">
+                            <div class="form-text">${c.t("admin.upload.keepExisting")}</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Конструктор вопросов диагностики -->
+                <section class="form-section diag-builder"
+                         data-hint-for="DIAGNOSTIC"
+                         hidden
+                         data-diag-builder
                          data-question-label="${c.t("admin.diagnostic.questionNumber", "{0}")}"
                          data-question-max="${c.t("admin.diagnostic.questionMax", "{0}")}">
-                        <h2 class="diag-builder__title">${c.t("admin.diagnostic.title")}</h2>
-                        <p class="adm-hint">${c.t("admin.itemForm.diagnosticHint")}</p>
-
-                        <div class="diag-summary">
-                            <div class="diag-summary__numbers">
-                                <span>${c.t("admin.diagnostic.countLabel")} <b data-diag-count>0</b></span>
-                                <span>${c.t("admin.diagnostic.maxLabel")} <b data-diag-max>0</b></span>
-                            </div>
-                            <div class="diag-summary__levels">
-                                <span class="diag-level diag-level--low">${c.t("admin.diagnostic.level.LOW")}: <span data-diag-low>—</span></span>
-                                <span class="diag-level diag-level--moderate">${c.t("admin.diagnostic.level.MODERATE")}: <span data-diag-moderate>—</span></span>
-                                <span class="diag-level diag-level--high">${c.t("admin.diagnostic.level.HIGH")}: <span data-diag-high>—</span></span>
-                            </div>
-                            <p class="adm-hint">${c.t("admin.diagnostic.scoringHint")}</p>
-                        </div>
-
-                        <p class="adm-hint" data-diag-empty>${c.t("admin.diagnostic.empty")}</p>
-                        <ol class="diag-questions" data-diag-questions>
-                            <#list itemForm.diagnosticQuestions as question>
-                                <#if question??>
-                                    <@diagQuestion qi=question?index?c text=question.text!"" options=question.options/>
-                                </#if>
-                            </#list>
-                        </ol>
-
-                        <div>
-                            <button type="button" class="btn btn--primary" data-diag-add-question>${c.t("admin.diagnostic.addQuestion")}</button>
-                        </div>
-
-                        <template data-diag-question-template><@diagQuestion qi="__q__"/></template>
-                        <template data-diag-option-template><@diagOption qi="__q__" oi="__o__"/></template>
+                    <div>
+                        <h2 class="form-section__title"><i class="bi bi-clipboard2-pulse text-primary me-1"></i> ${c.t("admin.diagnostic.title")}</h2>
+                        <p class="form-section__sub mb-0">${c.t("admin.itemForm.diagnosticHint")}</p>
                     </div>
 
-                    <label class="field adm-form__full">
-                        ${c.t("admin.pdf")}
-                        <input class="input" type="text" name="attachmentUrl" maxlength="255"
-                               value="${itemForm.attachmentUrl!''}" placeholder="test.pdf">
-                        <span class="adm-hint">${c.t("admin.itemForm.pdfHint")}</span>
-                        <@af.errors "itemForm.attachmentUrl"/>
-                        <input class="input" type="file" name="pdfFile" accept="application/pdf,.pdf">
-                        <span class="adm-hint">${c.t("admin.upload.keepExisting")}</span>
-                    </label>
-
-                    <div class="field adm-form__full">
-                        <label class="adm-check">
-                            <input type="hidden" name="_isMandatory" value="on">
-                            <input type="checkbox" name="isMandatory" value="true"
-                                   <#if itemForm.isMandatory!false>checked</#if>>
-                            ${c.t("admin.items.col.mandatory")}
-                        </label>
-                        <span class="adm-hint">${c.t("admin.itemForm.mandatoryHint")}</span>
-
-                        <label class="adm-check">
-                            <input type="hidden" name="_isActive" value="on">
-                            <input type="checkbox" name="isActive" value="true"
-                                   <#if itemForm.isActive!false>checked</#if>>
-                            ${c.t("admin.enabled")}
-                        </label>
-                        <span class="adm-hint">${c.t("admin.itemForm.activeHint")}</span>
+                    <div class="diag-summary">
+                        <div class="diag-summary__numbers">
+                            <span>${c.t("admin.diagnostic.countLabel")} <b data-diag-count>0</b></span>
+                            <span>${c.t("admin.diagnostic.maxLabel")} <b data-diag-max>0</b></span>
+                        </div>
+                        <div class="diag-summary__levels">
+                            <span class="tag tag--success">${c.t("admin.diagnostic.level.LOW")}: <span data-diag-low>—</span></span>
+                            <span class="tag tag--warning">${c.t("admin.diagnostic.level.MODERATE")}: <span data-diag-moderate>—</span></span>
+                            <span class="tag tag--danger">${c.t("admin.diagnostic.level.HIGH")}: <span data-diag-high>—</span></span>
+                        </div>
+                        <p class="form-text mb-0">${c.t("admin.diagnostic.scoringHint")}</p>
                     </div>
 
-                    <div class="adm-form__full" data-hint-for="NEURO_RITUAL" hidden>
-                        <h2 style="font-size: 18px; margin: 12px 0 6px;">${c.t("admin.itemForm.ritualSection")}</h2>
-                        <p class="adm-hint" style="margin-bottom: 12px;">${c.t("admin.itemForm.ritualHint")}</p>
+                    <p class="form-text mb-0" data-diag-empty>${c.t("admin.diagnostic.empty")}</p>
+                    <ol class="diag-questions" data-diag-questions>
+                        <#list itemForm.diagnosticQuestions as question>
+                            <#if question??>
+                                <@diagQuestion qi=question?index?c text=question.text!"" options=question.options/>
+                            </#if>
+                        </#list>
+                    </ol>
 
-                        <div style="display: flex; flex-direction: column; gap: 14px;">
-                            <label class="field">
-                                ${c.t("admin.itemForm.ritualTitle")}
-                                <input class="input" type="text" name="ritualTitle" maxlength="255"
-                                       value="${itemForm.ritualTitle!''}"
-                                       placeholder="${c.t("admin.itemForm.ritualTitlePlaceholder")}">
-                                <@af.errors "itemForm.ritualTitle"/>
-                            </label>
+                    <div>
+                        <button type="button" class="btn btn-primary" data-diag-add-question>
+                            ${c.t("admin.diagnostic.addQuestion")}
+                        </button>
+                    </div>
 
-                            <label class="field">
-                                ${c.t("admin.itemForm.ritualInstructions")}
-                                <textarea class="input" name="ritualInstructions" rows="4"
-                                          placeholder="${c.t("admin.itemForm.ritualInstructionsPlaceholder")}">${itemForm.ritualInstructions!''}</textarea>
-                                <@af.errors "itemForm.ritualInstructions"/>
-                            </label>
+                    <template data-diag-question-template><@diagQuestion qi="__q__"/></template>
+                    <template data-diag-option-template><@diagOption qi="__q__" oi="__o__"/></template>
+                </section>
 
-                            <label class="field" style="max-width: 220px;">
-                                ${c.t("admin.itemForm.ritualFrequency")}
-                                <input class="input" type="number" name="ritualFrequencyPerWeek" min="1" max="7"
-                                       value="<#if itemForm.ritualFrequencyPerWeek??>${itemForm.ritualFrequencyPerWeek?c}<#else>7</#if>">
-                                <span class="adm-hint">${c.t("admin.itemForm.ritualFrequencyHint")}</span>
-                                <@af.errors "itemForm.ritualFrequencyPerWeek"/>
+                <!-- Настройки нейроритуала -->
+                <section class="form-section" data-hint-for="NEURO_RITUAL" hidden>
+                    <h2 class="form-section__title"><i class="bi bi-clock-history text-primary me-1"></i> ${c.t("admin.itemForm.ritualSection")}</h2>
+                    <p class="form-section__sub">${c.t("admin.itemForm.ritualHint")}</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label" for="ritualTitle">${c.t("admin.itemForm.ritualTitle")}</label>
+                            <input type="text"
+                                   class="form-control<#if isFieldInvalid("itemForm.ritualTitle")> is-invalid</#if>"
+                                   id="ritualTitle"
+                                   name="ritualTitle"
+                                   maxlength="255"
+                                   value="${itemForm.ritualTitle!''}"
+                                   placeholder="${c.t("admin.itemForm.ritualTitlePlaceholder")}">
+                            <@fieldErrors "itemForm.ritualTitle"/>
+                            <div class="char-count" data-count-for="ritualTitle"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <#assign freqVal = itemForm.ritualFrequencyPerWeek!7>
+                            <label class="form-label" for="ritualFrequencyPerWeek">
+                                ${c.t("admin.itemForm.ritualFrequency")}: <b id="freqOut">${freqVal?c}</b>
                             </label>
+                            <input type="range"
+                                   class="form-range mt-2"
+                                   min="1"
+                                   max="7"
+                                   id="ritualFrequencyPerWeek"
+                                   name="ritualFrequencyPerWeek"
+                                   value="${freqVal?c}">
+                            <@fieldErrors "itemForm.ritualFrequencyPerWeek"/>
+                            <div class="form-text">${c.t("admin.itemForm.ritualFrequencyHint")}</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="ritualInstructions">${c.t("admin.itemForm.ritualInstructions")}</label>
+                            <textarea class="form-control<#if isFieldInvalid("itemForm.ritualInstructions")> is-invalid</#if>"
+                                      id="ritualInstructions"
+                                      name="ritualInstructions"
+                                      data-rich-editor="240"
+                                      rows="4"
+                                      placeholder="${c.t("admin.itemForm.ritualInstructionsPlaceholder")}">${itemForm.ritualInstructions!''}</textarea>
+                            <@fieldErrors "itemForm.ritualInstructions"/>
                         </div>
                     </div>
-                </div>
+                </section>
+            </div>
 
-                <div class="adm-form__actions">
-                    <button type="submit" class="btn btn--primary"><#if isNew>${c.t("admin.itemForm.add")}<#else>${c.t("admin.save")}</#if></button>
-                    <a href="/admin/modules/${module.id?c}/items" class="btn btn-secondary">${c.t("admin.cancel")}</a>
-                </div>
-            </form>
+            <div class="col-xxl-4">
+                <section class="form-section">
+                    <h2 class="form-section__title">${c.t("admin.itemForm.settingsSection")}</h2>
+
+                    <div class="form-check form-switch mt-2">
+                        <input type="hidden" name="_isMandatory" value="on">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               role="switch"
+                               id="isMandatory"
+                               name="isMandatory"
+                               value="true"
+                               <#if itemForm.isMandatory!false>checked</#if>>
+                        <label class="form-check-label fw-bold" for="isMandatory">${c.t("admin.items.col.mandatory")}</label>
+                    </div>
+                    <div class="form-text mb-3">${c.t("admin.itemForm.mandatoryHint")}</div>
+
+                    <div class="form-check form-switch">
+                        <input type="hidden" name="_isActive" value="on">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               role="switch"
+                               id="isActive"
+                               name="isActive"
+                               value="true"
+                               <#if itemForm.isActive!false>checked</#if>>
+                        <label class="form-check-label fw-bold" for="isActive">${c.t("admin.enabled")}</label>
+                    </div>
+                    <div class="form-text">${c.t("admin.itemForm.activeHint")}</div>
+
+                    <#if !isNew && item.itemType == "CONTROL">
+                        <a href="/admin/items/${item.id?c}/questions" class="btn btn-sm btn-outline-primary mt-3">
+                            <i class="bi bi-patch-question me-1"></i> ${c.t("admin.quiz.button")}
+                        </a>
+                    </#if>
+                </section>
+            </div>
         </div>
-    </section>
-    <@af.formatToolbar/>
-    <script src="/js/diagnostic-builder.js" defer></script>
-</@l.main>
+
+        <div class="save-bar">
+            <span class="save-bar__note" data-dirty-note data-dirty-text="${c.t("admin.saveBar.dirty")}">
+                <i class="bi bi-check2-circle"></i> ${c.t("admin.saveBar.clean")}
+            </span>
+            <a href="/admin/modules/${module.id?c}/items" class="btn btn-outline-primary">${c.t("admin.cancel")}</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i> <#if isNew>${c.t("admin.itemForm.add")}<#else>${c.t("admin.save")}</#if>
+            </button>
+        </div>
+    </form>
+
+</@a.admin>

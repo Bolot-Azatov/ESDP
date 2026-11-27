@@ -53,11 +53,11 @@ public class HomeController {
             }
         }
 
-        model.addAttribute("directions", courseService.getDirections());
         model.addAttribute("courses", courses);
         model.addAttribute("cardTitles", cardTitles);
         model.addAttribute("cardTexts", cardTexts);
         model.addAttribute("corporateCourses", courses);
+        model.addAttribute("directions", courseService.getDirections());
 
         if (!model.containsAttribute("corporateRequestForm")) {
             model.addAttribute("corporateRequestForm", new CorporateRequestForm());

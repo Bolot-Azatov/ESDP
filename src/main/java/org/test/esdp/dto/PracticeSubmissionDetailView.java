@@ -17,6 +17,8 @@ public class PracticeSubmissionDetailView {
     private LocalDateTime createdAt;
     private String studentName;
     private String studentEmail;
+    // Для ссылки на карточку ученика со страницы проверки (25)
+    private Long enrollmentId;
     private String courseTitle;
     private Long courseId;
     private String moduleTitle;
@@ -43,6 +45,7 @@ public class PracticeSubmissionDetailView {
                 .createdAt(submission.getCreatedAt())
                 .studentName(student != null ? student.getFirstName() + " " + student.getLastName() : "—")
                 .studentEmail(student != null ? student.getEmail() : "—")
+                .enrollmentId(submission.getEnrollment() != null ? submission.getEnrollment().getId() : null)
                 .courseTitle(module != null && module.getCourse() != null ? module.getCourse().getTitle() : "—")
                 .courseId(module != null && module.getCourse() != null ? module.getCourse().getId() : null)
                 .moduleTitle(module != null ? module.getTitle() : "—")

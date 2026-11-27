@@ -1,6 +1,6 @@
 <#import "../macros/cabinet.ftlh" as c>
 
-<@c.cabinet title=c.t("cabinet.menu.rituals") active="rituals" redesign=true>
+<@c.cabinet title=c.t("cabinet.menu.rituals") active="rituals" css="content.css" redesign=true>
     <#if rituals?has_content>
         <div class="d-grid gap-3">
             <#list rituals as r>
@@ -22,7 +22,13 @@
                     </div>
 
                     <#if r.instructions?has_content>
-                        <div class="ritual-card__instr">${r.instructions}</div>
+                        <div class="ritual-card__instr content" style="white-space: normal;">
+                            <#if ritualInstructionsHtml?? && ritualInstructionsHtml[r.ritualId?c]??>
+                                ${ritualInstructionsHtml[r.ritualId?c]?no_esc}
+                            <#else>
+                                ${r.instructions}
+                            </#if>
+                        </div>
                     </#if>
 
                     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">

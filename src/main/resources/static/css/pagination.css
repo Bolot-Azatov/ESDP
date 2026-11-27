@@ -1,43 +1,47 @@
-.pager {
+.be-pagination {
     display: flex;
     flex-wrap: wrap;
+    gap: .35rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
     justify-content: center;
-    align-items: center;
-    gap: 6px;
-    margin: 24px 0 0;
 }
 
-.pager__link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    height: 36px;
-    padding: 0 10px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--w);
-    color: var(--ink);
-    font-size: 14px;
+.be-pagination a,
+.be-pagination span {
+    min-width: 42px;
+    height: 42px;
+    padding: 0 .75rem;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
     text-decoration: none;
+    color: #374151;
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    transition: all .2s;
 }
 
-.pager__link:hover {
-    border-color: var(--moss);
+.be-pagination a:hover {
+    border-color: #5B8CF2;
+    color: #1D56C4;
 }
 
-.pager__link--active {
-    background: var(--moss);
-    border-color: var(--moss);
-    color: var(--w);
-    font-weight: 600;
+.be-pagination .is-active span {
+    background: #1D56C4;
+    border-color: #1D56C4;
+    color: #fff;
 }
 
-.pager__link--off {
-    opacity: 0.4;
+.be-pagination .is-disabled span {
+    color: #D1D5DB;
 }
 
-.pager__dots {
-    padding: 0 4px;
-    color: var(--mut);
+.be-pagination .is-gap span {
+    border: 0;
+    background: none;
+    min-width: 20px;
+    padding: 0;
 }

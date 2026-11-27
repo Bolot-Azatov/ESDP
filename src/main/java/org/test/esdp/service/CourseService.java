@@ -24,9 +24,11 @@ public interface CourseService {
 
     Page<Course> findPublishedPage(int requestedPage);
 
-    Page<Course> findPublishedPageByDirection(int requestedPage, String code);
+    List<Course> findPublishedCourses();
 
     List<DirectionView> getDirections();
 
-    List<Course> findPublishedCourses();
+    boolean isDirection(String code);
+
+    Page<Course> findPublishedPage(String direction, int requestedPage);
 }

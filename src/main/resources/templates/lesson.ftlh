@@ -1,373 +1,305 @@
 <#import "macros/lesson.ftlh" as ln>
 <#import "macros/cabinet.ftlh" as c>
+<#assign practiceTag = {"SUBMITTED": "tag--blue", "REVISION_NEEDED": "tag--warning", "APPROVED": "tag--success"}>
 <!DOCTYPE html>
 <html lang="${c.lang()}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${itemText.title} · Brain Ecology</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/lesson-feedback.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/redesign/site.css" rel="stylesheet">
+    <link href="/css/redesign/cabinet.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/content.css">
     <link rel="stylesheet" href="/css/diagnostic.css">
     <link rel="stylesheet" href="/css/quiz.css">
+    <style>
+        body.lesson-body {
+            --line: var(--be-gray-200);
+            --moss: var(--be-blue-600);
+            --mint: var(--be-blue-50);
+            --amber: var(--be-blue-700);
+            --w: #fff;
+            --bg: var(--be-gray-100);
+            --ink: var(--be-gray-900);
+            --mut: var(--be-gray-500);
+        }
+        .lesson-video iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+    </style>
 </head>
-<body>
-<input type="checkbox" id="toc-check" class="toc-check">
+<body class="lesson-body">
 
 <header class="lesson-bar">
-    <div class="lesson-bar__inner">
-        <a class="lesson-bar__back" href="/cabinet">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-            ${c.t("lesson.back")}
-        </a>
-        <span class="lesson-bar__sep" aria-hidden="true"></span>
-        <span class="lesson-bar__title">${tx.courseTitle}</span>
-        <div class="lesson-bar__progress">
-            <div class="bar"><i style="width:${progressPercent}%"></i></div>
-            <span>${progressPercent}%</span>
-        </div>
-        <@c.langSwitch/>
-        <label for="toc-check" class="btn btn-secondary sm toc-toggle">${c.t("lesson.program")}</label>
+    <a href="/cabinet" class="lesson-bar__back"><i class="bi bi-arrow-left"></i> <span>${c.t("lesson.back")}</span></a>
+    <span class="text-secondary d-none d-lg-inline">|</span>
+    <span class="lesson-bar__course">${tx.courseTitle}</span>
+    <div class="lesson-bar__progress">
+        <div class="be-progress be-progress--sm"><span class="be-progress__fill" data-progress="${progressPercent?c}" style="width:0"></span></div>
+        ${progressPercent}%
     </div>
+    <nav class="lang-switch" aria-label="${c.t("cabinet.lang.aria")}">
+        <#list {"ky": "КЫР", "ru": "РУС", "en": "ENG"} as code, label>
+            <a href="?lang=${code}" data-lang="${code}"<#if c.lang() == code> class="active" aria-current="true"</#if>>${label}</a>
+        </#list>
+    </nav>
+    <button class="btn btn-sm btn-outline-primary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#lessonToc" aria-controls="lessonToc">
+        <i class="bi bi-list-ul me-1"></i> ${c.t("lesson.program")}
+    </button>
 </header>
 
-<div class="learn lesson-layout">
-    <aside class="lesson-sidebar card">
-        <div class="toc__label">${c.t("lesson.modules", structure.modules?size)}</div>
-        <@ln.lessonNav structure=structure currentItem=item completedIds=completedIds tx=tx/>
+<div class="lesson">
+    <aside class="lesson-toc offcanvas-lg offcanvas-start" tabindex="-1" id="lessonToc" aria-label="${c.t("lesson.program")}">
+        <div class="offcanvas-header d-lg-none">
+            <b>${c.t("lesson.program")}</b>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#lessonToc" aria-label="${c.t("cabinet.menu.close")}"></button>
+        </div>
+        <div class="offcanvas-body d-block">
+            <div class="lesson-toc__label">${c.t("lesson.modules", structure.modules?size)}</div>
+            <@ln.lessonNav structure=structure currentItem=item completedIds=completedIds tx=tx/>
+        </div>
     </aside>
 
-    <main class="lesson lesson-main card">
-        <header class="lesson-header">
-            <span class="eyebrow">${c.t("lesson.module", module.number, moduleText.title)}</span>
-            <h1 class="h2">${itemText.title}</h1>
-        </header>
+    <main class="lesson-main">
+        <article class="lesson-card">
+            <span class="eyebrow mb-1">${c.t("lesson.module", module.number, moduleText.title)}</span>
+            <h1>${itemText.title}</h1>
 
-        <#if !itemText.translated>
-            <div class="lesson-lang-note">${c.t("lesson.notTranslated")}</div>
-        </#if>
+            <#if !itemText.translated>
+                <div class="be-alert be-alert--warning mb-3"><i class="bi bi-translate"></i><span>${c.t("lesson.notTranslated")}</span></div>
+            </#if>
 
-        <#if moduleText.goal?has_content>
-            <div class="goal">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
-                <span><b>${c.t("lesson.goal")}</b> ${moduleText.goal}</span>
-            </div>
-        </#if>
+            <#if moduleText.goal?has_content>
+                <div class="lesson-goal"><i class="bi bi-bullseye"></i><div><b>${c.t("lesson.goal")}</b> ${moduleText.goal}</div></div>
+            </#if>
 
-        <#if itemText.videoUrl?has_content>
-            <div class="lesson-video">
-                <iframe id="lesson-video-player"
-                        src="${itemText.videoUrl}"
-                        data-position-url="/learn/${structure.course.id?c}/lessons/${item.id?c}/position"
-                        data-position-seconds="${(videoPositionSeconds!0)?c}"
-                        <#if _csrf??>
-                            data-csrf-name="${_csrf.parameterName}"
-                            data-csrf-token="${_csrf.token}"
-                        </#if>
-                        allow="autoplay; encrypted-media; picture-in-picture"
-                        allowfullscreen></iframe>
-            </div>
-            <script src="/js/video-position.js" defer></script>
-        </#if>
-
-        <#if contentHtml?has_content && !(diagnostic??)>
-            <div class="lesson-text content">
-                ${contentHtml?no_esc}
-            </div>
-        </#if>
-
-        <#if item.itemType == "PRACTICE" && canComplete>
-            <section class="practice">
-                <h2 class="practice__title">${c.t("lesson.practice.title")}</h2>
-
-                <#if practiceSent??>
-                    <div class="alert alert--success">${c.t("lesson.practice.sent")}</div>
-                </#if>
-                <#if practiceError??>
-                    <div class="alert alert--error">${practiceError}</div>
-                </#if>
-
-                <#if submission??>
-                    <#assign statusName = submission.status.name()>
-                    <div class="practice__answer">
-                        <div class="practice__status practice__status--${statusName?lower_case}">
-                            ${c.t("lesson.practice.status." + statusName)}
-                        </div>
-                        <p class="practice__text">${submission.studentAnswer}</p>
-                        <#if submission.curatorFeedback?has_content>
-                            <div class="practice__feedback">
-                                <b>${c.t("lesson.practice.comment")}</b>
-                                <p>${submission.curatorFeedback}</p>
-                            </div>
-                        </#if>
-                    </div>
-                </#if>
-
-                <#if !(submission??) || submission.status.name() != "APPROVED">
-                    <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/practice" class="practice__form">
-                        <#if _csrf??>
-                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                        </#if>
-                        <textarea class="input" name="answer" rows="6" required
-                                  placeholder="${c.t("lesson.practice.placeholder")}">${(submission.studentAnswer)!''}</textarea>
-                        <button type="submit" class="btn btn--primary">
-                            <#if submission??>${c.t("lesson.practice.resend")}<#else>${c.t("lesson.practice.send")}</#if>
-                        </button>
-                    </form>
-                </#if>
-            </section>
-        </#if>
-
-        <#if item.itemType == "NEURO_RITUAL" && ritual??>
-            <section class="practice" style="border-left: 4px solid var(--moss);">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
-                    <span class="practice__status" style="background: var(--mint); color: var(--moss);">
-                        ${c.t("lesson.ritual.badge")}
-                    </span>
-                    <span style="font-size: 14px; font-weight: 600; color: var(--mut);">
-                        ${c.t("lesson.ritual.frequency", ritual.targetFrequencyPerWeek?c)}
-                    </span>
+            <#if itemText.videoUrl?has_content>
+                <div class="lesson-video">
+                    <iframe id="lesson-video-player"
+                            src="${itemText.videoUrl}"
+                            data-position-url="/learn/${structure.course.id?c}/lessons/${item.id?c}/position"
+                            data-position-seconds="${(videoPositionSeconds!0)?c}"
+                            <#if _csrf??>
+                                data-csrf-name="${_csrf.parameterName}"
+                                data-csrf-token="${_csrf.token}"
+                            </#if>
+                            allow="autoplay; encrypted-media; picture-in-picture"
+                            allowfullscreen></iframe>
                 </div>
+                <script src="/js/video-position.js" defer></script>
+            </#if>
 
-                <h2 class="practice__title" style="margin-bottom: 8px;">${ritual.title}</h2>
+            <#if contentHtml?has_content && !(diagnostic??)>
+                <div class="lesson-text content">
+                    ${contentHtml?no_esc}
+                </div>
+            </#if>
 
-                <#if ritual.instructions?has_content>
-                    <div style="margin: 12px 0 16px; font-size: 15px; line-height: 1.6; white-space: pre-line; background: var(--w); border: 1px solid var(--line); padding: 14px; border-radius: 8px;">
-                        ${ritual.instructions}
+            <#if item.itemType == "PRACTICE" && canComplete>
+                <section class="lesson-block">
+                    <h2 class="h5">${c.t("lesson.practice.title")}</h2>
+
+                    <#if practiceSent??>
+                        <div class="be-alert be-alert--success mb-3"><i class="bi bi-send-check"></i><span>${c.t("lesson.practice.sent")}</span></div>
+                    </#if>
+                    <#if practiceError??>
+                        <div class="be-alert be-alert--error mb-3"><i class="bi bi-exclamation-circle"></i><span>${practiceError}</span></div>
+                    </#if>
+
+                    <#if submission??>
+                        <#assign statusName = submission.status.name()>
+                        <div class="panel panel--soft mb-3">
+                            <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+                                <small class="text-secondary fw-bold">${c.t("cabinet.practices.myAnswer")}</small>
+                                <span class="tag ${practiceTag[statusName]!""}">${c.t("lesson.practice.status." + statusName)}</span>
+                            </div>
+                            <p class="mb-0" style="white-space: pre-line">${submission.studentAnswer}</p>
+                            <#if submission.curatorFeedback?has_content>
+                                <div class="mt-3">
+                                    <small class="fw-bold d-block">${c.t("lesson.practice.comment")}</small>
+                                    ${submission.curatorFeedback}
+                                </div>
+                            </#if>
+                        </div>
+                    </#if>
+
+                    <#if !(submission??) || submission.status.name() != "APPROVED">
+                        <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/practice">
+                            <#if _csrf??>
+                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                            </#if>
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control" id="answer" name="answer" placeholder="x" style="height:140px" required>${(submission.studentAnswer)!''}</textarea>
+                                <label for="answer">${c.t("lesson.practice.placeholder")}</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-1"></i>
+                                <#if submission??>${c.t("lesson.practice.resend")}<#else>${c.t("lesson.practice.send")}</#if>
+                            </button>
+                        </form>
+                    </#if>
+                </section>
+            </#if>
+
+            <#if item.itemType == "NEURO_RITUAL" && ritual??>
+                <section class="lesson-block lesson-block--ritual">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="tag tag--blue"><i class="bi bi-clock-history"></i> ${c.t("lesson.ritual.badge")}</span>
+                        <span class="tag">${c.t("lesson.ritual.frequency", ritual.targetFrequencyPerWeek?c)}</span>
                     </div>
-                </#if>
+                    <h2 class="h4">${ritual.title}</h2>
 
-                <#if canComplete>
-                    <div style="margin-top: 16px;">
+                    <#if ritual.instructions?has_content>
+                        <div class="ritual-card__instr content mb-3"<#if (ritualInstructionsHtml!'')?has_content> style="white-space: normal"</#if>>
+                            <#if (ritualInstructionsHtml!'')?has_content>${ritualInstructionsHtml?no_esc}<#else>${ritual.instructions}</#if>
+                        </div>
+                    </#if>
+
+                    <#if canComplete>
                         <#if ritualDoneToday>
-                            <span class="btn btn-secondary sm" style="cursor: default; opacity: 0.9; color: var(--moss); border-color: var(--moss);">
-                                ✓ ${c.t("lesson.ritual.doneToday")}
-                            </span>
+                            <span class="tag tag--success"><i class="bi bi-check2-circle"></i> ${c.t("lesson.ritual.doneToday")}</span>
                         <#else>
-                            <form method="post" action="/learn/${structure.course.id?c}/rituals/${ritual.id?c}/done" style="margin: 0;">
+                            <form method="post" action="/learn/${structure.course.id?c}/rituals/${ritual.id?c}/done" class="m-0">
                                 <#if _csrf??>
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                 </#if>
-                                <button type="submit" class="btn btn--primary">
-                                    ${c.t("lesson.ritual.markDone")}
-                                </button>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i> ${c.t("lesson.ritual.markDone")}</button>
                             </form>
                         </#if>
-                    </div>
-                </#if>
-            </section>
-        </#if>
-
-        <#if item.itemType == "NEURO_TRAINING">
-            <style>
-                .schulte-wrap {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 16px;
-                    padding: 20px;
-                    border: 1px solid var(--line);
-                    border-radius: 14px;
-                    background: var(--bg);
-                }
-                .schulte-results {
-                    display: flex;
-                    flex-wrap: wrap;
-                    gap: 12px;
-                }
-                .schulte-badge {
-                    background: var(--w);
-                    border: 1px solid var(--line);
-                    border-radius: 10px;
-                    padding: 10px 14px;
-                    font-size: 14px;
-                }
-                .schulte-badge b {
-                    color: var(--moss);
-                    font-size: 16px;
-                }
-                .schulte-grid {
-                    display: grid;
-                    grid-template-columns: repeat(5, 1fr);
-                    gap: 6px;
-                    width: 100%;
-                    max-width: 360px;
-                    aspect-ratio: 1;
-                    margin: 0 auto;
-                }
-                .schulte-cell {
-                    width: 100%;
-                    height: 100%;
-                    aspect-ratio: 1;
-                    border-radius: 8px;
-                    border: 1px solid var(--line);
-                    background: var(--w);
-                    font-size: clamp(16px, 4vw, 22px);
-                    font-weight: 700;
-                    color: var(--ink);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    cursor: pointer;
-                    user-select: none;
-                    transition: background 0.15s, border-color 0.15s;
-                    padding: 0;
-                }
-                .schulte-cell:hover {
-                    border-color: var(--moss);
-                }
-                .schulte-cell.is-correct {
-                    background: var(--mint);
-                    color: var(--moss);
-                    border-color: var(--moss);
-                    cursor: default;
-                }
-                .schulte-cell.is-wrong {
-                    background: #FBE1DD;
-                    border-color: #C0392B;
-                    color: #A3271A;
-                }
-                .schulte-board-meta {
-                    display: flex;
-                    justify-content: space-around;
-                    align-items: center;
-                    background: var(--w);
-                    border: 1px solid var(--line);
-                    border-radius: 10px;
-                    padding: 10px 16px;
-                    font-size: 14px;
-                    font-weight: 600;
-                }
-            </style>
-
-            <section class="schulte-wrap">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <span class="practice__status" style="background: var(--mint); color: var(--moss);">
-                        ${c.t("lesson.schulte.badge")}
-                    </span>
-                </div>
-
-                <h2 style="margin: 0; font-size: 18px;">${c.t("lesson.schulte.title")}</h2>
-                <p style="margin: 0; color: var(--mut); font-size: 14px;">${c.t("lesson.schulte.instructions")}</p>
-
-                <!-- Отображение последнего и лучшего результатов -->
-                <#if trainingLast?? || trainingBest??>
-                    <div class="schulte-results">
-                        <#if trainingLast??>
-                            <div class="schulte-badge">
-                                <span class="muted" style="display: block; font-size: 12px;">${c.t("lesson.schulte.lastResult")}</span>
-                                <b>${(trainingLast.reactionTimeMs / 1000)?string["0.0"]} ${c.t("lesson.schulte.seconds")}</b>
-                                <span style="font-size: 13px; color: var(--mut);">(${trainingLast.accuracyPercentage?string["0.0"]}%)</span>
-                            </div>
-                        </#if>
-                        <#if trainingBest??>
-                            <div class="schulte-badge" style="border-color: var(--moss);">
-                                <span class="muted" style="display: block; font-size: 12px;">★ ${c.t("lesson.schulte.bestResult")}</span>
-                                <b>${(trainingBest.reactionTimeMs / 1000)?string["0.0"]} ${c.t("lesson.schulte.seconds")}</b>
-                                <span style="font-size: 13px; color: var(--mut);">(${trainingBest.accuracyPercentage?string["0.0"]}%)</span>
-                            </div>
-                        </#if>
-                    </div>
-                </#if>
-
-                <!-- Кнопки управления -->
-                <div style="display: flex; gap: 10px;">
-                    <button type="button" id="schulte-start-btn" class="btn btn--primary">
-                        <#if trainingLast??>${c.t("lesson.schulte.restart")}<#else>${c.t("lesson.schulte.start")}</#if>
-                    </button>
-                    <button type="button" id="schulte-reset-btn" class="btn btn-secondary" style="display: none;">
-                        ${c.t("lesson.schulte.cancel")}
-                    </button>
-                </div>
-
-                <!-- Поле игры -->
-                <div id="schulte-board" style="display: none; flex-direction: column; gap: 14px;">
-                    <div class="schulte-board-meta">
-                        <div>${c.t("lesson.schulte.nextNumber")}: <span id="schulte-target" style="color: var(--moss); font-size: 18px;">1</span></div>
-                        <div>${c.t("lesson.schulte.timer")}: <span id="schulte-timer" style="color: var(--ink);">0.0 с</span></div>
-                        <div>${c.t("lesson.schulte.mistakes")}: <span id="schulte-mistakes-text" style="color: #C0392B;">0</span></div>
-                    </div>
-                    <div id="schulte-grid" class="schulte-grid"></div>
-                </div>
-
-                <!-- Невидимая форма для отправки результата -->
-                <form id="schulte-form" method="post" action="/learn/${structure.course.id?c}/lessons/${item.id?c}/training" style="display: none;">
-                    <#if _csrf??>
-                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                     </#if>
-                    <input type="hidden" name="timeMs" id="schulte-time-ms">
-                    <input type="hidden" name="mistakes" id="schulte-mistakes">
-                </form>
-            </section>
-            <script src="/js/schulte.js"></script>
-        </#if>
+                </section>
+            </#if>
 
-        <#if diagnostic??>
-            <#include "lesson/_diagnostic.ftlh">
-        </#if>
+            <#if item.itemType == "NEURO_TRAINING">
+                <section class="lesson-block text-center">
+                    <span class="tag tag--blue mb-2"><i class="bi bi-grid-3x3"></i> ${c.t("lesson.schulte.badge")}</span>
+                    <h2 class="h4">${c.t("lesson.schulte.title")}</h2>
+                    <p class="text-secondary mx-auto" style="max-width:520px">${c.t("lesson.schulte.instructions")}</p>
 
-        <#if quiz?? && quiz.questions?has_content>
-            <#include "lesson/_quiz.ftlh">
-        </#if>
+                    <#if trainingLast?? || trainingBest??>
+                        <div class="d-flex justify-content-center flex-wrap gap-2 mb-3">
+                            <#if trainingLast??>
+                                <span class="tag">${c.t("lesson.schulte.lastResult")}: ${(trainingLast.reactionTimeMs / 1000)?string["0.0"]} ${c.t("lesson.schulte.seconds")} (${trainingLast.accuracyPercentage?string["0.0"]}%)</span>
+                            </#if>
+                            <#if trainingBest??>
+                                <span class="tag tag--blue"><i class="bi bi-star-fill"></i> ${c.t("lesson.schulte.bestResult")}: ${(trainingBest.reactionTimeMs / 1000)?string["0.0"]} ${c.t("lesson.schulte.seconds")} (${trainingBest.accuracyPercentage?string["0.0"]}%)</span>
+                            </#if>
+                        </div>
+                    </#if>
 
-        <#if itemText.attachmentUrl?has_content>
-            <div class="files">
-                <a class="file" href="/materials/${item.id?c}">
-                    <span class="file__ext">PDF</span>
-                    <span><b>${c.t("lesson.material")}</b><small>${itemText.title}</small></span>
+                    <div id="schulte-board" style="display: none; flex-direction: column; gap: 14px;">
+                        <div class="schulte-meta">
+                            <span>${c.t("lesson.schulte.nextNumber")}: <b id="schulte-target">1</b></span>
+                            <span>${c.t("lesson.schulte.timer")}: <b id="schulte-timer">0.0 с</b></span>
+                            <span>${c.t("lesson.schulte.mistakes")}: <b id="schulte-mistakes-text">0</b></span>
+                        </div>
+                        <div id="schulte-grid" class="schulte" aria-label="${c.t("lesson.schulte.title")}"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-2 mt-3">
+                        <button type="button" id="schulte-start-btn" class="btn btn-primary">
+                            <i class="bi bi-play-fill me-1"></i>
+                            <#if trainingLast??>${c.t("lesson.schulte.restart")}<#else>${c.t("lesson.schulte.start")}</#if>
+                        </button>
+                        <button type="button" id="schulte-reset-btn" class="btn btn-outline-primary" style="display: none;">
+                            ${c.t("lesson.schulte.cancel")}
+                        </button>
+                    </div>
+
+                    <form id="schulte-form" method="post" action="/learn/${structure.course.id?c}/lessons/${item.id?c}/training" style="display: none;">
+                        <#if _csrf??>
+                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        </#if>
+                        <input type="hidden" name="timeMs" id="schulte-time-ms">
+                        <input type="hidden" name="mistakes" id="schulte-mistakes">
+                    </form>
+                </section>
+                <script src="/js/schulte.js"></script>
+            </#if>
+
+            <#if diagnostic??>
+                <#include "lesson/_diagnostic.ftlh">
+            </#if>
+
+            <#if quiz?? && quiz.questions?has_content>
+                <#include "lesson/_quiz.ftlh">
+            </#if>
+
+            <#if itemText.attachmentUrl?has_content>
+                <a href="/materials/${item.id?c}" class="lesson-file">
+                    <div class="file-icon"><i class="bi bi-file-earmark-text"></i><span>PDF</span></div>
+                    <div><b class="d-block">${c.t("lesson.material")}</b><small class="text-secondary">${itemText.title}</small></div>
+                    <i class="bi bi-download ms-auto text-primary fs-5"></i>
                 </a>
-            </div>
-        </#if>
+            </#if>
 
-        <#if canComplete>
-            <section class="ask-curator">
+            <#if canComplete>
                 <#if questionSent??>
-                    <div class="alert alert--success">${c.t("lesson.question.sent")}</div>
+                    <div class="be-alert be-alert--success mt-4"><i class="bi bi-send-check"></i><span>${c.t("lesson.question.sent")}</span></div>
                 </#if>
                 <#if questionError??>
-                    <div class="alert alert--error">${questionError}</div>
+                    <div class="be-alert be-alert--error mt-4"><i class="bi bi-exclamation-circle"></i><span>${questionError}</span></div>
                 </#if>
 
-                <details class="ask-curator__box"<#if questionError??> open</#if>>
-                    <summary class="btn btn-secondary sm">${c.t("lesson.question.ask")}</summary>
-                    <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/question" class="ask-curator__form">
+                <details class="ask-curator mt-4 pt-3 border-top"<#if questionError??> open</#if>>
+                    <summary><i class="bi bi-chat-dots"></i> ${c.t("lesson.question.ask")} <i class="bi bi-chevron-down"></i></summary>
+                    <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/question" class="mt-3">
                         <#if _csrf??>
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                         </#if>
-                        <textarea class="input" name="text" rows="4" required
-                                  placeholder="${c.t("lesson.question.placeholder")}"></textarea>
-                        <button type="submit" class="btn btn--primary">${c.t("lesson.question.send")}</button>
+                        <div class="form-floating mb-2">
+                            <textarea class="form-control" id="question" name="text" placeholder="x" style="height:110px" required></textarea>
+                            <label for="question">${c.t("lesson.question.placeholder")}</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">${c.t("lesson.question.send")}</button>
                     </form>
                 </details>
-            </section>
-        </#if>
-
-        <footer class="lesson-footer">
-            <#if canComplete>
-                <#if completedIds?seq_contains(item.id)>
-                    <span class="lesson-done">${c.t("lesson.done")}</span>
-                <#elseif (!(diagnostic??) || !diagnostic.questions?has_content) && (!(quiz??) || !quiz.questions?has_content)>
-                    <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete">
-                        <#if _csrf??>
-                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                        </#if>
-                        <button type="submit" class="btn btn--primary">${c.t("lesson.complete")}</button>
-                    </form>
-                </#if>
             </#if>
 
-            <#if nextItem??>
-                <a href="/learn/${structure.course.id}/lessons/${nextItem.id}" class="btn btn-secondary lesson-next-btn">
-                    ${c.t("lesson.next")}
-                </a>
-            <#else>
-                <div class="lesson-completed-box">
-                    <span class="lesson-completed-msg">${c.t("lesson.allDone")}</span>
-                    <a href="/cabinet" class="btn btn-secondary sm">${c.t("lesson.toCabinet")}</a>
+            <div class="lesson-foot">
+                <div>
+                    <#if canComplete>
+                        <#if completedIds?seq_contains(item.id)>
+                            <span class="tag tag--success">${c.t("lesson.done")}</span>
+                        <#elseif (!(diagnostic??) || !diagnostic.questions?has_content) && (!(quiz??) || !quiz.questions?has_content)>
+                            <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete" class="m-0">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-check2 me-1"></i> ${c.t("lesson.complete")}</button>
+                            </form>
+                        </#if>
+                    </#if>
+                </div>
+
+                <#if nextItem??>
+                    <a href="/learn/${structure.course.id}/lessons/${nextItem.id}" class="btn btn-primary">
+                        ${c.t("lesson.next")}
+                    </a>
+                </#if>
+            </div>
+
+            <#if !(nextItem??)>
+                <div class="all-done mt-4">
+                    <p class="fw-bold fs-5 mb-3">${c.t("lesson.allDone")}</p>
+                    <a href="/cabinet" class="btn btn-primary">${c.t("lesson.toCabinet")}</a>
                 </div>
             </#if>
-        </footer>
+        </article>
     </main>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/redesign/common.js"></script>
+<script src="/js/redesign/cabinet.js"></script>
 </body>
 </html>

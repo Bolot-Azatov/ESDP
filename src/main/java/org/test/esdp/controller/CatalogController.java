@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.CourseText;
-import org.test.esdp.dto.DirectionView;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.User;
@@ -25,7 +24,6 @@ import org.test.esdp.service.UserService;
 
 import java.util.HashMap;
 import java.util.Locale;
-import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -45,16 +43,18 @@ public class CatalogController {
             Locale locale,
             Model model
     ) {
-        List<DirectionView> directions = courseService.getDirections();
-        String selectedDirection = directions.stream()
-                .map(DirectionView::getCode)
-                .filter(code -> code.equals(direction))
-                .findFirst()
-                .orElse(null);
 
-        Page<Course> coursePage = selectedDirection == null
-                ? courseService.findPublishedPage(page)
-                : courseService.findPublishedPageByDirection(page, selectedDirection);
+        String currentDirection = null;
+        if (courseService.isDirection(direction)) {
+            currentDirection = direction;
+        }
+
+        Page<Course> coursePage;
+        if (currentDirection == null) {
+            coursePage = courseService.findPublishedPage(page);
+        } else {
+            coursePage = courseService.findPublishedPage(currentDirection, page);
+        }
 
         Map<Long, CourseText> texts = contentTranslationService.getCourseTexts(
                 coursePage.getContent(),
@@ -67,6 +67,9 @@ public class CatalogController {
         for (Course course : coursePage.getContent()) {
 
             CourseText text = texts.get(course.getId());
+            if (text == null) {
+                continue;
+            }
 
             cardTitles.put(String.valueOf(course.getId()), text.getTitle());
 
@@ -78,11 +81,11 @@ public class CatalogController {
             );
         }
 
-        model.addAttribute("directions", directions);
-        model.addAttribute("direction", selectedDirection);
         model.addAttribute("page", coursePage);
         model.addAttribute("cardTitles", cardTitles);
         model.addAttribute("cardTexts", cardTexts);
+        model.addAttribute("directions", courseService.getDirections());
+        model.addAttribute("direction", currentDirection);
 
         return "courses";
     }
@@ -128,6 +131,14 @@ public class CatalogController {
         model.addAttribute(
                 "descriptionHtml",
                 markdownService.toHtml(text.getDescription())
+        );
+        model.addAttribute(
+                "curatorInfoHtml",
+                markdownService.toHtml(text.getCuratorInfo())
+        );
+        model.addAttribute(
+                "certificateRulesHtml",
+                markdownService.toHtml(text.getCertificateRules())
         );
 
         model.addAttribute("structure", structure);

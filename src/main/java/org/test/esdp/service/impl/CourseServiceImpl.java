@@ -3,7 +3,6 @@ package org.test.esdp.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.DirectionView;
 import org.test.esdp.dto.ModuleView;
+import org.test.esdp.model.Category;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
@@ -20,20 +20,18 @@ import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.service.CourseService;
 
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
-    private final CategoryRepository categoryRepository;
     private final ModuleItemRepository moduleItemRepository;
+    private final CategoryRepository categoryRepository;
     private static final int CATALOG_PAGE_SIZE = 12;
-    private static final Set<String> COURSE_DIRECTIONS =
-            Set.of("recovery", "wellness", "development");
 
     @Override
     @Transactional(readOnly = true)
@@ -121,69 +119,100 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional(readOnly = true)
     public Page<Course> findPublishedPage(int requestedPage) {
-        return publishedPage(
-                requestedPage,
-                courseRepository::findByIsPublishedTrueOrderBySortOrderAsc
+
+        Page<Course> firstPage =
+                courseRepository.findByIsPublishedTrueOrderBySortOrderAsc(
+                        PageRequest.of(0, CATALOG_PAGE_SIZE)
+                );
+
+        int lastPage = Math.max(
+                0,
+                firstPage.getTotalPages() - 1
+        );
+
+        int safePage = Math.max(
+                0,
+                Math.min(requestedPage, lastPage)
+        );
+
+        if (safePage == 0) {
+            return firstPage;
+        }
+
+        return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc(
+                PageRequest.of(safePage, CATALOG_PAGE_SIZE)
         );
     }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Page<Course> findPublishedPageByDirection(int requestedPage, String code) {
-        return publishedPage(
-                requestedPage,
-                pageable -> courseRepository
-                        .findByIsPublishedTrueAndCategoryCodeOrderBySortOrderAsc(code, pageable)
-        );
-    }
-
-
-    private Page<Course> publishedPage(
-            int requestedPage,
-            Function<Pageable, Page<Course>> fetch
-    ) {
-        Page<Course> firstPage = fetch.apply(PageRequest.of(0, CATALOG_PAGE_SIZE));
-
-        int lastPage = Math.max(0, firstPage.getTotalPages() - 1);
-        int safePage = Math.max(0, Math.min(requestedPage, lastPage));
-
-        return safePage == 0
-                ? firstPage
-                : fetch.apply(PageRequest.of(safePage, CATALOG_PAGE_SIZE));
-    }
-
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<DirectionView> getDirections() {
-
-        Map<String, List<Course>> coursesByDirection = courseRepository
-                .findByIsPublishedTrueOrderBySortOrderAsc()
-                .stream()
-                .filter(course -> Boolean.TRUE.equals(course.getIsPublished()))
-                .collect(Collectors.groupingBy(
-                        course -> course.getCategory().getCode()
-                ));
-
-        return categoryRepository.findAllByOrderBySortOrderAsc()
-                .stream()
-                .filter(category ->
-                        COURSE_DIRECTIONS.contains(category.getCode()))
-                .map(category -> new DirectionView(
-                        category.getCode(),
-                        coursesByDirection.getOrDefault(
-                                category.getCode(),
-                                List.of()
-                        )
-                ))
-                .toList();
-    }
-
 
     @Override
     @Transactional(readOnly = true)
     public List<Course> findPublishedCourses() {
         return courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DirectionView> getDirections() {
+
+        List<Category> categories = categoryRepository.findAllByOrderBySortOrderAsc();
+        List<Course> courses = courseRepository.findByIsPublishedTrueOrderBySortOrderAsc();
+
+        List<DirectionView> directions = new ArrayList<>();
+
+        for (Category category : categories) {
+
+            List<Course> directionCourses = new ArrayList<>();
+
+            for (Course course : courses) {
+                if (course.getCategory() != null
+                        && category.getId().equals(course.getCategory().getId())) {
+                    directionCourses.add(course);
+                }
+            }
+
+            directions.add(new DirectionView(
+                    category.getCode(),
+                    category.getTitle(),
+                    directionCourses
+            ));
+        }
+
+        return directions;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isDirection(String code) {
+        return code != null
+                && !code.isBlank()
+                && categoryRepository.existsByCode(code);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Course> findPublishedPage(String direction, int requestedPage) {
+
+        if (!isDirection(direction)) {
+            return findPublishedPage(requestedPage);
+        }
+
+        Page<Course> firstPage =
+                courseRepository.findByIsPublishedTrueAndCategoryCodeOrderBySortOrderAsc(
+                        direction,
+                        PageRequest.of(0, CATALOG_PAGE_SIZE)
+                );
+
+        int lastPage = Math.max(0, firstPage.getTotalPages() - 1);
+        int safePage = Math.max(0, Math.min(requestedPage, lastPage));
+
+        if (safePage == 0) {
+            return firstPage;
+        }
+
+        return courseRepository.findByIsPublishedTrueAndCategoryCodeOrderBySortOrderAsc(
+                direction,
+                PageRequest.of(safePage, CATALOG_PAGE_SIZE)
+        );
     }
 
 }

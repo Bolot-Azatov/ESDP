@@ -1,11 +1,9 @@
-<#import "../layout.ftlh" as l>
+<#import "_doc.ftlh" as d>
+<#import "../macros/i18n.ftlh" as i>
 
-<@l.main title="Политика конфиденциальности">
-    <section class="section">
-        <div class="wrap">
-            <span class="eyebrow">Документы</span>
-            <h1 class="h2">Политика конфиденциальности</h1>
-            <p class="lead">Текст предоставит заказчица.</p>
-        </div>
-    </section>
-</@l.main>
+<@d.doc active="privacy" title=i.t("footer.privacy")>
+    <div class="be-empty border-0 p-4">
+        <div class="be-empty__icon"><i class="bi bi-shield-lock"></i></div>
+        <h2 class="h4">Текст предоставит заказчица.</h2>
+    </div>
+</@d.doc>

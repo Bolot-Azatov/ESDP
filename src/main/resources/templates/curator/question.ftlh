@@ -1,40 +1,34 @@
-<#import "../layout.ftlh" as l>
+<#import "../macros/curator.ftlh" as cur>
 <#import "../macros/i18n.ftlh" as i>
 <#import "../macros/thread.ftlh" as t>
 
-<@l.main title=i.t("curator.questions.pageTitle")>
-    <link rel="stylesheet" href="/css/messages.css">
-    <section class="section">
-        <div class="wrap">
-            <span class="eyebrow">${i.t("curator.question.from", thread.student.firstName + " " + thread.student.lastName, thread.student.email)}</span>
-            <h1 class="h2">${thread.subject}</h1>
+<@cur.curator title=thread.subject active="questions" back="/curator/questions" backLabel=i.t("curator.question.all")>
 
-            <div class="msg-bar">
-                <a href="/curator/questions">${i.t("curator.question.all")}</a>
-                <@t.status thread.status/>
-                <#if thread.moduleItem??>
-                    <#-- Уроки открываются только с доступом к курсу, у куратора его обычно нет -->
-                    <#if currentUser?? && currentUser.role == "ADMIN">
-                        <a href="/learn/${thread.moduleItem.module.course.id}/lessons/${thread.moduleItem.id}">
-                            ${i.t("curator.question.lesson", thread.moduleItem.title)}
-                        </a>
-                    <#else>
-                        <span>${i.t("curator.question.lessonCourse", thread.moduleItem.title, thread.moduleItem.module.course.title)}</span>
-                    </#if>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <@t.status thread.status/>
+        <span class="text-secondary small"><i class="bi bi-person me-1"></i>${i.t("curator.question.from", thread.student.firstName + " " + thread.student.lastName, thread.student.email)}</span>
+        <#if thread.moduleItem??>
+            <span class="text-secondary small"><i class="bi bi-journal-text me-1"></i>
+                <#-- Уроки открываются только с доступом к курсу, у куратора его обычно нет -->
+                <#if currentUser?? && currentUser.role == "ADMIN">
+                    <a href="/learn/${thread.moduleItem.module.course.id?c}/lessons/${thread.moduleItem.id?c}">${i.t("curator.question.lesson", thread.moduleItem.title)}</a>
+                <#else>
+                    ${i.t("curator.question.lessonCourse", thread.moduleItem.title, thread.moduleItem.module.course.title)}
                 </#if>
-                <#if thread.status != "CLOSED">
-                    <form method="post" action="/curator/questions/${thread.id}/close" class="msg-bar__close">
-                        <#if _csrf??>
-                            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                        </#if>
-                        <button type="submit" class="btn btn-secondary sm">${i.t("curator.question.close")}</button>
-                    </form>
+            </span>
+        </#if>
+        <#if thread.status != "CLOSED">
+            <form method="post" action="/curator/questions/${thread.id?c}/close" class="ms-auto">
+                <#if _csrf??>
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 </#if>
-            </div>
+                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-lock me-1"></i> ${i.t("curator.question.close")}</button>
+            </form>
+        </#if>
+    </div>
 
-            <div class="card">
-                <@t.thread thread=thread action="/curator/questions/${thread.id}"/>
-            </div>
-        </div>
+    <section class="be-table-wrap">
+        <@t.thread thread=thread action="/curator/questions/${thread.id?c}"/>
     </section>
-</@l.main>
+
+</@cur.curator>

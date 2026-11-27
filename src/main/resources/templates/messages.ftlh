@@ -1,25 +1,32 @@
 <#import "macros/cabinet.ftlh" as c>
 <#import "macros/format.ftlh" as f>
-<#import "macros/thread.ftlh" as t>
 <#import "macros/pagination.ftlh" as pg>
 
-<@c.cabinet title=c.t("cabinet.menu.messages") active="messages" css="messages.css">
+<#assign statusTag = {"WAITING_CURATOR":"tag--warning","ANSWERED":"tag--success"}>
+
+<@c.cabinet title=c.t("cabinet.menu.messages") active="messages" redesign=true>
 
     <#if threads?has_content>
-        <div class="card msg-list">
+        <div class="be-table-wrap thread-list mb-3">
             <#list threads as th>
-                <a class="msg-list__row" href="/cabinet/messages/${th.id}">
-                    <span class="msg-list__subject">${th.subject}</span>
-                    <@t.status value=th.status student=true/>
-                    <span class="msg-list__date">${f.dateTime(th.updatedAt)}</span>
+                <#assign status = th.status?string>
+                <a href="/cabinet/messages/${th.id}">
+                    <span class="avatar<#if status == "ANSWERED"> avatar--dark</#if>"><i class="bi bi-chat-dots"></i></span>
+                    <div class="min-w-0">
+                        <div class="thread-list__subject text-truncate">${th.subject}</div>
+                        <div class="thread-list__meta">${f.dateTime(th.updatedAt)}</div>
+                    </div>
+                    <span class="tag ${statusTag[status]!""} ms-auto flex-shrink-0">${c.t("cabinet.thread.status." + status)}</span>
+                    <i class="bi bi-chevron-right"></i>
                 </a>
             </#list>
         </div>
-        <@pg.pager page=page url="/cabinet/messages"/>
+        <@pg.bePager page=page url="/cabinet/messages"/>
     <#else>
-        <div class="card msg-empty">
-            <p>${c.t("cabinet.messages.empty")}</p>
-            <a href="/cabinet/courses" class="btn btn--primary">${c.t("cabinet.menu.courses")}</a>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-chat-dots"></i></div>
+            <h3 class="h4">${c.t("cabinet.messages.empty")}</h3>
+            <a href="/cabinet/courses" class="btn btn-primary">${c.t("cabinet.menu.courses")} <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </#if>
 

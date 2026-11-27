@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.DiagnosticOptionForm;
 import org.test.esdp.dto.DiagnosticQuestionForm;
@@ -20,13 +23,11 @@ import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.service.AdminModuleService;
 import org.test.esdp.service.AdminTranslationService;
+import org.test.esdp.service.FileStorageService;
+import org.test.esdp.service.MarkdownService;
 
 import java.util.List;
 import java.util.Objects;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
-import org.test.esdp.service.FileStorageService;
 
 @Controller
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ public class AdminModuleController {
     private final AdminTranslationService adminTranslationService;
     private final MessageSourceAccessor messages;
     private final FileStorageService fileStorageService;
+    private final MarkdownService markdownService;
 
     @GetMapping("/admin/courses/{courseId}/modules")
     public String modules(@PathVariable Long courseId, Model model) {
@@ -174,8 +176,12 @@ public class AdminModuleController {
     @GetMapping("/admin/items/{id}/edit")
     public String editItem(@PathVariable Long id, Model model) {
         ModuleItem item = adminModuleService.getItem(id);
+        ModuleItemForm form = adminModuleService.toItemForm(id);
+        form.setContent(toEditorHtml(form.getContent()));
+        form.setRitualInstructions(toEditorHtml(form.getRitualInstructions()));
+
         addItemFormPage(item.getModule(), item, model);
-        model.addAttribute("itemForm", adminModuleService.toItemForm(id));
+        model.addAttribute("itemForm", form);
         return "admin/item-form";
     }
 
@@ -192,6 +198,12 @@ public class AdminModuleController {
         checkDiagnosticQuestions(form, result);
 
         if (result.hasErrors()) {
+            ModuleItem item = adminModuleService.getItem(id);
+            addItemFormPage(item.getModule(), item, model);
+            return "admin/item-form";
+        }
+
+        if (!savePdf(form, pdfFile, result)) {
             ModuleItem item = adminModuleService.getItem(id);
             addItemFormPage(item.getModule(), item, model);
             return "admin/item-form";
@@ -216,6 +228,10 @@ public class AdminModuleController {
                     messages.getMessage("admin.items.saved", new Object[]{item.getTitle()}));
         }
         return "redirect:/admin/items/" + id + "/edit";
+    }
+
+    private String toEditorHtml(String value) {
+        return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);
     }
 
     private boolean savePdf(

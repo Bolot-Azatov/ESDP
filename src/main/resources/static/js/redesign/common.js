@@ -94,7 +94,8 @@
         const show = input.type === "password";
         input.type = show ? "text" : "password";
         btn.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
-        btn.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+        // Подписи на языке страницы приходят из data-label-show / data-label-hide
+        btn.setAttribute("aria-label", show ? (btn.dataset.labelHide || "Скрыть пароль") : (btn.dataset.labelShow || "Показать пароль"));
         input.focus();
     }));
 

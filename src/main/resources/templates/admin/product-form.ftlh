@@ -50,7 +50,7 @@
 
                 <label class="field">
                     ${c.t("admin.description")}
-                    <textarea class="input" name="description" rows="5">${(productForm.description)!''}</textarea>
+                    <textarea class="input" name="description" data-rich-editor="280" rows="6">${(productForm.description)!''}</textarea>
                     <@af.errors "productForm.description"/>
                 </label>
 
@@ -100,4 +100,6 @@
             </form>
         </div>
     </section>
+    <@af.formatToolbar/>
+    <script src="/js/unsaved-guard.js" defer></script>
 </@l.main>
