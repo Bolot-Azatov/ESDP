@@ -13,6 +13,7 @@ import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.service.CertificateService;
 import org.test.esdp.service.ProgressService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -26,6 +27,7 @@ public class ProgressServiceImpl implements ProgressService {
     private final ItemCompletionRepository itemCompletionRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final CertificateService certificateService;
+    private final Clock clock;
 
     @Override
     @Transactional
@@ -54,7 +56,7 @@ public class ProgressServiceImpl implements ProgressService {
         }
 
         completion.setIsCompleted(true);
-        completion.setCompletedAt(LocalDateTime.now());
+        completion.setCompletedAt(LocalDateTime.now(clock));
 
         itemCompletionRepository.saveAndFlush(completion);
 

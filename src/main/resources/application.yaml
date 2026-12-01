@@ -10,6 +10,9 @@ spring:
   application:
     name: ESDP
 
+  jackson:
+    time-zone: Asia/Bishkek
+
   config:
     import: optional:file:.env[.properties]
 
@@ -30,12 +33,16 @@ spring:
     show-sql: true
     properties:
       hibernate:
+        jdbc:
+          time_zone: Asia/Bishkek
         format_sql: true
 
   freemarker:
     suffix: .ftlh
     charset: UTF-8
     expose-request-attributes: true
+    settings:
+      time_zone: Asia/Bishkek
 
   messages:
     basename: messages/common,messages/public,messages/auth,messages/cabinet,messages/curator,messages/admin

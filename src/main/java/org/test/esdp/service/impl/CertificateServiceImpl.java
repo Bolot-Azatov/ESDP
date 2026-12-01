@@ -10,6 +10,7 @@ import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.service.CertificateService;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Optional;
@@ -22,6 +23,7 @@ public class CertificateServiceImpl implements CertificateService {
     private final CertificateRepository certificateRepository;
     private final ModuleItemRepository moduleItemRepository;
     private final ItemCompletionRepository itemCompletionRepository;
+    private final Clock clock;
 
     @Override
     @Transactional
@@ -68,7 +70,7 @@ public class CertificateServiceImpl implements CertificateService {
         }
 
 
-        LocalDate date = LocalDate.now();
+        LocalDate date = LocalDate.now(clock);
 
         String code = UUID.randomUUID()
                 .toString()

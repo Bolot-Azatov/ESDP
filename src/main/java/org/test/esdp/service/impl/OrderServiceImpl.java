@@ -21,6 +21,7 @@ import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -37,6 +38,7 @@ public class OrderServiceImpl implements OrderService {
     private final CourseRepository courseRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final OrderEventService orderEventService;
+    private final Clock clock;
 
     @Override
     @Transactional

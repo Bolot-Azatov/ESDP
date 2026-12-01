@@ -18,12 +18,15 @@ import org.test.esdp.service.EmailService;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.util.LogMasks;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
+
+import static java.time.LocalDateTime.now;
 
 @Service
 @RequiredArgsConstructor
@@ -38,16 +41,18 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     private final EmailService emailService;
     private final UserRepository userRepository;
     private final MessageSource messageSource;
+    private final Clock clock;
 
     @Value("${app.base-url}")
     private String baseUrl;
 
     @Override
     public boolean sendVerification(User user) {
+        LocalDateTime now = now(clock);
         EmailVerificationToken token = EmailVerificationToken.builder()
                 .token(UUID.randomUUID().toString())
                 .user(user)
-                .expiresAt(LocalDateTime.now().plusHours(TOKEN_LIFETIME_HOURS))
+                .expiresAt(now.plusHours(TOKEN_LIFETIME_HOURS))
                 .build();
 
         tokenRepository.save(token);
@@ -58,6 +63,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     @Transactional(noRollbackFor = InvalidTokenException.class)
     @Override
     public boolean verifyToken(String token) {
+        LocalDateTime now = LocalDateTime.now(clock);
         EmailVerificationToken eToken = tokenRepository.findByToken(token).orElseThrow(
                 () -> new InvalidTokenException("Токен не найден")
         );
@@ -68,7 +74,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
             return false;
         }
 
-        if(eToken.isExpired()) {
+        if(eToken.isExpired(now)) {
             tokenRepository.delete(eToken);
             throw new InvalidTokenException("Срок годности токена истек");
         }
@@ -82,6 +88,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     @Transactional
     @Override
     public boolean resend(User user) {
+        LocalDateTime now = LocalDateTime.now(clock);
         if (Boolean.TRUE.equals(user.getIsEmailVerified())) {
             log.info("Email пользователя {} уже подтвержден, повторное письмо не отправляется", user.getEmail());
             return false;
@@ -90,19 +97,19 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         Optional<EmailVerificationToken> lastToken = tokenRepository.findFirstByUserOrderByExpiresAtDesc(user);
         lastToken.ifPresent(token -> {
             LocalDateTime sentAt = token.getExpiresAt().minusHours(TOKEN_LIFETIME_HOURS);
-            long secondsLeft = RESEND_COOLDOWN_SECONDS - Duration.between(sentAt, LocalDateTime.now()).getSeconds();
+            long secondsLeft = RESEND_COOLDOWN_SECONDS - Duration.between(sentAt, now).getSeconds();
             if (secondsLeft > 0) {
                 throw new ResendTooSoonException(secondsLeft);
             }
         });
 
-        if (lastToken.isEmpty() || lastToken.get().isExpired()) {
+        if (lastToken.isEmpty() || lastToken.get().isExpired(now)) {
             tokenRepository.deleteByUser(user);
             return sendVerification(user);
         }
 
         EmailVerificationToken token = lastToken.get();
-        token.setExpiresAt(LocalDateTime.now().plusHours(TOKEN_LIFETIME_HOURS));
+        token.setExpiresAt(now.plusHours(TOKEN_LIFETIME_HOURS));
         tokenRepository.save(token);
         log.info("Повторно отправлен действующий токен пользователю {}: {}", user.getEmail(), LogMasks.maskToken(token.getToken()));
         return sendLetter(user, token);

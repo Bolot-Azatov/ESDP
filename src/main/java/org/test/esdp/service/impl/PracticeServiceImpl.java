@@ -27,6 +27,7 @@ import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.PracticeService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +44,7 @@ public class PracticeServiceImpl implements PracticeService {
     private final CourseService courseService;
     private final EnrollmentService enrollmentService;
     private final UserRepository userRepository;
+    private final Clock clock;
 
     @Override
     @Transactional

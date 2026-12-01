@@ -17,6 +17,7 @@ import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.SupportTransferService;
 import org.test.esdp.service.UserService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +32,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final UserService userService;
     private final CourseService courseService;
     private final SupportTransferService supportTransferService;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -154,7 +156,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         Course course = courseService.getByIdForAdmin(courseId);
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
 
         Optional<Enrollment> existing =
                 enrollmentRepository.findByUserIdAndCourseId(

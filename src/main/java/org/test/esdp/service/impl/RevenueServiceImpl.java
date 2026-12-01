@@ -11,6 +11,7 @@ import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.service.RevenueService;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
@@ -24,6 +25,7 @@ public class RevenueServiceImpl implements RevenueService {
     private static final int MONTHS = 12;
 
     private final OrderRepository orderRepository;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)

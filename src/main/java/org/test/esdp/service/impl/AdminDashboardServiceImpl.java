@@ -23,6 +23,7 @@ import org.test.esdp.service.AdminDashboardService;
 import org.test.esdp.service.TranslationRules;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     private final CorporateRequestRepository corporateRequestRepository;
     private final CourseRepository courseRepository;
     private final CourseTranslationRepository courseTranslationRepository;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
