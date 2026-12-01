@@ -4,6 +4,7 @@ server:
     session:
       cookie:
         secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: lax
 
 spring:
   application:
