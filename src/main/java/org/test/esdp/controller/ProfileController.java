@@ -1,5 +1,7 @@
 package org.test.esdp.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -17,12 +19,14 @@ import org.test.esdp.exception.WrongPasswordException;
 import org.test.esdp.service.UserService;
 import org.test.esdp.model.User;
 import org.springframework.http.HttpHeaders;
+import org.test.esdp.service.UserSessionService;
 
 @Controller
 @RequiredArgsConstructor
 public class ProfileController {
 
     private final UserService userService;
+    private final UserSessionService userSessionService;
 
     @GetMapping("/cabinet/profile")
     public String profile(Authentication authentication, Model model) {
@@ -74,13 +78,17 @@ public class ProfileController {
             @Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
             BindingResult result,
             Authentication authentication,
+            HttpServletRequest request,
             Model model,
             RedirectAttributes redirectAttributes) {
 
         if (!result.hasErrors()) {
             try {
                 userService.changePassword(authentication.getName(), form);
-
+                HttpSession session = request.getSession(false);
+                String currentSessionId = session != null ? session.getId() : null;
+                User user = userService.getByEmail(authentication.getName());
+                userSessionService.expireOtherSessions(user, currentSessionId);
             } catch (WrongPasswordException ex) {
                 result.rejectValue(
                         "oldPassword",

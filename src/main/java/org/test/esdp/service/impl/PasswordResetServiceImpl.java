@@ -16,7 +16,9 @@ import org.test.esdp.service.EmailService;
 import org.test.esdp.service.PasswordResetService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.test.esdp.exception.InvalidTokenException;
+import org.test.esdp.service.UserSessionService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.Optional;
@@ -32,6 +34,8 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
     private final MessageSource messageSource;
+    private final UserSessionService userSessionService;
+    private final Clock clock;
 
     @Value("${app.base-url}")
     private String baseUrl;
@@ -52,7 +56,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         tokenRepository.deleteByUser(user);
 
         String token = UUID.randomUUID().toString();
-        LocalDateTime expiresAt = LocalDateTime.now().plusHours(1);
+        LocalDateTime expiresAt = LocalDateTime.now(clock).plusHours(1);
         PasswordResetToken resetToken = PasswordResetToken.builder()
                 .token(token)
                 .user(user)
@@ -78,12 +82,13 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     @Override
     public boolean isValid(String token) {
         Optional<PasswordResetToken> optionalToken = tokenRepository.findByToken(token);
+
         if (optionalToken.isEmpty()) {
             return false;
         }
 
         PasswordResetToken resetToken = optionalToken.get();
-        if (resetToken.isExpired()) {
+        if (resetToken.isExpired(LocalDateTime.now(clock))) {
             return false;
         }
 
@@ -99,7 +104,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         }
 
         PasswordResetToken resetToken = optionalToken.get();
-        if (resetToken.isExpired()) {
+        if (resetToken.isExpired(LocalDateTime.now(clock))) {
             tokenRepository.delete(resetToken);
             throw new InvalidTokenException("Срок действия токена истёк");
         }
@@ -110,6 +115,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         userRepository.save(user);
 
         tokenRepository.deleteByUser(user);
+        userSessionService.expireAllSessions(user);
         log.info("Пароль пользователя {} успешно изменён", user.getEmail());
     }
 }
