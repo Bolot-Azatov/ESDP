@@ -227,4 +227,42 @@ class CabinetControllerTest extends ControllerTestBase {
         assertEquals(0, active.size());
         assertEquals(1, done.size());
     }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void courseWithCertificateIsDoneEvenBelowHundredPercent() throws Exception {
+        when(accessService.getActiveEnrollments(student)).thenReturn(List.of(enrollment));
+        when(progressService.getProgressPercent(enrollment, structure)).thenReturn(90);
+        when(progressService.hasCertificate(enrollment)).thenReturn(true);
+
+        List<?> active = (List<?>) mockMvc.perform(get("/cabinet/courses").param("tab", "active"))
+                .andReturn().getModelAndView().getModel().get("courses");
+        List<?> done = (List<?>) mockMvc.perform(get("/cabinet/courses").param("tab", "done"))
+                .andReturn().getModelAndView().getModel().get("courses");
+
+        assertEquals(0, active.size());
+        assertEquals(1, done.size());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void moduleCountSkipsModulesWithoutMandatoryItems() throws Exception {
+        Module optionalModule = new Module();
+        optionalModule.setId(4L);
+        optionalModule.setCourse(course);
+        ModuleItem optional = ModuleItem.builder().module(optionalModule).title("Доп").itemType(ModuleItem.ItemType.THEORY)
+                .orderIndex(1).isMandatory(false).build();
+        optional.setId(21L);
+        CourseStructure twoModules = new CourseStructure(course, List.of(
+                structure.getModules().get(0),
+                new ModuleView(optionalModule, List.of(optional), 3)));
+        when(courseService.getStructure(5L)).thenReturn(twoModules);
+        when(accessService.getActiveEnrollments(student)).thenReturn(List.of(enrollment));
+
+        List<?> courses = (List<?>) mockMvc.perform(get("/cabinet/courses"))
+                .andReturn().getModelAndView().getModel().get("courses");
+
+        MyCourseView view = (MyCourseView) courses.get(0);
+        assertEquals(1, view.getModuleCount());
+    }
 }
