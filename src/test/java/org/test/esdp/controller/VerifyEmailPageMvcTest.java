@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.test.esdp.config.SecurityConfig;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
+import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.PasswordResetService;
 import org.test.esdp.service.PracticeService;
@@ -36,6 +37,8 @@ class VerifyEmailPageMvcTest {
     private UserRepository userRepository;
     @MockitoBean
     private PracticeService practiceService;
+    @MockitoBean
+    private CuratorDashboardService curatorDashboardService;
     @MockitoBean
     private EmailVerificationService emailVerificationService;
     @MockitoBean
