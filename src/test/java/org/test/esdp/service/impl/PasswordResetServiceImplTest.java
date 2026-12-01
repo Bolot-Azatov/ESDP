@@ -7,6 +7,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -20,9 +21,12 @@ import org.test.esdp.model.User;
 import org.test.esdp.repository.PasswordResetTokenRepository;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailService;
+import org.test.esdp.service.UserSessionService;
 
-import java.time.Duration;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +46,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -58,6 +63,10 @@ class PasswordResetServiceImplTest {
     private PasswordEncoder passwordEncoder;
     @Mock
     private MessageSource messageSource;
+    @Mock
+    private UserSessionService userSessionService;
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-11-30T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private PasswordResetServiceImpl resetService;
@@ -108,7 +117,7 @@ class PasswordResetServiceImplTest {
 
         PasswordResetToken token = saved.getValue();
         assertSame(user, token.getUser());
-        assertTrue(Duration.between(LocalDateTime.now().plusHours(1), token.getExpiresAt()).abs().getSeconds() < 5);
+        assertEquals(LocalDateTime.now(clock).plusHours(1), token.getExpiresAt());
         verify(emailService).send("student@test.local", "subject-ky",
                 "Айгерим|http://localhost:8080/reset-password?token=" + token.getToken());
     }
@@ -133,7 +142,7 @@ class PasswordResetServiceImplTest {
 
     @Test
     void expiredTokenIsNotValid() {
-        PasswordResetToken expired = token("expired", LocalDateTime.now().minusMinutes(1));
+        PasswordResetToken expired = token("expired", LocalDateTime.now(clock).minusMinutes(1));
         when(tokenRepository.findByToken("expired")).thenReturn(Optional.of(expired));
 
         assertFalse(resetService.isValid("expired"));
@@ -141,7 +150,7 @@ class PasswordResetServiceImplTest {
 
     @Test
     void freshTokenIsValid() {
-        PasswordResetToken fresh = token("fresh", LocalDateTime.now().plusMinutes(30));
+        PasswordResetToken fresh = token("fresh", LocalDateTime.now(clock).plusMinutes(30));
         when(tokenRepository.findByToken("fresh")).thenReturn(Optional.of(fresh));
 
         assertTrue(resetService.isValid("fresh"));
@@ -154,23 +163,25 @@ class PasswordResetServiceImplTest {
         assertThrows(InvalidTokenException.class, () -> resetService.resetPassword("missing", "newpass12"));
 
         verify(userRepository, never()).save(any());
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
     void resetWithExpiredTokenIsRejectedAndTokenRemoved() {
-        PasswordResetToken expired = token("expired", LocalDateTime.now().minusMinutes(1));
+        PasswordResetToken expired = token("expired", LocalDateTime.now(clock).minusMinutes(1));
         when(tokenRepository.findByToken("expired")).thenReturn(Optional.of(expired));
 
         assertThrows(InvalidTokenException.class, () -> resetService.resetPassword("expired", "newpass12"));
 
         verify(tokenRepository).delete(expired);
         verify(userRepository, never()).save(any());
+        verifyNoInteractions(userSessionService);
         assertEquals("old-hash", user.getPassword());
     }
 
     @Test
-    void resetEncodesPasswordConfirmsEmailAndRemovesTokens() {
-        PasswordResetToken fresh = token("fresh", LocalDateTime.now().plusMinutes(30));
+    void resetEncodesPasswordConfirmsEmailRemovesTokensAndExpiresSessions() {
+        PasswordResetToken fresh = token("fresh", LocalDateTime.now(clock).plusMinutes(30));
         when(tokenRepository.findByToken("fresh")).thenReturn(Optional.of(fresh));
         when(passwordEncoder.encode("newpass12")).thenReturn("new-hash");
 
@@ -180,12 +191,13 @@ class PasswordResetServiceImplTest {
         assertTrue(user.getIsEmailVerified());
         verify(userRepository).save(user);
         verify(tokenRepository).deleteByUser(user);
+        verify(userSessionService).expireAllSessions(user);
     }
 
     @Test
     void resetLinkCannotBeUsedTwice() {
         Map<String, PasswordResetToken> stored = new HashMap<>();
-        stored.put("fresh", token("fresh", LocalDateTime.now().plusMinutes(30)));
+        stored.put("fresh", token("fresh", LocalDateTime.now(clock).plusMinutes(30)));
         when(tokenRepository.findByToken(anyString()))
                 .thenAnswer(call -> Optional.ofNullable(stored.get(call.getArgument(0, String.class))));
         doAnswer(call -> {

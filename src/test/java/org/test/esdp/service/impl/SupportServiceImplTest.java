@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -22,6 +23,10 @@ import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -47,6 +52,9 @@ class SupportServiceImplTest {
 
     @Mock
     private EnrollmentService enrollmentService;
+
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private SupportServiceImpl supportService;
@@ -181,7 +189,7 @@ class SupportServiceImplTest {
         supportService.reply(100L, curator, "Ответ");
 
         assertEquals(SupportThread.ThreadStatus.ANSWERED, thread.getStatus());
-        assertNotNull(thread.getUpdatedAt());
+        assertEquals(LocalDateTime.now(clock), thread.getUpdatedAt());
     }
 
     @Test

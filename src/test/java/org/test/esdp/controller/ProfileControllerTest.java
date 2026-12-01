@@ -4,12 +4,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.dto.ChangePasswordForm;
 import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.exception.WrongPasswordException;
 import org.test.esdp.model.User;
+import org.test.esdp.service.UserSessionService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,6 +21,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -30,6 +34,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = ProfileController.class)
 class ProfileControllerTest extends ControllerTestBase {
+
+    @MockitoBean
+    private UserSessionService userSessionService;
 
     private User student;
 
@@ -105,8 +112,11 @@ class ProfileControllerTest extends ControllerTestBase {
 
     @Test
     @WithMockUser(username = STUDENT)
-    void passwordIsChanged() throws Exception {
+    void passwordIsChangedAndOtherSessionsAreExpired() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+
         mockMvc.perform(post("/cabinet/profile/password").with(csrf())
+                        .session(session)
                         .param("oldPassword", "old12345")
                         .param("newPassword", "new12345")
                         .param("confirmPassword", "new12345"))
@@ -115,6 +125,7 @@ class ProfileControllerTest extends ControllerTestBase {
                 .andExpect(flash().attribute("passwordChanged", true));
 
         verify(userService).changePassword(eq(STUDENT), any(ChangePasswordForm.class));
+        verify(userSessionService).expireOtherSessions(student, session.getId());
     }
 
     @Test
@@ -130,6 +141,7 @@ class ProfileControllerTest extends ControllerTestBase {
                 .andExpect(model().attributeExists("profileForm"));
 
         verify(userService, never()).changePassword(anyString(), any());
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
@@ -144,6 +156,8 @@ class ProfileControllerTest extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(view().name("profile/profile"))
                 .andExpect(model().attributeHasFieldErrorCode("changePasswordForm", "oldPassword", "password.wrong"));
+
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
@@ -157,5 +171,7 @@ class ProfileControllerTest extends ControllerTestBase {
                         .param("confirmPassword", "other123"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrorCode("changePasswordForm", "confirmPassword", "password.mismatch"));
+
+        verifyNoInteractions(userSessionService);
     }
 }

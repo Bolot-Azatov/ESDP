@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -19,8 +20,10 @@ import org.test.esdp.repository.EmailVerificationTokenRepository;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.EmailService;
 
-import java.time.Duration;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
@@ -53,6 +56,8 @@ class EmailVerificationServiceImplTest {
     private UserRepository userRepository;
     @Mock
     private MessageSource messageSource;
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private EmailVerificationServiceImpl verificationService;
@@ -78,7 +83,8 @@ class EmailVerificationServiceImplTest {
 
     @Test
     void resendKeepsValidTokenAndRenewsItsExpiry() {
-        EmailVerificationToken current = token("11111111-1111-1111-1111-111111111111", LocalDateTime.now().plusHours(20));
+        LocalDateTime now = LocalDateTime.now(clock);
+        EmailVerificationToken current = token("11111111-1111-1111-1111-111111111111", now.plusHours(20));
         when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(current));
 
         assertTrue(verificationService.resend(user));
@@ -86,7 +92,7 @@ class EmailVerificationServiceImplTest {
         verify(tokenRepository, never()).deleteByUser(any());
         verify(tokenRepository).save(current);
         assertEquals("11111111-1111-1111-1111-111111111111", current.getToken());
-        assertTrue(Duration.between(LocalDateTime.now().plusHours(24), current.getExpiresAt()).abs().getSeconds() < 5);
+        assertEquals(now.plusHours(24), current.getExpiresAt());
         verify(emailService).send("student@test.local", "subject",
                 "http://localhost:8080/verify?token=11111111-1111-1111-1111-111111111111|"
                         + current.getExpiresAt().format(EXPIRES_FORMAT));
@@ -94,7 +100,8 @@ class EmailVerificationServiceImplTest {
 
     @Test
     void resendReplacesExpiredTokenWithNewOne() {
-        EmailVerificationToken expired = token("22222222-2222-2222-2222-222222222222", LocalDateTime.now().minusHours(1));
+        LocalDateTime now = LocalDateTime.now(clock);
+        EmailVerificationToken expired = token("22222222-2222-2222-2222-222222222222", now.minusHours(1));
         when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(expired));
 
         assertTrue(verificationService.resend(user));
@@ -105,6 +112,7 @@ class EmailVerificationServiceImplTest {
         EmailVerificationToken fresh = saved.getValue();
         assertNotEquals(expired.getToken(), fresh.getToken());
         assertSame(user, fresh.getUser());
+        assertEquals(now.plusHours(24), fresh.getExpiresAt());
         verify(emailService).send("student@test.local", "subject",
                 "http://localhost:8080/verify?token=" + fresh.getToken() + "|"
                         + fresh.getExpiresAt().format(EXPIRES_FORMAT));
@@ -113,7 +121,7 @@ class EmailVerificationServiceImplTest {
     @Test
     void resendRightAfterPreviousLetterIsRejected() {
         EmailVerificationToken justSent = token("33333333-3333-3333-3333-333333333333",
-                LocalDateTime.now().plusHours(24).minusSeconds(10));
+                LocalDateTime.now(clock).plusHours(24).minusSeconds(10));
         when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(justSent));
 
         assertThrows(ResendTooSoonException.class, () -> verificationService.resend(user));
@@ -125,7 +133,8 @@ class EmailVerificationServiceImplTest {
 
     @Test
     void verifyConfirmsEmailAndKeepsTokenForRepeatedClick() {
-        EmailVerificationToken current = token("44444444-4444-4444-4444-444444444444", LocalDateTime.now().plusHours(20));
+        EmailVerificationToken current = token("44444444-4444-4444-4444-444444444444",
+                LocalDateTime.now(clock).plusHours(20));
         when(tokenRepository.findByToken(current.getToken())).thenReturn(Optional.of(current));
 
         assertTrue(verificationService.verifyToken(current.getToken()));
@@ -140,7 +149,8 @@ class EmailVerificationServiceImplTest {
     @Test
     void repeatedClickOnExpiredLinkStillReportsVerifiedEmail() {
         user.setIsEmailVerified(true);
-        EmailVerificationToken old = token("55555555-5555-5555-5555-555555555555", LocalDateTime.now().minusDays(3));
+        EmailVerificationToken old = token("55555555-5555-5555-5555-555555555555",
+                LocalDateTime.now(clock).minusDays(3));
         when(tokenRepository.findByToken(old.getToken())).thenReturn(Optional.of(old));
 
         assertFalse(verificationService.verifyToken(old.getToken()));
@@ -149,7 +159,8 @@ class EmailVerificationServiceImplTest {
 
     @Test
     void expiredLinkOfUnverifiedUserIsRejected() {
-        EmailVerificationToken old = token("66666666-6666-6666-6666-666666666666", LocalDateTime.now().minusHours(1));
+        EmailVerificationToken old = token("66666666-6666-6666-6666-666666666666",
+                LocalDateTime.now(clock).minusHours(1));
         when(tokenRepository.findByToken(old.getToken())).thenReturn(Optional.of(old));
 
         assertThrows(InvalidTokenException.class, () -> verificationService.verifyToken(old.getToken()));

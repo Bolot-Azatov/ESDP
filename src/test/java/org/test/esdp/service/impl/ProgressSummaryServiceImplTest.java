@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -27,7 +28,10 @@ import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.RitualService;
 import org.test.esdp.service.StateService;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -62,6 +66,8 @@ class ProgressSummaryServiceImplTest {
     private StateService stateService;
     @Mock
     private StateAssessmentRepository stateAssessmentRepository;
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private ProgressSummaryServiceImpl progressSummaryService;
@@ -177,7 +183,7 @@ class ProgressSummaryServiceImplTest {
 
     @Test
     void stateWeeksHaveEightWeeksWhenThereIsAScore() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         when(stateService.getAverageScore(any(), eq(today.minusDays(6)), eq(today))).thenReturn(7.5);
 
         ProgressSummary summary = progressSummaryService.build(user, 5L);
