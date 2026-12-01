@@ -73,7 +73,9 @@ public class TodayServiceImpl implements TodayService {
 
         List<Long> seenRitualIds = new ArrayList<>();
         for (Enrollment enrollment : enrollments) {
-            CourseStructure st = courseService.getStructure(enrollment.getCourse().getId());
+            CourseStructure st = enrollment == mainEnrollment
+                    ? structure
+                    : courseService.getStructure(enrollment.getCourse().getId());
             for (ModuleView mv : st.getModules()) {
                 for (ModuleItem item : mv.getItems()) {
                     if (item.getItemType() != ModuleItem.ItemType.NEURO_RITUAL) {

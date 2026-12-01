@@ -26,6 +26,11 @@ public interface PracticeSubmissionRepository extends JpaRepository<PracticeSubm
             PracticeSubmission.ReviewStatus status
     );
 
+    List<PracticeSubmission> findTop5ByStatusOrderByCreatedAtAsc(PracticeSubmission.ReviewStatus status);
+
+    List<PracticeSubmission> findTop5ByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
+            Long curatorId, PracticeSubmission.ReviewStatus status);
+
     List<PracticeSubmission> findByEnrollmentIdOrderByCreatedAtDesc(
             Long enrollmentId
     );
