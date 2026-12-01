@@ -102,7 +102,8 @@
         let left = parseInt(resend.dataset.secondsLeft, 10) || 0;
         const render = () => {
             if (left <= 0) { resend.disabled = false; resend.textContent = label; return false; }
-            resend.disabled = true; resend.textContent = label + " (" + left + ")";
+            resend.disabled = true;
+            resend.textContent = label + " (" + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + ")";
             return true;
         };
         if (render()) {

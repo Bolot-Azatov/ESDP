@@ -87,9 +87,56 @@ class EmailVerificationServiceImplTest {
         verify(tokenRepository).save(current);
         assertEquals("11111111-1111-1111-1111-111111111111", current.getToken());
         assertTrue(Duration.between(LocalDateTime.now().plusHours(24), current.getExpiresAt()).abs().getSeconds() < 5);
+        assertEquals(2, current.getSendCount());
         verify(emailService).send("student@test.local", "subject",
                 "http://localhost:8080/verify?token=11111111-1111-1111-1111-111111111111|"
                         + current.getExpiresAt().format(EXPIRES_FORMAT));
+    }
+
+    @Test
+    void cooldownDoublesWithEachLetterUpToOneHour() {
+        assertEquals(60, EmailVerificationServiceImpl.cooldownSeconds(1));
+        assertEquals(120, EmailVerificationServiceImpl.cooldownSeconds(2));
+        assertEquals(240, EmailVerificationServiceImpl.cooldownSeconds(3));
+        assertEquals(1920, EmailVerificationServiceImpl.cooldownSeconds(6));
+        assertEquals(3600, EmailVerificationServiceImpl.cooldownSeconds(7));
+        assertEquals(3600, EmailVerificationServiceImpl.cooldownSeconds(100));
+    }
+
+    @Test
+    void secondResendWaitsLongerThanFirst() {
+        EmailVerificationToken current = sentSecondsAgo(90, 2);
+        when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(current));
+
+        ResendTooSoonException e = assertThrows(ResendTooSoonException.class, () -> verificationService.resend(user));
+
+        assertTrue(e.getSecondsLeft() > 25 && e.getSecondsLeft() <= 30);
+        verify(emailService, never()).send(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void resendAfterLongerCooldownSendsAndRaisesCounter() {
+        EmailVerificationToken current = sentSecondsAgo(125, 2);
+        when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(current));
+
+        assertTrue(verificationService.resend(user));
+
+        assertEquals(3, current.getSendCount());
+        verify(emailService).send(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void cooldownStopsGrowingAtOneHour() {
+        EmailVerificationToken current = sentSecondsAgo(59 * 60, 10);
+        when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(current));
+
+        ResendTooSoonException e = assertThrows(ResendTooSoonException.class, () -> verificationService.resend(user));
+        assertTrue(e.getSecondsLeft() <= 60);
+
+        EmailVerificationToken later = sentSecondsAgo(61 * 60, 10);
+        when(tokenRepository.findFirstByUserOrderByExpiresAtDesc(user)).thenReturn(Optional.of(later));
+
+        assertTrue(verificationService.resend(user));
     }
 
     @Test
@@ -105,6 +152,7 @@ class EmailVerificationServiceImplTest {
         EmailVerificationToken fresh = saved.getValue();
         assertNotEquals(expired.getToken(), fresh.getToken());
         assertSame(user, fresh.getUser());
+        assertEquals(1, fresh.getSendCount());
         verify(emailService).send("student@test.local", "subject",
                 "http://localhost:8080/verify?token=" + fresh.getToken() + "|"
                         + fresh.getExpiresAt().format(EXPIRES_FORMAT));
@@ -155,6 +203,13 @@ class EmailVerificationServiceImplTest {
         assertThrows(InvalidTokenException.class, () -> verificationService.verifyToken(old.getToken()));
         verify(tokenRepository).delete(old);
         assertFalse(user.getIsEmailVerified());
+    }
+
+    private EmailVerificationToken sentSecondsAgo(long seconds, int sendCount) {
+        EmailVerificationToken token = token("77777777-7777-7777-7777-777777777777",
+                LocalDateTime.now().plusHours(24).minusSeconds(seconds));
+        token.setSendCount(sendCount);
+        return token;
     }
 
     private EmailVerificationToken token(String value, LocalDateTime expiresAt) {

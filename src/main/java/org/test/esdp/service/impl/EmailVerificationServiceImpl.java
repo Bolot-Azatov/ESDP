@@ -31,7 +31,8 @@ import java.util.UUID;
 public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     private static final long TOKEN_LIFETIME_HOURS = 24;
-    private static final long RESEND_COOLDOWN_SECONDS = 60;
+    private static final long RESEND_BASE_COOLDOWN_SECONDS = 60;
+    private static final long RESEND_MAX_COOLDOWN_SECONDS = 3600;
     private static final DateTimeFormatter EXPIRES_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     private final EmailVerificationTokenRepository tokenRepository;
@@ -90,7 +91,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         Optional<EmailVerificationToken> lastToken = tokenRepository.findFirstByUserOrderByExpiresAtDesc(user);
         lastToken.ifPresent(token -> {
             LocalDateTime sentAt = token.getExpiresAt().minusHours(TOKEN_LIFETIME_HOURS);
-            long secondsLeft = RESEND_COOLDOWN_SECONDS - Duration.between(sentAt, LocalDateTime.now()).getSeconds();
+            long secondsLeft = cooldownSeconds(token.getSendCount()) - Duration.between(sentAt, LocalDateTime.now()).getSeconds();
             if (secondsLeft > 0) {
                 throw new ResendTooSoonException(secondsLeft);
             }
@@ -103,9 +104,15 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
         EmailVerificationToken token = lastToken.get();
         token.setExpiresAt(LocalDateTime.now().plusHours(TOKEN_LIFETIME_HOURS));
+        token.setSendCount(token.getSendCount() + 1);
         tokenRepository.save(token);
         log.info("Повторно отправлен действующий токен пользователю {}: {}", user.getEmail(), LogMasks.maskToken(token.getToken()));
         return sendLetter(user, token);
+    }
+
+    static long cooldownSeconds(int sendCount) {
+        int doublings = Math.min(Math.max(sendCount - 1, 0), 6);
+        return Math.min(RESEND_BASE_COOLDOWN_SECONDS << doublings, RESEND_MAX_COOLDOWN_SECONDS);
     }
 
     private boolean sendLetter(User user, EmailVerificationToken token) {

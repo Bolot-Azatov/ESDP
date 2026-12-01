@@ -21,7 +21,8 @@
             <#elseif verificationFailed??>
                 <div class="auth-alert auth-alert--error" role="alert"><i class="bi bi-exclamation-circle"></i><span><@spring.message "auth.verify.failed"/></span></div>
             <#elseif resendSecondsLeft??>
-                <div class="auth-alert auth-alert--info"><i class="bi bi-hourglass-split"></i><span><@spring.message "auth.verify.waitStart"/> ${resendSecondsLeft?c} <@spring.message "auth.verify.waitEnd"/></span></div>
+                <#assign waitText = (resendSecondsLeft / 60)?floor?c + ":" + (resendSecondsLeft % 60)?string("00")>
+                <div class="auth-alert auth-alert--info"><i class="bi bi-hourglass-split"></i><span>${springMacroRequestContext.getMessage("auth.verify.wait", [waitText])}</span></div>
             </#if>
         </div>
     </#if>

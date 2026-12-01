@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: "046"
+      author: Erdar
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: email_verification_tokens
+                columnName: send_count
+      changes:
+        - addColumn:
+            tableName: email_verification_tokens
+            columns:
+              - column:
+                  name: send_count
+                  type: int
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
