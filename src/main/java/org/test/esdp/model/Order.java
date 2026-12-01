@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "orders")
@@ -34,6 +35,9 @@ public class Order extends BaseEntity {
 
     @Column(name = "payment_id")
     private String paymentId;
+
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
 
     public enum OrderStatus {
         PENDING,

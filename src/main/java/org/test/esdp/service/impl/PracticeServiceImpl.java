@@ -2,6 +2,7 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -45,6 +46,7 @@ public class PracticeServiceImpl implements PracticeService {
     private final EnrollmentService enrollmentService;
     private final UserRepository userRepository;
     private final Clock clock;
+    private final MessageSourceAccessor messages;
 
     @Override
     @Transactional
@@ -176,6 +178,10 @@ public class PracticeServiceImpl implements PracticeService {
 
         PracticeSubmission submission = findSubmissionAndCheckCuratorAccess(id, curator);
 
+        if (submission.getStatus() != PracticeSubmission.ReviewStatus.SUBMITTED) {
+            throw new IllegalArgumentException(messages.getMessage("curator.submission.alreadyReviewed"));
+        }
+
         PracticeSubmission.ReviewStatus newStatus;
         try {
             newStatus = PracticeSubmission.ReviewStatus.valueOf(decision);
@@ -197,7 +203,7 @@ public class PracticeServiceImpl implements PracticeService {
         submission.setStatus(newStatus);
         submission.setCuratorFeedback(cleanFeedback.isBlank() ? null : cleanFeedback);
         submission.setReviewedBy(curator);
-        submission.setReviewedAt(LocalDateTime.now());
+        submission.setReviewedAt(LocalDateTime.now(clock));
         // У ученика в меню появится отметка о новой рецензии (128.5)
         submission.setFeedbackViewed(false);
 
