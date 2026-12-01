@@ -540,3 +540,9 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 
 /* ---------- Шапка: пункты меню не переносятся ---------- */
 .be-nav .nav-link { white-space: nowrap; }
+
+[data-zoomable] img { max-width: 100%; height: auto; border-radius: .75rem; cursor: zoom-in; }
+[data-zoomable] a img { cursor: pointer; }
+.image-modal .modal-content { background: transparent; border: 0; box-shadow: none; align-items: center; }
+.image-modal .btn-close { align-self: flex-end; margin-bottom: .5rem; }
+.image-modal__img { max-width: 100%; max-height: 85vh; width: auto; height: auto; border-radius: .5rem; }

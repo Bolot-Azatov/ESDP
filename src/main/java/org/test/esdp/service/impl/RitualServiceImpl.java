@@ -1,6 +1,7 @@
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,7 +64,6 @@ public class RitualServiceImpl implements RitualService {
     }
 
     @Override
-    @Transactional
     public void markDone(User user, Long ritualId) {
         if (user == null || ritualId == null) {
             return;
@@ -88,7 +88,16 @@ public class RitualServiceImpl implements RitualService {
                 .isCompleted(true)
                 .build();
 
-        neuroRitualLogRepository.save(log);
+        try {
+            neuroRitualLogRepository.saveAndFlush(log);
+        } catch (DataIntegrityViolationException e) {
+            boolean saved = neuroRitualLogRepository
+                    .findByUserIdAndRitualIdAndLogDate(user.getId(), ritualId, today)
+                    .isPresent();
+            if (!saved) {
+                throw e;
+            }
+        }
     }
 
     @Override

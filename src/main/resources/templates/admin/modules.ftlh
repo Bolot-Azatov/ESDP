@@ -123,7 +123,7 @@ secondaryActionBlank=true>
                                    role="switch"
                                    id="mod-toggle-${module.id?c}"
                                    <#if module.isActive>checked</#if>
-                                   onchange="this.style.pointerEvents='none'; this.form.submit();"
+                                   data-auto-submit
                                    aria-label="${c.t("admin.status")}">
                             <label class="form-check-label" for="mod-toggle-${module.id?c}">
                                 <#if module.isActive>${c.t("admin.enabled")}<#else>${c.t("admin.disabled")}</#if>

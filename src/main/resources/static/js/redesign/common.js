@@ -106,6 +106,62 @@
         link.href = url.pathname + url.search + url.hash;
     });
 
+    document.addEventListener("submit", e => {
+        const form = e.target;
+        if (!form.matches || !form.matches("[data-single-submit]")) return;
+        if (form.dataset.sent === "1") { e.preventDefault(); return; }
+        if (e.defaultPrevented) return;
+        form.dataset.sent = "1";
+        setTimeout(() => {
+            form.querySelectorAll("button[type=submit], button:not([type]), input[type=submit]").forEach(btn => { btn.disabled = true; });
+        }, 0);
+    });
+
+    document.addEventListener("change", e => {
+        const field = e.target;
+        if (!field.matches || !field.matches("[data-auto-submit]") || !field.form) return;
+        field.style.pointerEvents = "none";
+        field.form.submit();
+    });
+
+    document.addEventListener("click", e => {
+        if (!e.target.closest) return;
+        if (e.target.closest("[data-reload]")) { window.location.reload(); return; }
+        if (e.target.closest("[data-print]")) { window.print(); return; }
+        const img = e.target.closest("[data-zoomable] img");
+        if (img && !img.closest("a") && window.bootstrap) openImage(img);
+    });
+
+    let imageModal = null;
+    function openImage(img) {
+        if (!imageModal) {
+            const en = (document.documentElement.lang || "ru").toLowerCase().startsWith("en");
+            const el = document.createElement("div");
+            el.className = "modal fade image-modal";
+            el.tabIndex = -1;
+            el.setAttribute("aria-hidden", "true");
+            el.innerHTML = '<div class="modal-dialog modal-dialog-centered modal-xl">'
+                + '<div class="modal-content">'
+                + '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>'
+                + '<img class="image-modal__img" alt="">'
+                + '</div></div>';
+            el.querySelector(".btn-close").setAttribute("aria-label", en ? "Close" : "Закрыть");
+            document.body.appendChild(el);
+            imageModal = { el: el, modal: bootstrap.Modal.getOrCreateInstance(el) };
+        }
+        const full = imageModal.el.querySelector(".image-modal__img");
+        full.src = img.currentSrc || img.src;
+        full.alt = img.alt || "";
+        imageModal.modal.show();
+    }
+
+    window.addEventListener("pageshow", () => {
+        document.querySelectorAll("form[data-single-submit]").forEach(form => {
+            delete form.dataset.sent;
+            form.querySelectorAll("button, input[type=submit]").forEach(btn => { btn.disabled = false; });
+        });
+    });
+
     /* ---------- Склонение слов ---------- */
     window.BE.plural = function (n, one, few, many) {
         const m10 = n % 10, m100 = n % 100;

@@ -124,7 +124,7 @@ topActionIcon="bi-plus-lg">
                                    role="switch"
                                    id="item-toggle-${item.id?c}"
                                    <#if item.isActive>checked</#if>
-                                   onchange="this.style.pointerEvents='none'; this.form.submit();"
+                                   data-auto-submit
                                    aria-label="${c.t("admin.status")}">
                             <label class="form-check-label" for="item-toggle-${item.id?c}">
                                 <#if item.isActive>${c.t("admin.enabled")}<#else>${c.t("admin.disabled")}</#if>

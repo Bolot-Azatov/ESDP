@@ -7,6 +7,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -70,7 +72,7 @@ class RitualServiceImplTest {
         ritualService.markDone(user, 10L);
 
         ArgumentCaptor<NeuroRitualLog> captor = ArgumentCaptor.forClass(NeuroRitualLog.class);
-        verify(neuroRitualLogRepository).save(captor.capture());
+        verify(neuroRitualLogRepository).saveAndFlush(captor.capture());
         NeuroRitualLog saved = captor.getValue();
         assertEquals(today, saved.getLogDate());
         assertTrue(saved.getIsCompleted());
@@ -99,7 +101,7 @@ class RitualServiceImplTest {
         bishkekService.markDone(user, 10L);
 
         ArgumentCaptor<NeuroRitualLog> captor = ArgumentCaptor.forClass(NeuroRitualLog.class);
-        verify(neuroRitualLogRepository).save(captor.capture());
+        verify(neuroRitualLogRepository).saveAndFlush(captor.capture());
         assertEquals(bishkekTuesday, captor.getValue().getLogDate());
 
         mockOneCourseWithRitual(user, 100L, 500L, ritual);
@@ -120,8 +122,23 @@ class RitualServiceImplTest {
 
         ritualService.markDone(user(1L), 10L);
 
-        verify(neuroRitualLogRepository, never()).save(any());
+        verify(neuroRitualLogRepository, never()).saveAndFlush(any());
         verifyNoInteractions(neuroRitualRepository);
+    }
+
+    @Test
+    void markDoneParallelSecondClickDoesNotFail() {
+        LocalDate today = LocalDate.now(clock);
+        NeuroRitual ritual = ritual(10L, 7);
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 10L, today))
+                .thenReturn(Optional.empty(), Optional.of(log(ritual, today, true)));
+        when(neuroRitualRepository.findById(10L)).thenReturn(Optional.of(ritual));
+        when(neuroRitualLogRepository.saveAndFlush(any(NeuroRitualLog.class)))
+                .thenThrow(new DataIntegrityViolationException("uq_neuro_ritual_logs_user_ritual_date"));
+
+        ritualService.markDone(user(1L), 10L);
+
+        verify(neuroRitualLogRepository, times(2)).findByUserIdAndRitualIdAndLogDate(1L, 10L, today);
     }
 
     @Test
@@ -134,7 +151,7 @@ class RitualServiceImplTest {
                 () -> ritualService.markDone(user(1L), 99L));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-        verify(neuroRitualLogRepository, never()).save(any());
+        verify(neuroRitualLogRepository, never()).saveAndFlush(any());
     }
 
     @Test

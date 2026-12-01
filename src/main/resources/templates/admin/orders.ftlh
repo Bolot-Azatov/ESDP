@@ -96,7 +96,7 @@ hasConfirmModal=true>
                                     <form method="post"
                                           action="/admin/orders/${order.id?c}/paid"
                                           class="d-inline"
-                                          onsubmit="this.querySelector('button').disabled = true; return true;">
+                                          data-single-submit>
                                         <#if _csrf??>
                                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                         </#if>

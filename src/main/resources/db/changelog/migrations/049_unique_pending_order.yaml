@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: "049"
+      author: Ozodbek
+      changes:
+        - sql:
+            sql: >
+              UPDATE orders o SET status = 'CANCELLED'
+              WHERE o.status = 'PENDING'
+                AND EXISTS (
+                  SELECT 1 FROM orders p
+                  WHERE p.user_id = o.user_id
+                    AND p.course_id = o.course_id
+                    AND p.status = 'PENDING'
+                    AND p.id > o.id
+                )
+        - sql:
+            sql: >
+              CREATE UNIQUE INDEX uq_orders_pending_user_course
+              ON orders (user_id, course_id) WHERE status = 'PENDING'

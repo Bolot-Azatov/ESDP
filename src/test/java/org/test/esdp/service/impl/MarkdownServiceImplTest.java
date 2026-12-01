@@ -92,4 +92,21 @@ class MarkdownServiceImplTest {
 
         assertEquals("Заголовок Первый абзац", plain);
     }
+
+    @Test
+    void uploadedContentImageIsKept() {
+        String html = markdownService.toHtml("<p>Схема</p><p><img src=\"/uploads/content/0f8fad5b-d9cb-469f-a165-70867728950e.png\" alt=\"схема\" onerror=\"alert(1)\"></p>");
+
+        assertTrue(html.contains("src=\"/uploads/content/0f8fad5b-d9cb-469f-a165-70867728950e.png\""), html);
+        assertTrue(html.contains("alt=\"схема\""), html);
+        assertFalse(html.contains("onerror"), html);
+    }
+
+    @Test
+    void foreignImageIsRemoved() {
+        String html = markdownService.toHtml("<p>Текст</p><p><img src=\"https://evil.example/x.png\"><img src=\"javascript:alert(1)\"></p>");
+
+        assertFalse(html.contains("<img"), html);
+        assertTrue(html.contains("Текст"), html);
+    }
 }

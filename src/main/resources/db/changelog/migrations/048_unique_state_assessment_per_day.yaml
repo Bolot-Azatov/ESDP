@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: "048"
+      author: Ozodbek
+      changes:
+        - sql:
+            sql: >
+              DELETE FROM state_assessments a
+              USING state_assessments b
+              WHERE a.user_id = b.user_id
+                AND a.assessment_date = b.assessment_date
+                AND a.id < b.id
+        - addUniqueConstraint:
+            tableName: state_assessments
+            columnNames: user_id, assessment_date
+            constraintName: uq_state_assessments_user_date

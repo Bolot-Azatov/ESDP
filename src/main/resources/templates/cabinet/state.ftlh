@@ -31,7 +31,7 @@
 
     <div class="row g-3">
         <div class="col-xl-7">
-            <form class="panel h-100" method="post" action="/cabinet/state" novalidate>
+            <form class="panel h-100" method="post" action="/cabinet/state" novalidate data-single-submit>
                 <#if _csrf??>
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 </#if>
