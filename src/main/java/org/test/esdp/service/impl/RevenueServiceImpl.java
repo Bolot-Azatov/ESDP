@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.RevenueCourseRow;
 import org.test.esdp.dto.RevenueMonthComparison;
 import org.test.esdp.dto.RevenueMonthRow;
+import org.test.esdp.model.Course;
 import org.test.esdp.model.Order;
 import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.service.RevenueService;
@@ -16,13 +17,17 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class RevenueServiceImpl implements RevenueService {
 
     private static final int MONTHS = 12;
+    private static final String BASE_CURRENCY = "KGS";
 
     private final OrderRepository orderRepository;
     private final Clock clock;
@@ -30,18 +35,20 @@ public class RevenueServiceImpl implements RevenueService {
     @Override
     @Transactional(readOnly = true)
     public List<RevenueMonthRow> getMonthly() {
-        YearMonth current = YearMonth.now();
+        YearMonth current = YearMonth.now(clock);
         List<RevenueMonthRow> rows = new ArrayList<>();
         for (int i = 0; i < MONTHS; i++) {
             rows.add(new RevenueMonthRow(current.minusMonths(i)));
         }
 
-        LocalDateTime from = current.minusMonths(MONTHS - 1).atDay(1).atStartOfDay().minusSeconds(1);
-        for (Order order : orderRepository.findByStatusAndUpdatedAtAfter(Order.OrderStatus.PAID, from)) {
-            if (order.getUpdatedAt() == null) {
+        LocalDateTime from = periodStart(current);
+        LocalDateTime to = periodEnd(current);
+        for (Order order : orderRepository.findByStatusAndPaidAtGreaterThanEqualAndPaidAtLessThan(
+                Order.OrderStatus.PAID, from, to)) {
+            if (order.getPaidAt() == null) {
                 continue;
             }
-            long index = ChronoUnit.MONTHS.between(YearMonth.from(order.getUpdatedAt()), current);
+            long index = ChronoUnit.MONTHS.between(YearMonth.from(order.getPaidAt()), current);
             if (index >= 0 && index < MONTHS) {
                 rows.get((int) index).addOrder(order.getCurrency(), order.getAmount());
             }
@@ -58,76 +65,55 @@ public class RevenueServiceImpl implements RevenueService {
         return total;
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public RevenueMonthComparison getMonthComparison() {
-
         List<RevenueMonthRow> months = getMonthly();
-
         RevenueMonthRow currentMonth = months.get(0);
         RevenueMonthRow previousMonth = months.get(1);
-
-        return new RevenueMonthComparison(
-                currentMonth,
-                previousMonth
-        );
+        return new RevenueMonthComparison(currentMonth, previousMonth);
     }
-
 
     @Override
     @Transactional(readOnly = true)
     public List<RevenueCourseRow> getByCourse() {
-        LocalDateTime from = LocalDateTime.now().minusMonths(12);
-        List<Order> paidOrders = orderRepository.findByStatusAndUpdatedAtAfter(Order.OrderStatus.PAID, from);
+        YearMonth current = YearMonth.now(clock);
+        LocalDateTime from = periodStart(current);
+        LocalDateTime to = periodEnd(current);
 
-        List<RevenueCourseRow> rows = new ArrayList<>();
+        List<Order> paidOrders = orderRepository.findByStatusAndPaidAtGreaterThanEqualAndPaidAtLessThan(
+                Order.OrderStatus.PAID, from, to);
 
+        Map<Long, RevenueCourseRow> byCourse = new LinkedHashMap<>();
         for (Order order : paidOrders) {
-            String courseTitle = order.getCourse().getTitle();
-            BigDecimal amount = order.getAmount();
-            String currency = order.getCurrency();
-
-            RevenueCourseRow targetRow = null;
-            for (RevenueCourseRow row : rows) {
-                if (row.getCourseTitle().equals(courseTitle)) {
-                    targetRow = row;
-                    break;
-                }
+            if (order.getPaidAt() == null || order.getCourse() == null) {
+                continue;
             }
-
-            if (targetRow == null) {
-                targetRow = new RevenueCourseRow(courseTitle);
-                rows.add(targetRow);
-            }
-
-            targetRow.addOrder(amount, currency);
+            Course course = order.getCourse();
+            RevenueCourseRow row = byCourse.computeIfAbsent(
+                    course.getId(),
+                    id -> new RevenueCourseRow(id, course.getTitle())
+            );
+            row.addOrder(order.getAmount(), order.getCurrency());
         }
 
-        for (int i = 1; i < rows.size(); i++) {
-            RevenueCourseRow key = rows.get(i);
-            int j = i - 1;
-
-            while (j >= 0 && compareRows(rows.get(j), key) < 0) {
-                rows.set(j + 1, rows.get(j));
-                j = j - 1;
-            }
-            rows.set(j + 1, key);
-        }
-
+        List<RevenueCourseRow> rows = new ArrayList<>(byCourse.values());
+        rows.sort(
+                Comparator.comparing(
+                                (RevenueCourseRow row) -> row.getAmounts().getOrDefault(BASE_CURRENCY, BigDecimal.ZERO),
+                                Comparator.reverseOrder()
+                        )
+                        .thenComparing(RevenueCourseRow::getCourseTitle, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(RevenueCourseRow::getCourseId, Comparator.nullsLast(Comparator.naturalOrder()))
+        );
         return rows;
     }
 
-    private int compareRows(RevenueCourseRow a, RevenueCourseRow b) {
-        BigDecimal sumA = getFirstAmount(a);
-        BigDecimal sumB = getFirstAmount(b);
-        return sumA.compareTo(sumB);
+    private LocalDateTime periodStart(YearMonth current) {
+        return current.minusMonths(MONTHS - 1).atDay(1).atStartOfDay();
     }
 
-    private BigDecimal getFirstAmount(RevenueCourseRow row) {
-        for (BigDecimal val : row.getAmounts().values()) {
-            return val;
-        }
-        return BigDecimal.ZERO;
+    private LocalDateTime periodEnd(YearMonth current) {
+        return current.plusMonths(1).atDay(1).atStartOfDay();
     }
 }
