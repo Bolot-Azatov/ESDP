@@ -1,5 +1,6 @@
 package org.test.esdp.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +23,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.model.User;
 import org.test.esdp.dto.ResetPasswordForm;
+import org.test.esdp.exception.RateLimitExceededException;
+import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 @RequiredArgsConstructor
@@ -87,19 +90,70 @@ public class AuthController {
         return "login";
     }
 
+
+    @PostMapping("/login-rate-limited")
+    public String loginRateLimited(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Model model
+    ) {
+
+        Object rateLimitMinutes =
+                request.getAttribute("rateLimitMinutes");
+
+        if (rateLimitMinutes == null) {
+            return "redirect:/login";
+        }
+
+        response.setStatus(429);
+
+        model.addAttribute("error", false);
+        model.addAttribute("registered", false);
+        model.addAttribute("reset", false);
+        model.addAttribute("rateLimitMinutes", rateLimitMinutes);
+
+        return "login";
+    }
+
     @GetMapping("/forgot-password")
     public String forgotPassword() {
         return "forgot-password";
     }
 
     @PostMapping("/forgot-password")
-    public String forgotPassword(@RequestParam(required = false) String email, Model model) {
+    public String forgotPassword(
+            @RequestParam(required = false) String email,
+            Model model,
+            HttpServletResponse response
+    ) {
+
         if (email == null || email.isBlank()) {
             model.addAttribute("emailError", true);
             return "forgot-password";
         }
 
-        passwordResetService.requestReset(email);
+        try {
+            passwordResetService.requestReset(email);
+
+        } catch (RateLimitExceededException ex) {
+
+            response.setStatus(429);
+
+            response.setHeader(
+                    "Retry-After",
+                    String.valueOf(ex.getRemainingSeconds())
+            );
+
+            model.addAttribute(
+                    "rateLimitMinutes",
+                    ex.getRemainingMinutes()
+            );
+
+            model.addAttribute("email", email);
+
+            return "forgot-password";
+        }
+
         return "forgot-password-sent";
     }
 

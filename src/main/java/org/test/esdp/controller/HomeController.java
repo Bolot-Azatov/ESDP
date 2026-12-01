@@ -13,6 +13,8 @@ import org.test.esdp.model.Course;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.MarkdownService;
+import org.springframework.web.bind.annotation.PostMapping;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.HashMap;
 import java.util.List;
@@ -64,5 +66,31 @@ public class HomeController {
         }
 
         return "index";
+    }
+
+    @PostMapping("/")
+    public String indexRateLimited(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Locale locale,
+            Model model
+    ) {
+
+        Object minutes = request.getAttribute("rateLimitMinutes");
+
+        if (minutes == null) {
+            return "redirect:/";
+        }
+
+        response.setStatus(429);
+
+        model.addAttribute("rateLimitMinutes", minutes);
+
+        model.addAttribute(
+                "corporateRequestForm",
+                request.getAttribute("rateLimitedCorporateForm")
+        );
+
+        return index(request, locale, model);
     }
 }

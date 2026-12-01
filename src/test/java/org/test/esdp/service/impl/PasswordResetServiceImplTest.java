@@ -43,6 +43,12 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.test.esdp.service.RateLimitService;
+import org.test.esdp.exception.RateLimitExceededException;
+import org.mockito.Spy;
+
+import static org.mockito.Mockito.times;
+
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -58,6 +64,9 @@ class PasswordResetServiceImplTest {
     private PasswordEncoder passwordEncoder;
     @Mock
     private MessageSource messageSource;
+
+    @Spy
+    private RateLimitService rateLimitService = new RateLimitServiceImpl();
 
     @InjectMocks
     private PasswordResetServiceImpl resetService;
@@ -199,6 +208,29 @@ class PasswordResetServiceImplTest {
 
         assertFalse(resetService.isValid("fresh"));
         assertThrows(InvalidTokenException.class, () -> resetService.resetPassword("fresh", "another12"));
+    }
+
+    @Test
+    void repeatedResetRequestDoesNotDeleteTokenOrSendAnotherEmail() {
+
+        when(userRepository.findByEmail("student@test.local"))
+                .thenReturn(Optional.of(user));
+
+        resetService.requestReset("student@test.local");
+
+        assertThrows(
+                RateLimitExceededException.class,
+                () -> resetService.requestReset(" Student@Test.Local ")
+        );
+
+        verify(tokenRepository, times(1))
+                .deleteByUser(user);
+
+        verify(tokenRepository, times(1))
+                .save(any(PasswordResetToken.class));
+
+        verify(emailService, times(1))
+                .send(anyString(), anyString(), anyString());
     }
 
     private PasswordResetToken token(String value, LocalDateTime expiresAt) {

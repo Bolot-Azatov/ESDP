@@ -23,6 +23,15 @@
 
         <h3 class="h4 mb-4"><@spring.message "home.corporate.form.title"/></h3>
 
+        <#if rateLimitMinutes??>
+            <div class="alert alert-danger" role="alert">
+                ${springMacroRequestContext.getMessage(
+                "auth.rateLimit.exceeded",
+                [rateLimitMinutes?c]
+                )}
+            </div>
+        </#if>
+
         <#if corporateSent?? && corporateSent>
             <div class="be-alert be-alert--success mb-4" role="status">
                 <i class="bi bi-check-circle"></i>

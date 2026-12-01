@@ -15,6 +15,7 @@ import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
+import org.test.esdp.service.RateLimitService;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -41,6 +42,9 @@ class SecurityAccessMockMvcTest {
 
     @MockitoBean
     UserRepository userRepository;
+
+    @MockitoBean
+    private RateLimitService rateLimitService;
 
     @Test
     void guestIsRedirectedFromProtectedPages() throws Exception {

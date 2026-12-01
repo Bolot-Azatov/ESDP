@@ -26,6 +26,8 @@ class ContactControllerTest extends ControllerTestBase {
     @MockitoBean
     private FeedbackService feedbackService;
 
+
+
     @Test
     void guestSeesContactForm() throws Exception {
         mockMvc.perform(get("/contacts"))

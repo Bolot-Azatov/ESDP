@@ -42,6 +42,8 @@ import org.test.esdp.service.SupportService;
 import org.test.esdp.service.TrainingService;
 import org.test.esdp.service.UserService;
 import org.test.esdp.service.VideoPositionService;
+import org.test.esdp.service.RateLimitService;
+
 
 import java.util.List;
 import java.util.Map;
@@ -104,6 +106,9 @@ class LessonControllerMvcTest {
     private QuizService quizService;
     @MockitoBean
     private VideoPositionService videoPositionService;
+
+    @MockitoBean
+    protected RateLimitService rateLimitService;
 
     private User user;
     private Enrollment enrollment;

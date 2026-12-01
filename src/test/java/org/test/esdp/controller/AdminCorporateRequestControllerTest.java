@@ -15,6 +15,8 @@ import org.test.esdp.service.CorporateRequestService;
 import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
+import org.test.esdp.service.RateLimitService;
+
 
 import java.util.List;
 
@@ -52,6 +54,9 @@ class AdminCorporateRequestControllerTest {
     private PracticeService practiceService;
     @MockitoBean
     private CuratorDashboardService curatorDashboardService;
+
+    @MockitoBean
+    protected RateLimitService rateLimitService;
 
     @Test
     @WithMockUser(roles = "ADMIN")
