@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.test.esdp.model.Certificate;
 import org.test.esdp.model.Course;
@@ -13,7 +14,10 @@ import org.test.esdp.repository.CertificateRepository;
 import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,6 +35,9 @@ class CertificateServiceImplTest {
 
     @Mock
     private ItemCompletionRepository itemCompletionRepository;
+
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private CertificateServiceImpl service;
@@ -114,7 +121,6 @@ class CertificateServiceImplTest {
         when(itemCompletionRepository.countCompletedMandatory(9L))
                 .thenReturn(3L);
 
-
         when(certificateRepository.saveAndFlush(any(Certificate.class)))
                 .thenAnswer(invocation -> {
                     Certificate certificate = invocation.getArgument(0);
@@ -130,12 +136,12 @@ class CertificateServiceImplTest {
                 service.issueIfCompleted(enrollment).orElseThrow();
 
         assertEquals(
-                "BE-" + LocalDate.now().getYear() + "-000123",
+                "BE-" + LocalDate.now(clock).getYear() + "-000123",
                 certificate.getCertificateNumber()
         );
 
         assertEquals(
-                LocalDate.now(),
+                LocalDate.now(clock),
                 certificate.getIssuedDate()
         );
 
@@ -180,10 +186,38 @@ class CertificateServiceImplTest {
                 });
 
         assertEquals(
-                "BE-" + LocalDate.now().getYear() + "-000042",
+                "BE-" + LocalDate.now(clock).getYear() + "-000042",
                 service.issueIfCompleted(enrollment)
                         .orElseThrow()
                         .getCertificateNumber()
         );
+    }
+
+    @Test
+    void newYearFiveAmInBishkekUsesNewYearForNumberAndDate() {
+        Clock bishkekNewYear = Clock.fixed(
+                Instant.parse("2026-12-31T23:00:00Z"),
+                ZoneId.of("Asia/Bishkek")
+        );
+        CertificateServiceImpl bishkekService = new CertificateServiceImpl(
+                certificateRepository, moduleItemRepository, itemCompletionRepository, bishkekNewYear
+        );
+
+        when(certificateRepository.findByEnrollmentId(9L)).thenReturn(Optional.empty());
+        when(moduleItemRepository.countActiveMandatoryByCourseId(5L)).thenReturn(1L);
+        when(itemCompletionRepository.countCompletedMandatory(9L)).thenReturn(1L);
+        when(certificateRepository.saveAndFlush(any(Certificate.class)))
+                .thenAnswer(invocation -> {
+                    Certificate certificate = invocation.getArgument(0);
+                    if (certificate.getId() == null) {
+                        certificate.setId(7L);
+                    }
+                    return certificate;
+                });
+
+        Certificate certificate = bishkekService.issueIfCompleted(enrollment).orElseThrow();
+
+        assertEquals(LocalDate.of(2027, 1, 1), certificate.getIssuedDate());
+        assertEquals("BE-2027-000007", certificate.getCertificateNumber());
     }
 }

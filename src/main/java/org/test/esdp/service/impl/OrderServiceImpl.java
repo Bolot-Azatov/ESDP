@@ -21,6 +21,7 @@ import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -37,6 +38,7 @@ public class OrderServiceImpl implements OrderService {
     private final CourseRepository courseRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final OrderEventService orderEventService;
+    private final Clock clock;
 
     @Override
     @Transactional
@@ -134,7 +136,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public boolean cancel(Long orderId) {
-        int updated = orderRepository.changeStatus(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED);
+        LocalDateTime now = LocalDateTime.now(clock);
+        int updated = orderRepository.changeStatus(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, now);
         Order order = findOrder(orderId, "отмена");
 
         if (updated == 0) {
@@ -152,7 +155,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public boolean markPaid(Long orderId) {
-        int updated = orderRepository.changeStatus(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID);
+        LocalDateTime now = LocalDateTime.now(clock);
+        int updated = orderRepository.markPaid(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now);
         Order order = findOrder(orderId, "оплата");
 
         if (updated == 0) {
@@ -170,7 +174,7 @@ public class OrderServiceImpl implements OrderService {
     private void grantAccess(Order order) {
         User user = order.getUser();
         Course course = order.getCourse();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         int durationDays = course.getAccessDurationDays() != null ? course.getAccessDurationDays() : 90;
 
         Optional<Enrollment> enrollmentOpt = enrollmentRepository.findByUserIdAndCourseId(user.getId(), course.getId());

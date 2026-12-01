@@ -10,6 +10,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.service.AccessService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
 public class AccessServiceImpl implements AccessService {
 
     private final EnrollmentRepository enrollmentRepository;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -42,7 +44,7 @@ public class AccessServiceImpl implements AccessService {
 
         Enrollment enrollment = enrollmentOpt.get();
         return enrollment.getStatus() == Enrollment.Status.ACTIVE
-                && enrollment.getAccessEndDate().isAfter(LocalDateTime.now());
+                && enrollment.getAccessEndDate().isAfter(LocalDateTime.now(clock));
     }
 
     @Override
@@ -62,7 +64,7 @@ public class AccessServiceImpl implements AccessService {
             return List.of();
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         return enrollmentRepository.findByUserIdOrderByUpdatedAtDesc(user.getId())
                 .stream()
                 .filter(e -> e.getStatus() == Enrollment.Status.ACTIVE && e.getAccessEndDate().isAfter(now))

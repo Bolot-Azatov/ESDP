@@ -16,6 +16,7 @@ import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.RitualService;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +30,7 @@ public class RitualServiceImpl implements RitualService {
     private final NeuroRitualLogRepository neuroRitualLogRepository;
     private final AccessService accessService;
     private final CourseService courseService;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -56,7 +58,7 @@ public class RitualServiceImpl implements RitualService {
             return false;
         }
         Optional<NeuroRitualLog> logOpt = neuroRitualLogRepository
-                .findByUserIdAndRitualIdAndLogDate(user.getId(), ritualId, LocalDate.now());
+                .findByUserIdAndRitualIdAndLogDate(user.getId(), ritualId, LocalDate.now(clock));
         return logOpt.isPresent();
     }
 
@@ -67,7 +69,7 @@ public class RitualServiceImpl implements RitualService {
             return;
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         Optional<NeuroRitualLog> existing = neuroRitualLogRepository
                 .findByUserIdAndRitualIdAndLogDate(user.getId(), ritualId, today);
         if (existing.isPresent()) {
@@ -102,7 +104,7 @@ public class RitualServiceImpl implements RitualService {
             return result;
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
         LocalDate endOfWeek = startOfWeek.plusDays(6);
 
@@ -159,7 +161,8 @@ public class RitualServiceImpl implements RitualService {
                                 date,
                                 formatShortDay(date),
                                 completedOnDate,
-                                date.equals(today)
+                                date.equals(today),
+                                date.isAfter(today)
                         ));
                     }
 

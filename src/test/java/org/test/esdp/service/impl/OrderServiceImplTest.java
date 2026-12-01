@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,7 +20,10 @@ import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.service.OrderEventService;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,13 +54,17 @@ class OrderServiceImplTest {
     @Mock
     private OrderEventService orderEventService;
 
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
+
     @InjectMocks
     private OrderServiceImpl orderService;
 
     @Test
     void secondMarkPaidDoesNotExtendAccessAgain() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PAID);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID))
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now))
                 .thenReturn(1)
                 .thenReturn(0);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
@@ -67,14 +75,17 @@ class OrderServiceImplTest {
 
         assertTrue(first);
         assertFalse(second);
+        verify(orderRepository, times(2))
+                .markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now);
         verify(enrollmentRepository, times(1)).save(any(Enrollment.class));
         verify(orderEventService, times(1)).recordFailure(eq(10L), anyString());
     }
 
     @Test
     void alreadyProcessedOrderIsNotPaid() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.CANCELLED);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(0);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(0);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
         boolean result = orderService.markPaid(10L);
@@ -85,8 +96,9 @@ class OrderServiceImplTest {
 
     @Test
     void secondCancelIsRejected() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.CANCELLED);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED))
+        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, now))
                 .thenReturn(1)
                 .thenReturn(0);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
@@ -153,51 +165,49 @@ class OrderServiceImplTest {
     }
 
     @Test
-    void firstPurchaseCreatesEnrollmentForCourseDuration() {
+    void firstPurchaseCreatesEnrollmentForCourseDurationAndSetsPaidAt() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
-        LocalDateTime before = LocalDateTime.now();
 
         boolean result = orderService.markPaid(10L);
 
-        LocalDateTime after = LocalDateTime.now();
         assertTrue(result);
+        verify(orderRepository).markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now);
         ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
         verify(enrollmentRepository).save(captor.capture());
         Enrollment saved = captor.getValue();
         assertEquals(Enrollment.Status.ACTIVE, saved.getStatus());
         assertEquals(Enrollment.SourceType.PURCHASE, saved.getSourceType());
-        assertFalse(saved.getAccessEndDate().isBefore(before.plusDays(30)));
-        assertFalse(saved.getAccessEndDate().isAfter(after.plusDays(30)));
+        assertEquals(now, saved.getAccessStartDate());
+        assertEquals(now.plusDays(30), saved.getAccessEndDate());
     }
 
     @Test
     void firstPurchaseWithoutDurationGivesNinetyDays() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
         order.getCourse().setAccessDurationDays(null);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
-        LocalDateTime before = LocalDateTime.now();
 
         orderService.markPaid(10L);
 
-        LocalDateTime after = LocalDateTime.now();
         ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
         verify(enrollmentRepository).save(captor.capture());
-        Enrollment saved = captor.getValue();
-        assertFalse(saved.getAccessEndDate().isBefore(before.plusDays(90)));
-        assertFalse(saved.getAccessEndDate().isAfter(after.plusDays(90)));
+        assertEquals(now.plusDays(90), captor.getValue().getAccessEndDate());
     }
 
     @Test
     void repeatPurchaseExtendsActiveAccessFromEndDate() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
-        LocalDateTime oldEnd = LocalDateTime.now().plusDays(10);
-        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, oldEnd);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        LocalDateTime oldEnd = now.plusDays(10);
+        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, oldEnd, now);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
 
@@ -210,26 +220,25 @@ class OrderServiceImplTest {
 
     @Test
     void repeatPurchaseExtendsExpiredAccessFromToday() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
-        Enrollment existing = enrollment(Enrollment.Status.EXPIRED, LocalDateTime.now().minusDays(5));
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        Enrollment existing = enrollment(Enrollment.Status.EXPIRED, now.minusDays(5), now);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
-        LocalDateTime before = LocalDateTime.now();
 
         orderService.markPaid(10L);
 
-        LocalDateTime after = LocalDateTime.now();
-        assertFalse(existing.getAccessEndDate().isBefore(before.plusDays(30)));
-        assertFalse(existing.getAccessEndDate().isAfter(after.plusDays(30)));
+        assertEquals(now.plusDays(30), existing.getAccessEndDate());
         assertEquals(Enrollment.Status.ACTIVE, existing.getStatus());
     }
 
     @Test
     void paymentUnblocksBlockedEnrollment() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
-        Enrollment existing = enrollment(Enrollment.Status.BLOCKED, LocalDateTime.now().plusDays(10));
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        Enrollment existing = enrollment(Enrollment.Status.BLOCKED, now.plusDays(10), now);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
 
@@ -240,8 +249,9 @@ class OrderServiceImplTest {
 
     @Test
     void cancelPendingOrderDoesNotGrantAccess() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.CANCELLED);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED)).thenReturn(1);
+        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
         boolean result = orderService.cancel(10L);
@@ -276,11 +286,11 @@ class OrderServiceImplTest {
         return order;
     }
 
-    private static Enrollment enrollment(Enrollment.Status status, LocalDateTime endDate) {
+    private static Enrollment enrollment(Enrollment.Status status, LocalDateTime endDate, LocalDateTime now) {
         Enrollment enrollment = new Enrollment();
         enrollment.setStatus(status);
         enrollment.setSourceType(Enrollment.SourceType.PURCHASE);
-        enrollment.setAccessStartDate(LocalDateTime.now().minusDays(30));
+        enrollment.setAccessStartDate(now.minusDays(30));
         enrollment.setAccessEndDate(endDate);
         return enrollment;
     }

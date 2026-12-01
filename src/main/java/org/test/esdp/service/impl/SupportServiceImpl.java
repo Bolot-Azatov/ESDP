@@ -20,6 +20,7 @@ import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.SupportService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
@@ -35,6 +36,7 @@ public class SupportServiceImpl implements SupportService {
     private final AccessService accessService;
     private final CourseService courseService;
     private final EnrollmentService enrollmentService;
+    private final Clock clock;
 
     @Override
     @Transactional
@@ -88,7 +90,7 @@ public class SupportServiceImpl implements SupportService {
         } else {
             thread.setStatus(SupportThread.ThreadStatus.ANSWERED);
         }
-        thread.setUpdatedAt(LocalDateTime.now());
+        thread.setUpdatedAt(LocalDateTime.now(clock));
         supportThreadRepository.save(thread);
 
         log.info("Новое сообщение в вопросе {} от {}", threadId, sender.getEmail());

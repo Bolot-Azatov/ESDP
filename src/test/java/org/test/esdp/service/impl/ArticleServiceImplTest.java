@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -15,14 +16,16 @@ import org.test.esdp.dto.ArticleForm;
 import org.test.esdp.model.Article;
 import org.test.esdp.repository.ArticleRepository;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -38,6 +41,10 @@ class ArticleServiceImplTest {
 
     @Mock
     private ArticleRepository articleRepository;
+
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
+
     @InjectMocks
     private ArticleServiceImpl service;
 
@@ -172,7 +179,7 @@ class ArticleServiceImplTest {
         Article article = service.create(form(true));
 
         assertTrue(article.getIsPublished());
-        assertNotNull(article.getPublishedAt());
+        assertEquals(LocalDateTime.now(clock), article.getPublishedAt());
     }
 
     @Test
@@ -204,7 +211,7 @@ class ArticleServiceImplTest {
 
         service.togglePublish(3L);
         assertTrue(article.getIsPublished());
-        assertNotNull(article.getPublishedAt());
+        assertEquals(LocalDateTime.now(clock), article.getPublishedAt());
 
         service.togglePublish(3L);
         assertFalse(article.getIsPublished());

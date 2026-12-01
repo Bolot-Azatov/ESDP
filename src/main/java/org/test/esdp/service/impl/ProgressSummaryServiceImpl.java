@@ -26,6 +26,7 @@ import org.test.esdp.service.ProgressSummaryService;
 import org.test.esdp.service.RitualService;
 import org.test.esdp.service.StateService;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,7 @@ public class ProgressSummaryServiceImpl implements ProgressSummaryService {
     private final RitualService ritualService;
     private final StateService stateService;
     private final StateAssessmentRepository stateAssessmentRepository;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -108,7 +110,7 @@ public class ProgressSummaryServiceImpl implements ProgressSummaryService {
             summary.ritualPercent(Math.min(100, ritualDone * 100 / ritualPlanned));
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         summary.stateCurrent(stateService.getAverageScore(user, today.minusDays(WEEK_DAYS - 1), today));
         stateAssessmentRepository.findFirstByUserIdOrderByAssessmentDateAsc(user.getId())
                 .map(first -> stateService.getAverageScore(user, first.getAssessmentDate(),

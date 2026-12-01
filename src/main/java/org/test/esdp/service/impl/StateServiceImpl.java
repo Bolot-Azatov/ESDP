@@ -15,6 +15,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.repository.StateAssessmentRepository;
 import org.test.esdp.service.StateService;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +25,7 @@ import java.util.Optional;
 public class StateServiceImpl implements StateService {
 
     private final StateAssessmentRepository stateAssessmentRepository;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -31,7 +33,7 @@ public class StateServiceImpl implements StateService {
         if (user == null) {
             return Optional.empty();
         }
-        return stateAssessmentRepository.findByUserIdAndAssessmentDate(user.getId(), LocalDate.now());
+        return stateAssessmentRepository.findByUserIdAndAssessmentDate(user.getId(), LocalDate.now(clock));
     }
 
     @Override
@@ -41,7 +43,7 @@ public class StateServiceImpl implements StateService {
             return;
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         Optional<StateAssessment> existingOpt = stateAssessmentRepository
                 .findByUserIdAndAssessmentDate(user.getId(), today);
 
@@ -99,7 +101,7 @@ public class StateServiceImpl implements StateService {
             return new StateComparisonView(null, null);
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate curFrom = today.minusDays(6);
         LocalDate prevTo = today.minusDays(7);
         LocalDate prevFrom = today.minusDays(13);

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -27,7 +28,10 @@ import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.ProgressService;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +40,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -58,6 +63,8 @@ class TodayServiceImplTest {
     private PracticeSubmissionRepository practiceSubmissionRepository;
     @Mock
     private MessageSourceAccessor messages;
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private TodayServiceImpl todayService;
@@ -82,7 +89,7 @@ class TodayServiceImplTest {
                 item(22L, ModuleItem.ItemType.THEORY)));
         when(courseService.getStructure(6L)).thenReturn(structure(item(30L, ModuleItem.ItemType.THEORY)));
         when(progressService.getCompletedItemIds(7L)).thenReturn(Set.of(20L));
-        stateDone(user);
+        stateDone(user, LocalDate.now(clock));
 
         List<TodayTaskView> tasks = todayService.getTasks(user);
 
@@ -93,9 +100,10 @@ class TodayServiceImplTest {
     @Test
     void ritualWithoutMarkTodayIsInList() {
         User user = user(1L);
+        LocalDate today = LocalDate.now(clock);
         mockCourseWithRitual(user);
-        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, LocalDate.now())).thenReturn(Optional.empty());
-        stateDone(user);
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, today)).thenReturn(Optional.empty());
+        stateDone(user, today);
 
         List<String> urls = urls(todayService.getTasks(user));
 
@@ -105,10 +113,11 @@ class TodayServiceImplTest {
     @Test
     void ritualMarkedTodayIsShownAsDone() {
         User user = user(1L);
+        LocalDate today = LocalDate.now(clock);
         mockCourseWithRitual(user);
-        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, LocalDate.now()))
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, today))
                 .thenReturn(Optional.of(new NeuroRitualLog()));
-        stateDone(user);
+        stateDone(user, today);
 
         TodayTaskView task = findByUrl(todayService.getTasks(user), "/learn/5/lessons/25");
 
@@ -118,9 +127,10 @@ class TodayServiceImplTest {
     @Test
     void ritualWithoutMarkTodayIsNotDone() {
         User user = user(1L);
+        LocalDate today = LocalDate.now(clock);
         mockCourseWithRitual(user);
-        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, LocalDate.now())).thenReturn(Optional.empty());
-        stateDone(user);
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, today)).thenReturn(Optional.empty());
+        stateDone(user, today);
 
         TodayTaskView task = findByUrl(todayService.getTasks(user), "/learn/5/lessons/25");
 
@@ -131,7 +141,7 @@ class TodayServiceImplTest {
     void noStateAssessmentTodayGivesStateTask() {
         User user = user(1L);
         mockSimpleCourse(user);
-        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, LocalDate.now())).thenReturn(Optional.empty());
+        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, LocalDate.now(clock))).thenReturn(Optional.empty());
 
         assertTrue(urls(todayService.getTasks(user)).contains("/cabinet/state"));
     }
@@ -140,7 +150,7 @@ class TodayServiceImplTest {
     void stateAssessmentDoneTodayIsShownAsDone() {
         User user = user(1L);
         mockSimpleCourse(user);
-        stateDone(user);
+        stateDone(user, LocalDate.now(clock));
 
         TodayTaskView task = findByUrl(todayService.getTasks(user), "/cabinet/state");
 
@@ -151,7 +161,7 @@ class TodayServiceImplTest {
     void stateTaskWithoutAssessmentIsNotDone() {
         User user = user(1L);
         mockSimpleCourse(user);
-        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, LocalDate.now())).thenReturn(Optional.empty());
+        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, LocalDate.now(clock))).thenReturn(Optional.empty());
 
         TodayTaskView task = findByUrl(todayService.getTasks(user), "/cabinet/state");
 
@@ -161,6 +171,7 @@ class TodayServiceImplTest {
     @Test
     void allTaskTypesAreInListTogether() {
         User user = user(1L);
+        LocalDate today = LocalDate.now(clock);
         Enrollment main = enrollment(7L, user, course(5L));
         when(accessService.getActiveEnrollments(user)).thenReturn(List.of(main));
         when(courseService.getStructure(5L)).thenReturn(structure(
@@ -170,8 +181,8 @@ class TodayServiceImplTest {
         NeuroRitual ritual = NeuroRitual.builder().title("Дыхание").build();
         ritual.setId(40L);
         when(neuroRitualRepository.findByModuleItemId(25L)).thenReturn(Optional.of(ritual));
-        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, LocalDate.now())).thenReturn(Optional.empty());
-        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, LocalDate.now())).thenReturn(Optional.empty());
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 40L, today)).thenReturn(Optional.empty());
+        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, today)).thenReturn(Optional.empty());
         ModuleItem practice = item(50L, ModuleItem.ItemType.PRACTICE);
         when(practiceSubmissionRepository.findByEnrollmentIdOrderByCreatedAtDesc(7L)).thenReturn(List.of(
                 submission(practice, PracticeSubmission.ReviewStatus.REVISION_NEEDED)));
@@ -189,7 +200,7 @@ class TodayServiceImplTest {
     void practiceIsInListWhenLastSubmissionNeedsRevision() {
         User user = user(1L);
         mockSimpleCourse(user);
-        stateDone(user);
+        stateDone(user, LocalDate.now(clock));
         ModuleItem practice = item(50L, ModuleItem.ItemType.PRACTICE);
         when(practiceSubmissionRepository.findByEnrollmentIdOrderByCreatedAtDesc(7L)).thenReturn(List.of(
                 submission(practice, PracticeSubmission.ReviewStatus.REVISION_NEEDED),
@@ -202,13 +213,36 @@ class TodayServiceImplTest {
     void practiceIsNotInListWhenLastSubmissionIsNotRevision() {
         User user = user(1L);
         mockSimpleCourse(user);
-        stateDone(user);
+        stateDone(user, LocalDate.now(clock));
         ModuleItem practice = item(50L, ModuleItem.ItemType.PRACTICE);
         when(practiceSubmissionRepository.findByEnrollmentIdOrderByCreatedAtDesc(7L)).thenReturn(List.of(
                 submission(practice, PracticeSubmission.ReviewStatus.APPROVED),
                 submission(practice, PracticeSubmission.ReviewStatus.REVISION_NEEDED)));
 
         assertFalse(urls(todayService.getTasks(user)).contains("/learn/5/lessons/50"));
+    }
+
+    @Test
+    void tuesdayTwoAmInBishkekQueriesTuesdayDate() {
+        Clock bishkekTwoAm = Clock.fixed(
+                Instant.parse("2026-11-30T20:00:00Z"),
+                ZoneId.of("Asia/Bishkek")
+        );
+        TodayServiceImpl bishkekService = new TodayServiceImpl(
+                accessService, courseService, progressService,
+                neuroRitualRepository, neuroRitualLogRepository,
+                stateAssessmentRepository, practiceSubmissionRepository,
+                messages, bishkekTwoAm
+        );
+
+        User user = user(1L);
+        mockCourseWithRitual(user);
+        LocalDate tuesdayInBishkek = LocalDate.of(2026, 12, 1);
+
+        bishkekService.getTasks(user);
+
+        verify(neuroRitualLogRepository).findByUserIdAndRitualIdAndLogDate(1L, 40L, tuesdayInBishkek);
+        verify(stateAssessmentRepository).findByUserIdAndAssessmentDate(1L, tuesdayInBishkek);
     }
 
     private void mockSimpleCourse(User user) {
@@ -230,8 +264,8 @@ class TodayServiceImplTest {
         when(neuroRitualRepository.findByModuleItemId(25L)).thenReturn(Optional.of(ritual));
     }
 
-    private void stateDone(User user) {
-        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(user.getId(), LocalDate.now()))
+    private void stateDone(User user, LocalDate date) {
+        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(user.getId(), date))
                 .thenReturn(Optional.of(new StateAssessment()));
     }
 

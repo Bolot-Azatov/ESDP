@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.ModuleView;
@@ -15,11 +16,16 @@ import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.service.CertificateService;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,6 +39,9 @@ class ProgressServiceImplTest {
 
     @Mock
     private CertificateService certificateService;
+
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private ProgressServiceImpl progressService;
@@ -74,7 +83,7 @@ class ProgressServiceImplTest {
                 .findByIdForUpdate(9L);
 
         order.verify(itemCompletionRepository)
-                .saveAndFlush(any(ItemCompletion.class));
+                .saveAndFlush(argThat(c -> LocalDateTime.now(clock).equals(c.getCompletedAt())));
 
         order.verify(certificateService)
                 .issueIfCompleted(enrollment);

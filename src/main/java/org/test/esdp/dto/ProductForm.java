@@ -1,11 +1,6 @@
 package org.test.esdp.dto;
 
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.test.esdp.model.Product;
@@ -31,6 +26,7 @@ public class ProductForm {
 
     @NotNull(message = "{admin.validation.price.required}")
     @DecimalMin(value = "0", message = "{admin.validation.price.min}")
+    @Digits(integer = 8, fraction = 2, message = "{admin.validation.price.digits}")
     private BigDecimal price;
 
     @NotBlank(message = "{admin.validation.currency.required}")

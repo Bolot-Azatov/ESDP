@@ -14,6 +14,7 @@ import org.test.esdp.model.Article;
 import org.test.esdp.repository.ArticleRepository;
 import org.test.esdp.service.ArticleService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ public class ArticleServiceImpl implements ArticleService {
     private static final int PAGE_SIZE = 9;
 
     private final ArticleRepository articleRepository;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -144,7 +146,7 @@ public class ArticleServiceImpl implements ArticleService {
     private void setPublished(Article article, boolean published) {
         article.setIsPublished(published);
         if (published && article.getPublishedAt() == null) {
-            article.setPublishedAt(LocalDateTime.now());
+            article.setPublishedAt(LocalDateTime.now(clock));
         }
     }
 

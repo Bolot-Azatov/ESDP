@@ -36,4 +36,8 @@ public class EmailVerificationToken {
         return LocalDateTime.now().isAfter(expiresAt);
     }
 
+    public boolean isExpired(LocalDateTime now) {
+        return now.isAfter(expiresAt);
+    }
+
 }
