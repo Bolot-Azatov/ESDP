@@ -1,7 +1,13 @@
 databaseChangeLog:
   - changeSet:
-      id: "046"
+      id: "047"
       author: Bolot
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: orders
+                columnName: paid_at
       changes:
         - addColumn:
             tableName: orders
