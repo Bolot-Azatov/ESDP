@@ -42,9 +42,10 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
     @Override
     @Transactional
-    public void requestReset(String email) {
+    public void requestReset(String email, String clientIp) {
 
         String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
+        String ip = clientIp.trim();
 
         rateLimitService.acquireAll(
                 new RateLimitService.Rule(
@@ -55,6 +56,11 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                 new RateLimitService.Rule(
                         "forgot-password:hour:" + cleanEmail,
                         5,
+                        Duration.ofHours(1)
+                ),
+                new RateLimitService.Rule(
+                        "forgot-password:ip:" + ip,
+                        20,
                         Duration.ofHours(1)
                 )
         );

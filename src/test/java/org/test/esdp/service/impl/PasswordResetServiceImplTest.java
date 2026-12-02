@@ -97,7 +97,7 @@ class PasswordResetServiceImplTest {
     void unknownEmailGivesNoErrorAndNoLetter() {
         when(userRepository.findByEmail("nobody@test.local")).thenReturn(Optional.empty());
 
-        assertDoesNotThrow(() -> resetService.requestReset("  Nobody@Test.Local "));
+        assertDoesNotThrow(() -> resetService.requestReset("  Nobody@Test.Local ", "192.0.2.10"));
 
         verify(tokenRepository, never()).deleteByUser(any());
         verify(tokenRepository, never()).save(any());
@@ -108,7 +108,7 @@ class PasswordResetServiceImplTest {
     void requestRemovesOldTokensAndSendsOneHourLinkInUserLanguage() {
         when(userRepository.findByEmail("student@test.local")).thenReturn(Optional.of(user));
 
-        resetService.requestReset(" Student@Test.Local");
+        resetService.requestReset(" Student@Test.Local", "192.0.2.10");
 
         InOrder order = inOrder(tokenRepository);
         order.verify(tokenRepository).deleteByUser(user);
@@ -128,7 +128,7 @@ class PasswordResetServiceImplTest {
         doThrow(new MailSendException("smtp is down"))
                 .when(emailService).send(anyString(), anyString(), anyString());
 
-        assertDoesNotThrow(() -> resetService.requestReset("student@test.local"));
+        assertDoesNotThrow(() -> resetService.requestReset("student@test.local", "192.0.2.10"));
 
         verify(tokenRepository).save(any(PasswordResetToken.class));
     }
@@ -216,11 +216,11 @@ class PasswordResetServiceImplTest {
         when(userRepository.findByEmail("student@test.local"))
                 .thenReturn(Optional.of(user));
 
-        resetService.requestReset("student@test.local");
+        resetService.requestReset("student@test.local", "192.0.2.10");
 
         assertThrows(
                 RateLimitExceededException.class,
-                () -> resetService.requestReset(" Student@Test.Local ")
+                () -> resetService.requestReset(" Student@Test.Local ", "192.0.2.10")
         );
 
         verify(tokenRepository, times(1))
@@ -228,6 +228,46 @@ class PasswordResetServiceImplTest {
 
         verify(tokenRepository, times(1))
                 .save(any(PasswordResetToken.class));
+
+        verify(emailService, times(1))
+                .send(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void ipLimitBlocksTwentyFirstRequestAcrossDifferentEmails() {
+        String sharedIp = "192.0.2.10";
+
+        // Each email is different, so email limits cannot be the reason for the block.
+        for (int i = 0; i < 20; i++) {
+            String email = "unknown" + i + "@test.local";
+            assertDoesNotThrow(() -> resetService.requestReset(email, sharedIp));
+        }
+
+        RateLimitExceededException ex = assertThrows(
+                RateLimitExceededException.class,
+                () -> resetService.requestReset("blocked@test.local", sharedIp)
+        );
+        assertTrue(ex.getRemainingSeconds() > 0);
+        verify(userRepository, never()).findByEmail("blocked@test.local");
+        verify(tokenRepository, never()).deleteByUser(any());
+        verify(tokenRepository, never()).save(any());
+        verify(emailService, never()).send(anyString(), anyString(), anyString());
+
+        // Another IP has an independent quota.
+        assertDoesNotThrow(() ->
+                resetService.requestReset("blocked@test.local", "198.51.100.8")
+        );
+    }
+
+    @Test
+    void emailMinuteLimitStillAppliesAcrossDifferentIps() {
+        when(userRepository.findByEmail("student@test.local"))
+                .thenReturn(Optional.of(user));
+
+        resetService.requestReset("student@test.local", "192.0.2.10");
+        assertThrows(RateLimitExceededException.class, () ->
+                resetService.requestReset("student@test.local", "198.51.100.8")
+        );
 
         verify(emailService, times(1))
                 .send(anyString(), anyString(), anyString());

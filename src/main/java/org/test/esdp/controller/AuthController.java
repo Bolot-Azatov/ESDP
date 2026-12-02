@@ -124,7 +124,8 @@ public class AuthController {
     public String forgotPassword(
             @RequestParam(required = false) String email,
             Model model,
-            HttpServletResponse response
+            HttpServletResponse response,
+            HttpServletRequest request
     ) {
 
         if (email == null || email.isBlank()) {
@@ -133,7 +134,7 @@ public class AuthController {
         }
 
         try {
-            passwordResetService.requestReset(email);
+            passwordResetService.requestReset(email, request.getRemoteAddr());
 
         } catch (RateLimitExceededException ex) {
 
@@ -182,7 +183,7 @@ public class AuthController {
         if (token == null || token.isBlank() || !passwordResetService.isValid(token)) {
             return "reset-password-invalid";
         }
-        
+
         if (bindingResult.hasErrors()) {
             return "reset-password";
         }
