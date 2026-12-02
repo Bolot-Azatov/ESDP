@@ -21,6 +21,7 @@ public class AdminRevenueController {
         model.addAttribute("months", months);
         model.addAttribute("total", revenueService.getTotal(months));
         model.addAttribute("courses", revenueService.getByCourse());
+        model.addAttribute("products", revenueService.getByProduct());
         return "admin/revenue";
     }
 }

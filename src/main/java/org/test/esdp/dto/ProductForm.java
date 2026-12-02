@@ -24,6 +24,9 @@ public class ProductForm {
     @Size(max = 255, message = "{admin.validation.cover.size}")
     private String coverUrl;
 
+    @Size(max = 255, message = "{admin.validation.file.size}")
+    private String fileUrl;
+
     @NotNull(message = "{admin.validation.price.required}")
     @DecimalMin(value = "0", message = "{admin.validation.price.min}")
     @Digits(integer = 8, fraction = 2, message = "{admin.validation.price.digits}")

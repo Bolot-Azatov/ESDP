@@ -65,6 +65,17 @@ class FileStorageServiceImplTest {
         assertEquals(413, ex.getStatusCode().value());
     }
 
+    @Test
+    void savesPdfUsingRandomNameInsideProductsAndRejectsNonPdf() throws Exception {
+        MockMultipartFile pdf = file("guide.pdf", "%PDF-1.7\ncontent".getBytes());
+        String relative = storage.save(pdf, "products");
+        assertTrue(relative.matches("products/[0-9a-f-]{36}\\.pdf"));
+        assertTrue(Files.exists(tempDir.resolve(relative)));
+
+        byte[] png = new byte[]{(byte) 137, 'P', 'N', 'G', 13, 10, 26, 10};
+        assertThrows(ResponseStatusException.class, () -> storage.save(file("cover.png", png), "products"));
+    }
+
     private MockMultipartFile file(String name, byte[] content) {
         return new MockMultipartFile("file", name, "application/octet-stream", content);
     }

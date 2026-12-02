@@ -41,7 +41,8 @@ public class FileStorageServiceImpl implements FileStorageService {
             throw error("admin.upload.empty", HttpStatus.BAD_REQUEST);
         }
 
-        if (!"covers".equals(folder) && !"materials".equals(folder) && !"content".equals(folder)) {
+        if (!"covers".equals(folder) && !"materials".equals(folder)
+                && !"content".equals(folder) && !"products".equals(folder)) {
             throw error("admin.upload.invalidFolder", HttpStatus.BAD_REQUEST);
         }
 
@@ -71,7 +72,7 @@ public class FileStorageServiceImpl implements FileStorageService {
 
         if ((("covers".equals(folder) || "content".equals(folder)) &&
                 !IMAGE_EXTENSIONS.contains(extension))
-                || ("materials".equals(folder) &&
+                || (("materials".equals(folder) || "products".equals(folder)) &&
                 !"pdf".equals(extension))) {
             throw error("admin.upload.invalidType", HttpStatus.BAD_REQUEST);
         }

@@ -58,7 +58,7 @@ hasConfirmModal=true>
                     <th>${c.t("admin.course")}</th>
                     <th>${c.t("admin.amount")}</th>
                     <th>${c.t("admin.status")}</th>
-                    <th>${c.t("admin.orders.col.date")}</th>
+                    <th>${c.t("admin.orders.col.item")}</th>
                     <th></th>
                 </tr>
                 </thead>
@@ -87,8 +87,14 @@ hasConfirmModal=true>
                                 <span class="tag">${order.status}</span>
                             </#if>
                         </td>
-                        <td data-label="${c.t("admin.orders.col.date")}" class="text-nowrap small text-secondary">
-                            ${f.dateTime(order.createdAt)}
+                        <td data-label="${c.t("admin.orders.col.item")}">
+                            <#if order.course??>
+                                <span class="tag tag--blue me-1">${c.t("admin.orders.itemType.course")}</span>
+                                <b>${order.course.title}</b>
+                            <#elseif order.product??>
+                                <span class="tag me-1">${c.t("admin.orders.itemType.product")} · ${c.t("admin.products.type." + order.product.productType)}</span>
+                                <b>${order.product.title}</b>
+                            </#if>
                         </td>
                         <td data-label="" class="text-end text-nowrap">
                             <div class="row-actions">

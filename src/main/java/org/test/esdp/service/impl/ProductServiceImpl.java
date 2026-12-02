@@ -80,6 +80,7 @@ public class ProductServiceImpl implements ProductService {
         form.setProductType(product.getProductType());
         form.setDescription(product.getDescription());
         form.setCoverUrl(product.getCoverUrl());
+        form.setFileUrl(product.getFileUrl());
         form.setPrice(product.getPrice());
         form.setCurrency(product.getCurrency());
         form.setIsPublished(product.getIsPublished());
@@ -91,7 +92,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public Product create(ProductForm form) {
         Product product = new Product();
-        fillProduct(product, form);
+        fillProduct(product, form, false);
         productRepository.save(product);
         log.info("Создан продукт id={} «{}»", product.getId(), product.getTitle());
         return product;
@@ -101,7 +102,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public void update(Long productId, ProductForm form) {
         Product product = findProduct(productId);
-        fillProduct(product, form);
+        fillProduct(product, form, true);
         productRepository.save(product);
         log.info("Изменён продукт id={} «{}»", product.getId(), product.getTitle());
     }
@@ -116,11 +117,15 @@ public class ProductServiceImpl implements ProductService {
         log.info("Продукт id={} теперь {}", productId, published ? "черновик" : "опубликован");
     }
 
-    private void fillProduct(Product product, ProductForm form) {
+    private void fillProduct(Product product, ProductForm form, boolean keepExistingFileWhenBlank) {
         product.setTitle(form.getTitle().trim());
         product.setProductType(form.getProductType());
         product.setDescription(emptyToNull(form.getDescription()));
         product.setCoverUrl(emptyToNull(form.getCoverUrl()));
+        String fileUrl = emptyToNull(form.getFileUrl());
+        if (fileUrl != null || !keepExistingFileWhenBlank) {
+            product.setFileUrl(fileUrl);
+        }
         product.setPrice(form.getPrice());
         product.setCurrency(form.getCurrency());
         product.setIsPublished(Boolean.TRUE.equals(form.getIsPublished()));

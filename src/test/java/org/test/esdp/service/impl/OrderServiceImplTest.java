@@ -10,14 +10,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import org.test.esdp.model.Course;
-import org.test.esdp.model.Enrollment;
-import org.test.esdp.model.Order;
-import org.test.esdp.model.OrderEvent;
-import org.test.esdp.model.User;
+import org.test.esdp.model.*;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.OrderRepository;
+import org.test.esdp.repository.ProductRepository;
 import org.test.esdp.service.OrderEventService;
 
 import java.math.BigDecimal;
@@ -60,6 +57,9 @@ class OrderServiceImplTest {
 
     @InjectMocks
     private OrderServiceImpl orderService;
+
+    @Mock
+    private ProductRepository productRepository;
 
     @Test
     void secondMarkPaidDoesNotExtendAccessAgain() {
@@ -280,6 +280,105 @@ class OrderServiceImplTest {
                 Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, null);
     }
 
+    @Test
+    void createForProductWithUnpublishedProductIsNotFound() {
+        User user = user();
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> orderService.createForProduct(user, 7L));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
+    }
+
+    @Test
+    void createForProductReturnsExistingPendingOrder() {
+        User user = user();
+        Product product = product();
+        Order pending = productOrder(Order.OrderStatus.PENDING);
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.of(pending));
+
+        Order result = orderService.createForProduct(user, 7L);
+
+        assertEquals(pending, result);
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
+        verifyNoInteractions(orderEventService);
+    }
+
+    @Test
+    void createForProductParallelSecondCallReturnsSameOrder() {
+        User user = user();
+        Product product = product();
+        Order pending = productOrder(Order.OrderStatus.PENDING);
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty(), Optional.of(pending));
+        when(orderRepository.saveAndFlush(any(Order.class)))
+                .thenThrow(new DataIntegrityViolationException("uq_orders_pending_user_product"));
+
+        Order result = orderService.createForProduct(user, 7L);
+
+        assertEquals(pending, result);
+        verifyNoInteractions(orderEventService);
+    }
+
+    @Test
+    void createForProductSavesNewPendingOrder() {
+        User user = user();
+        Product product = product();
+        Order saved = productOrder(Order.OrderStatus.PENDING);
+        saved.setAmount(new BigDecimal("990.00"));
+        saved.setCurrency("KGS");
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty());
+        when(orderRepository.saveAndFlush(any(Order.class))).thenReturn(saved);
+
+        Order result = orderService.createForProduct(user, 7L);
+
+        assertEquals(saved, result);
+        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).saveAndFlush(captor.capture());
+        Order created = captor.getValue();
+        assertEquals(product, created.getProduct());
+        assertEquals(new BigDecimal("990.00"), created.getAmount());
+        assertEquals("KGS", created.getCurrency());
+        assertEquals(Order.OrderStatus.PENDING, created.getStatus());
+        verify(orderEventService).record(saved, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
+                "Продукт «Гайд по сну», сумма 990.00 KGS");
+    }
+
+    @Test
+    void markPaidForProductDoesNotCreateEnrollment() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        Order order = productOrder(Order.OrderStatus.PENDING);
+        order.setAmount(new BigDecimal("990.00"));
+        order.setCurrency("KGS");
+        when(orderRepository.markPaid(20L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
+        when(orderRepository.findById(20L)).thenReturn(Optional.of(order));
+
+        boolean result = orderService.markPaid(20L);
+
+        assertTrue(result);
+        verifyNoInteractions(enrollmentRepository);
+        verify(orderEventService).record(order, OrderEvent.Action.PAID,
+                Order.OrderStatus.PENDING, Order.OrderStatus.PAID, "Сумма 990.00 KGS");
+    }
+
+    @Test
+    void hasPaidProductChecksRepositoryAndHandlesNulls() {
+        User user = user();
+        when(orderRepository.existsByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PAID))
+                .thenReturn(true);
+
+        assertTrue(orderService.hasPaidProduct(user, 7L));
+        assertFalse(orderService.hasPaidProduct(null, 7L));
+        assertFalse(orderService.hasPaidProduct(user, null));
+    }
+
     private static User user() {
         User user = new User();
         user.setId(1L);
@@ -311,5 +410,24 @@ class OrderServiceImplTest {
         enrollment.setAccessStartDate(now.minusDays(30));
         enrollment.setAccessEndDate(endDate);
         return enrollment;
+    }
+
+    private static Product product() {
+        Product product = new Product();
+        product.setId(7L);
+        product.setTitle("Гайд по сну");
+        product.setProductType(Product.ProductType.GUIDE);
+        product.setPrice(new BigDecimal("990.00"));
+        product.setCurrency("KGS");
+        return product;
+    }
+
+    private static Order productOrder(Order.OrderStatus status) {
+        Order order = new Order();
+        order.setId(20L);
+        order.setUser(user());
+        order.setProduct(product());
+        order.setStatus(status);
+        return order;
     }
 }

@@ -27,8 +27,13 @@ topActionIcon="bi-arrow-left">
 
             <div class="col-sm-6 col-xl-3">
                 <div class="panel panel--soft p-3 h-100">
-                    <small class="text-secondary fw-bold d-block">${c.t("admin.course")}</small>
-                    <b>${order.course.title}</b>
+                    <#if order.course??>
+                        <small class="text-secondary fw-bold d-block">${c.t("admin.orders.itemType.course")}</small>
+                        <b>${order.course.title}</b>
+                    <#elseif order.product??>
+                        <small class="text-secondary fw-bold d-block">${c.t("admin.orders.itemType.product")} · ${c.t("admin.products.type." + order.product.productType)}</small>
+                        <b>${order.product.title}</b>
+                    </#if>
                 </div>
             </div>
 

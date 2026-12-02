@@ -62,6 +62,18 @@
                     <span class="adm-hint">${c.t("admin.upload.keepExisting")}</span>
                 </label>
 
+                <label class="field">
+                    ${c.t("admin.products.field.pdf")}
+                    <input type="hidden" name="fileUrl" value="${(productForm.fileUrl)!''}">
+                    <input class="input" type="file" name="pdfFile" accept="application/pdf,.pdf">
+                    <#if (productForm.fileUrl)?has_content>
+                        <span class="adm-hint">${c.t("admin.products.pdfUploaded")} · ${c.t("admin.upload.keepExisting")}</span>
+                    <#else>
+                        <span class="adm-hint">${c.t("admin.products.pdfHint")}</span>
+                    </#if>
+                    <@af.errors "productForm.fileUrl"/>
+                </label>
+
                 <div class="course-form__row">
                     <label class="field">
                         ${c.t("admin.courses.col.price")}
