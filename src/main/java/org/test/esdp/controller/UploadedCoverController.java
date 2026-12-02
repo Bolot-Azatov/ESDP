@@ -29,6 +29,15 @@ public class UploadedCoverController {
 
     @GetMapping("/uploads/covers/{name:.+}")
     public ResponseEntity<Resource> cover(@PathVariable String name) {
+        return serve("covers", name);
+    }
+
+    @GetMapping("/uploads/content/{name:.+}")
+    public ResponseEntity<Resource> contentImage(@PathVariable String name) {
+        return serve("content", name);
+    }
+
+    private ResponseEntity<Resource> serve(String folder, String name) {
         if (!name.matches("[0-9a-fA-F-]{36}\\.(?i:jpg|jpeg|png|webp)")) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -44,7 +53,7 @@ public class UploadedCoverController {
         Path base = Path.of(uploadDir)
                 .toAbsolutePath()
                 .normalize()
-                .resolve("covers");
+                .resolve(folder);
 
         Path file = base.resolve(name).normalize();
 

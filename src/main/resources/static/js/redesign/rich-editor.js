@@ -10,6 +10,32 @@
     var docLang = (document.documentElement.lang || "ru").toLowerCase();
     var useRu = !docLang.startsWith("en");
 
+    function uploadImage(blobInfo) {
+        var tokenMeta = document.querySelector('meta[name="_csrf"]');
+        var headerMeta = document.querySelector('meta[name="_csrf_header"]');
+        var headers = {};
+        if (tokenMeta && headerMeta) {
+            headers[headerMeta.content] = tokenMeta.content;
+        }
+        var data = new FormData();
+        data.append("file", blobInfo.blob(), blobInfo.filename());
+        return fetch("/admin/content-images", {
+            method: "POST",
+            headers: headers,
+            body: data,
+            credentials: "same-origin"
+        }).then(function (response) {
+            return response.json().catch(function () {
+                return {};
+            }).then(function (json) {
+                if (!response.ok || !json.location) {
+                    throw new Error(json.error || ("HTTP " + response.status));
+                }
+                return json.location;
+            });
+        });
+    }
+
     areas.forEach(function (textarea, index) {
         if (!textarea.id) {
             textarea.id = "rich-editor-" + index;
@@ -26,8 +52,17 @@
             branding: false,
             promotion: false,
             resize: true,
-            plugins: "lists link table code fullscreen",
-            toolbar: "undo redo | blocks | bold italic underline strikethrough | bullist numlist blockquote | link table | removeformat code fullscreen",
+            plugins: "lists link image table code fullscreen",
+            toolbar: "undo redo | blocks | bold italic underline strikethrough | bullist numlist blockquote | link image table | removeformat code fullscreen",
+            image_uploadtab: true,
+            image_dimensions: false,
+            automatic_uploads: true,
+            paste_data_images: false,
+            images_file_types: "jpg,jpeg,png,webp",
+            images_upload_url: "/admin/content-images",
+            images_upload_handler: uploadImage,
+            relative_urls: false,
+            remove_script_host: true,
             block_formats: "Абзац=p; Заголовок 2=h2; Заголовок 3=h3; Заголовок 4=h4",
             link_default_target: "_blank",
             link_assume_external_targets: "https",

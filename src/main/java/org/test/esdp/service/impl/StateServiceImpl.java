@@ -1,6 +1,7 @@
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -37,7 +38,6 @@ public class StateServiceImpl implements StateService {
     }
 
     @Override
-    @Transactional
     public void saveToday(User user, StateForm form) {
         if (user == null || form == null) {
             return;
@@ -56,7 +56,23 @@ public class StateServiceImpl implements StateService {
                     .assessmentDate(today)
                     .build();
         }
+        applyForm(assessment, form);
 
+        try {
+            stateAssessmentRepository.saveAndFlush(assessment);
+        } catch (DataIntegrityViolationException e) {
+            Optional<StateAssessment> savedOpt = stateAssessmentRepository
+                    .findByUserIdAndAssessmentDate(user.getId(), today);
+            if (savedOpt.isEmpty()) {
+                throw e;
+            }
+            StateAssessment saved = savedOpt.get();
+            applyForm(saved, form);
+            stateAssessmentRepository.save(saved);
+        }
+    }
+
+    private void applyForm(StateAssessment assessment, StateForm form) {
         assessment.setEnergyLevel(form.getEnergyLevel());
         assessment.setMentalClarity(form.getMentalClarity());
         assessment.setStressLevel(form.getStressLevel());
@@ -69,8 +85,6 @@ public class StateServiceImpl implements StateService {
             notes = notes.trim();
         }
         assessment.setNotes(notes);
-
-        stateAssessmentRepository.save(assessment);
     }
 
     @Override

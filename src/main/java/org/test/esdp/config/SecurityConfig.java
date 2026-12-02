@@ -17,6 +17,20 @@ import org.springframework.web.servlet.HandlerMapping;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com",
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+            "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+            "img-src 'self' data: blob:",
+            "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+            "connect-src 'self' https://cdn.jsdelivr.net",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'self'"
+    );
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -32,6 +46,7 @@ public class SecurityConfig {
                                 "/certificates/verify/*",
                                 "/images/**",
                                 "/uploads/covers/**",
+                                "/uploads/content/**",
                                 "/favicon.ico",
                                 "/.well-known/**",
                                 "/register",
@@ -56,6 +71,9 @@ public class SecurityConfig {
                         .requestMatchers("/curator", "/curator/**").hasAnyRole("CURATOR", "ADMIN")
                         .requestMatchers("/cabinet", "/cabinet/**", "/learn/**").authenticated()
                         .anyRequest().authenticated()
+                )
+                .headers(h -> h
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                 )
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(new NotFoundAwareEntryPoint(handlerMapping))

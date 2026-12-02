@@ -7,6 +7,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.model.Course;
@@ -116,7 +117,7 @@ class OrderServiceImplTest {
                 () -> orderService.create(user, 5L));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-        verify(orderRepository, never()).save(any(Order.class));
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
     }
 
     @Test
@@ -131,7 +132,24 @@ class OrderServiceImplTest {
         Order result = orderService.create(user, 5L);
 
         assertEquals(pending, result);
-        verify(orderRepository, never()).save(any(Order.class));
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
+        verifyNoInteractions(orderEventService);
+    }
+
+    @Test
+    void createParallelSecondCallReturnsSameOrder() {
+        User user = user();
+        Course course = course(30);
+        Order pending = order(Order.OrderStatus.PENDING);
+        when(courseRepository.findByIdAndIsPublishedTrue(5L)).thenReturn(Optional.of(course));
+        when(orderRepository.findFirstByUserIdAndCourseIdAndStatus(1L, 5L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty(), Optional.of(pending));
+        when(orderRepository.saveAndFlush(any(Order.class)))
+                .thenThrow(new DataIntegrityViolationException("uq_orders_pending_user_course"));
+
+        Order result = orderService.create(user, 5L);
+
+        assertEquals(pending, result);
         verifyNoInteractions(orderEventService);
     }
 
@@ -147,13 +165,13 @@ class OrderServiceImplTest {
         when(courseRepository.findByIdAndIsPublishedTrue(5L)).thenReturn(Optional.of(course));
         when(orderRepository.findFirstByUserIdAndCourseIdAndStatus(1L, 5L, Order.OrderStatus.PENDING))
                 .thenReturn(Optional.empty());
-        when(orderRepository.save(any(Order.class))).thenReturn(saved);
+        when(orderRepository.saveAndFlush(any(Order.class))).thenReturn(saved);
 
         Order result = orderService.create(user, 5L);
 
         assertEquals(saved, result);
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
-        verify(orderRepository).save(captor.capture());
+        verify(orderRepository).saveAndFlush(captor.capture());
         Order created = captor.getValue();
         assertEquals(user, created.getUser());
         assertEquals(course, created.getCourse());

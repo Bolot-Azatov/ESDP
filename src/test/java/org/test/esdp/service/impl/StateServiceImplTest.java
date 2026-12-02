@@ -7,6 +7,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -109,11 +110,31 @@ class StateServiceImplTest {
     }
 
     @Test
+    void saveTodayParallelSecondSaveUpdatesRecordFromFirst() {
+        User user = user(1L);
+        LocalDate today = LocalDate.now(clock);
+        StateAssessment fromFirst = assessment(today, 5, 5, 5, 5);
+        fromFirst.setId(70L);
+        when(stateAssessmentRepository.findByUserIdAndAssessmentDate(1L, today))
+                .thenReturn(Optional.empty(), Optional.of(fromFirst));
+        when(stateAssessmentRepository.saveAndFlush(any(StateAssessment.class)))
+                .thenThrow(new DataIntegrityViolationException("uq_state_assessments_user_date"));
+
+        stateService.saveToday(user, form(9, 8, 2, 7, "второй"));
+
+        verify(stateAssessmentRepository).save(fromFirst);
+        assertEquals(70L, fromFirst.getId());
+        assertEquals(9, fromFirst.getEnergyLevel());
+        assertEquals(2, fromFirst.getStressLevel());
+        assertEquals("второй", fromFirst.getNotes());
+    }
+
+    @Test
     void saveTodayWithNullUserOrFormDoesNothing() {
         stateService.saveToday(null, form(5, 5, 5, 5, null));
         stateService.saveToday(user(1L), null);
 
-        verify(stateAssessmentRepository, never()).save(any());
+        verify(stateAssessmentRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -212,7 +233,7 @@ class StateServiceImplTest {
 
     private StateAssessment captureSaved() {
         ArgumentCaptor<StateAssessment> captor = ArgumentCaptor.forClass(StateAssessment.class);
-        verify(stateAssessmentRepository).save(captor.capture());
+        verify(stateAssessmentRepository).saveAndFlush(captor.capture());
         return captor.getValue();
     }
 

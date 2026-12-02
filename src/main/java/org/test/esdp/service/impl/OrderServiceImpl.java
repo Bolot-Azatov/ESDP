@@ -2,6 +2,7 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -41,7 +42,6 @@ public class OrderServiceImpl implements OrderService {
     private final Clock clock;
 
     @Override
-    @Transactional
     public Order create(User user, Long courseId) {
 
         Course course = courseRepository.findByIdAndIsPublishedTrue(courseId).orElseThrow(
@@ -67,7 +67,21 @@ public class OrderServiceImpl implements OrderService {
                 .status(Order.OrderStatus.PENDING)
                 .build();
 
-        Order savedOrder = orderRepository.save(order);
+        Order savedOrder;
+        try {
+            savedOrder = orderRepository.saveAndFlush(order);
+        } catch (DataIntegrityViolationException e) {
+            Optional<Order> existing = orderRepository.findFirstByUserIdAndCourseIdAndStatus(
+                    user.getId(),
+                    courseId,
+                    Order.OrderStatus.PENDING
+            );
+            if (existing.isEmpty()) {
+                throw e;
+            }
+            log.info("Повторный заказ PENDING для пользователя {} и курса {} не создан", user.getEmail(), courseId);
+            return existing.get();
+        }
         log.info("Создан заказ {} (PENDING) для пользователя {}", savedOrder.getId(), user.getEmail());
         orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
                 "Курс «" + course.getTitle() + "», сумма " + savedOrder.getAmount() + " " + savedOrder.getCurrency());

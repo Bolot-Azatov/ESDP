@@ -67,7 +67,7 @@ topActionIcon="bi-plus-lg">
                                        role="switch"
                                        id="publish-${course.id?c}"
                                        <#if course.isPublished>checked</#if>
-                                       onchange="this.style.pointerEvents='none'; this.form.submit();"
+                                       data-auto-submit
                                        aria-label="${c.t("admin.status")}">
                                 <label class="form-check-label" for="publish-${course.id?c}">
                                     <#if course.isPublished>${c.t("admin.courses.published")}<#else>${c.t("admin.courses.draft")}</#if>
