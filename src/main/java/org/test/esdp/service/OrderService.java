@@ -23,4 +23,8 @@ public interface OrderService {
     boolean markPaid(Long orderId);
 
     boolean cancel(Long orderId);
+
+    Order createForProduct(User user, Long productId);
+
+    boolean hasPaidProduct(User user, Long productId);
 }

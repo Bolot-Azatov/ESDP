@@ -50,6 +50,8 @@ class AdminProductControllerTest extends ControllerTestBase {
     @MockitoBean
     private MarkdownService markdownService;
 
+    private final MockMultipartFile pdf = new MockMultipartFile("pdfFile", "guide.pdf", "application/pdf", "%PDF-1.7".getBytes());
+
     private final MockMultipartFile cover = new MockMultipartFile("coverFile", "cover.png", "image/png", new byte[]{1, 2});
 
     @BeforeEach
@@ -227,5 +229,46 @@ class AdminProductControllerTest extends ControllerTestBase {
                 .andExpect(model().attribute("productId", 2L));
 
         verify(productService, never()).update(anyLong(), any());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void productWithPdfIsCreated() throws Exception {
+        when(fileStorageService.save(any(), eq("products"))).thenReturn("products/guide.pdf");
+
+        mockMvc.perform(validProduct("/admin/products").file(pdf))
+                .andExpect(redirectedUrl("/admin/products"))
+                .andExpect(flash().attributeExists("productMessage"));
+
+        ArgumentCaptor<ProductForm> captor = ArgumentCaptor.forClass(ProductForm.class);
+        verify(productService).create(captor.capture());
+        assertEquals("products/guide.pdf", captor.getValue().getFileUrl());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void badPdfFileIsShownOnForm() throws Exception {
+        when(fileStorageService.save(any(), eq("products")))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Только PDF"));
+
+        mockMvc.perform(validProduct("/admin/products").file(pdf))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/product-form"))
+                .andExpect(model().attributeHasErrors("productForm"));
+
+        verify(productService, never()).create(any());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void updateWithNewPdfSetsFileUrl() throws Exception {
+        when(fileStorageService.save(any(), eq("products"))).thenReturn("products/new.pdf");
+
+        mockMvc.perform(validProduct("/admin/products/2").file(pdf).param("coverUrl", "https://cdn.test/c.png"))
+                .andExpect(redirectedUrl("/admin/products/2/edit"));
+
+        ArgumentCaptor<ProductForm> captor = ArgumentCaptor.forClass(ProductForm.class);
+        verify(productService).update(eq(2L), captor.capture());
+        assertEquals("products/new.pdf", captor.getValue().getFileUrl());
     }
 }
