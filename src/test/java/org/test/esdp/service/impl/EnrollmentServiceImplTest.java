@@ -60,7 +60,7 @@ class EnrollmentServiceImplTest {
     @Test
     void grantManualWithPurchaseSourceFails() {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.PURCHASE));
+                () -> enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.PURCHASE, null));
 
         assertEquals("Недопустимый источник доступа", ex.getMessage());
         verifyNoInteractions(userService);
@@ -70,7 +70,7 @@ class EnrollmentServiceImplTest {
     @Test
     void grantManualWithNullSourceFails() {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> enrollmentService.grantManual("student@test.kg", 5L, 30, null));
+                () -> enrollmentService.grantManual("student@test.kg", 5L, 30, null, null));
 
         assertEquals("Недопустимый источник доступа", ex.getMessage());
         verifyNoInteractions(enrollmentRepository);
@@ -79,7 +79,7 @@ class EnrollmentServiceImplTest {
     @Test
     void grantManualWithZeroDaysFails() {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> enrollmentService.grantManual("student@test.kg", 5L, 0, Enrollment.SourceType.MANUAL));
+                () -> enrollmentService.grantManual("student@test.kg", 5L, 0, Enrollment.SourceType.MANUAL, null));
 
         assertEquals("Срок должен быть больше нуля", ex.getMessage());
         verifyNoInteractions(enrollmentRepository);
@@ -93,7 +93,7 @@ class EnrollmentServiceImplTest {
         when(courseService.getByIdForAdmin(5L)).thenReturn(course);
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
 
-        enrollmentService.grantManual("  Student@Test.KG  ", 5L, 30, Enrollment.SourceType.MANUAL);
+        enrollmentService.grantManual("  Student@Test.KG  ", 5L, 30, Enrollment.SourceType.MANUAL, null);
 
         verify(userService).getByEmail("student@test.kg");
     }
@@ -107,7 +107,7 @@ class EnrollmentServiceImplTest {
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
         LocalDateTime now = LocalDateTime.now(clock);
 
-        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.GIFT);
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.GIFT, null);
 
         ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
         verify(enrollmentRepository).save(captor.capture());
@@ -121,6 +121,34 @@ class EnrollmentServiceImplTest {
     }
 
     @Test
+    void grantManualSavesCompanyForCorporateAccess() {
+        User student = user(1L, User.Role.STUDENT);
+        when(userService.getByEmail("student@test.kg")).thenReturn(student);
+        when(courseService.getByIdForAdmin(5L)).thenReturn(course(5L));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
+
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.CORPORATE, "  ООО Альфа  ");
+
+        ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
+        verify(enrollmentRepository).save(captor.capture());
+        assertEquals("ООО Альфа", captor.getValue().getCompanyName());
+    }
+
+    @Test
+    void grantManualIgnoresCompanyForGiftAccess() {
+        User student = user(1L, User.Role.STUDENT);
+        when(userService.getByEmail("student@test.kg")).thenReturn(student);
+        when(courseService.getByIdForAdmin(5L)).thenReturn(course(5L));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
+
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.GIFT, "ООО Альфа");
+
+        ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
+        verify(enrollmentRepository).save(captor.capture());
+        assertNull(captor.getValue().getCompanyName());
+    }
+
+    @Test
     void grantManualExtendsActiveAccessFromEndDate() {
         User student = user(1L, User.Role.STUDENT);
         Course course = course(5L);
@@ -131,7 +159,7 @@ class EnrollmentServiceImplTest {
         when(courseService.getByIdForAdmin(5L)).thenReturn(course);
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
 
-        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.MANUAL);
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.MANUAL, null);
 
         assertEquals(oldEnd.plusDays(30), existing.getAccessEndDate());
         assertEquals(Enrollment.Status.ACTIVE, existing.getStatus());
@@ -148,7 +176,7 @@ class EnrollmentServiceImplTest {
         when(courseService.getByIdForAdmin(5L)).thenReturn(course);
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
 
-        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.MANUAL);
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.MANUAL, null);
 
         assertEquals(now.plusDays(30), existing.getAccessEndDate());
         assertEquals(Enrollment.Status.ACTIVE, existing.getStatus());

@@ -133,7 +133,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             String email,
             Long courseId,
             int days,
-            Enrollment.SourceType source
+            Enrollment.SourceType source,
+            String companyName
     ) {
 
         if (source == null
@@ -155,6 +156,11 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         );
 
         Course course = courseService.getByIdForAdmin(courseId);
+
+        String company = null;
+        if (source == Enrollment.SourceType.CORPORATE && companyName != null && !companyName.isBlank()) {
+            company = companyName.trim();
+        }
 
         LocalDateTime now = LocalDateTime.now(clock);
 
@@ -182,6 +188,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
             enrollment.setStatus(Enrollment.Status.ACTIVE);
 
+            if (company != null) {
+                enrollment.setCompanyName(company);
+            }
+
             enrollmentRepository.save(enrollment);
 
         } else {
@@ -192,6 +202,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     .accessStartDate(now)
                     .accessEndDate(now.plusDays(days))
                     .sourceType(source)
+                    .companyName(company)
                     .status(Enrollment.Status.ACTIVE)
                     .build();
 

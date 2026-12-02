@@ -93,6 +93,9 @@
                             <span class="count-badge">${adminNewCorporateCount?c}</span>
                         </#if>
                     </a>
+                    <a href="/admin/corporate-clients"<#if active == "corporateClients" || path?starts_with("/admin/corporate-clients")> class="is-active" aria-current="page"</#if>>
+                        <i class="bi bi-people"></i> ${c.t("admin.menu.corporateClients")}
+                    </a>
 
                     <div class="cab-nav__group">${c.t("admin.menu.group.links")}</div>
                     <a href="/curator">
