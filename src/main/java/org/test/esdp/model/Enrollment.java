@@ -39,6 +39,9 @@ public class Enrollment extends BaseEntity {
     @Column(name = "source_type", nullable = false, length = 20)
     private SourceType sourceType;
 
+    @Column(name = "company_name", length = 150)
+    private String companyName;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default

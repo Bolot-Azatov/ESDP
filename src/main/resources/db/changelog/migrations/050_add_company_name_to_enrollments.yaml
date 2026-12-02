@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: "050"
+      author: Arlen
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: enrollments
+                columnName: company_name
+      changes:
+        - addColumn:
+            tableName: enrollments
+            columns:
+              - column:
+                  name: company_name
+                  type: varchar(150)

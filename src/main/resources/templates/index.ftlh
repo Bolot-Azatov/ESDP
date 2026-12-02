@@ -25,9 +25,9 @@
                         <a href="#method" class="btn btn-outline-light btn-lg"><@spring.message "home.hero.howItWorks"/></a>
                     </div>
                     <div class="row hero__stats g-4">
-                        <div class="col-4"><b><@spring.message "home.hero.stat1.value"/></b><span><@spring.message "home.hero.stat1.label"/></span></div>
-                        <div class="col-4"><b><@spring.message "home.hero.stat2.value"/></b><span><@spring.message "home.hero.stat2.label"/></span></div>
-                        <div class="col-4"><b><i class="bi bi-person-check"></i></b><span><@spring.message "home.hero.stat3.value"/> <@spring.message "home.hero.stat3.label"/></span></div>
+                        <div class="col-12 col-sm-4"><b><@spring.message "home.hero.stat1.value"/></b><span><@spring.message "home.hero.stat1.label"/></span></div>
+                        <div class="col-12 col-sm-4"><b><@spring.message "home.hero.stat2.value"/></b><span><@spring.message "home.hero.stat2.label"/></span></div>
+                        <div class="col-12 col-sm-4"><b><i class="bi bi-person-check me-2"></i><@spring.message "home.hero.stat3.value"/></b><span><@spring.message "home.hero.stat3.label"/></span></div>
                     </div>
                 </div>
                 <div class="col-lg-5 d-none d-lg-block">

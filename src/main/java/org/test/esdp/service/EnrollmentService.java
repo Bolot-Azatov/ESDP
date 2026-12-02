@@ -20,7 +20,8 @@ public interface EnrollmentService {
             String email,
             Long courseId,
             int days,
-            Enrollment.SourceType source
+            Enrollment.SourceType source,
+            String companyName
     );
 
     void toggleBlocked(Long enrollmentId);

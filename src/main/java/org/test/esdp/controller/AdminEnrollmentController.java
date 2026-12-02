@@ -47,6 +47,15 @@ public class AdminEnrollmentController {
             RedirectAttributes redirectAttributes
     ) {
 
+        if (form.getSourceType() == Enrollment.SourceType.CORPORATE
+                && (form.getCompanyName() == null || form.getCompanyName().isBlank())) {
+
+            result.rejectValue(
+                    "companyName",
+                    "company.required"
+            );
+        }
+
         if (!result.hasErrors()) {
 
             try {
@@ -55,7 +64,8 @@ public class AdminEnrollmentController {
                         form.getEmail(),
                         form.getCourseId(),
                         form.getDays(),
-                        form.getSourceType()
+                        form.getSourceType(),
+                        form.getCompanyName()
                 );
 
             } catch (UsernameNotFoundException ex) {
