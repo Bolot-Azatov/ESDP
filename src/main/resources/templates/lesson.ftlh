@@ -270,6 +270,8 @@
                     <#if canComplete>
                         <#if completedIds?seq_contains(item.id)>
                             <span class="tag tag--success">${c.t("lesson.done")}</span>
+                        <#elseif item.itemType.name() == "PRACTICE" && !(submission?? && submission.status.name() == "APPROVED")>
+                            <span class="text-muted small">${c.t("lesson.practice.completeHint")}</span>
                         <#elseif (!(diagnostic??) || !diagnostic.questions?has_content) && (!(quiz??) || !quiz.questions?has_content)>
                             <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete" class="m-0">
                                 <#if _csrf??>

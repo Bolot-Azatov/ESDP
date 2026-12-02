@@ -76,7 +76,7 @@ public class CabinetController {
             CourseStructure structure = courseService.getStructure(enrollment.getCourse().getId());
             int percent = progressService.getProgressPercent(enrollment, structure);
 
-            boolean done = percent >= 100;
+            boolean done = percent >= 100 || progressService.hasCertificate(enrollment);
             if (tab.equals("active") && done) {
                 continue;
             }
@@ -91,7 +91,7 @@ public class CabinetController {
                     enrollment.getAccessEndDate(),
                     progressService.getLastOpenedItem(enrollment, structure),
                     progressService.countCompletedModules(enrollment, structure),
-                    structure.getModules().size()
+                    structure.mandatoryModuleCount()
             ));
         }
 

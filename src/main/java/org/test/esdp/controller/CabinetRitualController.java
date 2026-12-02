@@ -12,6 +12,7 @@ import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.NeuroRitual;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
+import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.ProgressService;
@@ -33,6 +34,7 @@ public class CabinetRitualController {
     private final EnrollmentService enrollmentService;
     private final ProgressService progressService;
     private final MarkdownService markdownService;
+    private final CourseService courseService;
 
     @GetMapping("/cabinet/rituals")
     public String rituals(Authentication authentication, Model model) {
@@ -59,6 +61,7 @@ public class CabinetRitualController {
         Long courseId = ritual.getModuleItem().getModule().getCourse().getId();
 
         accessService.checkAccess(user, courseId);
+        courseService.getVisibleItem(courseId, ritual.getModuleItem().getId());
 
         ritualService.markDone(user, ritualId);
 
