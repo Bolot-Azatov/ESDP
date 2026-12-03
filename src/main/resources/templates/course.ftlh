@@ -16,7 +16,7 @@
     <#if hasAccess>
         <a href="/cabinet" class="${cls}"><@spring.message "course.buy.startLearning"/></a>
     <#elseif currentUser??>
-        <form method="post" action="/courses/${course.id?c}/buy" class="m-0">
+        <form method="post" action="/courses/${course.id?c}/buy" class="m-0" data-single-submit>
             <#if _csrf??>
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             </#if>
@@ -102,7 +102,7 @@
                                     <@spring.message "course.buy.startLearning"/> <i class="bi bi-play-fill ms-1"></i>
                                 </a>
                             <#elseif currentUser??>
-                                <form method="post" action="/courses/${course.id?c}/buy">
+                                <form method="post" action="/courses/${course.id?c}/buy" data-single-submit>
                                     <#if _csrf??>
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     </#if>

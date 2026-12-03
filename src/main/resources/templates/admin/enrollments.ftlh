@@ -109,6 +109,18 @@ active="enrollments">
             </div>
 
             <div class="col-md-4 col-xxl-2">
+                <label class="form-label" for="grantCompany">${c.t("admin.enrollments.company")}</label>
+                <input type="text"
+                       class="form-control<#if isFieldInvalid("grantAccessForm.companyName")> is-invalid</#if>"
+                       id="grantCompany"
+                       name="companyName"
+                       maxlength="150"
+                       value="${grantAccessForm.companyName!""}">
+                <div class="form-text">${c.t("admin.enrollments.companyHint")}</div>
+                <@fieldErrors "grantAccessForm.companyName"/>
+            </div>
+
+            <div class="col-md-4 col-xxl-2">
                 <label class="form-label d-none d-md-block">&nbsp;</label>
                 <button type="submit" class="btn btn-primary w-100" <#if !courses?has_content>disabled</#if>>
                     <i class="bi bi-key me-1"></i> ${c.t("admin.enrollments.grant")}

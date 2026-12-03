@@ -74,4 +74,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             LocalDateTime from,
             LocalDateTime to
     );
+
+    Optional<Order> findFirstByUserIdAndProductIdAndStatus(Long userId,
+                                                           Long productId,
+                                                           Order.OrderStatus status);
+
+    boolean existsByUserIdAndProductIdAndStatus(Long userId,
+                                                Long productId,
+                                                Order.OrderStatus status);
 }

@@ -3,8 +3,10 @@ package org.test.esdp.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.RitualWeekView;
 import org.test.esdp.exception.CourseAccessDeniedException;
 import org.test.esdp.model.Course;
@@ -14,6 +16,7 @@ import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.NeuroRitual;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
+import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.MarkdownService;
 import org.test.esdp.service.ProgressService;
@@ -48,6 +51,8 @@ class CabinetRitualControllerTest extends ControllerTestBase {
     private ProgressService progressService;
     @MockitoBean
     private MarkdownService markdownService;
+    @MockitoBean
+    private CourseService courseService;
 
     private User student;
     private NeuroRitual ritual;
@@ -99,6 +104,7 @@ class CabinetRitualControllerTest extends ControllerTestBase {
                 .andExpect(redirectedUrl("/cabinet/rituals"));
 
         verify(accessService).checkAccess(student, 5L);
+        verify(courseService).getVisibleItem(5L, 20L);
         verify(ritualService).markDone(student, 10L);
         verify(progressService).completeItem(enrollment, item);
     }
@@ -124,6 +130,19 @@ class CabinetRitualControllerTest extends ControllerTestBase {
                 .andExpect(status().isForbidden());
 
         verify(ritualService, never()).markDone(any(), any());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void ritualFromHiddenModuleCannotBeMarked() throws Exception {
+        when(courseService.getVisibleItem(5L, 20L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Урок не найден в этом курсе"));
+
+        mockMvc.perform(post("/cabinet/rituals/10/done").with(csrf()))
+                .andExpect(status().isNotFound());
+
+        verify(ritualService, never()).markDone(any(), any());
+        verify(progressService, never()).completeItem(any(), any());
     }
 
     @Test

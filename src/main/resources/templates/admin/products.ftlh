@@ -28,6 +28,7 @@
                             <th>${c.t("admin.title")}</th>
                             <th>${c.t("admin.products.col.type")}</th>
                             <th>${c.t("admin.courses.col.price")}</th>
+                            <th>${c.t("admin.products.col.file")}</th>
                             <th>${c.t("admin.status")}</th>
                             <th>${c.t("admin.courses.col.actions")}</th>
                         </tr>
@@ -39,6 +40,13 @@
                                 <td><strong>${product.title}</strong></td>
                                 <td>${c.t("admin.products.type." + product.productType)}</td>
                                 <td>${product.price} ${product.currency}</td>
+                                <td>
+                                    <#if product.fileUrl?has_content>
+                                        <span class="courses-status courses-status--on">${c.t("admin.products.fileAttached")}</span>
+                                    <#else>
+                                        <span class="courses-status courses-status--off">${c.t("admin.products.fileMissing")}</span>
+                                    </#if>
+                                </td>
                                 <td>
                                     <#if product.isPublished>
                                         <span class="courses-status courses-status--on">${c.t("admin.courses.published")}</span>

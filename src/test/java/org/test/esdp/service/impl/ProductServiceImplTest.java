@@ -129,7 +129,7 @@ class ProductServiceImplTest {
     void toFormCopiesFields() {
         Product product = Product.builder().title("Гайд").productType(Product.ProductType.WORKSHOP)
                 .description("Описание").coverUrl("/c.png").price(BigDecimal.TEN).currency("USD")
-                .isPublished(true).sortOrder(3).build();
+                .isPublished(true).sortOrder(3).fileUrl("products/guide.pdf").build();
         when(productRepository.findById(4L)).thenReturn(Optional.of(product));
 
         ProductForm form = service.toForm(4L);
@@ -142,6 +142,19 @@ class ProductServiceImplTest {
         assertEquals("USD", form.getCurrency());
         assertTrue(form.getIsPublished());
         assertEquals(3, form.getSortOrder());
+        assertEquals("products/guide.pdf", form.getFileUrl());
+    }
+
+    @Test
+    void updateKeepsExistingFileUrlWhenBlank() {
+        Product product = Product.builder().title("Старый").fileUrl("products/old.pdf").build();
+        when(productRepository.findById(4L)).thenReturn(Optional.of(product));
+        ProductForm form = form();
+        form.setFileUrl(null);
+
+        service.update(4L, form);
+
+        assertEquals("products/old.pdf", product.getFileUrl());
     }
 
     @Test

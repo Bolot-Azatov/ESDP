@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: "050"
+      author: Bolot
+      changes:
+        - addColumn:
+            tableName: products
+            columns:
+              - column:
+                  name: file_url
+                  type: varchar(255)
+        - dropNotNullConstraint:
+            tableName: orders
+            columnName: course_id
+            columnDataType: bigint
+        - addColumn:
+            tableName: orders
+            columns:
+              - column:
+                  name: product_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_orders_product
+                    references: products(id)
+        - sql:
+            sql: >
+              ALTER TABLE orders
+              ADD CONSTRAINT chk_orders_target
+              CHECK ((course_id IS NOT NULL AND product_id IS NULL)
+                 OR (course_id IS NULL AND product_id IS NOT NULL))
+        - sql:
+            sql: >
+              CREATE UNIQUE INDEX uq_orders_pending_user_product
+              ON orders (user_id, product_id)
+              WHERE status = 'PENDING' AND product_id IS NOT NULL

@@ -75,7 +75,7 @@ class AdminEnrollmentControllerTest extends ControllerTestBase {
         mockMvc.perform(grant(STUDENT))
                 .andExpect(status().isForbidden());
 
-        verify(enrollmentService, never()).grantManual(anyString(), anyLong(), anyInt(), any());
+        verify(enrollmentService, never()).grantManual(anyString(), anyLong(), anyInt(), any(), any());
     }
 
     @Test
@@ -116,14 +116,14 @@ class AdminEnrollmentControllerTest extends ControllerTestBase {
                 .andExpect(redirectedUrl("/admin/enrollments"))
                 .andExpect(flash().attributeExists("grantSuccess"));
 
-        verify(enrollmentService).grantManual(STUDENT, 5L, 30, Enrollment.SourceType.GIFT);
+        verify(enrollmentService).grantManual(STUDENT, 5L, 30, Enrollment.SourceType.GIFT, null);
     }
 
     @Test
     @WithMockUser(username = ADMIN, roles = "ADMIN")
     void unknownEmailIsShownOnForm() throws Exception {
         doThrow(new UsernameNotFoundException("none")).when(enrollmentService)
-                .grantManual("none@test.local", 5L, 30, Enrollment.SourceType.GIFT);
+                .grantManual("none@test.local", 5L, 30, Enrollment.SourceType.GIFT, null);
 
         mockMvc.perform(grant("none@test.local"))
                 .andExpect(status().isOk())
@@ -135,10 +135,39 @@ class AdminEnrollmentControllerTest extends ControllerTestBase {
     @WithMockUser(username = ADMIN, roles = "ADMIN")
     void wrongSourceIsShownOnForm() throws Exception {
         doThrow(new IllegalArgumentException("source")).when(enrollmentService)
-                .grantManual(STUDENT, 5L, 30, Enrollment.SourceType.GIFT);
+                .grantManual(STUDENT, 5L, 30, Enrollment.SourceType.GIFT, null);
 
         mockMvc.perform(grant(STUDENT))
                 .andExpect(model().attributeHasFieldErrorCode("grantAccessForm", "sourceType", "source.invalid"));
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void corporateAccessWithoutCompanyIsRejected() throws Exception {
+        mockMvc.perform(post("/admin/enrollments").with(csrf())
+                        .param("email", STUDENT)
+                        .param("courseId", "5")
+                        .param("days", "30")
+                        .param("sourceType", "CORPORATE")
+                        .param("companyName", " "))
+                .andExpect(view().name("admin/enrollments"))
+                .andExpect(model().attributeHasFieldErrorCode("grantAccessForm", "companyName", "company.required"));
+
+        verify(enrollmentService, never()).grantManual(anyString(), anyLong(), anyInt(), any(), any());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void corporateAccessIsGrantedWithCompany() throws Exception {
+        mockMvc.perform(post("/admin/enrollments").with(csrf())
+                        .param("email", STUDENT)
+                        .param("courseId", "5")
+                        .param("days", "30")
+                        .param("sourceType", "CORPORATE")
+                        .param("companyName", "ООО Альфа"))
+                .andExpect(redirectedUrl("/admin/enrollments"));
+
+        verify(enrollmentService).grantManual(STUDENT, 5L, 30, Enrollment.SourceType.CORPORATE, "ООО Альфа");
     }
 
     @Test
@@ -148,7 +177,7 @@ class AdminEnrollmentControllerTest extends ControllerTestBase {
                 .andExpect(view().name("admin/enrollments"))
                 .andExpect(model().attributeHasFieldErrors("grantAccessForm", "email", "courseId", "days", "sourceType"));
 
-        verify(enrollmentService, never()).grantManual(anyString(), anyLong(), anyInt(), any());
+        verify(enrollmentService, never()).grantManual(anyString(), anyLong(), anyInt(), any(), any());
     }
 
     @Test

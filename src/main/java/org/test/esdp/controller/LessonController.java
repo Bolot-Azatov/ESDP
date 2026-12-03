@@ -16,6 +16,7 @@ import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.CourseTexts;
 import org.test.esdp.dto.ItemText;
 import org.test.esdp.dto.ModuleView;
+import org.test.esdp.dto.PracticeSubmissionView;
 import org.test.esdp.model.*;
 import org.test.esdp.service.*;
 
@@ -187,11 +188,32 @@ public class LessonController {
         if (enrollmentOptional.isPresent()) {
             Enrollment enrollment = enrollmentOptional.get();
 
+            if (!canCompleteManually(enrollment, item)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Этот урок завершается только после сдачи задания"
+                );
+            }
+
             progressService.completeItem(enrollment, item);
         }
 
         return "redirect:/learn/" + courseId
                 + "/lessons/" + itemId;
+    }
+
+    private boolean canCompleteManually(Enrollment enrollment, ModuleItem item) {
+        if (item.getItemType() == ModuleItem.ItemType.CONTROL) {
+            return quizService.getQuestions(item.getId()).isEmpty();
+        }
+        if (item.getItemType() == ModuleItem.ItemType.DIAGNOSTIC) {
+            return diagnosticService.getQuestions(item.getId()).isEmpty();
+        }
+        if (item.getItemType() == ModuleItem.ItemType.PRACTICE) {
+            Optional<PracticeSubmissionView> last = practiceService.getLast(enrollment.getId(), item.getId());
+            return last.isPresent() && last.get().getStatus() == PracticeSubmission.ReviewStatus.APPROVED;
+        }
+        return true;
     }
 
     @PostMapping("/learn/{courseId}/lessons/{itemId}/practice")

@@ -12,6 +12,8 @@ import org.test.esdp.dto.ModuleView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ItemCompletion;
 import org.test.esdp.model.ModuleItem;
+import org.test.esdp.model.Certificate;
+import org.test.esdp.repository.CertificateRepository;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.service.CertificateService;
@@ -39,6 +41,9 @@ class ProgressServiceImplTest {
 
     @Mock
     private CertificateService certificateService;
+
+    @Mock
+    private CertificateRepository certificateRepository;
 
     @Spy
     private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
@@ -138,6 +143,40 @@ class ProgressServiceImplTest {
     }
 
     @Test
+    void countCompletedModulesIgnoresOptionalItems() {
+        ModuleItem mandatory = moduleItem(41L);
+        ModuleItem optional = moduleItem(42L);
+        optional.setIsMandatory(false);
+        CourseStructure structure = new CourseStructure(null, List.of(
+                new ModuleView(null, List.of(mandatory, optional), 1)));
+        when(itemCompletionRepository.findByEnrollmentIdAndIsCompletedTrue(9L)).thenReturn(List.of(
+                completion(mandatory)));
+
+        assertEquals(1, progressService.countCompletedModules(enrollment, structure));
+    }
+
+    @Test
+    void countCompletedModulesSkipsModulesWithoutMandatoryItems() {
+        ModuleItem optional = moduleItem(43L);
+        optional.setIsMandatory(false);
+        CourseStructure structure = new CourseStructure(null, List.of(
+                new ModuleView(null, List.of(optional), 1)));
+        when(itemCompletionRepository.findByEnrollmentIdAndIsCompletedTrue(9L)).thenReturn(List.of(
+                completion(optional)));
+
+        assertEquals(0, progressService.countCompletedModules(enrollment, structure));
+    }
+
+    @Test
+    void hasCertificateChecksRepository() {
+        when(certificateRepository.findByEnrollmentId(9L)).thenReturn(Optional.of(new Certificate()));
+        assertTrue(progressService.hasCertificate(enrollment));
+
+        when(certificateRepository.findByEnrollmentId(9L)).thenReturn(Optional.empty());
+        assertFalse(progressService.hasCertificate(enrollment));
+    }
+
+    @Test
     void countCompletedModulesWithoutEnrollmentIsZero() {
         assertEquals(0, progressService.countCompletedModules(null, null));
     }
@@ -145,6 +184,7 @@ class ProgressServiceImplTest {
     private ModuleItem moduleItem(Long id) {
         ModuleItem moduleItem = new ModuleItem();
         moduleItem.setId(id);
+        moduleItem.setIsMandatory(true);
         return moduleItem;
     }
 

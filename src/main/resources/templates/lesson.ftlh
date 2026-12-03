@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
     <link href="/css/redesign/site.css" rel="stylesheet">
     <link href="/css/redesign/cabinet.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/content.css">
@@ -99,7 +99,7 @@
             </#if>
 
             <#if contentHtml?has_content && !(diagnostic??)>
-                <div class="lesson-text content">
+                <div class="lesson-text content" data-zoomable>
                     ${contentHtml?no_esc}
                 </div>
             </#if>
@@ -168,7 +168,7 @@
                         <#if ritualDoneToday>
                             <span class="tag tag--success"><i class="bi bi-check2-circle"></i> ${c.t("lesson.ritual.doneToday")}</span>
                         <#else>
-                            <form method="post" action="/learn/${structure.course.id?c}/rituals/${ritual.id?c}/done" class="m-0">
+                            <form method="post" action="/learn/${structure.course.id?c}/rituals/${ritual.id?c}/done" class="m-0" data-single-submit>
                                 <#if _csrf??>
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                 </#if>
@@ -270,6 +270,8 @@
                     <#if canComplete>
                         <#if completedIds?seq_contains(item.id)>
                             <span class="tag tag--success">${c.t("lesson.done")}</span>
+                        <#elseif item.itemType.name() == "PRACTICE" && !(submission?? && submission.status.name() == "APPROVED")>
+                            <span class="text-muted small">${c.t("lesson.practice.completeHint")}</span>
                         <#elseif (!(diagnostic??) || !diagnostic.questions?has_content) && (!(quiz??) || !quiz.questions?has_content)>
                             <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete" class="m-0">
                                 <#if _csrf??>
@@ -298,7 +300,7 @@
     </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 <script src="/js/redesign/common.js"></script>
 <script src="/js/redesign/cabinet.js"></script>
 </body>

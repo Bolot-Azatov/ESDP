@@ -9,8 +9,10 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.test.esdp.dto.RevenueCourseRow;
 import org.test.esdp.dto.RevenueMonthRow;
+import org.test.esdp.dto.RevenueProductRow;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Order;
+import org.test.esdp.model.Product;
 import org.test.esdp.repository.OrderRepository;
 
 import java.math.BigDecimal;
@@ -173,6 +175,57 @@ class RevenueServiceCourseRevenueTest {
         List<RevenueCourseRow> rows = revenueService.getByCourse();
 
         assertTrue(rows.isEmpty());
+    }
+
+    @Test
+    void getByProductGroupsAggregatesAndIgnoresCourses() {
+        Course course = course(1L, "Курс 1");
+        Product p1 = product(10L, "Гайд по сну", Product.ProductType.GUIDE);
+        Product p2 = product(20L, "Интенсив", Product.ProductType.INTENSIVE);
+
+        LocalDateTime paidAt = LocalDateTime.now(clock);
+        Order courseOrder = order(course, "5000.00", "KGS", paidAt);
+        Order o1 = productOrder(p1, "1000.00", "KGS", paidAt);
+        Order o2 = productOrder(p1, "1000.00", "KGS", paidAt);
+        Order o3 = productOrder(p2, "3500.00", "KGS", paidAt);
+
+        when(orderRepository.findByStatusAndPaidAtGreaterThanEqualAndPaidAtLessThan(
+                eq(Order.OrderStatus.PAID), any(), any()))
+                .thenReturn(List.of(courseOrder, o1, o2, o3));
+
+        List<RevenueCourseRow> courseRows = revenueService.getByCourse();
+        List<RevenueProductRow> productRows = revenueService.getByProduct();
+
+        assertEquals(1, courseRows.size());
+        assertEquals(2, productRows.size());
+
+        assertEquals(20L, productRows.get(0).getProductId());
+        assertEquals(Product.ProductType.INTENSIVE, productRows.get(0).getProductType());
+        assertEquals(new BigDecimal("3500.00"), productRows.get(0).getAmounts().get("KGS"));
+
+        assertEquals(10L, productRows.get(1).getProductId());
+        assertEquals(2, productRows.get(1).getOrders());
+        assertEquals(new BigDecimal("2000.00"), productRows.get(1).getAmounts().get("KGS"));
+    }
+
+    private Product product(Long id, String title, Product.ProductType type) {
+        Product product = new Product();
+        product.setId(id);
+        product.setTitle(title);
+        product.setProductType(type);
+        return product;
+    }
+
+    private Order productOrder(Product product, String amount, String currency, LocalDateTime paidAt) {
+        Order o = Order.builder()
+                .product(product)
+                .amount(new BigDecimal(amount))
+                .currency(currency)
+                .status(Order.OrderStatus.PAID)
+                .paidAt(paidAt)
+                .build();
+        o.setUpdatedAt(paidAt);
+        return o;
     }
 
     private Course course(Long id, String title) {

@@ -27,6 +27,13 @@ public class CourseStructure {
                 .count();
     }
 
+    public int mandatoryModuleCount() {
+        return (int) modules.stream()
+                .filter(module -> module.getItems().stream()
+                        .anyMatch(item -> Boolean.TRUE.equals(item.getIsMandatory())))
+                .count();
+    }
+
     public ModuleView moduleOf(ModuleItem item) {
         return modules.stream()
                 .filter(module -> module.getItems().stream()
