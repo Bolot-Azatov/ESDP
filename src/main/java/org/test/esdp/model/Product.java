@@ -27,6 +27,9 @@ public class Product extends BaseEntity {
     @Column(name = "cover_url")
     private String coverUrl;
 
+    @Column(name = "file_url")
+    private String fileUrl;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 

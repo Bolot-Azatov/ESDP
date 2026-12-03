@@ -185,3 +185,4 @@ a.kpi:hover { transform: translateY(-3px); box-shadow: var(--be-shadow); color: 
     .diag-option { flex-wrap: wrap; }
     .diag-option .diag-option__text { flex-basis: 100%; }
 }
+.eyebrow::before { content: none; }

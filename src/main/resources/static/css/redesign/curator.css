@@ -100,3 +100,4 @@
 .task-box.content > :last-child { margin-bottom: 0; }
 /* Текущая рецензия куратора */
 .review-current { white-space: pre-line; line-height: 1.7; }
+.eyebrow::before { content: none; }

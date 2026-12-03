@@ -6,7 +6,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.test.esdp.dto.CuratorDashboardView;
-import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.PracticeSubmission;
 import org.test.esdp.model.SupportThread;
 import org.test.esdp.model.User;
@@ -42,16 +41,10 @@ class CuratorDashboardServiceImplTest {
     void getDashboardForCuratorReturnsOnlyAssignedStudentsAndWaitingSubmissions() {
         User curator = user(10L, User.Role.CURATOR);
 
-        User student1 = user(101L, User.Role.STUDENT);
-        User student2 = user(102L, User.Role.STUDENT);
-
-        Enrollment e1 = enrollment(1L, student1);
-        Enrollment e2 = enrollment(2L, student2);
-        Enrollment e3 = enrollment(3L, student1);
-
-        when(curatorEnrollmentRepository.findByAssignedCuratorIdOrderByUpdatedAtDesc(10L))
-                .thenReturn(List.of(e1, e2, e3));
-        when(practiceSubmissionRepository.findByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
+        when(curatorEnrollmentRepository.countDistinctStudentsByCuratorId(10L)).thenReturn(2L);
+        when(practiceSubmissionRepository.countByEnrollmentAssignedCuratorIdAndStatus(
+                10L, PracticeSubmission.ReviewStatus.SUBMITTED)).thenReturn(2L);
+        when(practiceSubmissionRepository.findTop5ByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
                 10L, PracticeSubmission.ReviewStatus.SUBMITTED))
                 .thenReturn(List.of(new PracticeSubmission(), new PracticeSubmission()));
 
@@ -69,20 +62,16 @@ class CuratorDashboardServiceImplTest {
         assertEquals(1, view.getQuestionsWaitingCount());
         assertEquals(2, view.getLatestSubmissions().size());
         assertEquals(List.of(question), view.getLatestQuestions());
-        verify(curatorEnrollmentRepository).findByAssignedCuratorIdOrderByUpdatedAtDesc(10L);
+        verify(curatorEnrollmentRepository).countDistinctStudentsByCuratorId(10L);
     }
 
     @Test
     void getDashboardForAdminReturnsAllPlatformStudentsAndSubmissions() {
         User admin = user(1L, User.Role.ADMIN);
 
-        User student1 = user(101L, User.Role.STUDENT);
-        User student2 = user(102L, User.Role.STUDENT);
-        User student3 = user(103L, User.Role.STUDENT);
-
-        when(curatorEnrollmentRepository.findAll())
-                .thenReturn(List.of(enrollment(1L, student1), enrollment(2L, student2), enrollment(3L, student3)));
-        when(practiceSubmissionRepository.findByStatusOrderByCreatedAtAsc(PracticeSubmission.ReviewStatus.SUBMITTED))
+        when(curatorEnrollmentRepository.countDistinctStudents()).thenReturn(3L);
+        when(practiceSubmissionRepository.countByStatus(PracticeSubmission.ReviewStatus.SUBMITTED)).thenReturn(3L);
+        when(practiceSubmissionRepository.findTop5ByStatusOrderByCreatedAtAsc(PracticeSubmission.ReviewStatus.SUBMITTED))
                 .thenReturn(List.of(new PracticeSubmission(), new PracticeSubmission(), new PracticeSubmission()));
 
         when(supportThreadRepository.findTop5ByStatusOrderByUpdatedAtDesc(SupportThread.ThreadStatus.WAITING_CURATOR))
@@ -95,39 +84,35 @@ class CuratorDashboardServiceImplTest {
         assertEquals(4, view.getQuestionsWaitingCount());
         assertEquals(3, view.getStudentsCount());
         assertEquals(3, view.getSubmissionsWaitingCount());
-        verify(curatorEnrollmentRepository).findAll();
-        verify(practiceSubmissionRepository).findByStatusOrderByCreatedAtAsc(PracticeSubmission.ReviewStatus.SUBMITTED);
+        verify(curatorEnrollmentRepository).countDistinctStudents();
+        verify(practiceSubmissionRepository).findTop5ByStatusOrderByCreatedAtAsc(PracticeSubmission.ReviewStatus.SUBMITTED);
     }
 
     @Test
     void getDashboardEmptyData() {
         User curator = user(10L, User.Role.CURATOR);
 
-        when(curatorEnrollmentRepository.findByAssignedCuratorIdOrderByUpdatedAtDesc(10L))
-                .thenReturn(List.of());
-        when(practiceSubmissionRepository.findByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
-                10L, PracticeSubmission.ReviewStatus.SUBMITTED))
-                .thenReturn(List.of());
-
         CuratorDashboardView view = dashboardService.getDashboard(curator);
 
         assertEquals(0, view.getStudentsCount());
         assertEquals(0, view.getSubmissionsWaitingCount());
+        assertEquals(0, view.getLatestSubmissions().size());
         assertFalse(view.isAdmin());
     }
 
     @Test
-    void latestSubmissionsKeepOnlyFiveOldest() {
+    void waitingCountComesFromCounterNotFromLatestList() {
         User curator = user(10L, User.Role.CURATOR);
-        List<PracticeSubmission> waiting = new ArrayList<>();
-        for (long id = 1; id <= 7; id++) {
+        List<PracticeSubmission> latest = new ArrayList<>();
+        for (long id = 1; id <= 5; id++) {
             PracticeSubmission submission = new PracticeSubmission();
             submission.setId(id);
-            waiting.add(submission);
+            latest.add(submission);
         }
-        when(curatorEnrollmentRepository.findByAssignedCuratorIdOrderByUpdatedAtDesc(10L)).thenReturn(List.of());
-        when(practiceSubmissionRepository.findByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
-                10L, PracticeSubmission.ReviewStatus.SUBMITTED)).thenReturn(waiting);
+        when(practiceSubmissionRepository.countByEnrollmentAssignedCuratorIdAndStatus(
+                10L, PracticeSubmission.ReviewStatus.SUBMITTED)).thenReturn(7L);
+        when(practiceSubmissionRepository.findTop5ByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
+                10L, PracticeSubmission.ReviewStatus.SUBMITTED)).thenReturn(latest);
 
         CuratorDashboardView view = dashboardService.getDashboard(curator);
 
@@ -163,12 +148,5 @@ class CuratorDashboardServiceImplTest {
         u.setId(id);
         u.setRole(role);
         return u;
-    }
-
-    private Enrollment enrollment(Long id, User student) {
-        Enrollment e = new Enrollment();
-        e.setId(id);
-        e.setUser(student);
-        return e;
     }
 }

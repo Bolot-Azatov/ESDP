@@ -6,8 +6,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.RevenueCourseRow;
 import org.test.esdp.dto.RevenueMonthComparison;
 import org.test.esdp.dto.RevenueMonthRow;
+import org.test.esdp.dto.RevenueProductRow;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Order;
+import org.test.esdp.model.Product;
 import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.service.RevenueService;
 
@@ -105,6 +107,41 @@ public class RevenueServiceImpl implements RevenueService {
                         )
                         .thenComparing(RevenueCourseRow::getCourseTitle, String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(RevenueCourseRow::getCourseId, Comparator.nullsLast(Comparator.naturalOrder()))
+        );
+        return rows;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RevenueProductRow> getByProduct() {
+        YearMonth current = YearMonth.now(clock);
+        LocalDateTime from = periodStart(current);
+        LocalDateTime to = periodEnd(current);
+
+        List<Order> paidOrders = orderRepository.findByStatusAndPaidAtGreaterThanEqualAndPaidAtLessThan(
+                Order.OrderStatus.PAID, from, to);
+
+        Map<Long, RevenueProductRow> byProduct = new LinkedHashMap<>();
+        for (Order order : paidOrders) {
+            if (order.getPaidAt() == null || order.getProduct() == null) {
+                continue;
+            }
+            Product product = order.getProduct();
+            RevenueProductRow row = byProduct.computeIfAbsent(
+                    product.getId(),
+                    id -> new RevenueProductRow(id, product.getTitle(), product.getProductType())
+            );
+            row.addOrder(order.getAmount(), order.getCurrency());
+        }
+
+        List<RevenueProductRow> rows = new ArrayList<>(byProduct.values());
+        rows.sort(
+                Comparator.comparing(
+                                (RevenueProductRow row) -> row.getAmounts().getOrDefault(BASE_CURRENCY, BigDecimal.ZERO),
+                                Comparator.reverseOrder()
+                        )
+                        .thenComparing(RevenueProductRow::getProductTitle, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(RevenueProductRow::getProductId, Comparator.nullsLast(Comparator.naturalOrder()))
         );
         return rows;
     }

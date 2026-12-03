@@ -71,12 +71,17 @@ public class ProgressSummaryServiceImpl implements ProgressSummaryService {
         List<ModuleProgressView> modules = new ArrayList<>();
         for (ModuleView module : structure.getModules()) {
             int done = 0;
+            int total = 0;
             for (ModuleItem item : module.getItems()) {
+                if (!Boolean.TRUE.equals(item.getIsMandatory())) {
+                    continue;
+                }
+                total++;
                 if (completedIds.contains(item.getId())) {
                     done++;
                 }
             }
-            modules.add(new ModuleProgressView(module.getModule(), module.getNumber(), done, module.getItems().size()));
+            modules.add(new ModuleProgressView(module.getModule(), module.getNumber(), done, total));
         }
         summary.modules(modules);
 

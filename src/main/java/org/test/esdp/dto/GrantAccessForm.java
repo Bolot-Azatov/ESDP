@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 import org.test.esdp.model.Enrollment;
 
@@ -24,4 +25,7 @@ public class GrantAccessForm {
 
     @NotNull(message = "{admin.validation.grant.source.required}")
     private Enrollment.SourceType sourceType;
+
+    @Size(max = 150, message = "{admin.validation.grant.company.size}")
+    private String companyName;
 }

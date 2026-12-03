@@ -46,4 +46,14 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
             Enrollment.Status status,
             LocalDateTime date
     );
+
+    @Query("select e from Enrollment e join fetch e.user join fetch e.course "
+            + "where e.companyName is not null "
+            + "order by e.companyName, e.user.lastName")
+    List<Enrollment> findCorporateWithDetails();
+
+    @Query("select e from Enrollment e join fetch e.user join fetch e.course "
+            + "where e.companyName = :company "
+            + "order by e.user.lastName")
+    List<Enrollment> findCorporateByCompany(@Param("company") String company);
 }
