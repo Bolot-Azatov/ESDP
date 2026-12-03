@@ -63,6 +63,9 @@
                         <i class="bi bi-chat-dots"></i> ${c.t("curator.menu.questions")}
                         <#if (curatorWaitingQuestions!0) gt 0><span class="count-badge">${curatorWaitingQuestions?c}</span></#if>
                     </a>
+                    <a href="/curator/telegram"<#if active == "telegram"> class="is-active" aria-current="page"</#if>>
+                        <i class="bi bi-telegram"></i> ${c.t("telegram.panel.title")}
+                    </a>
 
                     <div class="cab-nav__group">${c.t("curator.menu.group.site")}</div>
                     <#if isAdmin>

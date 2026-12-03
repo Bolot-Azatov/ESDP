@@ -12,6 +12,7 @@ import org.test.esdp.model.Course;
 import org.test.esdp.repository.CorporateRequestRepository;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.service.CorporateRequestService;
+import org.test.esdp.service.NotificationService;
 
 import java.util.List;
 
@@ -22,6 +23,7 @@ public class CorporateRequestServiceImpl implements CorporateRequestService {
 
     private final CorporateRequestRepository corporateRequestRepository;
     private final CourseRepository courseRepository;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -48,6 +50,7 @@ public class CorporateRequestServiceImpl implements CorporateRequestService {
                 .build();
 
         corporateRequestRepository.save(request);
+        notificationService.notifyAdmins("telegram.notify.corporate.new", "/admin/corporate-requests");
         log.info("Сохранена корпоративная заявка от компании: {}", request.getCompanyName());
     }
 

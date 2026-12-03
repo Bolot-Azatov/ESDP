@@ -16,6 +16,7 @@ import org.test.esdp.dto.ChangePasswordForm;
 import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.exception.WrongPasswordException;
+import org.test.esdp.service.TelegramBotService;
 import org.test.esdp.service.UserService;
 import org.test.esdp.model.User;
 import org.springframework.http.HttpHeaders;
@@ -27,6 +28,12 @@ public class ProfileController {
 
     private final UserService userService;
     private final UserSessionService userSessionService;
+    private final TelegramBotService telegramBotService;
+
+    @ModelAttribute("telegramEnabled")
+    public boolean telegramEnabled() {
+        return telegramBotService.isEnabled();
+    }
 
     @GetMapping("/cabinet/profile")
     public String profile(Authentication authentication, Model model) {

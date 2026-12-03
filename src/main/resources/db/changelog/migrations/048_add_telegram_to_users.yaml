@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: "048"
+      author: Erdar
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: users
+                columnName: telegram_chat_id
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: telegram_chat_id
+                  type: bigint
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uk_users_telegram_chat_id
+              - column:
+                  name: telegram_link_code
+                  type: varchar(64)
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uk_users_telegram_link_code
+              - column:
+                  name: telegram_link_expires_at
+                  type: timestamp

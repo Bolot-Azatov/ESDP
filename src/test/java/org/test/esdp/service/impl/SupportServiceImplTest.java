@@ -22,6 +22,7 @@ import org.test.esdp.repository.ThreadMessageRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.NotificationService;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -33,6 +34,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -56,6 +59,9 @@ class SupportServiceImplTest {
     @Spy
     private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
+    @Mock
+    private NotificationService notificationService;
+
     @InjectMocks
     private SupportServiceImpl supportService;
 
@@ -74,6 +80,8 @@ class SupportServiceImplTest {
         assertEquals(SupportThread.ThreadStatus.WAITING_CURATOR, thread.getStatus());
         verify(supportThreadRepository).save(any(SupportThread.class));
         verify(threadMessageRepository).save(any());
+        verify(notificationService).notifyAdmins(eq("telegram.notify.question.new"), startsWith("/curator/questions/"));
+        verify(notificationService, never()).notifyUser(any(), any(), any());
     }
 
     @Test
@@ -92,6 +100,7 @@ class SupportServiceImplTest {
 
         assertTrue(ex.getMessage().contains("Вопрос закрыт"));
         verify(threadMessageRepository, never()).save(any());
+        verifyNoInteractions(notificationService);
     }
 
     @Test
@@ -131,6 +140,8 @@ class SupportServiceImplTest {
         ArgumentCaptor<ThreadMessage> captor = ArgumentCaptor.forClass(ThreadMessage.class);
         verify(threadMessageRepository).save(captor.capture());
         assertEquals("Вопрос", captor.getValue().getMessage());
+        verify(notificationService).notifyUser(eq(curator), eq("telegram.notify.question.new"), startsWith("/curator/questions/"));
+        verify(notificationService, never()).notifyAdmins(any(), any());
     }
 
     @Test
@@ -177,6 +188,21 @@ class SupportServiceImplTest {
         assertEquals(SupportThread.ThreadStatus.WAITING_CURATOR, thread.getStatus());
         assertEquals(1, thread.getMessages().size());
         verify(supportThreadRepository).save(thread);
+        verify(notificationService).notifyAdmins("telegram.notify.question.studentReply", "/curator/questions/100");
+    }
+
+    @Test
+    void reply_fromStudentNotifiesAssignedCurator() {
+        User student = user(1L, "student@test.local", User.Role.STUDENT);
+        User curator = user(2L, "curator@test.local", User.Role.CURATOR);
+        SupportThread thread = thread(student, curator, SupportThread.ThreadStatus.ANSWERED);
+        when(supportThreadRepository.findById(100L)).thenReturn(Optional.of(thread));
+
+        supportService.reply(100L, student, "Ещё вопрос");
+
+        verify(notificationService).notifyUser(curator, "telegram.notify.question.studentReply", "/curator/questions/100");
+        verify(notificationService, never()).notifyUser(eq(student), any(), any());
+        verify(notificationService, never()).notifyAdmins(any(), any());
     }
 
     @Test
@@ -190,6 +216,8 @@ class SupportServiceImplTest {
 
         assertEquals(SupportThread.ThreadStatus.ANSWERED, thread.getStatus());
         assertEquals(LocalDateTime.now(clock), thread.getUpdatedAt());
+        verify(notificationService).notifyUser(student, "telegram.notify.question.curatorReply", "/cabinet/messages/100");
+        verify(notificationService, never()).notifyUser(eq(curator), any(), any());
     }
 
     @Test

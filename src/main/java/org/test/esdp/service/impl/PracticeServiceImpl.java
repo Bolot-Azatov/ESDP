@@ -26,6 +26,7 @@ import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.NotificationService;
 import org.test.esdp.service.PracticeService;
 
 import java.time.Clock;
@@ -47,6 +48,7 @@ public class PracticeServiceImpl implements PracticeService {
     private final UserRepository userRepository;
     private final Clock clock;
     private final MessageSourceAccessor messages;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -83,6 +85,7 @@ public class PracticeServiceImpl implements PracticeService {
                     .build();
 
             practiceSubmissionRepository.save(newSubmission);
+            notifyCurator(enrollment, newSubmission);
             log.info("Создан новый ответ на практику {} пользователем {}", itemId, user.getEmail());
             return;
         }
@@ -99,6 +102,7 @@ public class PracticeServiceImpl implements PracticeService {
             existingSubmission.setStudentAnswer(cleanAnswer);
             existingSubmission.setStatus(PracticeSubmission.ReviewStatus.SUBMITTED);
             practiceSubmissionRepository.save(existingSubmission);
+            notifyCurator(enrollment, existingSubmission);
             log.info("Обновлен ответ на практику {} пользователем {} (статус SUBMITTED)", itemId, user.getEmail());
         }
     }
@@ -209,6 +213,13 @@ public class PracticeServiceImpl implements PracticeService {
 
         practiceSubmissionRepository.save(submission);
         log.info("Куратор {} проверил задание {} со статусом {}", curator.getEmail(), id, newStatus);
+
+        if (submission.getEnrollment() != null) {
+            String messageKey = newStatus == PracticeSubmission.ReviewStatus.APPROVED
+                    ? "telegram.notify.practice.approved"
+                    : "telegram.notify.practice.revision";
+            notificationService.notifyUser(submission.getEnrollment().getUser(), messageKey, "/cabinet/practices");
+        }
     }
 
     @Override
@@ -312,6 +323,15 @@ public class PracticeServiceImpl implements PracticeService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Это не ваша работа");
         }
         return submission;
+    }
+
+    private void notifyCurator(Enrollment enrollment, PracticeSubmission submission) {
+        String path = "/curator/submissions/" + submission.getId();
+        if (enrollment.getAssignedCurator() != null) {
+            notificationService.notifyUser(enrollment.getAssignedCurator(), "telegram.notify.practice.submitted", path);
+        } else {
+            notificationService.notifyAdmins("telegram.notify.practice.submitted", path);
+        }
     }
 
     private PracticeSubmission findSubmissionAndCheckCuratorAccess(Long id, User curator) {

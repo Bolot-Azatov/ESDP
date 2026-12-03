@@ -11,6 +11,7 @@ import org.test.esdp.dto.FeedbackForm;
 import org.test.esdp.model.FeedbackMessage;
 import org.test.esdp.repository.FeedbackMessageRepository;
 import org.test.esdp.service.FeedbackService;
+import org.test.esdp.service.NotificationService;
 
 import java.util.List;
 
@@ -20,6 +21,7 @@ import java.util.List;
 public class FeedbackServiceImpl implements FeedbackService {
 
     private final FeedbackMessageRepository feedbackMessageRepository;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -35,6 +37,7 @@ public class FeedbackServiceImpl implements FeedbackService {
                 .build();
 
         feedbackMessageRepository.save(feedbackFormToSave);
+        notificationService.notifyAdmins("telegram.notify.feedback.new", "/admin/feedback");
         log.info("Сохранено сообщение обратной связи от: {}", cleanEmail);
     }
 

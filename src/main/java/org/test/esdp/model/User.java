@@ -3,6 +3,8 @@ package org.test.esdp.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "users")
 @Getter
@@ -45,6 +47,15 @@ public class User extends BaseEntity{
     @Column(name = "language", nullable = false, length = 10)
     @Builder.Default
     private String language = "ru";
+
+    @Column(name = "telegram_chat_id", unique = true)
+    private Long telegramChatId;
+
+    @Column(name = "telegram_link_code", length = 64, unique = true)
+    private String telegramLinkCode;
+
+    @Column(name = "telegram_link_expires_at")
+    private LocalDateTime telegramLinkExpiresAt;
 
     public enum Role {
         STUDENT,
