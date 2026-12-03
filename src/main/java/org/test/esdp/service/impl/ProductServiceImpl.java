@@ -14,6 +14,8 @@ import org.test.esdp.model.Product;
 import org.test.esdp.repository.ProductRepository;
 import org.test.esdp.service.ProductService;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -130,6 +132,22 @@ public class ProductServiceImpl implements ProductService {
         product.setCurrency(form.getCurrency());
         product.setIsPublished(Boolean.TRUE.equals(form.getIsPublished()));
         product.setSortOrder(form.getSortOrder() == null ? 0 : form.getSortOrder());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Product getPublished(Long productId) {
+        Optional<Product> product = productRepository.findByIdAndIsPublishedTrue(productId);
+        if (product.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Продукт не найден");
+        }
+        return product.get();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Product getById(Long productId) {
+        return findProduct(productId);
     }
 
     private Product findProduct(Long productId) {

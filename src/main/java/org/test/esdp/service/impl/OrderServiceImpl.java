@@ -22,8 +22,11 @@ import org.test.esdp.service.OrderService;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Slf4j
@@ -243,6 +246,23 @@ public class OrderServiceImpl implements OrderService {
                 productId,
                 Order.OrderStatus.PAID
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Product> getPaidProducts(User user) {
+        List<Product> products = new ArrayList<>();
+        if (user == null || user.getId() == null) {
+            return products;
+        }
+        Set<Long> seen = new HashSet<>();
+        for (Order order : orderRepository.findPaidProductOrders(user.getId(), Order.OrderStatus.PAID)) {
+            Product product = order.getProduct();
+            if (seen.add(product.getId())) {
+                products.add(product);
+            }
+        }
+        return products;
     }
 
     private void grantAccess(Order order) {

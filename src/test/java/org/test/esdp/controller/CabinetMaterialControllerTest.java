@@ -5,8 +5,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.dto.StudentMaterialView;
+import org.test.esdp.model.Product;
 import org.test.esdp.model.User;
 import org.test.esdp.service.MaterialService;
+import org.test.esdp.service.OrderService;
 
 import java.util.List;
 
@@ -22,6 +24,8 @@ class CabinetMaterialControllerTest extends ControllerTestBase {
 
     @MockitoBean
     private MaterialService materialService;
+    @MockitoBean
+    private OrderService orderService;
 
     @Test
     void guestIsRedirectedToLogin() throws Exception {
@@ -38,10 +42,13 @@ class CabinetMaterialControllerTest extends ControllerTestBase {
                 new StudentMaterialView(20L, "Конспект", "Курс", "Модуль", "notes.pdf", "/materials/20"));
         when(userService.getByEmail(STUDENT)).thenReturn(student);
         when(materialService.getMaterialsForUser(student)).thenReturn(materials);
+        List<Product> products = List.of(Product.builder().title("Методичка").build());
+        when(orderService.getPaidProducts(student)).thenReturn(products);
 
         mockMvc.perform(get("/cabinet/materials"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("cabinet/materials"))
-                .andExpect(model().attribute("materials", materials));
+                .andExpect(model().attribute("materials", materials))
+                .andExpect(model().attribute("products", products));
     }
 }

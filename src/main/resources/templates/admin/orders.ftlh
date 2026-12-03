@@ -55,7 +55,6 @@ hasConfirmModal=true>
                 <tr>
                     <th>ID</th>
                     <th>${c.t("admin.student")}</th>
-                    <th>${c.t("admin.course")}</th>
                     <th>${c.t("admin.amount")}</th>
                     <th>${c.t("admin.status")}</th>
                     <th>${c.t("admin.orders.col.item")}</th>
@@ -70,7 +69,6 @@ hasConfirmModal=true>
                             <b>${order.user.firstName} ${order.user.lastName}</b>
                             <small class="d-block text-secondary">${order.user.email}</small>
                         </td>
-                        <td data-label="${c.t("admin.course")}">${order.course.title}</td>
                         <td data-label="${c.t("admin.amount")}" class="fw-bold text-nowrap">
                             ${order.amount} ${order.currency}
                         </td>

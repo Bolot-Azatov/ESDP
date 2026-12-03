@@ -22,6 +22,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -429,5 +430,28 @@ class OrderServiceImplTest {
         order.setProduct(product());
         order.setStatus(status);
         return order;
+    }
+
+    @Test
+    void paidProductsAreListedOnceEach() {
+        User user = user();
+        Product guide = Product.builder().title("Методичка").build();
+        guide.setId(7L);
+        Product intensive = Product.builder().title("Интенсив").build();
+        intensive.setId(8L);
+        Order first = Order.builder().product(guide).build();
+        Order second = Order.builder().product(intensive).build();
+        Order repeat = Order.builder().product(guide).build();
+        when(orderRepository.findPaidProductOrders(1L, Order.OrderStatus.PAID)).thenReturn(List.of(first, second, repeat));
+
+        List<Product> products = orderService.getPaidProducts(user);
+
+        assertEquals(List.of(guide, intensive), products);
+    }
+
+    @Test
+    void guestHasNoPaidProducts() {
+        assertTrue(orderService.getPaidProducts(null).isEmpty());
+        verifyNoInteractions(orderRepository);
     }
 }

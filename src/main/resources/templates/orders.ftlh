@@ -30,7 +30,7 @@
                     <#assign status = order.status?string>
                     <tr>
                         <td data-label="${c.t("cabinet.orders.course")}" class="fw-bold">
-                            <#if order.course??>${order.course.title}<#elseif order.product??>${order.product.title}</#if>
+                            <#if order.course??>${order.course.title}<#elseif order.product??><a href="/products/${order.product.id?c}" class="text-reset">${order.product.title}</a><small class="d-block text-secondary fw-normal">${c.t("products.type." + order.product.productType?string)}</small></#if>
                         </td>                        <td data-label="${c.t("cabinet.orders.amount")}" class="text-nowrap">${order.amount} ${order.currency}</td>
                         <td data-label="${c.t("cabinet.orders.status")}">
                             <span class="tag ${statusTag[status]!""}">${c.t("cabinet.order.status." + status)}</span>
@@ -39,6 +39,8 @@
                         <td data-label="${c.t("cabinet.orders.access")}" class="text-nowrap">
                             <#if status == "PAID" && order.course?? && accessEndDates[order.course.id?c]??>
                                 ${f.date(accessEndDates[order.course.id?c])}
+                            <#elseif status == "PAID" && order.product?? && order.product.fileUrl?has_content>
+                                <a href="/cabinet/products/${order.product.id?c}/download"><i class="bi bi-download me-1"></i>${c.t("cabinet.materials.download")}</a>
                             <#else>
                                 —
                             </#if>
