@@ -224,7 +224,7 @@ class AuthControllerTest extends ControllerTestBase {
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string("Retry-After", "121"))
                 .andExpect(view().name("forgot-password"))
-                .andExpect(model().attribute("rateLimitMinutes", 3))
+                .andExpect(model().attribute("rateLimitMinutes", 3L))
                 .andExpect(model().attribute("email", STUDENT));
     }
 
