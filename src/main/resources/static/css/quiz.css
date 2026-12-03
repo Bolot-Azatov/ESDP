@@ -109,3 +109,8 @@
         flex: 1 1 100%;
     }
 }
+
+/* Answer key is displayed only after the student passes the quiz. */
+.quiz__review { margin: 16px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.quiz__review-item { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: var(--w); }
+.quiz__review-item p { margin: 6px 0 0; color: var(--mut); }

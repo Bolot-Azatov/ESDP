@@ -10,6 +10,10 @@ import java.util.List;
 public class QuizView {
 
     private List<QuizQuestionView> questions;
-
     private QuizResultView lastResult;
+    private List<QuizCorrectAnswerView> correctAnswers;
+    private boolean canAttempt;
+    private boolean dailyLimitReached;
+    private long minutesUntilNextAttempt;
+    private int attemptsRemaining;
 }

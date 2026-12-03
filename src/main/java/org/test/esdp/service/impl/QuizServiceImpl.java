@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.QuizCorrectAnswerView;
 import org.test.esdp.dto.QuizOptionView;
 import org.test.esdp.dto.QuizQuestionForm;
 import org.test.esdp.dto.QuizQuestionView;
@@ -28,6 +29,8 @@ import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.QuizService;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +39,10 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Slf4j
 public class QuizServiceImpl implements QuizService {
+
+    private static final int MAX_ATTEMPTS_PER_DAY = 3;
+    private static final Duration ATTEMPT_WINDOW = Duration.ofHours(24);
+    private static final Duration RETAKE_COOLDOWN = Duration.ofMinutes(10);
 
     private final QuizQuestionRepository quizQuestionRepository;
     private final QuizAttemptRepository quizAttemptRepository;
@@ -127,14 +134,33 @@ public class QuizServiceImpl implements QuizService {
         }
 
         QuizResultView lastResult = null;
+        List<QuizCorrectAnswerView> correctAnswers = List.of();
+        AttemptAvailability availability = new AttemptAvailability(true, false, 0, MAX_ATTEMPTS_PER_DAY);
+
         if (enrollment != null) {
-            lastResult = quizAttemptRepository
-                    .findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(enrollment.getId(), item.getId())
-                    .map(QuizResultView::from)
-                    .orElse(null);
+            var last = quizAttemptRepository
+                    .findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(enrollment.getId(), item.getId());
+            lastResult = last.map(QuizResultView::from).orElse(null);
+            availability = getAttemptAvailability(enrollment.getId(), item.getId(), last.orElse(null), LocalDateTime.now());
+
+            // Never include answer keys in the view until this student has passed the quiz.
+            if (lastResult != null && lastResult.isPassed()) {
+                correctAnswers = questions.stream()
+                        .map(question -> new QuizCorrectAnswerView(
+                                question.getText(),
+                                question.getOptions().stream()
+                                        .filter(option -> Boolean.TRUE.equals(option.getIsCorrect()))
+                                        .map(QuizOption::getText)
+                                        .findFirst()
+                                        .orElse("")
+                        ))
+                        .toList();
+            }
         }
 
-        return new QuizView(views, lastResult);
+        return new QuizView(views, lastResult, correctAnswers,
+                availability.canAttempt(), availability.dailyLimitReached(),
+                availability.minutesUntilNextAttempt(), availability.attemptsRemaining());
     }
 
     @Override
@@ -150,6 +176,18 @@ public class QuizServiceImpl implements QuizService {
 
         if (structure.moduleOf(item) == null || item.getItemType() != ModuleItem.ItemType.CONTROL) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Элемент не является тестом данного курса");
+        }
+
+        // Enforce limits on the server, even if someone bypasses the disabled form.
+        LocalDateTime now = LocalDateTime.now();
+        QuizAttempt lastAttempt = quizAttemptRepository
+                .findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(enrollment.getId(), itemId)
+                .orElse(null);
+        AttemptAvailability availability = getAttemptAvailability(enrollment.getId(), itemId, lastAttempt, now);
+        if (!availability.canAttempt()) {
+            String key = availability.dailyLimitReached() ? "quiz.error.dailyLimit" : "quiz.error.cooldown";
+            throw new IllegalArgumentException(messages.getMessage(key,
+                    new Object[]{availability.minutesUntilNextAttempt()}));
         }
 
         List<QuizQuestion> questions = quizQuestionRepository.findByModuleItemIdOrderByOrderIndexAscIdAsc(itemId);
@@ -188,5 +226,53 @@ public class QuizServiceImpl implements QuizService {
 
         log.info("Пользователь {} прошёл тест {}: {} из {} ({}%)", user.getEmail(), itemId, correctCount, totalCount, scorePercent);
         return attempt;
+    }
+
+    private AttemptAvailability getAttemptAvailability(
+            Long enrollmentId, Long itemId, QuizAttempt lastAttempt, LocalDateTime now) {
+
+        LocalDateTime since = now.minus(ATTEMPT_WINDOW);
+        long used = quizAttemptRepository.countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                enrollmentId, itemId, since);
+        int remaining = (int) Math.max(0, MAX_ATTEMPTS_PER_DAY - used);
+
+        if (used >= MAX_ATTEMPTS_PER_DAY) {
+            QuizAttempt oldestInWindow = quizAttemptRepository
+                    .findFirstByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqualOrderByCreatedAtAscIdAsc(
+                            enrollmentId, itemId, since)
+                    .orElse(null);
+            long minutes = oldestInWindow == null || oldestInWindow.getCreatedAt() == null
+                    ? 1
+                    : minutesUntil(now, oldestInWindow.getCreatedAt().plus(ATTEMPT_WINDOW));
+            // The next attempt must also respect the pause after the latest submission.
+            if (lastAttempt != null && lastAttempt.getCreatedAt() != null) {
+                LocalDateTime afterCooldown = lastAttempt.getCreatedAt().plus(RETAKE_COOLDOWN);
+                if (afterCooldown.isAfter(now)) {
+                    minutes = Math.max(minutes, minutesUntil(now, afterCooldown));
+                }
+            }
+            return new AttemptAvailability(false, true, minutes, 0);
+        }
+
+        if (lastAttempt != null && lastAttempt.getCreatedAt() != null) {
+            LocalDateTime nextAttemptAt = lastAttempt.getCreatedAt().plus(RETAKE_COOLDOWN);
+            if (nextAttemptAt.isAfter(now)) {
+                return new AttemptAvailability(false, false, minutesUntil(now, nextAttemptAt), remaining);
+            }
+        }
+
+        return new AttemptAvailability(true, false, 0, remaining);
+    }
+
+    private long minutesUntil(LocalDateTime now, LocalDateTime until) {
+        long remainingSeconds = Math.max(0, Duration.between(now, until).getSeconds());
+        return Math.max(1, (remainingSeconds + 59) / 60);
+    }
+
+    private record AttemptAvailability(
+            boolean canAttempt,
+            boolean dailyLimitReached,
+            long minutesUntilNextAttempt,
+            int attemptsRemaining) {
     }
 }

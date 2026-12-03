@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.dto.QuizView;
 import org.test.esdp.dto.ModuleView;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
@@ -28,6 +29,7 @@ import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.ProgressService;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,7 +42,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -78,6 +82,8 @@ class QuizServiceImplTest {
     @BeforeEach
     void setUp() {
         when(messages.getMessage(anyString())).thenAnswer(call -> call.getArgument(0, String.class));
+        when(messages.getMessage(anyString(), any(Object[].class)))
+                .thenAnswer(call -> call.getArgument(0, String.class));
         when(quizAttemptRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
         user = new User();
@@ -147,6 +153,115 @@ class QuizServiceImplTest {
 
         verify(quizAttemptRepository, never()).save(any());
         verify(progressService, never()).completeItem(any(), any());
+    }
+
+    @Test
+    void fourthAttemptWithin24HoursIsRejectedBeforeSaving() {
+        when(quizAttemptRepository.countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                eq(8L), eq(30L), any(LocalDateTime.class))).thenReturn(3L);
+        when(quizAttemptRepository.findFirstByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqualOrderByCreatedAtAscIdAsc(
+                eq(8L), eq(30L), any(LocalDateTime.class)))
+                .thenReturn(Optional.of(existingAttempt(LocalDateTime.now().minusHours(23), false)));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> quizService.submit(user, 5L, 30L, answers(7)));
+        assertEquals("quiz.error.dailyLimit", error.getMessage());
+
+        verify(quizAttemptRepository, never()).save(any());
+        verify(progressService, never()).completeItem(any(), any());
+    }
+
+    @Test
+    void attemptBeforeTenMinutesIsRejected() {
+        when(quizAttemptRepository.countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                eq(8L), eq(30L), any(LocalDateTime.class))).thenReturn(1L);
+        when(quizAttemptRepository.findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(8L, 30L))
+                .thenReturn(Optional.of(existingAttempt(LocalDateTime.now().minusMinutes(2), false)));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> quizService.submit(user, 5L, 30L, answers(7)));
+        assertEquals("quiz.error.cooldown", error.getMessage());
+        verify(quizAttemptRepository, never()).save(any());
+    }
+
+    @Test
+    void thirdAttemptAfterCooldownIsAllowed() {
+        when(quizAttemptRepository.countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                eq(8L), eq(30L), any(LocalDateTime.class))).thenReturn(2L);
+        when(quizAttemptRepository.findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(8L, 30L))
+                .thenReturn(Optional.of(existingAttempt(LocalDateTime.now().minusMinutes(11), false)));
+
+        QuizAttempt result = quizService.submit(user, 5L, 30L, answers(7));
+
+        assertEquals(70, result.getScorePercent());
+        verify(quizAttemptRepository, times(1)).save(any());
+    }
+
+    @Test
+    void attemptAfter24HoursIsAllowedAgain() {
+        when(quizAttemptRepository.countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                eq(8L), eq(30L), any(LocalDateTime.class))).thenReturn(0L);
+        when(quizAttemptRepository.findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(8L, 30L))
+                .thenReturn(Optional.of(existingAttempt(LocalDateTime.now().minusHours(25), false)));
+
+        quizService.submit(user, 5L, 30L, answers(6));
+
+        verify(quizAttemptRepository).save(any());
+    }
+
+    @Test
+    void failedQuizDoesNotExposeCorrectAnswersButPassedQuizDoes() {
+        when(quizAttemptRepository.countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                eq(8L), eq(30L), any(LocalDateTime.class))).thenReturn(1L);
+        when(quizAttemptRepository.findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(8L, 30L))
+                .thenReturn(Optional.of(existingAttempt(LocalDateTime.now().minusMinutes(1), false)));
+
+        QuizView failed = quizService.buildQuiz(item, enrollment);
+        assertTrue(failed.getCorrectAnswers().isEmpty());
+        assertFalse(failed.isCanAttempt());
+        assertEquals(2, failed.getAttemptsRemaining());
+        assertTrue(failed.getMinutesUntilNextAttempt() > 0);
+
+        when(quizAttemptRepository.findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(8L, 30L))
+                .thenReturn(Optional.of(existingAttempt(LocalDateTime.now().minusMinutes(11), true)));
+        QuizView passed = quizService.buildQuiz(item, enrollment);
+        assertEquals(10, passed.getCorrectAnswers().size());
+        assertEquals("Вариант 11", passed.getCorrectAnswers().get(0).getCorrectOptionText());
+        assertTrue(passed.isCanAttempt());
+    }
+
+    @Test
+    void limitsAreScopedToIndividualQuizItems() {
+        when(quizAttemptRepository.countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                eq(8L), eq(30L), any(LocalDateTime.class))).thenReturn(3L);
+        when(quizAttemptRepository.countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                eq(8L), eq(31L), any(LocalDateTime.class))).thenReturn(0L);
+        when(quizAttemptRepository.findFirstByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqualOrderByCreatedAtAscIdAsc(
+                eq(8L), eq(30L), any(LocalDateTime.class)))
+                .thenReturn(Optional.of(existingAttempt(LocalDateTime.now().minusHours(23), false)));
+        ModuleItem otherQuiz = ModuleItem.builder().itemType(ModuleItem.ItemType.CONTROL).build();
+        otherQuiz.setId(31L);
+
+        QuizView blocked = quizService.buildQuiz(item, enrollment);
+        QuizView available = quizService.buildQuiz(otherQuiz, enrollment);
+
+        assertTrue(blocked.isDailyLimitReached());
+        assertFalse(blocked.isCanAttempt());
+        assertTrue(available.isCanAttempt());
+        assertEquals(3, available.getAttemptsRemaining());
+    }
+
+    private QuizAttempt existingAttempt(LocalDateTime createdAt, boolean passed) {
+        QuizAttempt attempt = QuizAttempt.builder()
+                .enrollment(enrollment)
+                .moduleItem(item)
+                .correctCount(passed ? 8 : 5)
+                .totalCount(10)
+                .scorePercent(passed ? 80 : 50)
+                .passed(passed)
+                .build();
+        attempt.setCreatedAt(createdAt);
+        return attempt;
     }
 
     private Map<Long, Long> answers(int correct) {
