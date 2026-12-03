@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.web.servlet.HandlerMapping;
+import org.test.esdp.service.TelegramBotService;
 
 @Configuration
 @EnableWebSecurity
@@ -27,7 +28,7 @@ public class SecurityConfig {
             "connect-src 'self' https://cdn.jsdelivr.net",
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self'",
+            "form-action 'self' https://t.me",
             "frame-ancestors 'self'"
     );
 
@@ -65,13 +66,15 @@ public class SecurityConfig {
                                 "/products",
                                 "/blog",
                                 "/blog/*",
-                                "/error"
+                                "/error",
+                                TelegramBotService.WEBHOOK_PATH
                         ).permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/curator", "/curator/**").hasAnyRole("CURATOR", "ADMIN")
                         .requestMatchers("/cabinet", "/cabinet/**", "/learn/**").authenticated()
                         .anyRequest().authenticated()
                 )
+                .csrf(c -> c.ignoringRequestMatchers(TelegramBotService.WEBHOOK_PATH))
                 .headers(h -> h
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                 )

@@ -12,6 +12,7 @@ import org.test.esdp.dto.ProfileForm;
 import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.exception.WrongPasswordException;
 import org.test.esdp.model.User;
+import org.test.esdp.service.TelegramBotService;
 import org.test.esdp.service.UserSessionService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,6 +38,8 @@ class ProfileControllerTest extends ControllerTestBase {
 
     @MockitoBean
     private UserSessionService userSessionService;
+    @MockitoBean
+    private TelegramBotService telegramBotService;
 
     private User student;
 
@@ -62,6 +65,7 @@ class ProfileControllerTest extends ControllerTestBase {
                 .andExpect(view().name("profile/profile"))
                 .andExpect(model().attribute("profileUser", student))
                 .andExpect(model().attributeExists("changePasswordForm"))
+                .andExpect(model().attribute("telegramEnabled", false))
                 .andReturn().getModelAndView().getModel().get("profileForm");
 
         assertEquals("Айбек", form.getName());

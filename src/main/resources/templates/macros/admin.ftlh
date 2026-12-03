@@ -101,6 +101,9 @@
                     <a href="/curator">
                         <i class="bi bi-person-workspace"></i> ${c.t("nav.curator")}
                     </a>
+                    <a href="/curator/telegram">
+                        <i class="bi bi-telegram"></i> ${c.t("telegram.panel.title")}
+                    </a>
                     <a href="/">
                         <i class="bi bi-box-arrow-up-left"></i> ${c.t("admin.menu.toSiteShort")}
                     </a>

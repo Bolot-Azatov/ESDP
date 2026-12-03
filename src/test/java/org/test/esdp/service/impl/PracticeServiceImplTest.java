@@ -13,6 +13,7 @@ import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.model.Enrollment;
+import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.PracticeSubmission;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.PracticeSubmissionRepository;
@@ -20,6 +21,7 @@ import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.NotificationService;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -32,9 +34,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -54,6 +59,9 @@ class PracticeServiceImplTest {
     private MessageSourceAccessor messages;
     @Spy
     private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private PracticeServiceImpl practiceService;
@@ -112,6 +120,64 @@ class PracticeServiceImplTest {
         assertEquals(LocalDateTime.now(clock), submission.getReviewedAt());
         assertFalse(submission.isFeedbackViewed());
         verify(practiceSubmissionRepository).save(submission);
+        verify(notificationService).notifyUser(submission.getEnrollment().getUser(),
+                "telegram.notify.practice.approved", "/cabinet/practices");
+    }
+
+    @Test
+    void reviewForRevisionNotifiesStudent() {
+        User curator = curator(5L);
+        PracticeSubmission submission = submissionWithStatus(curator, PracticeSubmission.ReviewStatus.SUBMITTED);
+        when(practiceSubmissionRepository.findById(10L)).thenReturn(Optional.of(submission));
+
+        practiceService.review(10L, curator, "REVISION_NEEDED", "Добавьте пример из жизни");
+
+        verify(notificationService).notifyUser(submission.getEnrollment().getUser(),
+                "telegram.notify.practice.revision", "/cabinet/practices");
+    }
+
+    @Test
+    void firstAnswerNotifiesAssignedCurator() {
+        User student = user(1L);
+        User curator = curator(5L);
+        Enrollment enrollment = new Enrollment();
+        enrollment.setId(7L);
+        enrollment.setUser(student);
+        enrollment.setAssignedCurator(curator);
+        ModuleItem item = new ModuleItem();
+        item.setId(20L);
+        item.setItemType(ModuleItem.ItemType.PRACTICE);
+        when(enrollmentService.findByUserIdAndCourseId(1L, 3L)).thenReturn(Optional.of(enrollment));
+        when(courseService.getVisibleItem(3L, 20L)).thenReturn(item);
+        when(practiceSubmissionRepository.findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDesc(7L, 20L))
+                .thenReturn(Optional.empty());
+
+        practiceService.submit(student, 3L, 20L, "Мой ответ");
+
+        verify(notificationService).notifyUser(eq(curator), eq("telegram.notify.practice.submitted"),
+                startsWith("/curator/submissions/"));
+        verify(notificationService, never()).notifyAdmins(any(), any());
+    }
+
+    @Test
+    void answerWithoutCuratorNotifiesAdmins() {
+        User student = user(1L);
+        Enrollment enrollment = new Enrollment();
+        enrollment.setId(7L);
+        enrollment.setUser(student);
+        ModuleItem item = new ModuleItem();
+        item.setId(20L);
+        item.setItemType(ModuleItem.ItemType.PRACTICE);
+        PracticeSubmission previous = submissionOf(student);
+        previous.setStatus(PracticeSubmission.ReviewStatus.REVISION_NEEDED);
+        when(enrollmentService.findByUserIdAndCourseId(1L, 3L)).thenReturn(Optional.of(enrollment));
+        when(courseService.getVisibleItem(3L, 20L)).thenReturn(item);
+        when(practiceSubmissionRepository.findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDesc(7L, 20L))
+                .thenReturn(Optional.of(previous));
+
+        practiceService.submit(student, 3L, 20L, "Исправленный ответ");
+
+        verify(notificationService).notifyAdmins("telegram.notify.practice.submitted", "/curator/submissions/10");
     }
 
     @ParameterizedTest
@@ -128,6 +194,7 @@ class PracticeServiceImplTest {
         assertEquals("Работа уже проверена", ex.getMessage());
         assertEquals(status, submission.getStatus());
         verify(practiceSubmissionRepository, never()).save(any());
+        verifyNoInteractions(notificationService);
     }
 
     private static User user(Long id) {

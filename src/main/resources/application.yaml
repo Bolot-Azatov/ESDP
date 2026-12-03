@@ -77,6 +77,9 @@ app:
     from: ${MAIL_FROM:${MAIL_USER:no-reply@brainecology.local}}
     console: ${MAIL_CONSOLE:false}
 
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}

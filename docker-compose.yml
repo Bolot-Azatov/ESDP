@@ -42,6 +42,7 @@ services:
       MAIL_CONSOLE: ${MAIL_CONSOLE:-false}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
     volumes:
       - uploads_data:/app/uploads
       - logs_data:/app/logs
