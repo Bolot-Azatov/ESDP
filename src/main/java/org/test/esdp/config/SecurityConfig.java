@@ -28,7 +28,7 @@ public class SecurityConfig {
             "connect-src 'self' https://cdn.jsdelivr.net",
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self'",
+            "form-action 'self' https://t.me",
             "frame-ancestors 'self'"
     );
 
