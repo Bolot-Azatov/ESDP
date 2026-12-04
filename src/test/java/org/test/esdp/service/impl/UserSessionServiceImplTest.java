@@ -12,6 +12,7 @@ import org.test.esdp.model.User;
 
 import java.util.List;
 
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -89,7 +90,7 @@ class UserSessionServiceImplTest {
 
     private SessionInformation session(String id) {
         SessionInformation info = mock(SessionInformation.class);
-        when(info.getSessionId()).thenReturn(id);
+        lenient().when(info.getSessionId()).thenReturn(id);
         return info;
     }
 }
