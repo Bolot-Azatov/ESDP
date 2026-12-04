@@ -11,6 +11,8 @@ import org.test.esdp.model.Order;
 import org.test.esdp.model.User;
 import org.test.esdp.service.OrderService;
 
+import java.util.Optional;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
@@ -114,5 +116,63 @@ class OrderControllerTest extends ControllerTestBase {
     void openingBuyLinkReturnsToCourse() throws Exception {
         mockMvc.perform(get("/courses/5/buy"))
                 .andExpect(redirectedUrl("/courses/5"));
+    }
+
+    @Test
+    void guestMustLogInToBuyProduct() throws Exception {
+        mockMvc.perform(post("/products/7/buy").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+
+        verify(orderService, never()).createForProduct(any(), anyLong());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void studentCreatesProductOrder() throws Exception {
+        User student = user(1L, STUDENT);
+        when(userService.getByEmail(STUDENT)).thenReturn(student);
+        when(userRepository.findByEmail(STUDENT)).thenReturn(Optional.of(student));
+        when(orderService.createForProduct(student, 7L)).thenReturn(Order.builder().build());
+
+        mockMvc.perform(post("/products/7/buy").with(csrf()))
+                .andExpect(redirectedUrl("/cabinet/orders"))
+                .andExpect(flash().attributeExists("orderCreated"));
+
+        verify(orderService).createForProduct(student, 7L);
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void boughtProductIsNotOrderedAgain() throws Exception {
+        User student = user(1L, STUDENT);
+        when(userService.getByEmail(STUDENT)).thenReturn(student);
+        when(userRepository.findByEmail(STUDENT)).thenReturn(Optional.of(student));
+        when(orderService.hasPaidProduct(student, 7L)).thenReturn(true);
+
+        mockMvc.perform(post("/products/7/buy").with(csrf()))
+                .andExpect(redirectedUrl("/cabinet/materials"));
+
+        verify(orderService, never()).createForProduct(any(), anyLong());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void studentWithoutVerifiedEmailCannotBuyProduct() throws Exception {
+        User student = user(1L, STUDENT);
+        student.setIsEmailVerified(false);
+        when(userRepository.findByEmail(STUDENT)).thenReturn(Optional.of(student));
+
+        mockMvc.perform(post("/products/7/buy").with(csrf()))
+                .andExpect(redirectedUrl("/verify-email"));
+
+        verify(orderService, never()).createForProduct(any(), anyLong());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void openingProductBuyLinkReturnsToProduct() throws Exception {
+        mockMvc.perform(get("/products/7/buy"))
+                .andExpect(redirectedUrl("/products/7"));
     }
 }

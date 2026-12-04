@@ -35,7 +35,7 @@
                     </nav>
                     <article class="doc-body">
                         <div class="doc-meta">
-                            <button type="button" class="link-btn" onclick="window.print()">
+                            <button type="button" class="link-btn" data-print>
                                 <i class="bi bi-printer me-1"></i>${i.t("legal.print")}
                             </button>
                         </div>

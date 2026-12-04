@@ -2,6 +2,7 @@ package org.test.esdp.service;
 
 import org.springframework.data.domain.Page;
 import org.test.esdp.model.Order;
+import org.test.esdp.model.Product;
 import org.test.esdp.model.User;
 
 import java.util.List;
@@ -23,4 +24,10 @@ public interface OrderService {
     boolean markPaid(Long orderId);
 
     boolean cancel(Long orderId);
+
+    Order createForProduct(User user, Long productId);
+
+    boolean hasPaidProduct(User user, Long productId);
+
+    List<Product> getPaidProducts(User user);
 }

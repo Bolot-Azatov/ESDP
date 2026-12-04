@@ -8,11 +8,13 @@ import org.test.esdp.dto.ModuleView;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ItemCompletion;
 import org.test.esdp.model.ModuleItem;
+import org.test.esdp.repository.CertificateRepository;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.ItemCompletionRepository;
 import org.test.esdp.service.CertificateService;
 import org.test.esdp.service.ProgressService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -26,6 +28,8 @@ public class ProgressServiceImpl implements ProgressService {
     private final ItemCompletionRepository itemCompletionRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final CertificateService certificateService;
+    private final CertificateRepository certificateRepository;
+    private final Clock clock;
 
     @Override
     @Transactional
@@ -54,7 +58,7 @@ public class ProgressServiceImpl implements ProgressService {
         }
 
         completion.setIsCompleted(true);
-        completion.setCompletedAt(LocalDateTime.now());
+        completion.setCompletedAt(LocalDateTime.now(clock));
 
         itemCompletionRepository.saveAndFlush(completion);
 
@@ -152,23 +156,29 @@ public class ProgressServiceImpl implements ProgressService {
         int count = 0;
 
         for (ModuleView module : structure.getModules()) {
-            if (module.getItems().isEmpty()) {
-                continue;
-            }
-
+            int mandatory = 0;
             boolean allDone = true;
             for (ModuleItem item : module.getItems()) {
+                if (!Boolean.TRUE.equals(item.getIsMandatory())) {
+                    continue;
+                }
+                mandatory++;
                 if (!completedIds.contains(item.getId())) {
                     allDone = false;
-                    break;
                 }
             }
 
-            if (allDone) {
+            if (mandatory > 0 && allDone) {
                 count++;
             }
         }
 
         return count;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasCertificate(Enrollment enrollment) {
+        return certificateRepository.findByEnrollmentId(enrollment.getId()).isPresent();
     }
 }

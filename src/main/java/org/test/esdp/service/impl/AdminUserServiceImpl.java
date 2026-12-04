@@ -9,9 +9,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.session.SessionInformation;
-import org.springframework.security.core.session.SessionRegistry;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,6 +18,7 @@ import org.test.esdp.exception.SelfRoleChangeException;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.AdminUserService;
+import org.test.esdp.service.UserSessionService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +29,7 @@ import java.util.List;
 public class AdminUserServiceImpl implements AdminUserService {
 
     private final UserRepository userRepository;
-    private final SessionRegistry sessionRegistry;
+    private final UserSessionService userSessionService;
 
     @Override
     @Transactional(readOnly = true)
@@ -96,7 +94,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         userRepository.save(user);
         log.info("Администратор {} изменил роль пользователя id={} на {}", LogMasks.maskEmail(adminEmail), user.getId(), role);
 
-        expireUserSessions(user.getEmail());
+        userSessionService.expireAllSessions(user);
     }
 
     @Override
@@ -121,22 +119,9 @@ public class AdminUserServiceImpl implements AdminUserService {
         log.info("Администратор {} изменил статус активности пользователя id={} на {}", LogMasks.maskEmail(adminEmail), user.getId(), !currentStatus);
 
         if (!user.getIsActive()) {
-            expireUserSessions(user.getEmail());
+            userSessionService.expireAllSessions(user);
         }
 
     }
 
-    private void expireUserSessions(String email) {
-        for (Object principal : sessionRegistry.getAllPrincipals()) {
-            if (principal instanceof UserDetails userDetails) {
-                if (userDetails.getUsername().equalsIgnoreCase(email)) {
-                    List<SessionInformation> sessions = sessionRegistry.getAllSessions(principal, false);
-                    for (SessionInformation session : sessions) {
-                        log.info("Инвалидация сессии пользователя {}", LogMasks.maskEmail(email));
-                        session.expireNow();
-                    }
-                }
-            }
-        }
-    }
 }

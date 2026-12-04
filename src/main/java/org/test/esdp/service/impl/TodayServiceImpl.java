@@ -17,6 +17,7 @@ import org.test.esdp.service.CourseService;
 import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.TodayService;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +36,7 @@ public class TodayServiceImpl implements TodayService {
     private final StateAssessmentRepository stateAssessmentRepository;
     private final PracticeSubmissionRepository practiceSubmissionRepository;
     private final MessageSourceAccessor messages;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -49,7 +51,7 @@ public class TodayServiceImpl implements TodayService {
             return tasks;
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
 
         Enrollment mainEnrollment = enrollments.get(0);
         CourseStructure structure = courseService.getStructure(mainEnrollment.getCourse().getId());
@@ -71,7 +73,9 @@ public class TodayServiceImpl implements TodayService {
 
         List<Long> seenRitualIds = new ArrayList<>();
         for (Enrollment enrollment : enrollments) {
-            CourseStructure st = courseService.getStructure(enrollment.getCourse().getId());
+            CourseStructure st = enrollment == mainEnrollment
+                    ? structure
+                    : courseService.getStructure(enrollment.getCourse().getId());
             for (ModuleView mv : st.getModules()) {
                 for (ModuleItem item : mv.getItems()) {
                     if (item.getItemType() != ModuleItem.ItemType.NEURO_RITUAL) {

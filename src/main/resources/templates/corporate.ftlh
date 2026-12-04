@@ -69,7 +69,7 @@
     <section class="section section--dark">
         <div class="container">
             <div class="mb-5" data-reveal>
-                <span class="eyebrow">${i.t("corporate.action.eyebrow")}</span>
+                <span class="eyebrow">${i.t("corporate.steps.eyebrow")}</span>
                 <h2 class="section-title">${i.t("corporate.steps.title")}</h2>
             </div>
             <div class="h-steps">

@@ -13,6 +13,7 @@ import org.test.esdp.model.ThreadMessage;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.SupportThreadRepository;
 import org.test.esdp.repository.ThreadMessageRepository;
+import org.test.esdp.service.NotificationService;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,6 +35,9 @@ class SupportTransferServiceImplTest {
 
     @Mock
     private ThreadMessageRepository threadMessageRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private SupportTransferServiceImpl supportTransferService;
@@ -55,6 +60,7 @@ class SupportTransferServiceImplTest {
         verify(threadMessageRepository).save(note.capture());
         assertSame(newCurator, note.getValue().getSender());
         assertTrue(note.getValue().getMessage().contains("Новый Куратор"));
+        verify(notificationService).notifyUser(newCurator, "telegram.notify.question.transferred", "/curator/questions/100");
     }
 
     @Test
@@ -69,6 +75,7 @@ class SupportTransferServiceImplTest {
         assertEquals(0, transferred);
         verify(supportThreadRepository, never()).save(any());
         verify(threadMessageRepository, never()).save(any());
+        verifyNoInteractions(notificationService);
     }
 
     @Test
@@ -82,6 +89,7 @@ class SupportTransferServiceImplTest {
         assertEquals(1, transferred);
         assertNull(thread.getCurator());
         verify(threadMessageRepository, never()).save(any());
+        verifyNoInteractions(notificationService);
     }
 
     private Enrollment enrollment() {

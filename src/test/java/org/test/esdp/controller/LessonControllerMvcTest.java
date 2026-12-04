@@ -18,13 +18,17 @@ import org.test.esdp.config.SecurityConfig;
 import org.test.esdp.dto.CourseStructure;
 import org.test.esdp.dto.CourseTexts;
 import org.test.esdp.dto.ModuleView;
+import org.test.esdp.dto.PracticeSubmissionView;
 import org.test.esdp.exception.CourseAccessDeniedException;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
+import org.test.esdp.model.DiagnosticQuestion;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.NeuroRitual;
+import org.test.esdp.model.PracticeSubmission;
+import org.test.esdp.model.QuizQuestion;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.AccessService;
@@ -211,6 +215,57 @@ class LessonControllerMvcTest {
                 .andExpect(redirectedUrl("/learn/5/lessons/20"));
 
         verify(progressService).completeItem(enrollment, lesson);
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "STUDENT")
+    void practiceWithoutApprovedAnswerCannotBeCompleted() throws Exception {
+        lesson.setItemType(ModuleItem.ItemType.PRACTICE);
+        when(practiceService.getLast(7L, 20L)).thenReturn(Optional.of(
+                PracticeSubmissionView.builder().status(PracticeSubmission.ReviewStatus.SUBMITTED).build()));
+
+        mockMvc.perform(post("/learn/5/lessons/20/complete").with(csrf()))
+                .andExpect(status().isBadRequest());
+
+        verify(progressService, never()).completeItem(any(), any());
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "STUDENT")
+    void practiceWithApprovedAnswerIsCompleted() throws Exception {
+        lesson.setItemType(ModuleItem.ItemType.PRACTICE);
+        when(practiceService.getLast(7L, 20L)).thenReturn(Optional.of(
+                PracticeSubmissionView.builder().status(PracticeSubmission.ReviewStatus.APPROVED).build()));
+
+        mockMvc.perform(post("/learn/5/lessons/20/complete").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/learn/5/lessons/20"));
+
+        verify(progressService).completeItem(enrollment, lesson);
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "STUDENT")
+    void quizWithQuestionsCannotBeCompletedManually() throws Exception {
+        lesson.setItemType(ModuleItem.ItemType.CONTROL);
+        when(quizService.getQuestions(20L)).thenReturn(List.of(new QuizQuestion()));
+
+        mockMvc.perform(post("/learn/5/lessons/20/complete").with(csrf()))
+                .andExpect(status().isBadRequest());
+
+        verify(progressService, never()).completeItem(any(), any());
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "STUDENT")
+    void diagnosticWithQuestionsCannotBeCompletedManually() throws Exception {
+        lesson.setItemType(ModuleItem.ItemType.DIAGNOSTIC);
+        when(diagnosticService.getQuestions(20L)).thenReturn(List.of(new DiagnosticQuestion()));
+
+        mockMvc.perform(post("/learn/5/lessons/20/complete").with(csrf()))
+                .andExpect(status().isBadRequest());
+
+        verify(progressService, never()).completeItem(any(), any());
     }
 
     @Test

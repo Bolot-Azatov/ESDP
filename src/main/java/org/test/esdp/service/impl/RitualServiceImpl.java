@@ -1,6 +1,7 @@
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,7 @@ import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.RitualService;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +31,7 @@ public class RitualServiceImpl implements RitualService {
     private final NeuroRitualLogRepository neuroRitualLogRepository;
     private final AccessService accessService;
     private final CourseService courseService;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -56,18 +59,17 @@ public class RitualServiceImpl implements RitualService {
             return false;
         }
         Optional<NeuroRitualLog> logOpt = neuroRitualLogRepository
-                .findByUserIdAndRitualIdAndLogDate(user.getId(), ritualId, LocalDate.now());
+                .findByUserIdAndRitualIdAndLogDate(user.getId(), ritualId, LocalDate.now(clock));
         return logOpt.isPresent();
     }
 
     @Override
-    @Transactional
     public void markDone(User user, Long ritualId) {
         if (user == null || ritualId == null) {
             return;
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         Optional<NeuroRitualLog> existing = neuroRitualLogRepository
                 .findByUserIdAndRitualIdAndLogDate(user.getId(), ritualId, today);
         if (existing.isPresent()) {
@@ -86,7 +88,16 @@ public class RitualServiceImpl implements RitualService {
                 .isCompleted(true)
                 .build();
 
-        neuroRitualLogRepository.save(log);
+        try {
+            neuroRitualLogRepository.saveAndFlush(log);
+        } catch (DataIntegrityViolationException e) {
+            boolean saved = neuroRitualLogRepository
+                    .findByUserIdAndRitualIdAndLogDate(user.getId(), ritualId, today)
+                    .isPresent();
+            if (!saved) {
+                throw e;
+            }
+        }
     }
 
     @Override
@@ -102,7 +113,7 @@ public class RitualServiceImpl implements RitualService {
             return result;
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
         LocalDate endOfWeek = startOfWeek.plusDays(6);
 
@@ -159,7 +170,8 @@ public class RitualServiceImpl implements RitualService {
                                 date,
                                 formatShortDay(date),
                                 completedOnDate,
-                                date.equals(today)
+                                date.equals(today),
+                                date.isAfter(today)
                         ));
                     }
 

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -18,13 +19,15 @@ import org.test.esdp.service.CourseService;
 import org.test.esdp.service.SupportTransferService;
 import org.test.esdp.service.UserService;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -48,13 +51,16 @@ class EnrollmentServiceImplTest {
     @Mock
     private SupportTransferService supportTransferService;
 
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
+
     @InjectMocks
     private EnrollmentServiceImpl enrollmentService;
 
     @Test
     void grantManualWithPurchaseSourceFails() {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.PURCHASE));
+                () -> enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.PURCHASE, null));
 
         assertEquals("Недопустимый источник доступа", ex.getMessage());
         verifyNoInteractions(userService);
@@ -64,7 +70,7 @@ class EnrollmentServiceImplTest {
     @Test
     void grantManualWithNullSourceFails() {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> enrollmentService.grantManual("student@test.kg", 5L, 30, null));
+                () -> enrollmentService.grantManual("student@test.kg", 5L, 30, null, null));
 
         assertEquals("Недопустимый источник доступа", ex.getMessage());
         verifyNoInteractions(enrollmentRepository);
@@ -73,7 +79,7 @@ class EnrollmentServiceImplTest {
     @Test
     void grantManualWithZeroDaysFails() {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> enrollmentService.grantManual("student@test.kg", 5L, 0, Enrollment.SourceType.MANUAL));
+                () -> enrollmentService.grantManual("student@test.kg", 5L, 0, Enrollment.SourceType.MANUAL, null));
 
         assertEquals("Срок должен быть больше нуля", ex.getMessage());
         verifyNoInteractions(enrollmentRepository);
@@ -87,7 +93,7 @@ class EnrollmentServiceImplTest {
         when(courseService.getByIdForAdmin(5L)).thenReturn(course);
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
 
-        enrollmentService.grantManual("  Student@Test.KG  ", 5L, 30, Enrollment.SourceType.MANUAL);
+        enrollmentService.grantManual("  Student@Test.KG  ", 5L, 30, Enrollment.SourceType.MANUAL, null);
 
         verify(userService).getByEmail("student@test.kg");
     }
@@ -99,11 +105,10 @@ class EnrollmentServiceImplTest {
         when(userService.getByEmail("student@test.kg")).thenReturn(student);
         when(courseService.getByIdForAdmin(5L)).thenReturn(course);
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
-        LocalDateTime before = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
 
-        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.GIFT);
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.GIFT, null);
 
-        LocalDateTime after = LocalDateTime.now();
         ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
         verify(enrollmentRepository).save(captor.capture());
         Enrollment saved = captor.getValue();
@@ -111,21 +116,50 @@ class EnrollmentServiceImplTest {
         assertEquals(course, saved.getCourse());
         assertEquals(Enrollment.Status.ACTIVE, saved.getStatus());
         assertEquals(Enrollment.SourceType.GIFT, saved.getSourceType());
-        assertFalse(saved.getAccessEndDate().isBefore(before.plusDays(30)));
-        assertFalse(saved.getAccessEndDate().isAfter(after.plusDays(30)));
+        assertEquals(now, saved.getAccessStartDate());
+        assertEquals(now.plusDays(30), saved.getAccessEndDate());
+    }
+
+    @Test
+    void grantManualSavesCompanyForCorporateAccess() {
+        User student = user(1L, User.Role.STUDENT);
+        when(userService.getByEmail("student@test.kg")).thenReturn(student);
+        when(courseService.getByIdForAdmin(5L)).thenReturn(course(5L));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
+
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.CORPORATE, "  ООО Альфа  ");
+
+        ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
+        verify(enrollmentRepository).save(captor.capture());
+        assertEquals("ООО Альфа", captor.getValue().getCompanyName());
+    }
+
+    @Test
+    void grantManualIgnoresCompanyForGiftAccess() {
+        User student = user(1L, User.Role.STUDENT);
+        when(userService.getByEmail("student@test.kg")).thenReturn(student);
+        when(courseService.getByIdForAdmin(5L)).thenReturn(course(5L));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
+
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.GIFT, "ООО Альфа");
+
+        ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
+        verify(enrollmentRepository).save(captor.capture());
+        assertNull(captor.getValue().getCompanyName());
     }
 
     @Test
     void grantManualExtendsActiveAccessFromEndDate() {
         User student = user(1L, User.Role.STUDENT);
         Course course = course(5L);
-        LocalDateTime oldEnd = LocalDateTime.now().plusDays(10);
-        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, oldEnd);
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime oldEnd = now.plusDays(10);
+        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, oldEnd, now);
         when(userService.getByEmail("student@test.kg")).thenReturn(student);
         when(courseService.getByIdForAdmin(5L)).thenReturn(course);
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
 
-        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.MANUAL);
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.MANUAL, null);
 
         assertEquals(oldEnd.plusDays(30), existing.getAccessEndDate());
         assertEquals(Enrollment.Status.ACTIVE, existing.getStatus());
@@ -136,24 +170,23 @@ class EnrollmentServiceImplTest {
     void grantManualExtendsExpiredAccessFromToday() {
         User student = user(1L, User.Role.STUDENT);
         Course course = course(5L);
-        Enrollment existing = enrollment(Enrollment.Status.EXPIRED, LocalDateTime.now().minusDays(5));
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment existing = enrollment(Enrollment.Status.EXPIRED, now.minusDays(5), now);
         when(userService.getByEmail("student@test.kg")).thenReturn(student);
         when(courseService.getByIdForAdmin(5L)).thenReturn(course);
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
-        LocalDateTime before = LocalDateTime.now();
 
-        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.MANUAL);
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.MANUAL, null);
 
-        LocalDateTime after = LocalDateTime.now();
-        assertFalse(existing.getAccessEndDate().isBefore(before.plusDays(30)));
-        assertFalse(existing.getAccessEndDate().isAfter(after.plusDays(30)));
+        assertEquals(now.plusDays(30), existing.getAccessEndDate());
         assertEquals(Enrollment.Status.ACTIVE, existing.getStatus());
         verify(enrollmentRepository).save(existing);
     }
 
     @Test
     void toggleBlockedTurnsActiveIntoBlocked() {
-        Enrollment enrollment = enrollment(Enrollment.Status.ACTIVE, LocalDateTime.now().plusDays(10));
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment enrollment = enrollment(Enrollment.Status.ACTIVE, now.plusDays(10), now);
         when(enrollmentRepository.findById(7L)).thenReturn(Optional.of(enrollment));
 
         enrollmentService.toggleBlocked(7L);
@@ -164,7 +197,8 @@ class EnrollmentServiceImplTest {
 
     @Test
     void toggleBlockedTurnsBlockedIntoActive() {
-        Enrollment enrollment = enrollment(Enrollment.Status.BLOCKED, LocalDateTime.now().plusDays(10));
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment enrollment = enrollment(Enrollment.Status.BLOCKED, now.plusDays(10), now);
         when(enrollmentRepository.findById(7L)).thenReturn(Optional.of(enrollment));
 
         enrollmentService.toggleBlocked(7L);
@@ -175,7 +209,8 @@ class EnrollmentServiceImplTest {
 
     @Test
     void toggleBlockedForExpiredFails() {
-        Enrollment enrollment = enrollment(Enrollment.Status.EXPIRED, LocalDateTime.now().minusDays(1));
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment enrollment = enrollment(Enrollment.Status.EXPIRED, now.minusDays(1), now);
         when(enrollmentRepository.findById(7L)).thenReturn(Optional.of(enrollment));
 
         assertThrows(IllegalStateException.class,
@@ -187,7 +222,8 @@ class EnrollmentServiceImplTest {
 
     @Test
     void assignCuratorWithoutCuratorRoleFails() {
-        Enrollment enrollment = enrollment(Enrollment.Status.ACTIVE, LocalDateTime.now().plusDays(10));
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment enrollment = enrollment(Enrollment.Status.ACTIVE, now.plusDays(10), now);
         User student = user(3L, User.Role.STUDENT);
         when(enrollmentRepository.findById(7L)).thenReturn(Optional.of(enrollment));
         when(userService.getById(3L)).thenReturn(student);
@@ -202,7 +238,8 @@ class EnrollmentServiceImplTest {
 
     @Test
     void assignCuratorWithNullRemovesCurator() {
-        Enrollment enrollment = enrollment(Enrollment.Status.ACTIVE, LocalDateTime.now().plusDays(10));
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment enrollment = enrollment(Enrollment.Status.ACTIVE, now.plusDays(10), now);
         enrollment.setAssignedCurator(user(3L, User.Role.CURATOR));
         when(enrollmentRepository.findById(7L)).thenReturn(Optional.of(enrollment));
 
@@ -215,7 +252,8 @@ class EnrollmentServiceImplTest {
 
     @Test
     void assignCuratorSavesCuratorAndTransfersThreads() {
-        Enrollment enrollment = enrollment(Enrollment.Status.ACTIVE, LocalDateTime.now().plusDays(10));
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment enrollment = enrollment(Enrollment.Status.ACTIVE, now.plusDays(10), now);
         User curator = user(3L, User.Role.CURATOR);
         when(enrollmentRepository.findById(7L)).thenReturn(Optional.of(enrollment));
         when(userService.getById(3L)).thenReturn(curator);
@@ -266,11 +304,11 @@ class EnrollmentServiceImplTest {
         return course;
     }
 
-    private Enrollment enrollment(Enrollment.Status status, LocalDateTime endDate) {
+    private Enrollment enrollment(Enrollment.Status status, LocalDateTime endDate, LocalDateTime now) {
         Enrollment enrollment = new Enrollment();
         enrollment.setStatus(status);
         enrollment.setSourceType(Enrollment.SourceType.MANUAL);
-        enrollment.setAccessStartDate(LocalDateTime.now().minusDays(30));
+        enrollment.setAccessStartDate(now.minusDays(30));
         enrollment.setAccessEndDate(endDate);
         return enrollment;
     }

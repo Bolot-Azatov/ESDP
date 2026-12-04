@@ -3,6 +3,10 @@ package org.test.esdp.repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.model.User;
 
 import java.util.List;
@@ -33,5 +37,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
     long countByCreatedAtAfter(java.time.LocalDateTime date);
 
     long countByRoleAndCreatedAtAfter(User.Role role, java.time.LocalDateTime date);
+
+    Optional<User> findByTelegramLinkCode(String telegramLinkCode);
+
+    Optional<User> findByTelegramChatId(Long telegramChatId);
+
+    List<User> findByRoleAndTelegramChatIdIsNotNull(User.Role role);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update User u set u.telegramChatId = null where u.telegramChatId = :chatId")
+    int clearTelegramChatId(@Param("chatId") Long chatId);
 
 }

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.test.esdp.exception.CourseAccessDeniedException;
 import org.test.esdp.model.Course;
@@ -11,7 +12,10 @@ import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.EnrollmentRepository;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +33,9 @@ class AccessServiceImplTest {
 
     @Mock
     private EnrollmentRepository enrollmentRepository;
+
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private AccessServiceImpl accessService;
@@ -74,7 +81,7 @@ class AccessServiceImplTest {
     @Test
     void activeEnrollmentWithFutureEndDateHasAccess() {
         User student = user(1L, User.Role.STUDENT);
-        Enrollment enrollment = enrollment(5L, Enrollment.Status.ACTIVE, LocalDateTime.now().plusDays(10));
+        Enrollment enrollment = enrollment(5L, Enrollment.Status.ACTIVE, LocalDateTime.now(clock).plusDays(10));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(enrollment));
 
         boolean result = accessService.hasAccess(student, 5L);
@@ -85,7 +92,7 @@ class AccessServiceImplTest {
     @Test
     void expiredEnrollmentHasNoAccess() {
         User student = user(1L, User.Role.STUDENT);
-        Enrollment enrollment = enrollment(5L, Enrollment.Status.ACTIVE, LocalDateTime.now().minusDays(1));
+        Enrollment enrollment = enrollment(5L, Enrollment.Status.ACTIVE, LocalDateTime.now(clock).minusDays(1));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(enrollment));
 
         boolean result = accessService.hasAccess(student, 5L);
@@ -96,7 +103,7 @@ class AccessServiceImplTest {
     @Test
     void blockedEnrollmentHasNoAccess() {
         User student = user(1L, User.Role.STUDENT);
-        Enrollment enrollment = enrollment(5L, Enrollment.Status.BLOCKED, LocalDateTime.now().plusDays(10));
+        Enrollment enrollment = enrollment(5L, Enrollment.Status.BLOCKED, LocalDateTime.now(clock).plusDays(10));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(enrollment));
 
         boolean result = accessService.hasAccess(student, 5L);
@@ -120,7 +127,7 @@ class AccessServiceImplTest {
     @Test
     void checkAccessPassesWhenAccessExists() {
         User student = user(1L, User.Role.STUDENT);
-        Enrollment enrollment = enrollment(5L, Enrollment.Status.ACTIVE, LocalDateTime.now().plusDays(10));
+        Enrollment enrollment = enrollment(5L, Enrollment.Status.ACTIVE, LocalDateTime.now(clock).plusDays(10));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(enrollment));
 
         accessService.checkAccess(student, 5L);
@@ -129,9 +136,9 @@ class AccessServiceImplTest {
     @Test
     void activeEnrollmentsSkipExpiredAndBlocked() {
         User student = user(1L, User.Role.STUDENT);
-        Enrollment active = enrollment(5L, Enrollment.Status.ACTIVE, LocalDateTime.now().plusDays(10));
-        Enrollment expired = enrollment(6L, Enrollment.Status.ACTIVE, LocalDateTime.now().minusDays(1));
-        Enrollment blocked = enrollment(7L, Enrollment.Status.BLOCKED, LocalDateTime.now().plusDays(10));
+        Enrollment active = enrollment(5L, Enrollment.Status.ACTIVE, LocalDateTime.now(clock).plusDays(10));
+        Enrollment expired = enrollment(6L, Enrollment.Status.ACTIVE, LocalDateTime.now(clock).minusDays(1));
+        Enrollment blocked = enrollment(7L, Enrollment.Status.BLOCKED, LocalDateTime.now(clock).plusDays(10));
         List<Enrollment> all = new ArrayList<>();
         all.add(active);
         all.add(expired);
@@ -155,8 +162,8 @@ class AccessServiceImplTest {
     @Test
     void accessEndDatesAreReturnedByCourse() {
         User student = user(1L, User.Role.STUDENT);
-        LocalDateTime firstEnd = LocalDateTime.now().plusDays(10);
-        LocalDateTime secondEnd = LocalDateTime.now().plusDays(30);
+        LocalDateTime firstEnd = LocalDateTime.now(clock).plusDays(10);
+        LocalDateTime secondEnd = LocalDateTime.now(clock).plusDays(30);
         List<Enrollment> all = new ArrayList<>();
         all.add(enrollment(5L, Enrollment.Status.ACTIVE, firstEnd));
         all.add(enrollment(6L, Enrollment.Status.ACTIVE, secondEnd));
@@ -185,7 +192,7 @@ class AccessServiceImplTest {
         Enrollment enrollment = new Enrollment();
         enrollment.setCourse(course);
         enrollment.setStatus(status);
-        enrollment.setAccessStartDate(LocalDateTime.now().minusDays(30));
+        enrollment.setAccessStartDate(LocalDateTime.now(clock).minusDays(30));
         enrollment.setAccessEndDate(endDate);
         return enrollment;
     }

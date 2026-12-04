@@ -13,13 +13,17 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <#if _csrf??>
+            <meta name="_csrf" content="${_csrf.token}">
+            <meta name="_csrf_header" content="${_csrf.headerName}">
+        </#if>
         <title>${title} · ${c.t("admin.dashboard.pageTitle")} · Brain Ecology</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
         <link href="/css/redesign/site.css" rel="stylesheet">
         <link href="/css/redesign/cabinet.css" rel="stylesheet">
         <link href="/css/redesign/admin.css" rel="stylesheet">
@@ -89,10 +93,16 @@
                             <span class="count-badge">${adminNewCorporateCount?c}</span>
                         </#if>
                     </a>
+                    <a href="/admin/corporate-clients"<#if active == "corporateClients" || path?starts_with("/admin/corporate-clients")> class="is-active" aria-current="page"</#if>>
+                        <i class="bi bi-people"></i> ${c.t("admin.menu.corporateClients")}
+                    </a>
 
                     <div class="cab-nav__group">${c.t("admin.menu.group.links")}</div>
                     <a href="/curator">
                         <i class="bi bi-person-workspace"></i> ${c.t("nav.curator")}
+                    </a>
+                    <a href="/curator/telegram">
+                        <i class="bi bi-telegram"></i> ${c.t("telegram.panel.title")}
                     </a>
                     <a href="/">
                         <i class="bi bi-box-arrow-up-left"></i> ${c.t("admin.menu.toSiteShort")}
@@ -203,11 +213,11 @@
         </div>
     </#if>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <script src="/js/redesign/common.js"></script>
     <script src="/js/redesign/admin.js"></script>
     <#if hasRichEditor>
-        <script src="https://cdn.jsdelivr.net/npm/tinymce@7.9.1/tinymce.min.js" referrerpolicy="origin"></script>
+        <script src="https://cdn.jsdelivr.net/npm/tinymce@7.9.1/tinymce.min.js" referrerpolicy="origin" integrity="sha384-iy+2/hS0JAwbPvXz6SU2zPXPItmY660ajxpp4mhbgX8RZEyUBFvzwXbOqw0J/cDp" crossorigin="anonymous"></script>
         <script src="/js/redesign/rich-editor.js" defer></script>
     </#if>
     <#list js as jsFile>

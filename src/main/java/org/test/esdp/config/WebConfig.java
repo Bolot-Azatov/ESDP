@@ -15,6 +15,6 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(emailVerifiedInterceptor)
                 .addPathPatterns("/cabinet/**", "/learn/**", "/materials/**", "/curator/**", "/admin/**",
-                        "/courses/*/buy", "/orders", "/orders/**");
+                        "/products/*/buy", "/courses/*/buy", "/orders", "/orders/**");
     }
 }

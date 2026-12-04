@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: "047"
+      author: Bolot
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: orders
+                columnName: paid_at
+      changes:
+        - addColumn:
+            tableName: orders
+            columns:
+              - column:
+                  name: paid_at
+                  type: timestamp
+        - sql:
+            sql: >
+              UPDATE orders
+              SET paid_at = COALESCE(updated_at, created_at)
+              WHERE status = 'PAID' AND paid_at IS NULL

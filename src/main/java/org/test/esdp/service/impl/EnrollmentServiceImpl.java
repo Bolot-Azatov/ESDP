@@ -17,6 +17,7 @@ import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.SupportTransferService;
 import org.test.esdp.service.UserService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +32,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final UserService userService;
     private final CourseService courseService;
     private final SupportTransferService supportTransferService;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -131,7 +133,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             String email,
             Long courseId,
             int days,
-            Enrollment.SourceType source
+            Enrollment.SourceType source,
+            String companyName
     ) {
 
         if (source == null
@@ -154,7 +157,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         Course course = courseService.getByIdForAdmin(courseId);
 
-        LocalDateTime now = LocalDateTime.now();
+        String company = null;
+        if (source == Enrollment.SourceType.CORPORATE && companyName != null && !companyName.isBlank()) {
+            company = companyName.trim();
+        }
+
+        LocalDateTime now = LocalDateTime.now(clock);
 
         Optional<Enrollment> existing =
                 enrollmentRepository.findByUserIdAndCourseId(
@@ -180,6 +188,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
             enrollment.setStatus(Enrollment.Status.ACTIVE);
 
+            if (company != null) {
+                enrollment.setCompanyName(company);
+            }
+
             enrollmentRepository.save(enrollment);
 
         } else {
@@ -190,6 +202,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     .accessStartDate(now)
                     .accessEndDate(now.plusDays(days))
                     .sourceType(source)
+                    .companyName(company)
                     .status(Enrollment.Status.ACTIVE)
                     .build();
 

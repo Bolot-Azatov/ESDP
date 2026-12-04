@@ -1,6 +1,7 @@
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,7 @@ import org.test.esdp.model.User;
 import org.test.esdp.repository.StateAssessmentRepository;
 import org.test.esdp.service.StateService;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +26,7 @@ import java.util.Optional;
 public class StateServiceImpl implements StateService {
 
     private final StateAssessmentRepository stateAssessmentRepository;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -31,17 +34,16 @@ public class StateServiceImpl implements StateService {
         if (user == null) {
             return Optional.empty();
         }
-        return stateAssessmentRepository.findByUserIdAndAssessmentDate(user.getId(), LocalDate.now());
+        return stateAssessmentRepository.findByUserIdAndAssessmentDate(user.getId(), LocalDate.now(clock));
     }
 
     @Override
-    @Transactional
     public void saveToday(User user, StateForm form) {
         if (user == null || form == null) {
             return;
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         Optional<StateAssessment> existingOpt = stateAssessmentRepository
                 .findByUserIdAndAssessmentDate(user.getId(), today);
 
@@ -54,7 +56,23 @@ public class StateServiceImpl implements StateService {
                     .assessmentDate(today)
                     .build();
         }
+        applyForm(assessment, form);
 
+        try {
+            stateAssessmentRepository.saveAndFlush(assessment);
+        } catch (DataIntegrityViolationException e) {
+            Optional<StateAssessment> savedOpt = stateAssessmentRepository
+                    .findByUserIdAndAssessmentDate(user.getId(), today);
+            if (savedOpt.isEmpty()) {
+                throw e;
+            }
+            StateAssessment saved = savedOpt.get();
+            applyForm(saved, form);
+            stateAssessmentRepository.save(saved);
+        }
+    }
+
+    private void applyForm(StateAssessment assessment, StateForm form) {
         assessment.setEnergyLevel(form.getEnergyLevel());
         assessment.setMentalClarity(form.getMentalClarity());
         assessment.setStressLevel(form.getStressLevel());
@@ -67,8 +85,6 @@ public class StateServiceImpl implements StateService {
             notes = notes.trim();
         }
         assessment.setNotes(notes);
-
-        stateAssessmentRepository.save(assessment);
     }
 
     @Override
@@ -99,7 +115,7 @@ public class StateServiceImpl implements StateService {
             return new StateComparisonView(null, null);
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate curFrom = today.minusDays(6);
         LocalDate prevTo = today.minusDays(7);
         LocalDate prevFrom = today.minusDays(13);

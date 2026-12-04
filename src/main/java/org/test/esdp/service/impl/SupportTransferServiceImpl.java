@@ -10,6 +10,7 @@ import org.test.esdp.model.ThreadMessage;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.SupportThreadRepository;
 import org.test.esdp.repository.ThreadMessageRepository;
+import org.test.esdp.service.NotificationService;
 import org.test.esdp.service.SupportTransferService;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class SupportTransferServiceImpl implements SupportTransferService {
 
     private final SupportThreadRepository supportThreadRepository;
     private final ThreadMessageRepository threadMessageRepository;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -48,6 +50,8 @@ public class SupportTransferServiceImpl implements SupportTransferService {
                         .message("Вопрос передан куратору " + newCurator.getFirstName() + " " + newCurator.getLastName())
                         .build();
                 threadMessageRepository.save(note);
+                notificationService.notifyUser(newCurator, "telegram.notify.question.transferred",
+                        "/curator/questions/" + thread.getId());
             }
             transferred++;
         }

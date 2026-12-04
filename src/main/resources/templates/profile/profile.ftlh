@@ -1,5 +1,6 @@
 <#import "/spring.ftl" as spring>
 <#import "../macros/cabinet.ftlh" as c>
+<#import "../macros/telegram.ftlh" as tg>
 
 <#macro field path id label type="text" showValue=true autocomplete="" col="col-12">
     <@spring.bind path/>
@@ -46,6 +47,10 @@
             <div><small>${c.t("cabinet.profile.phone")}</small><b><#if profileUser.phone?has_content>${profileUser.phone}<#else>${c.t("cabinet.profile.noPhone")}</#if></b></div>
         </div>
     </section>
+
+    <#if telegramEnabled!false>
+        <@tg.panel linked=(profileUser.telegramChatId??) />
+    </#if>
 
     <div class="row g-3">
         <div class="col-xl-6">

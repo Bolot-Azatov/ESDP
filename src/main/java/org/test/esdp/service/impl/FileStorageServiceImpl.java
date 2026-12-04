@@ -25,6 +25,8 @@ public class FileStorageServiceImpl implements FileStorageService {
 
     private static final long MAX_BYTES = 20L * 1024 * 1024;
 
+    private static final long MAX_CONTENT_IMAGE_BYTES = 5L * 1024 * 1024;
+
     private static final Set<String> IMAGE_EXTENSIONS =
             Set.of("jpg", "jpeg", "png", "webp");
 
@@ -39,7 +41,8 @@ public class FileStorageServiceImpl implements FileStorageService {
             throw error("admin.upload.empty", HttpStatus.BAD_REQUEST);
         }
 
-        if (!"covers".equals(folder) && !"materials".equals(folder)) {
+        if (!"covers".equals(folder) && !"materials".equals(folder)
+                && !"content".equals(folder) && !"products".equals(folder)) {
             throw error("admin.upload.invalidFolder", HttpStatus.BAD_REQUEST);
         }
 
@@ -47,7 +50,16 @@ public class FileStorageServiceImpl implements FileStorageService {
             throw error("admin.upload.tooLarge", HttpStatus.PAYLOAD_TOO_LARGE);
         }
 
+        if ("content".equals(folder) && file.getSize() > MAX_CONTENT_IMAGE_BYTES) {
+            throw error("admin.upload.imageTooLarge", HttpStatus.PAYLOAD_TOO_LARGE);
+        }
+
         String original = file.getOriginalFilename();
+
+        if ("content".equals(folder) && (original == null ||
+                !original.matches("(?s)^[^\\/]*\\.(?i:jpg|jpeg|png|webp)$"))) {
+            throw error("admin.upload.imageOnly", HttpStatus.BAD_REQUEST);
+        }
 
         if (original == null ||
                 !original.matches("(?s)^[^\\/]*\\.(?i:pdf|jpg|jpeg|png|webp)$")) {
@@ -58,9 +70,9 @@ public class FileStorageServiceImpl implements FileStorageService {
                 .substring(original.lastIndexOf('.') + 1)
                 .toLowerCase(Locale.ROOT);
 
-        if (("covers".equals(folder) &&
+        if ((("covers".equals(folder) || "content".equals(folder)) &&
                 !IMAGE_EXTENSIONS.contains(extension))
-                || ("materials".equals(folder) &&
+                || (("materials".equals(folder) || "products".equals(folder)) &&
                 !"pdf".equals(extension))) {
             throw error("admin.upload.invalidType", HttpStatus.BAD_REQUEST);
         }

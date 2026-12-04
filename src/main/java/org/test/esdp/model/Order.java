@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "orders")
@@ -19,8 +20,12 @@ public class Order extends BaseEntity {
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "course_id", nullable = false)
+    @JoinColumn(name = "course_id")
     private Course course;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id")
+    private Product product;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
@@ -34,6 +39,9 @@ public class Order extends BaseEntity {
 
     @Column(name = "payment_id")
     private String paymentId;
+
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
 
     public enum OrderStatus {
         PENDING,

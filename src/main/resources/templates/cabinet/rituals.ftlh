@@ -52,7 +52,7 @@
                                     <i class="bi bi-check-circle-fill"></i> ${c.t("lesson.ritual.doneToday")}
                                 </span>
                             <#else>
-                                <form method="post" action="/cabinet/rituals/${r.ritualId?c}/done">
+                                <form method="post" action="/cabinet/rituals/${r.ritualId?c}/done" data-single-submit>
                                     <#if _csrf??>
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     </#if>

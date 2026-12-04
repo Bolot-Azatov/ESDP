@@ -54,6 +54,6 @@
 </#macro>
 
 <#macro formatToolbar>
-    <script src="https://cdn.jsdelivr.net/npm/tinymce@7.9.1/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@7.9.1/tinymce.min.js" referrerpolicy="origin" integrity="sha384-iy+2/hS0JAwbPvXz6SU2zPXPItmY660ajxpp4mhbgX8RZEyUBFvzwXbOqw0J/cDp" crossorigin="anonymous"></script>
     <script src="/js/redesign/rich-editor.js" defer></script>
 </#macro>

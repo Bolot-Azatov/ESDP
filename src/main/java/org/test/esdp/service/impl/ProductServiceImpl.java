@@ -14,6 +14,8 @@ import org.test.esdp.model.Product;
 import org.test.esdp.repository.ProductRepository;
 import org.test.esdp.service.ProductService;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -80,6 +82,7 @@ public class ProductServiceImpl implements ProductService {
         form.setProductType(product.getProductType());
         form.setDescription(product.getDescription());
         form.setCoverUrl(product.getCoverUrl());
+        form.setFileUrl(product.getFileUrl());
         form.setPrice(product.getPrice());
         form.setCurrency(product.getCurrency());
         form.setIsPublished(product.getIsPublished());
@@ -91,7 +94,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public Product create(ProductForm form) {
         Product product = new Product();
-        fillProduct(product, form);
+        fillProduct(product, form, false);
         productRepository.save(product);
         log.info("Создан продукт id={} «{}»", product.getId(), product.getTitle());
         return product;
@@ -101,7 +104,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public void update(Long productId, ProductForm form) {
         Product product = findProduct(productId);
-        fillProduct(product, form);
+        fillProduct(product, form, true);
         productRepository.save(product);
         log.info("Изменён продукт id={} «{}»", product.getId(), product.getTitle());
     }
@@ -116,15 +119,35 @@ public class ProductServiceImpl implements ProductService {
         log.info("Продукт id={} теперь {}", productId, published ? "черновик" : "опубликован");
     }
 
-    private void fillProduct(Product product, ProductForm form) {
+    private void fillProduct(Product product, ProductForm form, boolean keepExistingFileWhenBlank) {
         product.setTitle(form.getTitle().trim());
         product.setProductType(form.getProductType());
         product.setDescription(emptyToNull(form.getDescription()));
         product.setCoverUrl(emptyToNull(form.getCoverUrl()));
+        String fileUrl = emptyToNull(form.getFileUrl());
+        if (fileUrl != null || !keepExistingFileWhenBlank) {
+            product.setFileUrl(fileUrl);
+        }
         product.setPrice(form.getPrice());
         product.setCurrency(form.getCurrency());
         product.setIsPublished(Boolean.TRUE.equals(form.getIsPublished()));
         product.setSortOrder(form.getSortOrder() == null ? 0 : form.getSortOrder());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Product getPublished(Long productId) {
+        Optional<Product> product = productRepository.findByIdAndIsPublishedTrue(productId);
+        if (product.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Продукт не найден");
+        }
+        return product.get();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Product getById(Long productId) {
+        return findProduct(productId);
     }
 
     private Product findProduct(Long productId) {

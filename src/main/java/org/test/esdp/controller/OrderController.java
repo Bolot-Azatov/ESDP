@@ -40,4 +40,23 @@ public class OrderController {
     public String redirectToCourse(@PathVariable Long id) {
         return "redirect:/courses/" + id;
     }
+
+    @PostMapping("/products/{id}/buy")
+    public String buyProduct(@PathVariable Long id,
+                             Authentication authentication,
+                             RedirectAttributes redirectAttributes) {
+        User user = userService.getByEmail(authentication.getName());
+        if (orderService.hasPaidProduct(user, id)) {
+            return "redirect:/cabinet/materials";
+        }
+        orderService.createForProduct(user, id);
+
+        redirectAttributes.addFlashAttribute("orderCreated", "Заказ создан и ожидает оплаты");
+        return "redirect:/cabinet/orders";
+    }
+
+    @GetMapping("/products/{id}/buy")
+    public String redirectToProduct(@PathVariable Long id) {
+        return "redirect:/products/" + id;
+    }
 }

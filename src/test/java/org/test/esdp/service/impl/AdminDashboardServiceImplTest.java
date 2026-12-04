@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.test.esdp.dto.AdminDashboardStats;
 import org.test.esdp.model.CorporateRequest;
@@ -21,8 +22,11 @@ import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.repository.UserRepository;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,6 +56,8 @@ class AdminDashboardServiceImplTest {
     private CourseRepository courseRepository;
     @Mock
     private CourseTranslationRepository courseTranslationRepository;
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
     @InjectMocks
     private AdminDashboardServiceImpl dashboardService;
@@ -72,7 +78,7 @@ class AdminDashboardServiceImplTest {
 
         when(userRepository.countByCreatedAtAfter(any(LocalDateTime.class))).thenReturn(6L);
         when(userRepository.countByRoleAndCreatedAtAfter(eq(User.Role.STUDENT), any(LocalDateTime.class))).thenReturn(5L);
-        when(orderRepository.countByStatusAndUpdatedAtAfter(eq(Order.OrderStatus.PAID), any(LocalDateTime.class))).thenReturn(4L);
+        when(orderRepository.countByStatusAndPaidAtAfter(eq(Order.OrderStatus.PAID), any(LocalDateTime.class))).thenReturn(4L);
         when(enrollmentRepository.countByStatusAndAccessEndDateAfterAndCreatedAtAfter(
                 eq(Enrollment.Status.ACTIVE), any(LocalDateTime.class), any(LocalDateTime.class))).thenReturn(3L);
         when(corporateRequestRepository.countByStatus(CorporateRequest.Status.NEW)).thenReturn(1L);
@@ -115,14 +121,14 @@ class AdminDashboardServiceImplTest {
 
     @Test
     void monthlyPaymentsChartScalesFromMaxMonthOldestToNewest() {
-        YearMonth current = YearMonth.now();
-        when(orderRepository.countByStatusAndUpdatedAtGreaterThanEqualAndUpdatedAtLessThan(
+        YearMonth current = YearMonth.now(clock);
+        when(orderRepository.countByStatusAndPaidAtGreaterThanEqualAndPaidAtLessThan(
                 eq(Order.OrderStatus.PAID), any(LocalDateTime.class), any(LocalDateTime.class))).thenReturn(0L);
-        when(orderRepository.countByStatusAndUpdatedAtGreaterThanEqualAndUpdatedAtLessThan(
+        when(orderRepository.countByStatusAndPaidAtGreaterThanEqualAndPaidAtLessThan(
                 eq(Order.OrderStatus.PAID),
                 eq(current.minusMonths(2).atDay(1).atStartOfDay()),
                 eq(current.minusMonths(1).atDay(1).atStartOfDay()))).thenReturn(10L);
-        when(orderRepository.countByStatusAndUpdatedAtGreaterThanEqualAndUpdatedAtLessThan(
+        when(orderRepository.countByStatusAndPaidAtGreaterThanEqualAndPaidAtLessThan(
                 eq(Order.OrderStatus.PAID),
                 eq(current.atDay(1).atStartOfDay()),
                 eq(current.plusMonths(1).atDay(1).atStartOfDay()))).thenReturn(5L);

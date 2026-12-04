@@ -5,21 +5,24 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import org.test.esdp.model.Course;
-import org.test.esdp.model.Enrollment;
-import org.test.esdp.model.Order;
-import org.test.esdp.model.OrderEvent;
-import org.test.esdp.model.User;
+import org.test.esdp.model.*;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.OrderRepository;
+import org.test.esdp.repository.ProductRepository;
 import org.test.esdp.service.OrderEventService;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,13 +53,20 @@ class OrderServiceImplTest {
     @Mock
     private OrderEventService orderEventService;
 
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
+
     @InjectMocks
     private OrderServiceImpl orderService;
 
+    @Mock
+    private ProductRepository productRepository;
+
     @Test
     void secondMarkPaidDoesNotExtendAccessAgain() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PAID);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID))
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now))
                 .thenReturn(1)
                 .thenReturn(0);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
@@ -67,14 +77,17 @@ class OrderServiceImplTest {
 
         assertTrue(first);
         assertFalse(second);
+        verify(orderRepository, times(2))
+                .markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now);
         verify(enrollmentRepository, times(1)).save(any(Enrollment.class));
         verify(orderEventService, times(1)).recordFailure(eq(10L), anyString());
     }
 
     @Test
     void alreadyProcessedOrderIsNotPaid() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.CANCELLED);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(0);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(0);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
         boolean result = orderService.markPaid(10L);
@@ -85,8 +98,9 @@ class OrderServiceImplTest {
 
     @Test
     void secondCancelIsRejected() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.CANCELLED);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED))
+        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, now))
                 .thenReturn(1)
                 .thenReturn(0);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
@@ -104,7 +118,7 @@ class OrderServiceImplTest {
                 () -> orderService.create(user, 5L));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-        verify(orderRepository, never()).save(any(Order.class));
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
     }
 
     @Test
@@ -119,7 +133,24 @@ class OrderServiceImplTest {
         Order result = orderService.create(user, 5L);
 
         assertEquals(pending, result);
-        verify(orderRepository, never()).save(any(Order.class));
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
+        verifyNoInteractions(orderEventService);
+    }
+
+    @Test
+    void createParallelSecondCallReturnsSameOrder() {
+        User user = user();
+        Course course = course(30);
+        Order pending = order(Order.OrderStatus.PENDING);
+        when(courseRepository.findByIdAndIsPublishedTrue(5L)).thenReturn(Optional.of(course));
+        when(orderRepository.findFirstByUserIdAndCourseIdAndStatus(1L, 5L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty(), Optional.of(pending));
+        when(orderRepository.saveAndFlush(any(Order.class)))
+                .thenThrow(new DataIntegrityViolationException("uq_orders_pending_user_course"));
+
+        Order result = orderService.create(user, 5L);
+
+        assertEquals(pending, result);
         verifyNoInteractions(orderEventService);
     }
 
@@ -135,13 +166,13 @@ class OrderServiceImplTest {
         when(courseRepository.findByIdAndIsPublishedTrue(5L)).thenReturn(Optional.of(course));
         when(orderRepository.findFirstByUserIdAndCourseIdAndStatus(1L, 5L, Order.OrderStatus.PENDING))
                 .thenReturn(Optional.empty());
-        when(orderRepository.save(any(Order.class))).thenReturn(saved);
+        when(orderRepository.saveAndFlush(any(Order.class))).thenReturn(saved);
 
         Order result = orderService.create(user, 5L);
 
         assertEquals(saved, result);
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
-        verify(orderRepository).save(captor.capture());
+        verify(orderRepository).saveAndFlush(captor.capture());
         Order created = captor.getValue();
         assertEquals(user, created.getUser());
         assertEquals(course, created.getCourse());
@@ -153,51 +184,49 @@ class OrderServiceImplTest {
     }
 
     @Test
-    void firstPurchaseCreatesEnrollmentForCourseDuration() {
+    void firstPurchaseCreatesEnrollmentForCourseDurationAndSetsPaidAt() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
-        LocalDateTime before = LocalDateTime.now();
 
         boolean result = orderService.markPaid(10L);
 
-        LocalDateTime after = LocalDateTime.now();
         assertTrue(result);
+        verify(orderRepository).markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now);
         ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
         verify(enrollmentRepository).save(captor.capture());
         Enrollment saved = captor.getValue();
         assertEquals(Enrollment.Status.ACTIVE, saved.getStatus());
         assertEquals(Enrollment.SourceType.PURCHASE, saved.getSourceType());
-        assertFalse(saved.getAccessEndDate().isBefore(before.plusDays(30)));
-        assertFalse(saved.getAccessEndDate().isAfter(after.plusDays(30)));
+        assertEquals(now, saved.getAccessStartDate());
+        assertEquals(now.plusDays(30), saved.getAccessEndDate());
     }
 
     @Test
     void firstPurchaseWithoutDurationGivesNinetyDays() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
         order.getCourse().setAccessDurationDays(null);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
-        LocalDateTime before = LocalDateTime.now();
 
         orderService.markPaid(10L);
 
-        LocalDateTime after = LocalDateTime.now();
         ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
         verify(enrollmentRepository).save(captor.capture());
-        Enrollment saved = captor.getValue();
-        assertFalse(saved.getAccessEndDate().isBefore(before.plusDays(90)));
-        assertFalse(saved.getAccessEndDate().isAfter(after.plusDays(90)));
+        assertEquals(now.plusDays(90), captor.getValue().getAccessEndDate());
     }
 
     @Test
     void repeatPurchaseExtendsActiveAccessFromEndDate() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
-        LocalDateTime oldEnd = LocalDateTime.now().plusDays(10);
-        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, oldEnd);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        LocalDateTime oldEnd = now.plusDays(10);
+        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, oldEnd, now);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
 
@@ -210,26 +239,25 @@ class OrderServiceImplTest {
 
     @Test
     void repeatPurchaseExtendsExpiredAccessFromToday() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
-        Enrollment existing = enrollment(Enrollment.Status.EXPIRED, LocalDateTime.now().minusDays(5));
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        Enrollment existing = enrollment(Enrollment.Status.EXPIRED, now.minusDays(5), now);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
-        LocalDateTime before = LocalDateTime.now();
 
         orderService.markPaid(10L);
 
-        LocalDateTime after = LocalDateTime.now();
-        assertFalse(existing.getAccessEndDate().isBefore(before.plusDays(30)));
-        assertFalse(existing.getAccessEndDate().isAfter(after.plusDays(30)));
+        assertEquals(now.plusDays(30), existing.getAccessEndDate());
         assertEquals(Enrollment.Status.ACTIVE, existing.getStatus());
     }
 
     @Test
     void paymentUnblocksBlockedEnrollment() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
-        Enrollment existing = enrollment(Enrollment.Status.BLOCKED, LocalDateTime.now().plusDays(10));
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID)).thenReturn(1);
+        Enrollment existing = enrollment(Enrollment.Status.BLOCKED, now.plusDays(10), now);
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
 
@@ -240,8 +268,9 @@ class OrderServiceImplTest {
 
     @Test
     void cancelPendingOrderDoesNotGrantAccess() {
+        LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.CANCELLED);
-        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED)).thenReturn(1);
+        when(orderRepository.changeStatus(10L, Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, now)).thenReturn(1);
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
         boolean result = orderService.cancel(10L);
@@ -250,6 +279,105 @@ class OrderServiceImplTest {
         verifyNoInteractions(enrollmentRepository);
         verify(orderEventService).record(order, OrderEvent.Action.CANCELLED,
                 Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, null);
+    }
+
+    @Test
+    void createForProductWithUnpublishedProductIsNotFound() {
+        User user = user();
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> orderService.createForProduct(user, 7L));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
+    }
+
+    @Test
+    void createForProductReturnsExistingPendingOrder() {
+        User user = user();
+        Product product = product();
+        Order pending = productOrder(Order.OrderStatus.PENDING);
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.of(pending));
+
+        Order result = orderService.createForProduct(user, 7L);
+
+        assertEquals(pending, result);
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
+        verifyNoInteractions(orderEventService);
+    }
+
+    @Test
+    void createForProductParallelSecondCallReturnsSameOrder() {
+        User user = user();
+        Product product = product();
+        Order pending = productOrder(Order.OrderStatus.PENDING);
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty(), Optional.of(pending));
+        when(orderRepository.saveAndFlush(any(Order.class)))
+                .thenThrow(new DataIntegrityViolationException("uq_orders_pending_user_product"));
+
+        Order result = orderService.createForProduct(user, 7L);
+
+        assertEquals(pending, result);
+        verifyNoInteractions(orderEventService);
+    }
+
+    @Test
+    void createForProductSavesNewPendingOrder() {
+        User user = user();
+        Product product = product();
+        Order saved = productOrder(Order.OrderStatus.PENDING);
+        saved.setAmount(new BigDecimal("990.00"));
+        saved.setCurrency("KGS");
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty());
+        when(orderRepository.saveAndFlush(any(Order.class))).thenReturn(saved);
+
+        Order result = orderService.createForProduct(user, 7L);
+
+        assertEquals(saved, result);
+        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).saveAndFlush(captor.capture());
+        Order created = captor.getValue();
+        assertEquals(product, created.getProduct());
+        assertEquals(new BigDecimal("990.00"), created.getAmount());
+        assertEquals("KGS", created.getCurrency());
+        assertEquals(Order.OrderStatus.PENDING, created.getStatus());
+        verify(orderEventService).record(saved, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
+                "Продукт «Гайд по сну», сумма 990.00 KGS");
+    }
+
+    @Test
+    void markPaidForProductDoesNotCreateEnrollment() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        Order order = productOrder(Order.OrderStatus.PENDING);
+        order.setAmount(new BigDecimal("990.00"));
+        order.setCurrency("KGS");
+        when(orderRepository.markPaid(20L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
+        when(orderRepository.findById(20L)).thenReturn(Optional.of(order));
+
+        boolean result = orderService.markPaid(20L);
+
+        assertTrue(result);
+        verifyNoInteractions(enrollmentRepository);
+        verify(orderEventService).record(order, OrderEvent.Action.PAID,
+                Order.OrderStatus.PENDING, Order.OrderStatus.PAID, "Сумма 990.00 KGS");
+    }
+
+    @Test
+    void hasPaidProductChecksRepositoryAndHandlesNulls() {
+        User user = user();
+        when(orderRepository.existsByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PAID))
+                .thenReturn(true);
+
+        assertTrue(orderService.hasPaidProduct(user, 7L));
+        assertFalse(orderService.hasPaidProduct(null, 7L));
+        assertFalse(orderService.hasPaidProduct(user, null));
     }
 
     private static User user() {
@@ -276,12 +404,54 @@ class OrderServiceImplTest {
         return order;
     }
 
-    private static Enrollment enrollment(Enrollment.Status status, LocalDateTime endDate) {
+    private static Enrollment enrollment(Enrollment.Status status, LocalDateTime endDate, LocalDateTime now) {
         Enrollment enrollment = new Enrollment();
         enrollment.setStatus(status);
         enrollment.setSourceType(Enrollment.SourceType.PURCHASE);
-        enrollment.setAccessStartDate(LocalDateTime.now().minusDays(30));
+        enrollment.setAccessStartDate(now.minusDays(30));
         enrollment.setAccessEndDate(endDate);
         return enrollment;
+    }
+
+    private static Product product() {
+        Product product = new Product();
+        product.setId(7L);
+        product.setTitle("Гайд по сну");
+        product.setProductType(Product.ProductType.GUIDE);
+        product.setPrice(new BigDecimal("990.00"));
+        product.setCurrency("KGS");
+        return product;
+    }
+
+    private static Order productOrder(Order.OrderStatus status) {
+        Order order = new Order();
+        order.setId(20L);
+        order.setUser(user());
+        order.setProduct(product());
+        order.setStatus(status);
+        return order;
+    }
+
+    @Test
+    void paidProductsAreListedOnceEach() {
+        User user = user();
+        Product guide = Product.builder().title("Методичка").build();
+        guide.setId(7L);
+        Product intensive = Product.builder().title("Интенсив").build();
+        intensive.setId(8L);
+        Order first = Order.builder().product(guide).build();
+        Order second = Order.builder().product(intensive).build();
+        Order repeat = Order.builder().product(guide).build();
+        when(orderRepository.findPaidProductOrders(1L, Order.OrderStatus.PAID)).thenReturn(List.of(first, second, repeat));
+
+        List<Product> products = orderService.getPaidProducts(user);
+
+        assertEquals(List.of(guide, intensive), products);
+    }
+
+    @Test
+    void guestHasNoPaidProducts() {
+        assertTrue(orderService.getPaidProducts(null).isEmpty());
+        verifyNoInteractions(orderRepository);
     }
 }

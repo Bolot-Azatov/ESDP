@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.test.esdp.dto.FeedbackForm;
 import org.test.esdp.model.FeedbackMessage;
 import org.test.esdp.repository.FeedbackMessageRepository;
+import org.test.esdp.service.NotificationService;
 
 import java.util.List;
 
@@ -26,6 +27,9 @@ class FeedbackServiceImplTest {
 
     @Mock
     private FeedbackMessageRepository feedbackMessageRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private FeedbackServiceImpl feedbackService;
@@ -46,6 +50,7 @@ class FeedbackServiceImplTest {
         assertEquals("Гульмира", saved.getName());
         assertEquals("gulmira@test.com", saved.getEmail());
         assertEquals("Хочу узнать больше о курсах.", saved.getMessage());
+        verify(notificationService).notifyAdmins("telegram.notify.feedback.new", "/admin/feedback");
     }
 
     @Test

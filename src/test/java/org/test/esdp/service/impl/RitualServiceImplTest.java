@@ -5,7 +5,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.dto.CourseStructure;
@@ -23,7 +25,10 @@ import org.test.esdp.repository.NeuroRitualRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -49,6 +55,9 @@ class RitualServiceImplTest {
     @Mock
     private CourseService courseService;
 
+    @Spy
+    private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
+
     @InjectMocks
     private RitualServiceImpl ritualService;
 
@@ -56,14 +65,14 @@ class RitualServiceImplTest {
     void markDoneSavesLogForToday() {
         User user = user(1L);
         NeuroRitual ritual = ritual(10L, 7);
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 10L, today)).thenReturn(Optional.empty());
         when(neuroRitualRepository.findById(10L)).thenReturn(Optional.of(ritual));
 
         ritualService.markDone(user, 10L);
 
         ArgumentCaptor<NeuroRitualLog> captor = ArgumentCaptor.forClass(NeuroRitualLog.class);
-        verify(neuroRitualLogRepository).save(captor.capture());
+        verify(neuroRitualLogRepository).saveAndFlush(captor.capture());
         NeuroRitualLog saved = captor.getValue();
         assertEquals(today, saved.getLogDate());
         assertTrue(saved.getIsCompleted());
@@ -72,20 +81,69 @@ class RitualServiceImplTest {
     }
 
     @Test
+    void tuesdayTwoAmInBishkekLogsOnTuesdayAndTodayIsNotFuture() {
+        Clock bishkekTwoAm = Clock.fixed(
+                Instant.parse("2026-11-30T20:00:00Z"),
+                ZoneId.of("Asia/Bishkek")
+        );
+        RitualServiceImpl bishkekService = new RitualServiceImpl(
+                neuroRitualRepository, neuroRitualLogRepository, accessService, courseService, bishkekTwoAm
+        );
+
+        User user = user(1L);
+        NeuroRitual ritual = ritual(10L, 7);
+        LocalDate bishkekTuesday = LocalDate.of(2026, 12, 1);
+
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 10L, bishkekTuesday))
+                .thenReturn(Optional.empty());
+        when(neuroRitualRepository.findById(10L)).thenReturn(Optional.of(ritual));
+
+        bishkekService.markDone(user, 10L);
+
+        ArgumentCaptor<NeuroRitualLog> captor = ArgumentCaptor.forClass(NeuroRitualLog.class);
+        verify(neuroRitualLogRepository).saveAndFlush(captor.capture());
+        assertEquals(bishkekTuesday, captor.getValue().getLogDate());
+
+        mockOneCourseWithRitual(user, 100L, 500L, ritual);
+        List<RitualDayView> days = bishkekService.getWeekSummary(user).get(0).getDays();
+
+        assertEquals(LocalDate.of(2026, 11, 30), days.get(0).getDate());
+        assertEquals(bishkekTuesday, days.get(1).getDate());
+        assertTrue(days.get(1).isToday());
+        assertFalse(days.get(1).isFuture());
+        assertTrue(days.get(2).isFuture());
+    }
+
+    @Test
     void markDoneTwiceADayDoesNotSaveSecondLog() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 10L, today))
                 .thenReturn(Optional.of(log(ritual(10L, 7), today, true)));
 
         ritualService.markDone(user(1L), 10L);
 
-        verify(neuroRitualLogRepository, never()).save(any());
+        verify(neuroRitualLogRepository, never()).saveAndFlush(any());
         verifyNoInteractions(neuroRitualRepository);
     }
 
     @Test
+    void markDoneParallelSecondClickDoesNotFail() {
+        LocalDate today = LocalDate.now(clock);
+        NeuroRitual ritual = ritual(10L, 7);
+        when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 10L, today))
+                .thenReturn(Optional.empty(), Optional.of(log(ritual, today, true)));
+        when(neuroRitualRepository.findById(10L)).thenReturn(Optional.of(ritual));
+        when(neuroRitualLogRepository.saveAndFlush(any(NeuroRitualLog.class)))
+                .thenThrow(new DataIntegrityViolationException("uq_neuro_ritual_logs_user_ritual_date"));
+
+        ritualService.markDone(user(1L), 10L);
+
+        verify(neuroRitualLogRepository, times(2)).findByUserIdAndRitualIdAndLogDate(1L, 10L, today);
+    }
+
+    @Test
     void markDoneUnknownRitualReturns404() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 99L, today)).thenReturn(Optional.empty());
         when(neuroRitualRepository.findById(99L)).thenReturn(Optional.empty());
 
@@ -93,7 +151,7 @@ class RitualServiceImplTest {
                 () -> ritualService.markDone(user(1L), 99L));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
-        verify(neuroRitualLogRepository, never()).save(any());
+        verify(neuroRitualLogRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -106,7 +164,7 @@ class RitualServiceImplTest {
 
     @Test
     void isDoneTodayTrueWhenLogForTodayExists() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 10L, today))
                 .thenReturn(Optional.of(log(ritual(10L, 7), today, true)));
 
@@ -115,7 +173,7 @@ class RitualServiceImplTest {
 
     @Test
     void isDoneTodayFalseWhenNoLogForToday() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         when(neuroRitualLogRepository.findByUserIdAndRitualIdAndLogDate(1L, 10L, today)).thenReturn(Optional.empty());
 
         assertFalse(ritualService.isDoneToday(user(1L), 10L));
@@ -133,7 +191,7 @@ class RitualServiceImplTest {
         List<RitualDayView> days = summary.get(0).getDays();
         assertEquals(7, days.size());
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate expectedMonday = today.with(java.time.DayOfWeek.MONDAY);
         LocalDate expectedSunday = expectedMonday.plusDays(6);
 
@@ -144,37 +202,37 @@ class RitualServiceImplTest {
     }
 
     @Test
-void weekSummaryCountsOnlyCompletedLogs() {
-    User user = user(1L);
-    NeuroRitual ritual = ritual(10L, 7);
-    LocalDate today = LocalDate.now();
-    LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
-    LocalDate endOfWeek = startOfWeek.plusDays(6);
+    void weekSummaryCountsOnlyCompletedLogs() {
+        User user = user(1L);
+        NeuroRitual ritual = ritual(10L, 7);
+        LocalDate today = LocalDate.now(clock);
+        LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
+        LocalDate endOfWeek = startOfWeek.plusDays(6);
 
-    int todayIndex = today.getDayOfWeek().getValue() - 1; // 0 (Пн) .. 6 (Вс)
-    int otherCompletedIndex = (todayIndex + 1) % 7;
-    int notCompletedIndex = (todayIndex + 2) % 7;
+        int todayIndex = today.getDayOfWeek().getValue() - 1;
+        int otherCompletedIndex = (todayIndex + 1) % 7;
+        int notCompletedIndex = (todayIndex + 2) % 7;
 
-    mockOneCourseWithRitual(user, 100L, 500L, ritual);
-    when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, startOfWeek, endOfWeek)).thenReturn(List.of(
-            log(ritual, today, true),
-            log(ritual, startOfWeek.plusDays(notCompletedIndex), false),
-            log(ritual, startOfWeek.plusDays(otherCompletedIndex), true)
-    ));
+        mockOneCourseWithRitual(user, 100L, 500L, ritual);
+        when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, startOfWeek, endOfWeek)).thenReturn(List.of(
+                log(ritual, today, true),
+                log(ritual, startOfWeek.plusDays(notCompletedIndex), false),
+                log(ritual, startOfWeek.plusDays(otherCompletedIndex), true)
+        ));
 
-    RitualWeekView view = ritualService.getWeekSummary(user).get(0);
+        RitualWeekView view = ritualService.getWeekSummary(user).get(0);
 
-    assertEquals(2, view.getCompletedCount());
-    assertTrue(view.isDoneToday());
-    assertFalse(view.getDays().get(notCompletedIndex).isCompleted());
-    assertTrue(view.getDays().get(otherCompletedIndex).isCompleted());
-}
+        assertEquals(2, view.getCompletedCount());
+        assertTrue(view.isDoneToday());
+        assertFalse(view.getDays().get(notCompletedIndex).isCompleted());
+        assertTrue(view.getDays().get(otherCompletedIndex).isCompleted());
+    }
 
     @Test
     void weekSummaryNotDoneTodayWhenTodayLogIsNotCompleted() {
         User user = user(1L);
         NeuroRitual ritual = ritual(10L, 7);
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
         LocalDate endOfWeek = startOfWeek.plusDays(6);
 

@@ -18,8 +18,10 @@ import org.test.esdp.repository.ThreadMessageRepository;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
+import org.test.esdp.service.NotificationService;
 import org.test.esdp.service.SupportService;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
@@ -35,6 +37,8 @@ public class SupportServiceImpl implements SupportService {
     private final AccessService accessService;
     private final CourseService courseService;
     private final EnrollmentService enrollmentService;
+    private final NotificationService notificationService;
+    private final Clock clock;
 
     @Override
     @Transactional
@@ -65,6 +69,7 @@ public class SupportServiceImpl implements SupportService {
         supportThreadRepository.save(thread);
 
         saveMessage(thread, student, cleanText);
+        notifyCurator(thread, "telegram.notify.question.new");
 
         log.info("Создан вопрос {} от пользователя {} по уроку {}", thread.getId(), student.getId(), itemId);
         return thread;
@@ -83,13 +88,21 @@ public class SupportServiceImpl implements SupportService {
         String cleanText = clean(text);
         saveMessage(thread, sender, cleanText);
 
-        if (Objects.equals(thread.getStudent().getId(), sender.getId())) {
+        boolean fromStudent = Objects.equals(thread.getStudent().getId(), sender.getId());
+        if (fromStudent) {
             thread.setStatus(SupportThread.ThreadStatus.WAITING_CURATOR);
         } else {
             thread.setStatus(SupportThread.ThreadStatus.ANSWERED);
         }
-        thread.setUpdatedAt(LocalDateTime.now());
+        thread.setUpdatedAt(LocalDateTime.now(clock));
         supportThreadRepository.save(thread);
+
+        if (fromStudent) {
+            notifyCurator(thread, "telegram.notify.question.studentReply");
+        } else {
+            notificationService.notifyUser(thread.getStudent(), "telegram.notify.question.curatorReply",
+                    "/cabinet/messages/" + thread.getId());
+        }
 
         log.info("Новое сообщение в вопросе {} от {}", threadId, sender.getId());
     }
@@ -195,6 +208,15 @@ public class SupportServiceImpl implements SupportService {
             result = loader.apply(result.getTotalPages() - 1);
         }
         return result;
+    }
+
+    private void notifyCurator(SupportThread thread, String messageKey) {
+        String path = "/curator/questions/" + thread.getId();
+        if (thread.getCurator() != null) {
+            notificationService.notifyUser(thread.getCurator(), messageKey, path);
+        } else {
+            notificationService.notifyAdmins(messageKey, path);
+        }
     }
 
     private void saveMessage(SupportThread thread, User sender, String text) {

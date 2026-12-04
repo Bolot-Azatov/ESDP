@@ -19,7 +19,7 @@
         <div class="small mb-2" role="status"><@spring.message "course.buy.verifyEmail"/></div>
         <a href="/verify-email" class="${cls}"><@spring.message "course.buy.verifyAction"/></a>
     <#elseif currentUser??>
-        <form method="post" action="/courses/${course.id?c}/buy" class="m-0">
+        <form method="post" action="/courses/${course.id?c}/buy" class="m-0" data-single-submit>
             <#if _csrf??>
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             </#if>
@@ -110,7 +110,7 @@
                                     <@spring.message "course.buy.verifyAction"/> <i class="bi bi-envelope-check ms-1"></i>
                                 </a>
                             <#elseif currentUser??>
-                                <form method="post" action="/courses/${course.id?c}/buy">
+                                <form method="post" action="/courses/${course.id?c}/buy" data-single-submit>
                                     <#if _csrf??>
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     </#if>

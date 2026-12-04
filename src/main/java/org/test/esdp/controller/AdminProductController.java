@@ -72,6 +72,8 @@ public class AdminProductController {
             BindingResult bindingResult,
             @RequestParam(value = "coverFile", required = false)
             MultipartFile coverFile,
+            @RequestParam(value = "pdfFile", required = false)
+            MultipartFile pdfFile,
             Model model,
             RedirectAttributes redirectAttributes
     ) {
@@ -84,6 +86,11 @@ public class AdminProductController {
             if (coverFile != null && !coverFile.isEmpty()) {
                 productForm.setCoverUrl(
                         "/uploads/" + fileStorageService.save(coverFile, "covers")
+                );
+            }
+            if (pdfFile != null && !pdfFile.isEmpty()) {
+                productForm.setFileUrl(
+                        fileStorageService.save(pdfFile, "products")
                 );
             }
         } catch (ResponseStatusException ex) {
@@ -109,6 +116,8 @@ public class AdminProductController {
             BindingResult bindingResult,
             @RequestParam(value = "coverFile", required = false)
             MultipartFile coverFile,
+            @RequestParam(value = "pdfFile", required = false)
+            MultipartFile pdfFile,
             Model model,
             RedirectAttributes redirectAttributes
     ) {
@@ -127,6 +136,11 @@ public class AdminProductController {
                     productForm.getCoverUrl().isBlank()) {
                 productForm.setCoverUrl(
                         productService.toForm(id).getCoverUrl()
+                );
+            }
+            if (pdfFile != null && !pdfFile.isEmpty()) {
+                productForm.setFileUrl(
+                        fileStorageService.save(pdfFile, "products")
                 );
             }
         } catch (ResponseStatusException ex) {

@@ -16,29 +16,39 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.web.servlet.HandlerMapping;
 import org.test.esdp.service.RateLimitService;
+import org.test.esdp.service.TelegramBotService;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
+    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com",
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+            "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+            "img-src 'self' data: blob:",
+            "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+            "connect-src 'self' https://cdn.jsdelivr.net",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self' https://t.me",
+            "frame-ancestors 'self'"
+    );
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            @Qualifier("requestMappingHandlerMapping")
-            HandlerMapping handlerMapping,
+            @Qualifier("requestMappingHandlerMapping") HandlerMapping handlerMapping,
             RateLimitService rateLimitService
     ) throws Exception {
 
-        LoginRateLimitFilter loginRateLimitFilter =
-                new LoginRateLimitFilter(rateLimitService);
+        LoginRateLimitFilter loginRateLimitFilter = new LoginRateLimitFilter(rateLimitService);
 
-        SavedRequestAwareAuthenticationSuccessHandler successHandler =
-                new SavedRequestAwareAuthenticationSuccessHandler();
-
+        SavedRequestAwareAuthenticationSuccessHandler successHandler = new SavedRequestAwareAuthenticationSuccessHandler();
         successHandler.setDefaultTargetUrl("/");
 
-        SimpleUrlAuthenticationFailureHandler failureHandler =
-                new SimpleUrlAuthenticationFailureHandler("/login?error");
+        SimpleUrlAuthenticationFailureHandler failureHandler = new SimpleUrlAuthenticationFailureHandler("/login?error");
 
         http
                 .authorizeHttpRequests(a -> a
@@ -49,6 +59,7 @@ public class SecurityConfig {
                                 "/certificates/verify/*",
                                 "/images/**",
                                 "/uploads/covers/**",
+                                "/uploads/content/**",
                                 "/favicon.ico",
                                 "/.well-known/**",
                                 "/register",
@@ -66,48 +77,35 @@ public class SecurityConfig {
                                 "/courses",
                                 "/courses/*",
                                 "/products",
+                                "/products/*",
                                 "/blog",
                                 "/blog/*",
-                                "/error"
+                                "/error",
+                                TelegramBotService.WEBHOOK_PATH
                         ).permitAll()
-                        .requestMatchers("/admin", "/admin/**")
-                        .hasRole("ADMIN")
-                        .requestMatchers("/curator", "/curator/**")
-                        .hasAnyRole("CURATOR", "ADMIN")
-                        .requestMatchers(
-                                "/cabinet",
-                                "/cabinet/**",
-                                "/learn/**"
-                        ).authenticated()
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/curator", "/curator/**").hasAnyRole("CURATOR", "ADMIN")
+                        .requestMatchers("/cabinet", "/cabinet/**", "/learn/**").authenticated()
                         .anyRequest().authenticated()
                 )
+                .csrf(c -> c.ignoringRequestMatchers(TelegramBotService.WEBHOOK_PATH))
+                .headers(h -> h
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                )
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint(
-                                new NotFoundAwareEntryPoint(handlerMapping)
-                        )
+                        .authenticationEntryPoint(new NotFoundAwareEntryPoint(handlerMapping))
                 )
-                .addFilterBefore(
-                        loginRateLimitFilter,
-                        UsernamePasswordAuthenticationFilter.class
-                )
+                .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .formLogin(f -> f
                         .loginPage("/login")
                         .usernameParameter("email")
                         .successHandler((request, response, authentication) -> {
-
                             loginRateLimitFilter.recordSuccess(request);
-
-                            successHandler.onAuthenticationSuccess(
-                                    request, response, authentication
-                            );
+                            successHandler.onAuthenticationSuccess(request, response, authentication);
                         })
                         .failureHandler((request, response, exception) -> {
-
                             loginRateLimitFilter.recordFailure(request);
-
-                            failureHandler.onAuthenticationFailure(
-                                    request, response, exception
-                            );
+                            failureHandler.onAuthenticationFailure(request, response, exception);
                         })
                         .permitAll()
                 )
@@ -140,4 +138,4 @@ public class SecurityConfig {
     public HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();
     }
-}
+}

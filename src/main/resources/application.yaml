@@ -4,10 +4,14 @@ server:
     session:
       cookie:
         secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: lax
 
 spring:
   application:
     name: ESDP
+
+  jackson:
+    time-zone: Asia/Bishkek
 
   config:
     import: optional:file:.env[.properties]
@@ -29,12 +33,17 @@ spring:
     show-sql: true
     properties:
       hibernate:
+        jdbc:
+          time_zone: Asia/Bishkek
         format_sql: true
+        default_batch_fetch_size: 50
 
   freemarker:
     suffix: .ftlh
     charset: UTF-8
     expose-request-attributes: true
+    settings:
+      time_zone: Asia/Bishkek
 
   messages:
     basename: messages/common,messages/public,messages/auth,messages/cabinet,messages/curator,messages/admin
@@ -67,6 +76,9 @@ app:
   mail:
     from: ${MAIL_FROM:${MAIL_USER:no-reply@brainecology.local}}
     console: ${MAIL_CONSOLE:false}
+
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
 
   admin:
     email: ${ADMIN_EMAIL:}

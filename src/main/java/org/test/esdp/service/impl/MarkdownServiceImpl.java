@@ -5,6 +5,7 @@ import org.commonmark.renderer.html.HtmlRenderer;
 import org.commonmark.renderer.text.TextContentRenderer;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.jsoup.safety.Safelist;
 import org.springframework.stereotype.Service;
 import org.test.esdp.service.MarkdownService;
@@ -22,8 +23,9 @@ public class MarkdownServiceImpl implements MarkdownService {
             .addTags("p", "br", "h1", "h2", "h3", "h4", "h5", "h6",
                     "strong", "b", "em", "i", "u", "s", "del", "sub", "sup",
                     "ul", "ol", "li", "blockquote", "a", "code", "pre", "hr",
-                    "table", "thead", "tbody", "tfoot", "tr", "th", "td", "div", "span")
+                    "table", "thead", "tbody", "tfoot", "tr", "th", "td", "div", "span", "img")
             .addAttributes("a", "href", "title", "target", "rel")
+            .addAttributes("img", "src", "alt", "width", "height")
             .addAttributes("td", "colspan", "rowspan")
             .addAttributes("th", "colspan", "rowspan")
             .addProtocols("a", "href", "http", "https", "mailto", "tel");
@@ -47,7 +49,7 @@ public class MarkdownServiceImpl implements MarkdownService {
             return "";
         }
         if (looksLikeRichHtml(text)) {
-            return Jsoup.clean(text, "", RICH_SAFELIST, OUTPUT_SETTINGS).trim();
+            return keepOwnImages(Jsoup.clean(text, "", RICH_SAFELIST, OUTPUT_SETTINGS)).trim();
         }
         return renderer.render(parser.parse(text));
     }
@@ -61,6 +63,23 @@ public class MarkdownServiceImpl implements MarkdownService {
             return Jsoup.parse(text).text().replaceAll("\\s+", " ").trim();
         }
         return textRenderer.render(parser.parse(text)).replaceAll("\\s+", " ").trim();
+    }
+
+    private String keepOwnImages(String html) {
+        if (!html.contains("<img")) {
+            return html;
+        }
+        Document document = Jsoup.parseBodyFragment(html);
+        document.outputSettings(OUTPUT_SETTINGS);
+        for (Element img : document.select("img")) {
+            String src = img.attr("src");
+            if (!src.matches("/uploads/content/[0-9a-fA-F-]{36}\\.(?i:jpg|jpeg|png|webp)")) {
+                img.remove();
+            } else {
+                img.attr("loading", "lazy");
+            }
+        }
+        return document.body().html();
     }
 
     private boolean looksLikeRichHtml(String text) {

@@ -46,6 +46,36 @@ class FileStorageServiceImplTest {
         assertThrows(ResponseStatusException.class, () -> storage.save(file("huge.pdf", huge), "materials"));
     }
 
+    @Test
+    void savesContentImageInsideContentFolder() throws Exception {
+        byte[] png = new byte[]{(byte) 137, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0, 0, 0};
+        String relative = storage.save(file("photo.PNG", png), "content");
+        assertTrue(relative.matches("content/[0-9a-f-]{36}\\.png"));
+        assertTrue(Files.exists(tempDir.resolve(relative)));
+    }
+
+    @Test
+    void rejectsPdfAndImagesOver5MbInContent() {
+        assertThrows(ResponseStatusException.class, () -> storage.save(file("doc.pdf", "%PDF-1.7".getBytes()), "content"));
+        byte[] big = new byte[5 * 1024 * 1024 + 1];
+        big[0] = (byte) 255;
+        big[1] = (byte) 216;
+        big[2] = (byte) 255;
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> storage.save(file("big.jpg", big), "content"));
+        assertEquals(413, ex.getStatusCode().value());
+    }
+
+    @Test
+    void savesPdfUsingRandomNameInsideProductsAndRejectsNonPdf() throws Exception {
+        MockMultipartFile pdf = file("guide.pdf", "%PDF-1.7\ncontent".getBytes());
+        String relative = storage.save(pdf, "products");
+        assertTrue(relative.matches("products/[0-9a-f-]{36}\\.pdf"));
+        assertTrue(Files.exists(tempDir.resolve(relative)));
+
+        byte[] png = new byte[]{(byte) 137, 'P', 'N', 'G', 13, 10, 26, 10};
+        assertThrows(ResponseStatusException.class, () -> storage.save(file("cover.png", png), "products"));
+    }
+
     private MockMultipartFile file(String name, byte[] content) {
         return new MockMultipartFile("file", name, "application/octet-stream", content);
     }

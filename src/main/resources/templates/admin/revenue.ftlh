@@ -86,6 +86,39 @@
                     </div>
                 </#if>
             </div>
+
+            <div style="margin-top: 40px;">
+                <h2 class="h2" style="margin-bottom: 16px;">${c.t("admin.revenue.productsTitle")}</h2>
+            </div>
+
+            <div class="card adm-table-wrap">
+                <#if products?has_content>
+                    <table class="adm-table rev-table">
+                        <thead>
+                        <tr>
+                            <th>${c.t("admin.revenue.col.product")}</th>
+                            <th>${c.t("admin.revenue.col.type")}</th>
+                            <th class="rev-num">${c.t("admin.revenue.col.orders")}</th>
+                            <th class="rev-num">${c.t("admin.revenue.col.amount")}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <#list products as pRow>
+                            <tr>
+                                <td style="font-weight: 600;">${pRow.productTitle}</td>
+                                <td>${c.t("admin.products.type." + pRow.productType)}</td>
+                                <td class="rev-num">${pRow.orders?c}</td>
+                                <td class="rev-num"><@amounts row=pRow/></td>
+                            </tr>
+                        </#list>
+                        </tbody>
+                    </table>
+                <#else>
+                    <div style="text-align: center; padding: 30px; color: var(--mut);">
+                        ${c.t("admin.revenue.productsEmpty")}
+                    </div>
+                </#if>
+            </div>
         </div>
     </section>
 </@l.main>

@@ -55,10 +55,9 @@ hasConfirmModal=true>
                 <tr>
                     <th>ID</th>
                     <th>${c.t("admin.student")}</th>
-                    <th>${c.t("admin.course")}</th>
                     <th>${c.t("admin.amount")}</th>
                     <th>${c.t("admin.status")}</th>
-                    <th>${c.t("admin.orders.col.date")}</th>
+                    <th>${c.t("admin.orders.col.item")}</th>
                     <th></th>
                 </tr>
                 </thead>
@@ -70,7 +69,6 @@ hasConfirmModal=true>
                             <b>${order.user.firstName} ${order.user.lastName}</b>
                             <small class="d-block text-secondary">${order.user.email}</small>
                         </td>
-                        <td data-label="${c.t("admin.course")}">${order.course.title}</td>
                         <td data-label="${c.t("admin.amount")}" class="fw-bold text-nowrap">
                             ${order.amount} ${order.currency}
                         </td>
@@ -87,8 +85,14 @@ hasConfirmModal=true>
                                 <span class="tag">${order.status}</span>
                             </#if>
                         </td>
-                        <td data-label="${c.t("admin.orders.col.date")}" class="text-nowrap small text-secondary">
-                            ${f.dateTime(order.createdAt)}
+                        <td data-label="${c.t("admin.orders.col.item")}">
+                            <#if order.course??>
+                                <span class="tag tag--blue me-1">${c.t("admin.orders.itemType.course")}</span>
+                                <b>${order.course.title}</b>
+                            <#elseif order.product??>
+                                <span class="tag me-1">${c.t("admin.orders.itemType.product")} · ${c.t("admin.products.type." + order.product.productType)}</span>
+                                <b>${order.product.title}</b>
+                            </#if>
                         </td>
                         <td data-label="" class="text-end text-nowrap">
                             <div class="row-actions">
@@ -96,7 +100,7 @@ hasConfirmModal=true>
                                     <form method="post"
                                           action="/admin/orders/${order.id?c}/paid"
                                           class="d-inline"
-                                          onsubmit="this.querySelector('button').disabled = true; return true;">
+                                          data-single-submit>
                                         <#if _csrf??>
                                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                         </#if>

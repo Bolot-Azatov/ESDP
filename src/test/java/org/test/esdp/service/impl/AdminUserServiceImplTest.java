@@ -5,16 +5,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.core.session.SessionInformation;
-import org.springframework.security.core.session.SessionRegistry;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.exception.SelfBlockException;
 import org.test.esdp.exception.SelfRoleChangeException;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
+import org.test.esdp.service.UserSessionService;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -35,7 +31,7 @@ class AdminUserServiceImplTest {
     private UserRepository userRepository;
 
     @Mock
-    private SessionRegistry sessionRegistry;
+    private UserSessionService userSessionService;
 
     @InjectMocks
     private AdminUserServiceImpl adminUserService;
@@ -50,7 +46,7 @@ class AdminUserServiceImplTest {
 
         assertEquals(User.Role.ADMIN, admin.getRole());
         verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(sessionRegistry);
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
@@ -63,7 +59,7 @@ class AdminUserServiceImplTest {
 
         assertEquals(User.Role.ADMIN, admin.getRole());
         verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(sessionRegistry);
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
@@ -76,7 +72,7 @@ class AdminUserServiceImplTest {
 
         assertTrue(admin.getIsActive());
         verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(sessionRegistry);
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
@@ -89,45 +85,31 @@ class AdminUserServiceImplTest {
 
         assertTrue(admin.getIsActive());
         verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(sessionRegistry);
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
     void changingOtherUsersRoleSavesAndExpiresAllTheirSessions() {
         User student = user(2L, "student@brain.test", User.Role.STUDENT, true);
-        UserDetails studentPrincipal = principal("STUDENT@BRAIN.TEST");
-        UserDetails otherPrincipal = principal("someone-else@brain.test");
-        SessionInformation firstSession = mock(SessionInformation.class);
-        SessionInformation secondSession = mock(SessionInformation.class);
         when(userRepository.findById(2L)).thenReturn(Optional.of(student));
-        when(sessionRegistry.getAllPrincipals()).thenReturn(List.<Object>of(studentPrincipal, otherPrincipal));
-        when(sessionRegistry.getAllSessions(studentPrincipal, false))
-                .thenReturn(List.of(firstSession, secondSession));
 
         adminUserService.changeRole(2L, User.Role.CURATOR, "admin@brain.test");
 
         assertEquals(User.Role.CURATOR, student.getRole());
         verify(userRepository).save(student);
-        verify(sessionRegistry).getAllSessions(studentPrincipal, false);
-        verify(sessionRegistry, never()).getAllSessions(otherPrincipal, false);
-        verify(firstSession).expireNow();
-        verify(secondSession).expireNow();
+        verify(userSessionService).expireAllSessions(student);
     }
 
     @Test
     void blockingOtherUserSavesAndExpiresSessions() {
         User student = user(2L, "student@brain.test", User.Role.STUDENT, true);
-        UserDetails principal = principal("student@brain.test");
-        SessionInformation session = mock(SessionInformation.class);
         when(userRepository.findById(2L)).thenReturn(Optional.of(student));
-        when(sessionRegistry.getAllPrincipals()).thenReturn(List.<Object>of(principal));
-        when(sessionRegistry.getAllSessions(principal, false)).thenReturn(List.of(session));
 
         adminUserService.toggleActive(2L, "admin@brain.test");
 
         assertFalse(student.getIsActive());
         verify(userRepository).save(student);
-        verify(session).expireNow();
+        verify(userSessionService).expireAllSessions(student);
     }
 
     @Test
@@ -139,7 +121,7 @@ class AdminUserServiceImplTest {
 
         assertTrue(student.getIsActive());
         verify(userRepository).save(student);
-        verifyNoInteractions(sessionRegistry);
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
@@ -151,7 +133,7 @@ class AdminUserServiceImplTest {
 
         assertEquals(404, exception.getStatusCode().value());
         verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(sessionRegistry);
+        verifyNoInteractions(userSessionService);
     }
 
     @Test
@@ -163,7 +145,7 @@ class AdminUserServiceImplTest {
 
         assertEquals(404, exception.getStatusCode().value());
         verify(userRepository, never()).save(any(User.class));
-        verifyNoInteractions(sessionRegistry);
+        verifyNoInteractions(userSessionService);
     }
 
     private User user(Long id, String email, User.Role role, boolean active) {
@@ -174,12 +156,4 @@ class AdminUserServiceImplTest {
         user.setIsActive(active);
         return user;
     }
-
-    private UserDetails principal(String email) {
-        return org.springframework.security.core.userdetails.User.withUsername(email)
-                .password("password")
-                .roles("STUDENT")
-                .build();
-    }
 }
-

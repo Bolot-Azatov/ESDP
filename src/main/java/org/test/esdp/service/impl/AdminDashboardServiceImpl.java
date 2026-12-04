@@ -23,6 +23,7 @@ import org.test.esdp.service.AdminDashboardService;
 import org.test.esdp.service.TranslationRules;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -45,11 +46,12 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     private final CorporateRequestRepository corporateRequestRepository;
     private final CourseRepository courseRepository;
     private final CourseTranslationRepository courseTranslationRepository;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
     public AdminDashboardStats getStats() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         LocalDateTime monthAgo = now.minusDays(DAYS_30);
 
         long totalUsers = userRepository.count();
@@ -61,8 +63,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
 
         long newUsersLast30Days = userRepository.countByCreatedAtAfter(monthAgo);
         long newStudentsLast30Days = userRepository.countByRoleAndCreatedAtAfter(User.Role.STUDENT, monthAgo);
-        long paidOrdersLast30Days = orderRepository.countByStatusAndUpdatedAtAfter(Order.OrderStatus.PAID, monthAgo);
-        long activeEnrollmentsLast30Days = enrollmentRepository
+        long paidOrdersLast30Days = orderRepository.countByStatusAndPaidAtAfter(Order.OrderStatus.PAID, monthAgo);        long activeEnrollmentsLast30Days = enrollmentRepository
                 .countByStatusAndAccessEndDateAfterAndCreatedAtAfter(Enrollment.Status.ACTIVE, now, monthAgo);
 
         long newCorporateRequests = corporateRequestRepository.countByStatus(CorporateRequest.Status.NEW);
@@ -112,7 +113,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
             YearMonth ym = current.minusMonths(i);
             LocalDateTime from = ym.atDay(1).atStartOfDay();
             LocalDateTime to = ym.plusMonths(1).atDay(1).atStartOfDay();
-            long count = orderRepository.countByStatusAndUpdatedAtGreaterThanEqualAndUpdatedAtLessThan(
+            long count = orderRepository.countByStatusAndPaidAtGreaterThanEqualAndPaidAtLessThan(
                     Order.OrderStatus.PAID, from, to);
             months.add(ym);
             counts.add(count);

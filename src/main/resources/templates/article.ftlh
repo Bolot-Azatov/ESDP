@@ -44,7 +44,7 @@
                     <#if article.summary?has_content>
                         <p class="lead-in">${article.summary}</p>
                     </#if>
-                    ${contentHtml?no_esc}
+                    <div data-zoomable>${contentHtml?no_esc}</div>
                     <div class="disclaimer mt-4"><i class="bi bi-info-circle text-primary fs-5"></i> <@spring.message "blog.article.disclaimer"/></div>
                 </article>
                 <aside class="article-side">

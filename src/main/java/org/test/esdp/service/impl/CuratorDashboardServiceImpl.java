@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.CuratorDashboardView;
 import org.test.esdp.dto.SubmissionRowView;
-import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.PracticeSubmission;
 import org.test.esdp.model.SupportThread;
 import org.test.esdp.model.User;
@@ -25,42 +24,37 @@ public class CuratorDashboardServiceImpl implements CuratorDashboardService {
     private final PracticeSubmissionRepository practiceSubmissionRepository;
     private final SupportThreadRepository supportThreadRepository;
 
-    private static final int LATEST_SIZE = 5;
-
     @Override
     @Transactional(readOnly = true)
     public CuratorDashboardView getDashboard(User user) {
         boolean admin = user.getRole() == User.Role.ADMIN;
 
-        List<Enrollment> enrollments;
-        List<PracticeSubmission> waiting;
+        long studentsCount;
+        List<PracticeSubmission> latest;
         List<SupportThread> latestQuestions;
 
         if (admin) {
-            enrollments = curatorEnrollmentRepository.findAll();
-            waiting = practiceSubmissionRepository.findByStatusOrderByCreatedAtAsc(
+            studentsCount = curatorEnrollmentRepository.countDistinctStudents();
+            latest = practiceSubmissionRepository.findTop5ByStatusOrderByCreatedAtAsc(
                     PracticeSubmission.ReviewStatus.SUBMITTED);
             latestQuestions = supportThreadRepository.findTop5ByStatusOrderByUpdatedAtDesc(
                     SupportThread.ThreadStatus.WAITING_CURATOR);
         } else {
-            enrollments = curatorEnrollmentRepository.findByAssignedCuratorIdOrderByUpdatedAtDesc(user.getId());
-            waiting = practiceSubmissionRepository.findByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
+            studentsCount = curatorEnrollmentRepository.countDistinctStudentsByCuratorId(user.getId());
+            latest = practiceSubmissionRepository.findTop5ByEnrollmentAssignedCuratorIdAndStatusOrderByCreatedAtAsc(
                     user.getId(), PracticeSubmission.ReviewStatus.SUBMITTED);
             latestQuestions = supportThreadRepository.findTop5ByCuratorIdAndStatusOrderByUpdatedAtDesc(
                     user.getId(), SupportThread.ThreadStatus.WAITING_CURATOR);
         }
 
         List<SubmissionRowView> latestSubmissions = new ArrayList<>();
-        for (PracticeSubmission submission : waiting) {
-            if (latestSubmissions.size() < LATEST_SIZE) {
-                latestSubmissions.add(SubmissionRowView.from(submission));
-            }
+        for (PracticeSubmission submission : latest) {
+            latestSubmissions.add(SubmissionRowView.from(submission));
         }
 
-        int studentsCount = countStudents(enrollments);
         return new CuratorDashboardView(
-                studentsCount,
-                waiting.size(),
+                (int) studentsCount,
+                (int) countWaitingSubmissions(user),
                 countWaitingQuestions(user),
                 latestSubmissions,
                 latestQuestions,
@@ -86,16 +80,5 @@ public class CuratorDashboardServiceImpl implements CuratorDashboardService {
         }
         return supportThreadRepository.countByCuratorIdAndStatus(
                 user.getId(), SupportThread.ThreadStatus.WAITING_CURATOR);
-    }
-
-    private int countStudents(List<Enrollment> enrollments) {
-        List<Long> studentIds = new ArrayList<>();
-        for (Enrollment enrollment : enrollments) {
-            Long studentId = enrollment.getUser().getId();
-            if (!studentIds.contains(studentId)) {
-                studentIds.add(studentId);
-            }
-        }
-        return studentIds.size();
     }
 }

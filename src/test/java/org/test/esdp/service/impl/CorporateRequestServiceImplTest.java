@@ -16,6 +16,7 @@ import org.test.esdp.model.CorporateRequest;
 import org.test.esdp.model.Course;
 import org.test.esdp.repository.CorporateRequestRepository;
 import org.test.esdp.repository.CourseRepository;
+import org.test.esdp.service.NotificationService;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,6 +39,9 @@ class CorporateRequestServiceImplTest {
 
     @Mock
     private CourseRepository courseRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private CorporateRequestServiceImpl corporateRequestService;
@@ -49,6 +54,7 @@ class CorporateRequestServiceImplTest {
         corporateRequestService.createRequest(form);
 
         verify(corporateRequestRepository, never()).save(any());
+        verifyNoInteractions(notificationService);
     }
 
     @Test
@@ -82,6 +88,7 @@ class CorporateRequestServiceImplTest {
         assertEquals(CorporateRequest.Status.NEW, saved.getStatus());
 
         verify(courseRepository).findById(5L);
+        verify(notificationService).notifyAdmins("telegram.notify.corporate.new", "/admin/corporate-requests");
     }
 
     @Test
