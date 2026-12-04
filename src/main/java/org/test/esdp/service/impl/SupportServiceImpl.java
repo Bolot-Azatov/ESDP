@@ -71,7 +71,7 @@ public class SupportServiceImpl implements SupportService {
         saveMessage(thread, student, cleanText);
         notifyCurator(thread, "telegram.notify.question.new");
 
-        log.info("Создан вопрос {} от пользователя {} по уроку {}", thread.getId(), student.getEmail(), itemId);
+        log.info("Создан вопрос {} от пользователя {} по уроку {}", thread.getId(), student.getId(), itemId);
         return thread;
     }
 
@@ -104,7 +104,7 @@ public class SupportServiceImpl implements SupportService {
                     "/cabinet/messages/" + thread.getId());
         }
 
-        log.info("Новое сообщение в вопросе {} от {}", threadId, sender.getEmail());
+        log.info("Новое сообщение в вопросе {} от {}", threadId, sender.getId());
     }
 
     @Override
@@ -119,7 +119,7 @@ public class SupportServiceImpl implements SupportService {
         thread.setStatus(SupportThread.ThreadStatus.CLOSED);
         supportThreadRepository.save(thread);
 
-        log.info("Вопрос {} закрыт пользователем {}", threadId, user.getEmail());
+        log.info("Вопрос {} закрыт пользователем {}", threadId, user.getId());
     }
 
     @Override

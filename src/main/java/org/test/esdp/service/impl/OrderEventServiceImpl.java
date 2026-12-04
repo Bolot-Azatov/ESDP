@@ -44,14 +44,14 @@ public class OrderEventServiceImpl implements OrderEventService {
                 order.getId(), action,
                 oldStatus != null ? oldStatus : "-",
                 newStatus != null ? newStatus : "-",
-                actor != null ? actor.getEmail() : "система",
-                comment != null ? ", " + comment : "");
+                actor != null ? actor.getId() : "система",
+                comment != null ? ", комментарий приложен" : "");
     }
 
     @Override
     public void recordFailure(Long orderId, String reason) {
         User actor = currentUser();
-        PAYMENTS.warn("Заказ #{}: {}, кто: {}", orderId, reason, actor != null ? actor.getEmail() : "система");
+        PAYMENTS.warn("Заказ #{}: {}, кто: {}", orderId, reason, actor != null ? actor.getId() : "система");
     }
 
     @Override

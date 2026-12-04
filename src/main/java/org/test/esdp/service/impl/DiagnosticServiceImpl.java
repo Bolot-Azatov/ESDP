@@ -178,7 +178,7 @@ public class DiagnosticServiceImpl implements DiagnosticService {
                 .build());
 
         progressService.completeItem(enrollment, item);
-        log.info("Пользователь {} прошёл диагностику {}: {} из {}", user.getEmail(), itemId, totalScore, maxScore);
+        log.info("Пользователь {} прошёл диагностику {}: {} из {}", user.getId(), itemId, totalScore, maxScore);
     }
 
     private List<DiagnosticQuestion> answerableQuestions(Long itemId) {

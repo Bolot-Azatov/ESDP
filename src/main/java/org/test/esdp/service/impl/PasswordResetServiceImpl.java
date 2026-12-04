@@ -72,7 +72,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         Optional<User> optionalUser = userRepository.findByEmail(cleanEmail);
 
         if (optionalUser.isEmpty()) {
-            log.info("Запрос сброса пароля для несуществующего email: {}", cleanEmail);
+            log.info("Запрос сброса пароля: учётная запись не найдена");
             return;
         }
 
@@ -90,7 +90,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
         tokenRepository.save(resetToken);
 
-        log.info("Создан токен сброса пароля для пользователя {}", user.getEmail());
+        log.info("Создан токен сброса пароля для пользователя id={}", user.getId());
 
         String link = baseUrl + "/reset-password?token=" + token;
 
@@ -112,9 +112,9 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             emailService.send(user.getEmail(), subject, text);
         } catch (MailException e) {
             log.error(
-                    "Не удалось отправить письмо для сброса пароля на адрес: {}",
-                    user.getEmail(),
-                    e
+                    "Не удалось отправить письмо для сброса пароля пользователю id={} (тип ошибки: {})",
+                    user.getId(),
+                    e.getClass().getSimpleName()
             );
         }
     }
@@ -156,6 +156,6 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
         tokenRepository.deleteByUser(user);
         userSessionService.expireAllSessions(user);
-        log.info("Пароль пользователя {} успешно изменён", user.getEmail());
+        log.info("Пароль пользователя id={} успешно изменён", user.getId());
     }
 }

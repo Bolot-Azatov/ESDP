@@ -1,5 +1,6 @@
 package org.test.esdp.service.impl;
 
+import org.test.esdp.util.LogMasks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -85,13 +86,13 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         if(user.getEmail().equalsIgnoreCase(adminEmail)) {
 
-            log.warn("Администратор {} попытался изменить роль самому себе", adminEmail);
+            log.warn("Администратор {} попытался изменить роль самому себе", LogMasks.maskEmail(adminEmail));
             throw new SelfRoleChangeException("Вы не можете изменить роль самому себе");
         }
 
         user.setRole(role);
         userRepository.save(user);
-        log.info("Администратор {} изменил роль пользователя {} на {}", adminEmail, user.getEmail(), role);
+        log.info("Администратор {} изменил роль пользователя id={} на {}", LogMasks.maskEmail(adminEmail), user.getId(), role);
 
         userSessionService.expireAllSessions(user);
     }
@@ -108,14 +109,14 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         if(user.getEmail().equalsIgnoreCase(adminEmail)) {
 
-            log.warn("Администратор {} попытался заблокировать сам себя", adminEmail);
+            log.warn("Администратор {} попытался заблокировать сам себя", LogMasks.maskEmail(adminEmail));
             throw new SelfBlockException("Вы не можете заблокировать самого себя");
         }
 
         boolean currentStatus = Boolean.TRUE.equals(user.getIsActive());
         user.setIsActive(!currentStatus);
         userRepository.save(user);
-        log.info("Администратор {} изменил статус активности пользователя {} на {}", adminEmail, user.getEmail(), !currentStatus);
+        log.info("Администратор {} изменил статус активности пользователя id={} на {}", LogMasks.maskEmail(adminEmail), user.getId(), !currentStatus);
 
         if (!user.getIsActive()) {
             userSessionService.expireAllSessions(user);

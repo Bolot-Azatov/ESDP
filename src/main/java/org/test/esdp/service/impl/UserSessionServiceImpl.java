@@ -1,5 +1,6 @@
 package org.test.esdp.service.impl;
 
+import org.test.esdp.util.LogMasks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.session.SessionInformation;
@@ -37,7 +38,7 @@ public class UserSessionServiceImpl implements UserSessionService {
                     if (currentSessionId != null && currentSessionId.equals(session.getSessionId())) {
                         continue;
                     }
-                    log.info("Инвалидация сессии ID={} для пользователя {}", session.getSessionId(), email);
+                    log.info("Инвалидация сессии для пользователя {}", LogMasks.maskEmail(email));
                     session.expireNow();
                 }
             }

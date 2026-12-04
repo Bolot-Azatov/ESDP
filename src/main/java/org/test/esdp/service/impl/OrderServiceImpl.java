@@ -56,7 +56,7 @@ public class OrderServiceImpl implements OrderService {
         );
 
         if (pendingOrder.isPresent()) {
-            log.info("Возврат существующего заказа PENDING для пользователя {} и курса {}", user.getEmail(), courseId);
+            log.info("Возврат существующего заказа PENDING для пользователя id={} и курса {}", user.getId(), courseId);
             return pendingOrder.get();
         }
 
@@ -80,10 +80,10 @@ public class OrderServiceImpl implements OrderService {
             if (existing.isEmpty()) {
                 throw e;
             }
-            log.info("Повторный заказ PENDING для пользователя {} и курса {} не создан", user.getEmail(), courseId);
+            log.info("Повторный заказ PENDING для пользователя id={} и курса {} не создан", user.getId(), courseId);
             return existing.get();
         }
-        log.info("Создан заказ {} (PENDING) для пользователя {}", savedOrder.getId(), user.getEmail());
+        log.info("Создан заказ {} (PENDING) для пользователя id={}", savedOrder.getId(), user.getId());
         orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
                 "Курс «" + course.getTitle() + "», сумма " + savedOrder.getAmount() + " " + savedOrder.getCurrency());
         return savedOrder;
@@ -161,7 +161,7 @@ public class OrderServiceImpl implements OrderService {
             return false;
         }
 
-        log.info("Заказ {} пользователя {} отменён", orderId, order.getUser().getEmail());
+        log.info("Заказ {} пользователя id={} отменён", orderId, order.getUser().getId());
         orderEventService.record(order, OrderEvent.Action.CANCELLED,
                 Order.OrderStatus.PENDING, Order.OrderStatus.CANCELLED, null);
         return true;
@@ -201,7 +201,7 @@ public class OrderServiceImpl implements OrderService {
         );
 
         if (pendingOrder.isPresent()) {
-            log.info("Возврат существующего заказа PENDING для пользователя {} и продукта {}", user.getEmail(), productId);
+            log.info("Возврат существующего заказа PENDING для пользователя id={} и продукта {}", user.getId(), productId);
             return pendingOrder.get();
         }
 
@@ -225,7 +225,7 @@ public class OrderServiceImpl implements OrderService {
             if (existing.isEmpty()) {
                 throw e;
             }
-            log.info("Повторный заказ PENDING для пользователя {} и продукта {} не создан", user.getEmail(), productId);
+            log.info("Повторный заказ PENDING для пользователя id={} и продукта {} не создан", user.getId(), productId);
             return existing.get();
         }
         log.info("Создан заказ {} (PENDING) на продукт {} для пользователя {}",
@@ -282,7 +282,7 @@ public class OrderServiceImpl implements OrderService {
                     .status(Enrollment.Status.ACTIVE)
                     .build();
             enrollmentRepository.save(enrollment);
-            log.info("Выдан новый доступ к курсу {} для пользователя {}", course.getId(), user.getEmail());
+            log.info("Выдан новый доступ к курсу {} для пользователя id={}", course.getId(), user.getId());
             orderEventService.record(order, OrderEvent.Action.ACCESS_GRANTED, null, null,
                     "Новый доступ до " + enrollment.getAccessEndDate().format(DATE));
         } else {
@@ -294,7 +294,7 @@ public class OrderServiceImpl implements OrderService {
             enrollment.setAccessEndDate(baseDate.plusDays(durationDays));
             enrollment.setStatus(Enrollment.Status.ACTIVE);
             enrollmentRepository.save(enrollment);
-            log.info("Продлён доступ к курсу {} для пользователя {} до {}", course.getId(), user.getEmail(), enrollment.getAccessEndDate());
+            log.info("Продлён доступ к курсу {} для пользователя id={} до {}", course.getId(), user.getId(), enrollment.getAccessEndDate());
             orderEventService.record(order, OrderEvent.Action.ACCESS_GRANTED, null, null,
                     "Доступ продлён до " + enrollment.getAccessEndDate().format(DATE));
         }

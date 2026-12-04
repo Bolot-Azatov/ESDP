@@ -1,5 +1,6 @@
 package org.test.esdp.service.impl;
 
+import org.test.esdp.util.LogMasks;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +39,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 
         feedbackMessageRepository.save(feedbackFormToSave);
         notificationService.notifyAdmins("telegram.notify.feedback.new", "/admin/feedback");
-        log.info("Сохранено сообщение обратной связи от: {}", cleanEmail);
+        log.info("Сохранено сообщение обратной связи от: {}", LogMasks.maskEmail(cleanEmail));
     }
 
     @Override

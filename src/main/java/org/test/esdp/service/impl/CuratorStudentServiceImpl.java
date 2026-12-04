@@ -118,7 +118,7 @@ public class CuratorStudentServiceImpl implements CuratorStudentService {
         if (user.getRole() != User.Role.ADMIN) {
             User curator = enrollment.getAssignedCurator();
             if (curator == null || !curator.getId().equals(user.getId())) {
-                log.warn("Куратор {} попытался открыть чужого ученика, доступ id={}", user.getEmail(), enrollmentId);
+                log.warn("Куратор {} попытался открыть чужого ученика, доступ id={}", user.getId(), enrollmentId);
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Это не ваш ученик");
             }
         }

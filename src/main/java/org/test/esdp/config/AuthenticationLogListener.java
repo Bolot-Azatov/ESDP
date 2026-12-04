@@ -1,5 +1,6 @@
 package org.test.esdp.config;
 
+import org.test.esdp.util.LogMasks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -16,7 +17,7 @@ import org.test.esdp.service.UserService;
 
 /**
  * Вход и выход обрабатывает Spring Security до контроллеров, поэтому ActionLogInterceptor их не видит.
- * Здесь они пишутся в лог по событиям безопасности. Пароль в событиях не передаётся.
+ * В событиях может оказаться любой введённый логин, поэтому при ошибке его нельзя писать в лог.
  */
 @Component
 @Slf4j
@@ -28,7 +29,7 @@ public class AuthenticationLogListener {
 
     @EventListener
     public void onLoginSuccess(AuthenticationSuccessEvent event) {
-        log.info("Вход: {}", event.getAuthentication().getName());
+        log.info("Вход: {}", LogMasks.maskEmail(event.getAuthentication().getName()));
         applyUserLanguage(event.getAuthentication().getName());
     }
 
@@ -44,12 +45,19 @@ public class AuthenticationLogListener {
 
     @EventListener
     public void onLoginFailure(AbstractAuthenticationFailureEvent event) {
-        log.warn("Неудачный вход: {} ({})",
-                event.getAuthentication().getName(), event.getException().getClass().getSimpleName());
+        log.warn("Неудачный вход: IP={} причина={}",
+                currentRequestIp(), event.getException().getClass().getSimpleName());
+    }
+
+    private String currentRequestIp() {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+            return attributes.getRequest().getRemoteAddr();
+        }
+        return "unknown";
     }
 
     @EventListener
     public void onLogout(LogoutSuccessEvent event) {
-        log.info("Выход: {}", event.getAuthentication().getName());
+        log.info("Выход: {}", LogMasks.maskEmail(event.getAuthentication().getName()));
     }
 }

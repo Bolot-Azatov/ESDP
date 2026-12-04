@@ -1,5 +1,6 @@
 package org.test.esdp.service.impl;
 
+import org.test.esdp.util.LogMasks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,11 +25,11 @@ public class EmailServiceImpl implements EmailService {
 
     public void send(String to, String subject, String text) {
         if (console) {
-            log.info("MAIL to={} subject={}\n{}", to, subject, text);
+            log.info("MAIL console mode: получатель {}, письмо не отправлено (содержимое и ссылки не логируются)", LogMasks.maskEmail(to));
             return;
         }
 
-        log.info("Отправка письма на адрес: {}, тема: {}", to, subject);
+        log.info("Отправка письма получателю {}", LogMasks.maskEmail(to));
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
@@ -38,9 +39,10 @@ public class EmailServiceImpl implements EmailService {
 
         try {
             mailSender.send(message);
-            log.info("Письмо успешно отправлено на адрес: {}", to);
+            log.info("Письмо успешно отправлено получателю {}", LogMasks.maskEmail(to));
         } catch (MailException e) {
-            log.error("Ошибка при отправке письма на адрес: {}", to, e);
+            log.error("Ошибка при отправке письма получателю {} (тип ошибки: {})",
+                    LogMasks.maskEmail(to), e.getClass().getSimpleName());
             throw e;
         }
     }
