@@ -15,6 +15,9 @@
 <#macro buyAction cls="btn btn-primary">
     <#if hasAccess>
         <a href="/cabinet" class="${cls}"><@spring.message "course.buy.startLearning"/></a>
+    <#elseif currentUser?? && !((currentUser.isEmailVerified)!false)>
+        <div class="small mb-2" role="status"><@spring.message "course.buy.verifyEmail"/></div>
+        <a href="/verify-email" class="${cls}"><@spring.message "course.buy.verifyAction"/></a>
     <#elseif currentUser??>
         <form method="post" action="/courses/${course.id?c}/buy" class="m-0" data-single-submit>
             <#if _csrf??>
@@ -100,6 +103,11 @@
                                 <div class="access-badge"><i class="bi bi-check-circle-fill"></i> <@spring.message "course.buy.available"/></div>
                                 <a href="/cabinet" class="btn btn-primary btn-lg w-100 mb-2">
                                     <@spring.message "course.buy.startLearning"/> <i class="bi bi-play-fill ms-1"></i>
+                                </a>
+                            <#elseif currentUser?? && !((currentUser.isEmailVerified)!false)>
+                                <p class="small text-secondary mb-2" role="status"><@spring.message "course.buy.verifyEmail"/></p>
+                                <a href="/verify-email" class="btn btn-outline-primary btn-lg w-100 mb-2">
+                                    <@spring.message "course.buy.verifyAction"/> <i class="bi bi-envelope-check ms-1"></i>
                                 </a>
                             <#elseif currentUser??>
                                 <form method="post" action="/courses/${course.id?c}/buy" data-single-submit>

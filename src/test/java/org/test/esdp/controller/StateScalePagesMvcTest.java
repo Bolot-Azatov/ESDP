@@ -27,6 +27,7 @@ import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.ProgressSummaryService;
 import org.test.esdp.service.StateService;
 import org.test.esdp.service.UserService;
+import org.test.esdp.service.RateLimitService;
 
 import java.util.List;
 import java.util.Map;
@@ -74,6 +75,9 @@ class StateScalePagesMvcTest {
     private ContentTranslationService contentTranslationService;
     @MockitoBean
     private CourseService courseService;
+
+    @MockitoBean
+    protected RateLimitService rateLimitService;
 
     private User user;
 

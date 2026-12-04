@@ -26,6 +26,10 @@ public class OrderController {
                             Authentication authentication,
                             RedirectAttributes redirectAttributes) {
         User user = userService.getByEmail(authentication.getName());
+        if (!Boolean.TRUE.equals(user.getIsEmailVerified())) {
+            return "redirect:/verify-email";
+        }
+
         Order order = orderService.create(user, id);
 
         redirectAttributes.addFlashAttribute("orderCreated", "Заказ создан и ожидает оплаты");

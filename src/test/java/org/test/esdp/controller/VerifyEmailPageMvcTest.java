@@ -10,11 +10,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.test.esdp.config.SecurityConfig;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
-import org.test.esdp.service.CuratorDashboardService;
-import org.test.esdp.service.EmailVerificationService;
-import org.test.esdp.service.PasswordResetService;
-import org.test.esdp.service.PracticeService;
-import org.test.esdp.service.UserService;
+import org.test.esdp.service.*;
+
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -43,6 +40,9 @@ class VerifyEmailPageMvcTest {
     private EmailVerificationService emailVerificationService;
     @MockitoBean
     private PasswordResetService passwordResetService;
+
+    @MockitoBean
+    protected RateLimitService rateLimitService;
 
     @Test
     void waitBeforeResendIsShownInMinutesAndSeconds() throws Exception {

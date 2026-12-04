@@ -13,6 +13,7 @@ import org.test.esdp.exception.EmailAlreadyExistsException;
 import org.test.esdp.exception.InvalidTokenException;
 import org.test.esdp.exception.PasswordMismatchException;
 import org.test.esdp.exception.ResendTooSoonException;
+import org.test.esdp.exception.RateLimitExceededException;
 import org.test.esdp.model.User;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.PasswordResetService;
@@ -29,6 +30,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -191,7 +193,39 @@ class AuthControllerTest extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(view().name("forgot-password-sent"));
 
-        verify(passwordResetService).requestReset(STUDENT);
+        verify(passwordResetService).requestReset(STUDENT, "127.0.0.1");
+    }
+
+    @Test
+    void forgotPasswordPassesClientIpToService() throws Exception {
+        mockMvc.perform(post("/forgot-password").with(csrf())
+                        .with(request -> {
+                            request.setRemoteAddr("203.0.113.9");
+                            return request;
+                        })
+                        .param("email", STUDENT))
+                .andExpect(status().isOk())
+                .andExpect(view().name("forgot-password-sent"));
+
+        verify(passwordResetService).requestReset(STUDENT, "203.0.113.9");
+    }
+
+    @Test
+    void forgotPasswordRateLimitReturns429WithRetryAfter() throws Exception {
+        doThrow(new RateLimitExceededException(121))
+                .when(passwordResetService).requestReset(STUDENT, "203.0.113.9");
+
+        mockMvc.perform(post("/forgot-password").with(csrf())
+                        .with(request -> {
+                            request.setRemoteAddr("203.0.113.9");
+                            return request;
+                        })
+                        .param("email", STUDENT))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "121"))
+                .andExpect(view().name("forgot-password"))
+                .andExpect(model().attribute("rateLimitMinutes", 3L))
+                .andExpect(model().attribute("email", STUDENT));
     }
 
     @Test

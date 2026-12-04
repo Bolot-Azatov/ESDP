@@ -21,6 +21,7 @@ class CorporateRequestControllerTest extends ControllerTestBase {
     @MockitoBean
     private CorporateRequestService corporateRequestService;
 
+
     @Test
     void validRequestIsSaved() throws Exception {
         mockMvc.perform(post("/corporate-request").with(csrf())

@@ -8,6 +8,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.test.esdp.dto.CorporateRequestForm;
 import org.test.esdp.service.CourseService;
+import org.springframework.web.bind.annotation.PostMapping;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 @RequiredArgsConstructor
@@ -40,5 +42,30 @@ public class AboutController {
         }
 
         return "corporate";
+    }
+
+    @PostMapping("/corporate")
+    public String corporateRateLimited(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Model model
+    ) {
+
+        Object minutes = request.getAttribute("rateLimitMinutes");
+
+        if (minutes == null) {
+            return "redirect:/corporate";
+        }
+
+        response.setStatus(429);
+
+        model.addAttribute("rateLimitMinutes", minutes);
+
+        model.addAttribute(
+                "corporateRequestForm",
+                request.getAttribute("rateLimitedCorporateForm")
+        );
+
+        return corporate(request, model);
     }
 }

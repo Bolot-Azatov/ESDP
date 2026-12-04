@@ -23,4 +23,6 @@ public class FeedbackForm {
     @Size(max = 5000)
     private String message;
 
+    private String honeypot;
+
 }

@@ -24,6 +24,9 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.test.esdp.service.RateLimitService;
+import java.time.Duration;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -35,6 +38,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final MessageSource messageSource;
     private final UserSessionService userSessionService;
+    private final RateLimitService rateLimitService;
     private final Clock clock;
 
     @Value("${app.base-url}")
@@ -42,10 +46,31 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
     @Override
     @Transactional
-    public void requestReset(String email) {
-        String cleanEmail = email.trim().toLowerCase();
+    public void requestReset(String email, String clientIp) {
+
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
+        String ip = clientIp.trim();
+
+        rateLimitService.acquireAll(
+                new RateLimitService.Rule(
+                        "forgot-password:minute:" + cleanEmail,
+                        1,
+                        Duration.ofMinutes(1)
+                ),
+                new RateLimitService.Rule(
+                        "forgot-password:hour:" + cleanEmail,
+                        5,
+                        Duration.ofHours(1)
+                ),
+                new RateLimitService.Rule(
+                        "forgot-password:ip:" + ip,
+                        20,
+                        Duration.ofHours(1)
+                )
+        );
 
         Optional<User> optionalUser = userRepository.findByEmail(cleanEmail);
+
         if (optionalUser.isEmpty()) {
             log.info("Запрос сброса пароля для несуществующего email: {}", cleanEmail);
             return;
@@ -64,18 +89,33 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                 .build();
 
         tokenRepository.save(resetToken);
+
         log.info("Создан токен сброса пароля для пользователя {}", user.getEmail());
 
         String link = baseUrl + "/reset-password?token=" + token;
+
         Locale locale = ContentLanguage.localeOf(user.getLanguage());
-        String subject = messageSource.getMessage("mail.reset.subject", null, locale);
-        String text = messageSource.getMessage("mail.reset.text",
-                new Object[]{user.getFirstName(), link}, locale);
+
+        String subject = messageSource.getMessage(
+                "mail.reset.subject",
+                null,
+                locale
+        );
+
+        String text = messageSource.getMessage(
+                "mail.reset.text",
+                new Object[]{user.getFirstName(), link},
+                locale
+        );
 
         try {
             emailService.send(user.getEmail(), subject, text);
         } catch (MailException e) {
-            log.error("Не удалось отправить письмо для сброса пароля на адрес: {}", user.getEmail(), e);
+            log.error(
+                    "Не удалось отправить письмо для сброса пароля на адрес: {}",
+                    user.getEmail(),
+                    e
+            );
         }
     }
 

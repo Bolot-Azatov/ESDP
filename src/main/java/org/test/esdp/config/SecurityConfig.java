@@ -10,8 +10,12 @@ import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.web.servlet.HandlerMapping;
+import org.test.esdp.service.RateLimitService;
 import org.test.esdp.service.TelegramBotService;
 
 @Configuration
@@ -35,8 +39,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            @Qualifier("requestMappingHandlerMapping") HandlerMapping handlerMapping
+            @Qualifier("requestMappingHandlerMapping") HandlerMapping handlerMapping,
+            RateLimitService rateLimitService
     ) throws Exception {
+
+        LoginRateLimitFilter loginRateLimitFilter = new LoginRateLimitFilter(rateLimitService);
+
+        SavedRequestAwareAuthenticationSuccessHandler successHandler = new SavedRequestAwareAuthenticationSuccessHandler();
+        successHandler.setDefaultTargetUrl("/");
+
+        SimpleUrlAuthenticationFailureHandler failureHandler = new SimpleUrlAuthenticationFailureHandler("/login?error");
 
         http
                 .authorizeHttpRequests(a -> a
@@ -52,6 +64,7 @@ public class SecurityConfig {
                                 "/.well-known/**",
                                 "/register",
                                 "/login",
+                                "/login-rate-limited",
                                 "/verify",
                                 "/forgot-password",
                                 "/reset-password",
@@ -82,11 +95,18 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(new NotFoundAwareEntryPoint(handlerMapping))
                 )
+                .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .formLogin(f -> f
                         .loginPage("/login")
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/")
-                        .failureUrl("/login?error")
+                        .successHandler((request, response, authentication) -> {
+                            loginRateLimitFilter.recordSuccess(request);
+                            successHandler.onAuthenticationSuccess(request, response, authentication);
+                        })
+                        .failureHandler((request, response, exception) -> {
+                            loginRateLimitFilter.recordFailure(request);
+                            failureHandler.onAuthenticationFailure(request, response, exception);
+                        })
                         .permitAll()
                 )
                 .logout(l -> l

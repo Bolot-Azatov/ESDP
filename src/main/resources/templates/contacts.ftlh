@@ -82,8 +82,28 @@
                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
                         </#if>
 
+                        <div style="display: none;" aria-hidden="true">
+                            <input type="text"
+                                   name="honeypot"
+                                   value=""
+                                   tabindex="-1"
+                                   autocomplete="off">
+                        </div>
+
                         <h2 class="h4 mb-1">${i.t("contacts.form.title")}</h2>
                         <p class="text-secondary mb-3">${i.t("contacts.form.emailNotice")}</p>
+
+                        <#if rateLimitMinutes??>
+                            <div class="be-alert be-alert--error mb-3" role="alert">
+                                <i class="bi bi-exclamation-circle"></i>
+                                <span>
+            ${springMacroRequestContext.getMessage(
+            "auth.rateLimit.exceeded",
+            [rateLimitMinutes?c]
+            )}
+        </span>
+                            </div>
+                        </#if>
 
                         <#if feedbackSent?? && feedbackSent>
                             <div class="be-alert be-alert--success mb-3">

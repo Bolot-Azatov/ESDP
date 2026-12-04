@@ -18,9 +18,21 @@
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         </#if>
 
+        <#if rateLimitMinutes??>
+            <div class="auth-alert auth-alert--error mb-3" role="alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <span>
+            ${springMacroRequestContext.getMessage(
+            "auth.rateLimit.exceeded",
+            [rateLimitMinutes?c]
+            )}
+        </span>
+            </div>
+        </#if>
+
         <div class="form-floating mb-4">
             <input type="email" class="form-control<#if hasEmailError> is-invalid</#if>" id="email" name="email"
-                   placeholder="name@example.com" autocomplete="email" required>
+                   placeholder="name@example.com" autocomplete="email" required value="${email!''}">
             <label for="email"><@spring.message "auth.forgot.email"/></label>
             <#if hasEmailError><div class="invalid-feedback"><@spring.message "auth.forgot.email.required"/></div></#if>
         </div>
