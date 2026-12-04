@@ -79,14 +79,14 @@ public class PracticeServiceImpl implements PracticeService {
                     .build();
 
             practiceSubmissionRepository.save(newSubmission);
-            log.info("Создан новый ответ на практику {} пользователем {}", itemId, user.getEmail());
+            log.info("Создан новый ответ на практику {} пользователем {}", itemId, user.getId());
             return;
         }
 
         PracticeSubmission existingSubmission = lastSubmissionOpt.get();
 
         if (existingSubmission.getStatus() == PracticeSubmission.ReviewStatus.APPROVED) {
-            log.info("Практика {} уже зачтена для пользователя {}, повторное сохранение пропущено", itemId, user.getEmail());
+            log.info("Практика {} уже зачтена для пользователя {}, повторное сохранение пропущено", itemId, user.getId());
             return;
         }
 
@@ -95,7 +95,7 @@ public class PracticeServiceImpl implements PracticeService {
             existingSubmission.setStudentAnswer(cleanAnswer);
             existingSubmission.setStatus(PracticeSubmission.ReviewStatus.SUBMITTED);
             practiceSubmissionRepository.save(existingSubmission);
-            log.info("Обновлен ответ на практику {} пользователем {} (статус SUBMITTED)", itemId, user.getEmail());
+            log.info("Обновлен ответ на практику {} пользователем {} (статус SUBMITTED)", itemId, user.getId());
         }
     }
 
@@ -200,7 +200,7 @@ public class PracticeServiceImpl implements PracticeService {
         submission.setFeedbackViewed(false);
 
         practiceSubmissionRepository.save(submission);
-        log.info("Куратор {} проверил задание {} со статусом {}", curator.getEmail(), id, newStatus);
+        log.info("Куратор {} проверил задание {} со статусом {}", curator.getId(), id, newStatus);
     }
 
     @Override
@@ -300,7 +300,7 @@ public class PracticeServiceImpl implements PracticeService {
 
         User owner = submission.getEnrollment().getUser();
         if (!Objects.equals(owner.getId(), user.getId())) {
-            log.warn("Отказ в доступе: пользователь {} попытался открыть чужую практику {}", user.getEmail(), submissionId);
+            log.warn("Отказ в доступе: пользователь {} попытался открыть чужую практику {}", user.getId(), submissionId);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Это не ваша работа");
         }
         return submission;
@@ -316,7 +316,7 @@ public class PracticeServiceImpl implements PracticeService {
                 && Objects.equals(submission.getEnrollment().getAssignedCurator().getId(), curator.getId());
 
         if (!isAdmin && !isAssignedCurator) {
-            log.warn("Отказ в доступе: пользователь {} попытался проверить чужое задание {}", curator.getEmail(), id);
+            log.warn("Отказ в доступе: пользователь {} попытался проверить чужое задание {}", curator.getId(), id);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "У вас нет прав для проверки этого задания");
         }
 

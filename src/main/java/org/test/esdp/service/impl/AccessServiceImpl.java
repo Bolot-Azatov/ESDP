@@ -50,7 +50,7 @@ public class AccessServiceImpl implements AccessService {
     public void checkAccess(User user, Long courseId) {
         if (!hasAccess(user, courseId)) {
             log.warn("Отказ в доступе: пользователь {} не имеет доступа к курсу {}",
-                    user != null ? user.getEmail() : "anonymous", courseId);
+                    user != null ? user.getId() : "anonymous", courseId);
             throw new CourseAccessDeniedException(courseId);
         }
     }

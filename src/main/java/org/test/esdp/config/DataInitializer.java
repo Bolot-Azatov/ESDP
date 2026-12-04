@@ -1,5 +1,6 @@
 package org.test.esdp.config;
 
+import org.test.esdp.util.LogMasks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,6 +46,6 @@ public class DataInitializer implements CommandLineRunner {
                 .build();
 
         userRepository.save(admin);
-        log.info("Admin created: {}", email);
+        log.info("Admin created: {}", LogMasks.maskEmail(email));
     }
 }

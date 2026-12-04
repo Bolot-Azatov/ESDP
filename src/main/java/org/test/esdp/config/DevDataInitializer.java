@@ -1,5 +1,6 @@
 package org.test.esdp.config;
 
+import org.test.esdp.util.LogMasks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -41,7 +42,7 @@ public class DevDataInitializer implements CommandLineRunner {
                 .build();
 
         userRepository.save(user);
-        log.info("Dev test account created: {} ({})", email, role);
+        log.info("Dev test account created: {} ({})", LogMasks.maskEmail(email), role);
     }
 }
 

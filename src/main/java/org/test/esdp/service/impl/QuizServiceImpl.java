@@ -224,7 +224,7 @@ public class QuizServiceImpl implements QuizService {
             progressService.completeItem(enrollment, item);
         }
 
-        log.info("Пользователь {} прошёл тест {}: {} из {} ({}%)", user.getEmail(), itemId, correctCount, totalCount, scorePercent);
+        log.info("Пользователь {} прошёл тест {}: {} из {} ({}%)", user.getId(), itemId, correctCount, totalCount, scorePercent);
         return attempt;
     }
 

@@ -52,7 +52,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
                 .build();
 
         tokenRepository.save(token);
-        log.info("Сгенерирован токен подтверждения для пользователя {}: {}", user.getEmail(), LogMasks.maskToken(token.getToken()));
+        log.info("Сгенерирован токен подтверждения для пользователя id={}: {}", user.getId(), LogMasks.maskToken(token.getToken()));
         return sendLetter(user, token);
     }
 
@@ -65,7 +65,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
         User user = eToken.getUser();
         if (Boolean.TRUE.equals(user.getIsEmailVerified())) {
-            log.info("Email пользователя {} уже подтвержден, повторный переход по ссылке", user.getEmail());
+            log.info("Email пользователя id={} уже подтвержден, повторный переход по ссылке", user.getId());
             return false;
         }
 
@@ -76,7 +76,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
         user.setIsEmailVerified(true);
         userRepository.save(user);
-        log.info("Email пользователя {} успешно подтвержден", user.getEmail());
+        log.info("Email пользователя id={} успешно подтвержден", user.getId());
         return true;
     }
 
@@ -84,7 +84,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     @Override
     public boolean resend(User user) {
         if (Boolean.TRUE.equals(user.getIsEmailVerified())) {
-            log.info("Email пользователя {} уже подтвержден, повторное письмо не отправляется", user.getEmail());
+            log.info("Email пользователя id={} уже подтвержден, повторное письмо не отправляется", user.getId());
             return false;
         }
 
@@ -106,7 +106,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         token.setExpiresAt(LocalDateTime.now().plusHours(TOKEN_LIFETIME_HOURS));
         token.setSendCount(token.getSendCount() + 1);
         tokenRepository.save(token);
-        log.info("Повторно отправлен действующий токен пользователю {}: {}", user.getEmail(), LogMasks.maskToken(token.getToken()));
+        log.info("Повторно отправлен действующий токен пользователю id={}: {}", user.getId(), LogMasks.maskToken(token.getToken()));
         return sendLetter(user, token);
     }
 
@@ -126,7 +126,8 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
             emailService.send(user.getEmail(), subject, text);
             return true;
         } catch (MailException e) {
-            log.error("Не удалось отправить письмо подтверждения на адрес: {}", user.getEmail(), e);
+            log.error("Не удалось отправить письмо подтверждения пользователю id={} (тип ошибки: {})",
+                    user.getId(), e.getClass().getSimpleName());
             return false;
         }
     }

@@ -202,7 +202,7 @@ public class AuthController {
         try {
             passwordResetService.resetPassword(resetPasswordForm.getToken(), resetPasswordForm.getPassword());
         } catch (InvalidTokenException e) {
-            log.warn("Ошибка смены пароля: {}", e.getMessage());
+            log.warn("Ошибка смены пароля: недействительный токен");
             return "reset-password-invalid";
         }
 
@@ -219,7 +219,7 @@ public class AuthController {
                 alreadyVerified = !emailVerificationService.verifyToken(token);
                 verified = true;
             } catch (InvalidTokenException e) {
-                log.warn("Ошибка верификации: {}", e.getMessage());
+                log.warn("Ошибка верификации: недействительный токен");
                 verified = false;
             }
         }
