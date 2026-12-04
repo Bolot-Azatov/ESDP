@@ -90,7 +90,7 @@ public class TelegramLinkServiceImpl implements TelegramLinkService {
         user.setTelegramLinkCode(null);
         user.setTelegramLinkExpiresAt(null);
         userRepository.save(user);
-        log.info("Пользователь {} подключил Telegram", user.getEmail());
+        log.info("Пользователь id={} подключил Telegram", user.getId());
 
         bot.sendMessage(chatId, messageSource.getMessage("telegram.bot.linked", new Object[]{user.getFirstName()},
                 ContentLanguage.localeOf(user.getLanguage())));
@@ -103,7 +103,7 @@ public class TelegramLinkServiceImpl implements TelegramLinkService {
         user.setTelegramLinkCode(null);
         user.setTelegramLinkExpiresAt(null);
         userRepository.save(user);
-        log.info("Пользователь {} отключил Telegram", user.getEmail());
+        log.info("Пользователь id={} отключил Telegram", user.getId());
     }
 
     private String newCode() {

@@ -201,7 +201,7 @@ public class OrderServiceImpl implements OrderService {
         );
 
         if (pendingOrder.isPresent()) {
-            log.info("Возврат существующего заказа PENDING для пользователя {} и продукта {}", user.getEmail(), productId);
+            log.info("Возврат существующего заказа PENDING для пользователя id={} и продукта {}", user.getId(), productId);
             return pendingOrder.get();
         }
 
@@ -225,7 +225,7 @@ public class OrderServiceImpl implements OrderService {
             if (existing.isEmpty()) {
                 throw e;
             }
-            log.info("Повторный заказ PENDING для пользователя {} и продукта {} не создан", user.getEmail(), productId);
+            log.info("Повторный заказ PENDING для пользователя id={} и продукта {} не создан", user.getId(), productId);
             return existing.get();
         }
         log.info("Создан заказ {} (PENDING) на продукт {} для пользователя {}",
