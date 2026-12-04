@@ -67,7 +67,7 @@
                                     </#if>
                                     <div class="product-card__foot">
                                         <span class="product-card__price">${product.price} ${product.currency}</span>
-                                        <a href="/contacts" class="btn btn-sm btn-primary"><@spring.message "products.card.more"/> <i class="bi bi-arrow-up-right ms-1"></i></a>
+                                        <a href="/products/${product.id?c}" class="btn btn-sm btn-primary"><@spring.message "products.card.more"/> <i class="bi bi-arrow-up-right ms-1"></i></a>
                                     </div>
                                 </div>
                             </article>

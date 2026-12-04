@@ -497,7 +497,12 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 
 /* ---------- Утилиты ---------- */
 .min-w-0 { min-width: 0; }
-.be-table--stack td, .be-table--stack-xl td, .be-table--stack-xxl td { overflow-wrap: anywhere; }
+.be-table--stack td, .be-table--stack-xl td, .be-table--stack-xxl td { overflow-wrap: break-word; }
+.be-table .tag { white-space: nowrap; }
+.be-table td::before { flex-shrink: 0; overflow-wrap: normal; }
+@media (max-width: 767.98px) { .be-table--stack td { overflow-wrap: anywhere; } }
+@media (max-width: 1199.98px) { .be-table--stack-xl td { overflow-wrap: anywhere; } }
+@media (max-width: 1399.98px) { .be-table--stack-xxl td { overflow-wrap: anywhere; } }
 
 /* ---------- Сертификат (страница курса, кабинет) ---------- */
 .certificate { position: relative; aspect-ratio: 1.414 / 1; border-radius: 1rem; padding: 1.5rem; background: #fff; border: 1px solid var(--be-gray-200); box-shadow: var(--be-shadow); overflow: hidden; transition: transform .4s var(--be-ease); transform-style: preserve-3d; display: flex; flex-direction: column; justify-content: space-between; }

@@ -82,4 +82,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     boolean existsByUserIdAndProductIdAndStatus(Long userId,
                                                 Long productId,
                                                 Order.OrderStatus status);
+
+    @Query("select o from Order o join fetch o.product where o.user.id = :userId and o.status = :status order by o.paidAt desc, o.id desc")
+    List<Order> findPaidProductOrders(@Param("userId") Long userId, @Param("status") Order.OrderStatus status);
 }

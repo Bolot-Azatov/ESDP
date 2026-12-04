@@ -64,6 +64,7 @@ public class SecurityConfig {
                                 "/courses",
                                 "/courses/*",
                                 "/products",
+                                "/products/*",
                                 "/blog",
                                 "/blog/*",
                                 "/error",

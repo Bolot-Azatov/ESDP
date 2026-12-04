@@ -19,4 +19,8 @@ public interface ProductService {
     void update(Long productId, ProductForm form);
 
     void togglePublish(Long productId);
+
+    Product getPublished(Long productId);
+
+    Product getById(Long productId);
 }
