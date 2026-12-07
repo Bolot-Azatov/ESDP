@@ -50,16 +50,39 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 .btn:hover .bi-arrow-up-right { transform: translate(3px, -3px); }
 
 /* ---------- Навбар ---------- */
-.be-nav { transition: background-color .3s, box-shadow .3s, padding .3s; padding-block: 1.1rem; }
+.be-nav {
+    --bs-navbar-color: rgba(255, 255, 255, .82);
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+    transition: background-color .3s, box-shadow .3s, padding .3s;
+    padding-block: 1.1rem;
+}
 .be-nav .navbar-brand { font-weight: 800; color: #fff; display: flex; align-items: center; gap: .55rem; }
 .be-nav .nav-link { color: rgba(255, 255, 255, .82); font-weight: 600; position: relative; }
-.be-nav .nav-link:hover, .be-nav .nav-link.active { color: #fff; }
+.be-nav .nav-link:hover,
+.be-nav .nav-link.active,
+.be-nav .nav-link.show,
+.be-nav .nav-link[aria-expanded="true"] { color: #fff; }
 .be-nav .nav-link::after { content: ""; position: absolute; left: var(--bs-navbar-nav-link-padding-x); right: var(--bs-navbar-nav-link-padding-x); bottom: .25rem; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--be-ease); }
-.be-nav .nav-link:hover::after, .be-nav .nav-link.active::after { transform: scaleX(1); }
-.be-nav.is-scrolled { background: rgba(255, 255, 255, .88); backdrop-filter: saturate(180%) blur(14px); box-shadow: var(--be-shadow-sm); padding-block: .6rem; }
+.be-nav .nav-link:hover::after,
+.be-nav .nav-link.active::after,
+.be-nav .nav-link.show::after,
+.be-nav .nav-link[aria-expanded="true"]::after { transform: scaleX(1); }
+.be-nav.is-scrolled {
+    --bs-navbar-color: var(--be-gray-700);
+    --bs-navbar-hover-color: var(--be-blue-600);
+    --bs-navbar-active-color: var(--be-blue-600);
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: saturate(180%) blur(14px);
+    box-shadow: var(--be-shadow-sm);
+    padding-block: .6rem;
+}
 .be-nav.is-scrolled .navbar-brand { color: var(--be-blue-800); }
 .be-nav.is-scrolled .nav-link { color: var(--be-gray-700); }
-.be-nav.is-scrolled .nav-link:hover, .be-nav.is-scrolled .nav-link.active { color: var(--be-blue-600); }
+.be-nav.is-scrolled .nav-link:hover,
+.be-nav.is-scrolled .nav-link.active,
+.be-nav.is-scrolled .nav-link.show,
+.be-nav.is-scrolled .nav-link[aria-expanded="true"] { color: var(--be-blue-600); }
 .be-nav.is-scrolled .btn-outline-light { --bs-btn-color: var(--be-blue-600); --bs-btn-border-color: var(--be-gray-300); --bs-btn-hover-bg: var(--be-blue-50); --bs-btn-hover-color: var(--be-blue-700); --bs-btn-hover-border-color: var(--be-blue-400); }
 .be-nav.is-scrolled .btn-light { --bs-btn-bg: var(--be-blue-600); --bs-btn-color: #fff; --bs-btn-border-color: var(--be-blue-600); --bs-btn-hover-bg: var(--be-blue-700); --bs-btn-hover-color: #fff; }
 .be-nav .navbar-toggler { color: #fff; border: 0; font-size: 1.6rem; }
@@ -73,8 +96,21 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 .be-nav.is-scrolled .lang-switch a.active { background: var(--be-blue-600); color: #fff; }
 
 @media (max-width: 1199.98px) {
-    .be-nav .navbar-collapse { background: #fff; margin-top: .75rem; padding: 1rem; border-radius: 1rem; box-shadow: var(--be-shadow); }
+    .be-nav .navbar-collapse {
+        --bs-navbar-color: var(--be-gray-700);
+        --bs-navbar-hover-color: var(--be-blue-600);
+        --bs-navbar-active-color: var(--be-blue-600);
+        background: #fff;
+        margin-top: .75rem;
+        padding: 1rem;
+        border-radius: 1rem;
+        box-shadow: var(--be-shadow);
+    }
     .be-nav .navbar-collapse .nav-link { color: var(--be-gray-700); }
+    .be-nav .navbar-collapse .nav-link:hover,
+    .be-nav .navbar-collapse .nav-link.active,
+    .be-nav .navbar-collapse .nav-link.show,
+    .be-nav .navbar-collapse .nav-link[aria-expanded="true"] { color: var(--be-blue-600); }
     .be-nav .navbar-collapse .btn-outline-light { --bs-btn-color: var(--be-blue-600); --bs-btn-border-color: var(--be-gray-300); }
     .be-nav .navbar-collapse .btn-light { --bs-btn-bg: var(--be-blue-600); --bs-btn-color: #fff; }
     .be-nav .navbar-collapse .lang-switch { background: var(--be-gray-100); }
