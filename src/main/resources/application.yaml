@@ -30,7 +30,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    # SQL-запросы в лог только по запросу (SHOW_SQL=true локально), на проде выключено (SCRUM-615)
+    show-sql: ${SHOW_SQL:false}
     properties:
       hibernate:
         jdbc:
