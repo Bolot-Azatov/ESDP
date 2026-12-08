@@ -293,6 +293,8 @@ public class OrderServiceImpl implements OrderService {
             }
             enrollment.setAccessEndDate(baseDate.plusDays(durationDays));
             enrollment.setStatus(Enrollment.Status.ACTIVE);
+            enrollment.setSourceType(Enrollment.SourceType.PURCHASE);
+            enrollment.setCompany(null);
             enrollmentRepository.save(enrollment);
             log.info("Продлён доступ к курсу {} для пользователя id={} до {}", course.getId(), user.getId(), enrollment.getAccessEndDate());
             orderEventService.record(order, OrderEvent.Action.ACCESS_GRANTED, null, null,

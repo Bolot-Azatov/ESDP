@@ -12,6 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.GrantAccessForm;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
+import org.test.esdp.service.CompanyService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.UserService;
@@ -25,6 +26,7 @@ public class AdminEnrollmentController {
     private final EnrollmentService enrollmentService;
     private final CourseService courseService;
     private final UserService userService;
+    private final CompanyService companyService;
     private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/enrollments")
@@ -117,6 +119,7 @@ public class AdminEnrollmentController {
         );
 
         model.addAttribute("courses", courses);
+        model.addAttribute("companies", companyService.findAll());
         model.addAttribute("selectedCourseId", courseId);
         model.addAttribute("curators", userService.findCurators());
 
