@@ -41,9 +41,17 @@ spring:
   freemarker:
     suffix: .ftlh
     charset: UTF-8
+    # Атрибуты запроса нужны шаблонам: _csrf (кладёт Spring Security) и rateLimitMinutes (фильтр лимитов)
     expose-request-attributes: true
+    # Одно и то же значение бывает и в атрибутах запроса, и в модели: rateLimitMinutes копируют в модель
+    # контроллеры, после forward:/... модель первой страницы лежит в атрибутах. Без этого флага такие
+    # страницы падали с «Cannot expose request attribute» и отдавали 500 (SCRUM-612)
+    allow-request-override: true
     settings:
       time_zone: Asia/Bishkek
+      # При ошибке в шаблоне не печатать Java stack trace в страницу, а передать ошибку Spring,
+      # чтобы пользователь увидел error/500 (SCRUM-612)
+      template_exception_handler: rethrow
 
   messages:
     basename: messages/common,messages/public,messages/auth,messages/cabinet,messages/curator,messages/admin
