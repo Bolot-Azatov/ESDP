@@ -236,6 +236,17 @@ class AdminTranslationControllerTest extends ControllerTestBase {
 
     @Test
     @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void javascriptVideoUrlIsRejected() throws Exception {
+        mockMvc.perform(post("/admin/items/20/translations/en").param("videoUrl", "javascript:alert(1)").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/translation-form"))
+                .andExpect(model().attributeHasFieldErrorCode("translationForm", "videoUrl", "VideoUrl"));
+
+        verify(adminTranslationService, never()).saveItem(any(), any(), any());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
     void invalidItemReturnsForm() throws Exception {
         mockMvc.perform(post("/admin/items/20/translations/en").param("videoUrl", longTitle).with(csrf()))
                 .andExpect(status().isOk())

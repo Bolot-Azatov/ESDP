@@ -69,7 +69,7 @@ class ContentTranslationServiceImplTest {
         lesson.setModule(module);
         lesson.setTitle("Урок");
         lesson.setContent("Текст урока");
-        lesson.setVideoUrl("https://video.example/ru");
+        lesson.setVideoUrl("https://www.youtube.com/embed/aqz-KE-bpKQ");
 
         practice = new ModuleItem();
         practice.setId(101L);
@@ -156,7 +156,7 @@ class ContentTranslationServiceImplTest {
         ItemText item = texts.item(lesson);
         assertEquals("Lesson", item.getTitle());
         assertEquals("Lesson text", item.getContent());
-        assertEquals("https://video.example/ru", item.getVideoUrl());
+        assertEquals("https://www.youtube.com/embed/aqz-KE-bpKQ", item.getVideoUrl());
         assertTrue(item.isTranslated());
         assertFalse(texts.item(practice).isTranslated());
     }

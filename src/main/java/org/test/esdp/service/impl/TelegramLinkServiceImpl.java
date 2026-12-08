@@ -4,13 +4,17 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionOperations;
 import org.test.esdp.dto.TelegramUpdate;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.TelegramBotService;
 import org.test.esdp.service.TelegramLinkService;
+import org.test.esdp.util.LogMasks;
 
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -32,6 +36,7 @@ public class TelegramLinkServiceImpl implements TelegramLinkService {
     private final TelegramBotService bot;
     private final MessageSource messageSource;
     private final Clock clock;
+    private final TransactionOperations transactionOperations;
 
     @Override
     @Transactional
@@ -50,7 +55,6 @@ public class TelegramLinkServiceImpl implements TelegramLinkService {
     }
 
     @Override
-    @Transactional
     public void handleUpdate(TelegramUpdate update) {
         TelegramUpdate.Message message = update != null ? update.message() : null;
         if (message == null || message.chat() == null || message.chat().id() == null
@@ -59,32 +63,46 @@ public class TelegramLinkServiceImpl implements TelegramLinkService {
             return;
         }
 
-        String code = message.text().substring(START_COMMAND.length()).trim();
-        String languageCode = message.from() != null ? message.from().languageCode() : null;
-        handleStart(message.chat().id(), code, languageCode);
+        final long chatId = message.chat().id();
+        final String code = message.text().substring(START_COMMAND.length()).trim();
+        final String languageCode = message.from() != null ? message.from().languageCode() : null;
+
+        String reply = transactionOperations.execute(new TransactionCallback<String>() {
+            @Override
+            public String doInTransaction(TransactionStatus status) {
+                return handleStart(chatId, code, languageCode);
+            }
+        });
+
+        if (reply != null) {
+            bot.sendMessage(chatId, reply);
+        }
     }
 
-    private void handleStart(long chatId, String code, String languageCode) {
+    private String handleStart(long chatId, String code, String languageCode) {
         LocalDateTime now = LocalDateTime.now(clock);
-        Optional<User> found = code.isEmpty()
-                ? Optional.empty()
-                : userRepository.findByTelegramLinkCode(code)
-                        .filter(user -> user.getTelegramLinkExpiresAt() != null
-                                && user.getTelegramLinkExpiresAt().isAfter(now));
+        Optional<User> found = Optional.empty();
+        if (!code.isEmpty()) {
+            Optional<User> byCode = userRepository.findByTelegramLinkCode(code);
+            if (byCode.isPresent() && byCode.get().getTelegramLinkExpiresAt() != null
+                    && byCode.get().getTelegramLinkExpiresAt().isAfter(now)) {
+                found = byCode;
+            }
+        }
 
         if (found.isEmpty()) {
-            bot.sendMessage(chatId, messageSource.getMessage("telegram.bot.howToLink", null,
-                    ContentLanguage.localeOf(languageCode)));
-            return;
+            return messageSource.getMessage("telegram.bot.howToLink", null,
+                    ContentLanguage.localeOf(languageCode));
         }
 
         User user = found.get();
-        userRepository.findByTelegramChatId(chatId)
-                .filter(other -> !Objects.equals(other.getId(), user.getId()))
-                .ifPresent(other -> {
-                    other.setTelegramChatId(null);
-                    userRepository.saveAndFlush(other);
-                });
+        Optional<User> owner = userRepository.findByTelegramChatId(chatId);
+        if (owner.isPresent() && !Objects.equals(owner.get().getId(), user.getId())) {
+            log.warn("Попытка привязать Telegram, уже подключённый к пользователю id={}, к пользователю id={}",
+                    owner.get().getId(), user.getId());
+            return messageSource.getMessage("telegram.bot.alreadyLinked", null,
+                    ContentLanguage.localeOf(owner.get().getLanguage()));
+        }
 
         user.setTelegramChatId(chatId);
         user.setTelegramLinkCode(null);
@@ -92,8 +110,9 @@ public class TelegramLinkServiceImpl implements TelegramLinkService {
         userRepository.save(user);
         log.info("Пользователь id={} подключил Telegram", user.getId());
 
-        bot.sendMessage(chatId, messageSource.getMessage("telegram.bot.linked", new Object[]{user.getFirstName()},
-                ContentLanguage.localeOf(user.getLanguage())));
+        return messageSource.getMessage("telegram.bot.linked",
+                new Object[]{user.getFirstName(), LogMasks.maskEmail(user.getEmail())},
+                ContentLanguage.localeOf(user.getLanguage()));
     }
 
     @Override

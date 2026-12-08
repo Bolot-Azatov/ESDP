@@ -228,4 +228,32 @@ class RateLimitServiceImplTest {
                 () -> rateLimitService.acquireAll(corporate)
         );
     }
+
+    @Test
+    void shouldKeepStorageBounded() {
+        RateLimitServiceImpl limited = new RateLimitServiceImpl(100);
+
+        for (int i = 0; i < 1000; i++) {
+            limited.recordAttempt("key:" + i, WINDOW);
+        }
+
+        assertEquals(100, limited.size());
+        assertTrue(limited.isBlocked("key:999", 1, WINDOW));
+        assertFalse(limited.isBlocked("key:0", 1, WINDOW));
+    }
+
+    @Test
+    void shouldReleaseOneAttempt() {
+        rateLimitService.recordAttempt("ip", WINDOW);
+        rateLimitService.recordAttempt("ip", WINDOW);
+
+        rateLimitService.release("ip");
+
+        assertFalse(rateLimitService.isBlocked("ip", 2, WINDOW));
+        assertTrue(rateLimitService.isBlocked("ip", 1, WINDOW));
+
+        rateLimitService.release("ip");
+
+        assertFalse(rateLimitService.isBlocked("ip", 1, WINDOW));
+    }
 }

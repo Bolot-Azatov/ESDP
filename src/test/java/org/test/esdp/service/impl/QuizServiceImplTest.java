@@ -2,6 +2,8 @@ package org.test.esdp.service.impl;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+import org.test.esdp.repository.EnrollmentRepository;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -43,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -66,6 +69,8 @@ class QuizServiceImplTest {
     private CourseService courseService;
     @Mock
     private EnrollmentService enrollmentService;
+    @Mock
+    private EnrollmentRepository enrollmentRepository;
     @Mock
     private ProgressService progressService;
     @Mock
@@ -116,6 +121,7 @@ class QuizServiceImplTest {
         when(courseService.getStructure(5L)).thenReturn(structure);
         when(courseService.getItem(30L)).thenReturn(item);
         when(enrollmentService.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(enrollment));
+        when(enrollmentRepository.findByIdForUpdate(8L)).thenReturn(Optional.of(enrollment));
         when(quizQuestionRepository.findByModuleItemIdOrderByOrderIndexAscIdAsc(30L)).thenReturn(questions);
     }
 
@@ -128,6 +134,17 @@ class QuizServiceImplTest {
         assertEquals(70, attempt.getScorePercent());
         assertTrue(attempt.getPassed());
         verify(progressService).completeItem(enrollment, item);
+    }
+
+    @Test
+    void enrollmentIsLockedBeforeAttemptLimitIsChecked() {
+        quizService.submit(user, 5L, 30L, answers(7));
+
+        InOrder inOrder = inOrder(enrollmentRepository, quizAttemptRepository);
+        inOrder.verify(enrollmentRepository).findByIdForUpdate(8L);
+        inOrder.verify(quizAttemptRepository).countByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqual(
+                eq(8L), eq(30L), any(LocalDateTime.class));
+        inOrder.verify(quizAttemptRepository).save(any());
     }
 
     @Test

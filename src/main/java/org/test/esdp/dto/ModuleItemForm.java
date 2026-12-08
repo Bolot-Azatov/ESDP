@@ -2,6 +2,7 @@ package org.test.esdp.dto;
 
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import org.test.esdp.validation.VideoUrl;
 import lombok.NoArgsConstructor;
 import org.test.esdp.model.ModuleItem;
 
@@ -35,6 +36,7 @@ public class ModuleItemForm {
     private Integer orderIndex;
 
     @Size(max = 255, message = "{admin.validation.link.size}")
+    @VideoUrl
     private String videoUrl;
 
     private String content;

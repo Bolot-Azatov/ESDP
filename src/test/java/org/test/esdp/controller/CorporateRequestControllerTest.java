@@ -7,6 +7,7 @@ import org.test.esdp.dto.CorporateRequestForm;
 import org.test.esdp.service.CorporateRequestService;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -54,5 +55,20 @@ class CorporateRequestControllerTest extends ControllerTestBase {
     void requestWithoutCsrfIsForbidden() throws Exception {
         mockMvc.perform(post("/corporate-request").param("companyName", "ОсОО Тест"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void requestWithoutCaptchaIsNotSaved() throws Exception {
+        when(captchaService.rejects(any())).thenReturn(true);
+
+        mockMvc.perform(post("/corporate-request").with(csrf())
+                        .param("companyName", "ОсОО Тест")
+                        .param("contactName", "Азамат")
+                        .param("email", "hr@test.kg")
+                        .param("employeesCount", "25"))
+                .andExpect(redirectedUrl("/#corporate"))
+                .andExpect(flash().attribute("captchaError", true));
+
+        verify(corporateRequestService, never()).createRequest(any());
     }
 }

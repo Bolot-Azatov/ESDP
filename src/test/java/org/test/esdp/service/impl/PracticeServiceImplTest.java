@@ -22,6 +22,7 @@ import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.NotificationService;
+import org.test.esdp.service.ProgressService;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -62,6 +63,8 @@ class PracticeServiceImplTest {
 
     @Mock
     private NotificationService notificationService;
+    @Mock
+    private ProgressService progressService;
 
     @InjectMocks
     private PracticeServiceImpl practiceService;
@@ -122,6 +125,7 @@ class PracticeServiceImplTest {
         verify(practiceSubmissionRepository).save(submission);
         verify(notificationService).notifyUser(submission.getEnrollment().getUser(),
                 "telegram.notify.practice.approved", "/cabinet/practices");
+        verify(progressService).completeItem(submission.getEnrollment(), submission.getModuleItem());
     }
 
     @Test
@@ -134,6 +138,7 @@ class PracticeServiceImplTest {
 
         verify(notificationService).notifyUser(submission.getEnrollment().getUser(),
                 "telegram.notify.practice.revision", "/cabinet/practices");
+        verify(progressService, never()).completeItem(any(), any());
     }
 
     @Test

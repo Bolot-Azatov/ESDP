@@ -14,6 +14,8 @@ public interface RateLimitService {
 
     void reset(String key);
 
+    void release(String key);
+
     void acquireAll(Rule... rules);
 
     record Rule(String key, int limit, Duration window) {

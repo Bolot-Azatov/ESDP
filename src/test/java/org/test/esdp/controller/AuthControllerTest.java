@@ -17,6 +17,7 @@ import org.test.esdp.exception.RateLimitExceededException;
 import org.test.esdp.model.User;
 import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.PasswordResetService;
+import org.test.esdp.service.RateLimitService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -423,5 +424,68 @@ class AuthControllerTest extends ControllerTestBase {
                 .andExpect(redirectedUrl("/login"));
 
         verifyNoInteractions(emailVerificationService);
+    }
+
+    @Test
+    void registerSpamReturns429() throws Exception {
+        doThrow(new RateLimitExceededException(600)).when(rateLimitService).acquireAll(any(RateLimitService.Rule[].class));
+
+        mockMvc.perform(registerRequest("secret123", "secret123"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "600"))
+                .andExpect(view().name("register"))
+                .andExpect(model().attribute("rateLimitMinutes", 10L));
+
+        verify(userService, never()).register(any());
+    }
+
+    @Test
+    void resetPasswordSpamReturns429() throws Exception {
+        doThrow(new RateLimitExceededException(60)).when(rateLimitService).acquireAll(any(RateLimitService.Rule[].class));
+
+        mockMvc.perform(post("/reset-password").with(csrf())
+                        .param("token", "abc")
+                        .param("password", "secret123")
+                        .param("confirmPassword", "secret123"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(view().name("reset-password"));
+
+        verify(passwordResetService, never()).resetPassword(anyString(), anyString());
+    }
+
+    @Test
+    void registerWithoutCaptchaIsRejected() throws Exception {
+        when(captchaService.rejects(any())).thenReturn(true);
+
+        mockMvc.perform(registerRequest("secret123", "secret123"))
+                .andExpect(view().name("register"))
+                .andExpect(model().attribute("captchaError", true));
+
+        verify(userService, never()).register(any());
+    }
+
+    @Test
+    void forgotPasswordWithoutCaptchaIsRejected() throws Exception {
+        when(captchaService.rejects(any())).thenReturn(true);
+
+        mockMvc.perform(post("/forgot-password").with(csrf()).param("email", STUDENT))
+                .andExpect(view().name("forgot-password"))
+                .andExpect(model().attribute("captchaError", true));
+
+        verify(passwordResetService, never()).requestReset(anyString(), anyString());
+    }
+
+    @Test
+    void loginWithoutCaptchaGoesBackToLoginPage() throws Exception {
+        when(captchaService.rejects(any())).thenReturn(true);
+
+        mockMvc.perform(post("/login").with(csrf()).param("email", STUDENT).param("password", "secret123"))
+                .andExpect(redirectedUrl("/login?captcha"));
+    }
+
+    @Test
+    void loginPageShowsCaptchaError() throws Exception {
+        mockMvc.perform(get("/login").param("captcha", ""))
+                .andExpect(model().attribute("captchaError", true));
     }
 }

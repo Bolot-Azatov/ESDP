@@ -4,3 +4,7 @@
     </#if>
     <#return springMacroRequestContext.getMessage(code)>
 </#function>
+
+<#function textOr code default>
+    <#return springMacroRequestContext.getMessage(code, default)>
+</#function>

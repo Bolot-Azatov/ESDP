@@ -1,6 +1,7 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
 <#import "macros/i18n.ftlh" as i>
+<#import "macros/captcha.ftlh" as cap>
 
 <#macro field path id label type="text" col="col-md-6" maxlength="">
     <@spring.bind path/>
@@ -156,6 +157,7 @@
                             </div>
 
                             <div class="col-12">
+                                <@cap.widget alertClass="alert alert-danger"/>
                                 <button type="submit" class="btn btn-primary btn-lg w-100">${i.t("home.corporate.button")} <i class="bi bi-send ms-1"></i></button>
                             </div>
                         </div>
