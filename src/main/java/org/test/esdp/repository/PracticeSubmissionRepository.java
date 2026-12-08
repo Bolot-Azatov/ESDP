@@ -2,11 +2,13 @@ package org.test.esdp.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.test.esdp.model.PracticeSubmission;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +35,12 @@ public interface PracticeSubmissionRepository extends JpaRepository<PracticeSubm
 
     List<PracticeSubmission> findByEnrollmentIdOrderByCreatedAtDesc(
             Long enrollmentId
+    );
+
+    // Ответы на практики по всем курсам ученика одним запросом, сразу с уроками (SCRUM-614)
+    @EntityGraph(attributePaths = "moduleItem")
+    List<PracticeSubmission> findByEnrollmentIdInOrderByCreatedAtDesc(
+            Collection<Long> enrollmentIds
     );
 
     Page<PracticeSubmission> findByStatus(

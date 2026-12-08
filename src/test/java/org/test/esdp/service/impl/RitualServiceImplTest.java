@@ -249,19 +249,65 @@ class RitualServiceImplTest {
     @Test
     void weekSummaryShowsRitualFromTwoCoursesOnce() {
         User user = user(1L);
+        ModuleItem shared = ritualItem(500L);
         NeuroRitual ritual = ritual(10L, 7);
+        ritual.setModuleItem(shared);
         Enrollment first = enrollment(user, course(100L));
         Enrollment second = enrollment(user, course(200L));
         when(accessService.getActiveEnrollments(user)).thenReturn(List.of(first, second));
-        when(courseService.getStructure(100L)).thenReturn(structure(first.getCourse(), ritualItem(500L)));
-        when(courseService.getStructure(200L)).thenReturn(structure(second.getCourse(), ritualItem(600L)));
-        when(neuroRitualRepository.findByModuleItemId(500L)).thenReturn(Optional.of(ritual));
-        when(neuroRitualRepository.findByModuleItemId(600L)).thenReturn(Optional.of(ritual));
+        when(courseService.getStructure(100L)).thenReturn(structure(first.getCourse(), shared));
+        when(courseService.getStructure(200L)).thenReturn(structure(second.getCourse(), shared));
+        when(neuroRitualRepository.findByModuleItemIdIn(List.of(500L, 500L))).thenReturn(List.of(ritual));
 
         List<RitualWeekView> summary = ritualService.getWeekSummary(user);
 
         assertEquals(1, summary.size());
         assertEquals(100L, summary.get(0).getCourseId());
+    }
+
+    // SCRUM-614: число запросов не зависит от количества ритуалов
+    @Test
+    void weekSummaryLoadsRitualsAndLogsOnceForAllRituals() {
+        User user = user(1L);
+        LocalDate today = LocalDate.now(clock);
+        LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
+        LocalDate endOfWeek = startOfWeek.plusDays(6);
+        Enrollment first = enrollment(user, course(100L));
+        Enrollment second = enrollment(user, course(200L));
+        when(accessService.getActiveEnrollments(user)).thenReturn(List.of(first, second));
+
+        List<ModuleItem> firstItems = new java.util.ArrayList<>();
+        List<ModuleItem> secondItems = new java.util.ArrayList<>();
+        List<NeuroRitual> rituals = new java.util.ArrayList<>();
+        for (long i = 0; i < 12; i++) {
+            ModuleItem item = ritualItem(500L + i);
+            (i < 8 ? firstItems : secondItems).add(item);
+            NeuroRitual ritual = ritual(10L + i, 5);
+            ritual.setModuleItem(item);
+            rituals.add(ritual);
+        }
+        when(courseService.getStructure(100L)).thenReturn(new CourseStructure(first.getCourse(), List.of(new ModuleView(null, firstItems, 1))));
+        when(courseService.getStructure(200L)).thenReturn(new CourseStructure(second.getCourse(), List.of(new ModuleView(null, secondItems, 1))));
+        when(neuroRitualRepository.findByModuleItemIdIn(any())).thenReturn(rituals);
+        when(neuroRitualLogRepository.findByUserIdAndLogDateBetween(1L, startOfWeek, endOfWeek)).thenReturn(List.of(
+                log(rituals.get(0), startOfWeek, true),
+                log(rituals.get(0), today, true),
+                log(rituals.get(9), today, true),
+                log(rituals.get(9), startOfWeek, false)));
+
+        List<RitualWeekView> summary = ritualService.getWeekSummary(user);
+
+        verify(neuroRitualRepository, times(1)).findByModuleItemIdIn(any());
+        verify(neuroRitualRepository, never()).findByModuleItemId(any());
+        verify(neuroRitualLogRepository, times(1)).findByUserIdAndLogDateBetween(1L, startOfWeek, endOfWeek);
+        assertEquals(12, summary.size());
+        assertEquals(today.equals(startOfWeek) ? 1 : 2, summary.get(0).getCompletedCount());
+        assertTrue(summary.get(0).isDoneToday());
+        assertEquals(200L, summary.get(9).getCourseId());
+        assertEquals(1, summary.get(9).getCompletedCount());
+        assertTrue(summary.get(9).isDoneToday());
+        assertFalse(summary.get(5).isDoneToday());
+        assertEquals(0, summary.get(5).getCompletedCount());
     }
 
     @Test
@@ -289,9 +335,11 @@ class RitualServiceImplTest {
 
     private void mockOneCourseWithRitual(User user, Long courseId, Long itemId, NeuroRitual ritual) {
         Enrollment enrollment = enrollment(user, course(courseId));
+        ModuleItem item = ritualItem(itemId);
+        ritual.setModuleItem(item);
         when(accessService.getActiveEnrollments(user)).thenReturn(List.of(enrollment));
-        when(courseService.getStructure(courseId)).thenReturn(structure(enrollment.getCourse(), ritualItem(itemId)));
-        when(neuroRitualRepository.findByModuleItemId(itemId)).thenReturn(Optional.of(ritual));
+        when(courseService.getStructure(courseId)).thenReturn(structure(enrollment.getCourse(), item));
+        when(neuroRitualRepository.findByModuleItemIdIn(List.of(itemId))).thenReturn(List.of(ritual));
     }
 
     private User user(Long id) {
