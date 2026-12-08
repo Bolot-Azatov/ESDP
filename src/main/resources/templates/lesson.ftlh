@@ -159,7 +159,7 @@
                     <h2 class="h4">${ritual.title}</h2>
 
                     <#if ritual.instructions?has_content>
-                        <div class="ritual-card__instr content mb-3"<#if (ritualInstructionsHtml!'')?has_content> style="white-space: normal"</#if>>
+                        <div class="ritual-card__instr content mb-3" data-zoomable<#if (ritualInstructionsHtml!'')?has_content> style="white-space: normal"</#if>>
                             <#if (ritualInstructionsHtml!'')?has_content>${ritualInstructionsHtml?no_esc}<#else>${ritual.instructions}</#if>
                         </div>
                     </#if>
