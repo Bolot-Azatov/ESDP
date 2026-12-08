@@ -12,6 +12,7 @@ public class QuizView {
     private List<QuizQuestionView> questions;
     private QuizResultView lastResult;
     private List<QuizCorrectAnswerView> correctAnswers;
+    private boolean passed;
     private boolean canAttempt;
     private boolean dailyLimitReached;
     private long minutesUntilNextAttempt;
