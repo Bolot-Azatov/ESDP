@@ -107,10 +107,7 @@ public class SecurityConfig {
                             loginRateLimitFilter.recordSuccess(request);
                             successHandler.onAuthenticationSuccess(request, response, authentication);
                         })
-                        .failureHandler((request, response, exception) -> {
-                            loginRateLimitFilter.recordFailure(request);
-                            failureHandler.onAuthenticationFailure(request, response, exception);
-                        })
+                        .failureHandler(failureHandler)
                         .permitAll()
                 )
                 .logout(l -> l
