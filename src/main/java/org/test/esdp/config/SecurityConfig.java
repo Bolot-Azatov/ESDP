@@ -23,7 +23,9 @@ import org.test.esdp.service.TelegramBotService;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com https://challenges.cloudflare.com",
+    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
             "img-src 'self' data: blob:",
@@ -32,6 +34,8 @@ public class SecurityConfig {
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self' https://t.me https://*.freedompay.kg https://*.freedompay.kz",
+            "frame-ancestors 'self'"
+    );
 
     @Bean
     public SecurityFilterChain securityFilterChain(
