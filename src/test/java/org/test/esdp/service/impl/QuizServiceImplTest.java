@@ -235,16 +235,31 @@ class QuizServiceImplTest {
 
         QuizView failed = quizService.buildQuiz(item, enrollment);
         assertTrue(failed.getCorrectAnswers().isEmpty());
+        assertFalse(failed.isPassed());
         assertFalse(failed.isCanAttempt());
         assertEquals(2, failed.getAttemptsRemaining());
         assertTrue(failed.getMinutesUntilNextAttempt() > 0);
 
         when(quizAttemptRepository.findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(8L, 30L))
                 .thenReturn(Optional.of(existingAttempt(LocalDateTime.now().minusMinutes(11), true)));
+        when(quizAttemptRepository.existsByEnrollmentIdAndModuleItemIdAndPassedTrue(8L, 30L)).thenReturn(true);
         QuizView passed = quizService.buildQuiz(item, enrollment);
+        assertTrue(passed.isPassed());
         assertEquals(10, passed.getCorrectAnswers().size());
         assertEquals("Вариант 11", passed.getCorrectAnswers().get(0).getCorrectOptionText());
-        assertTrue(passed.isCanAttempt());
+        assertFalse(passed.isCanAttempt());
+    }
+
+    @Test
+    void retakeAfterPassIsRejectedBeforeSaving() {
+        when(quizAttemptRepository.existsByEnrollmentIdAndModuleItemIdAndPassedTrue(8L, 30L)).thenReturn(true);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> quizService.submit(user, 5L, 30L, answers(10)));
+        assertEquals("quiz.error.alreadyPassed", error.getMessage());
+
+        verify(quizAttemptRepository, never()).save(any());
+        verify(progressService, never()).completeItem(any(), any());
     }
 
     @Test

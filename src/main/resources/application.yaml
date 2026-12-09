@@ -93,3 +93,9 @@ app:
     enabled: ${CAPTCHA_ENABLED:false}
     site-key: ${CAPTCHA_SITE_KEY:}
     secret-key: ${CAPTCHA_SECRET_KEY:}
+freedompay:
+  enabled: ${FREEDOMPAY_ENABLED:false}
+  api-url: ${FREEDOMPAY_API_URL:https://api.freedompay.kg}
+  merchant-id: ${FREEDOMPAY_MERCHANT_ID:}
+  secret-key: ${FREEDOMPAY_SECRET_KEY:}
+  testing-mode: ${FREEDOMPAY_TESTING_MODE:true}

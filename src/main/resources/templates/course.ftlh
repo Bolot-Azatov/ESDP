@@ -66,7 +66,7 @@
                     </div>
                     <h1>${text.title}</h1>
                     <#if descriptionHtml?has_content>
-                        <div class="page-head__lead content">${descriptionHtml?no_esc}</div>
+                        <div class="page-head__lead content" data-zoomable>${descriptionHtml?no_esc}</div>
                     </#if>
                     <div class="hero-facts">
                         <#if text.formatInfo?has_content>
@@ -305,7 +305,7 @@
                             <div class="info-card h-100">
                                 <span class="eyebrow mb-2"><@spring.message "course.curator.label"/></span>
                                 <h2 class="h3"><@spring.message "course.curator.title"/></h2>
-                                <div class="content text-secondary">${curatorHtml?no_esc}</div>
+                                <div class="content text-secondary" data-zoomable>${curatorHtml?no_esc}</div>
                             </div>
                         </div>
                     </#if>
@@ -314,8 +314,7 @@
                             <div class="info-card h-100">
                                 <span class="eyebrow mb-2"><@spring.message "course.certificate.title"/></span>
                                 <h2 class="h3"><@spring.message "course.certificate.title"/></h2>
-                                <div class="content text-secondary">${certificateHtml?no_esc}</div>
-                            </div>
+                                <div class="content text-secondary" data-zoomable>${certificateHtml?no_esc}</div>                            </div>
                         </div>
                     </#if>
                 </div>

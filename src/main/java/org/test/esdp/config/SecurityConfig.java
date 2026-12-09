@@ -23,9 +23,7 @@ import org.test.esdp.service.TelegramBotService;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
-            "default-src 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com https://challenges.cloudflare.com",
+    "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
             "img-src 'self' data: blob:",
@@ -33,9 +31,7 @@ public class SecurityConfig {
             "connect-src 'self' https://cdn.jsdelivr.net",
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self' https://t.me",
-            "frame-ancestors 'self'"
-    );
+            "form-action 'self' https://t.me https://*.freedompay.kg https://*.freedompay.kz",
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -55,6 +51,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(
+                                "/payments/freedompay/**",
                                 "/",
                                 "/css/**",
                                 "/js/**",
@@ -90,7 +87,7 @@ public class SecurityConfig {
                         .requestMatchers("/cabinet", "/cabinet/**", "/learn/**").authenticated()
                         .anyRequest().authenticated()
                 )
-                .csrf(c -> c.ignoringRequestMatchers(TelegramBotService.WEBHOOK_PATH))
+                .csrf(c -> c.ignoringRequestMatchers(TelegramBotService.WEBHOOK_PATH, "/payments/freedompay/result"))
                 .headers(h -> h
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                 )
@@ -106,7 +103,10 @@ public class SecurityConfig {
                             loginRateLimitFilter.recordSuccess(request);
                             successHandler.onAuthenticationSuccess(request, response, authentication);
                         })
-                        .failureHandler(failureHandler)
+                        .failureHandler((request, response, exception) -> {
+                            loginRateLimitFilter.recordFailure(request);
+                            failureHandler.onAuthenticationFailure(request, response, exception);
+                        })
                         .permitAll()
                 )
                 .logout(l -> l

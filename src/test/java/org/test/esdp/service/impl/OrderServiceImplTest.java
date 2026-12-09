@@ -31,6 +31,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -269,6 +270,23 @@ class OrderServiceImplTest {
         assertEquals(oldEnd.plusDays(30), existing.getAccessEndDate());
         assertEquals(Enrollment.Status.ACTIVE, existing.getStatus());
         verify(enrollmentRepository).save(existing);
+    }
+
+    @Test
+    void purchaseOnCorporateEnrollmentDetachesCompany() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        Order order = order(Order.OrderStatus.PENDING);
+        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, now.plusDays(10), now);
+        existing.setSourceType(Enrollment.SourceType.CORPORATE);
+        existing.setCompany(Company.builder().name("ООО Альфа").build());
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
+
+        orderService.markPaid(10L);
+
+        assertEquals(Enrollment.SourceType.PURCHASE, existing.getSourceType());
+        assertNull(existing.getCompany());
     }
 
     @Test

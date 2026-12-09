@@ -9,6 +9,7 @@ import org.springframework.context.support.MessageSourceAccessor;
 import org.test.esdp.dto.CorporateCompanyView;
 import org.test.esdp.dto.CorporateEmployeeRow;
 import org.test.esdp.dto.CourseStructure;
+import org.test.esdp.model.Company;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
@@ -148,7 +149,7 @@ class CorporateReportServiceImplTest {
                 .user(user)
                 .course(course)
                 .sourceType(Enrollment.SourceType.CORPORATE)
-                .companyName(company)
+                .company(Company.builder().name(company).build())
                 .accessEndDate(LocalDateTime.of(2027, 1, 1, 0, 0))
                 .build();
         return enrollment;

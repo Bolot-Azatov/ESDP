@@ -14,6 +14,7 @@ import org.test.esdp.dto.GrantAccessForm;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.User;
+import org.test.esdp.service.CompanyService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 
@@ -45,6 +46,8 @@ class AdminEnrollmentControllerTest extends ControllerTestBase {
     private EnrollmentService enrollmentService;
     @MockitoBean
     private CourseService courseService;
+    @MockitoBean
+    private CompanyService companyService;
 
     private Course course;
     private Page<EnrollmentAdminView> page;

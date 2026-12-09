@@ -1,5 +1,6 @@
 .content {
     overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .content p {
@@ -83,4 +84,33 @@
     padding: 1px 5px;
     border-radius: 4px;
     font-size: 0.95em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.content pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.content th,
+.content td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.content img {
+    max-width: 100%;
+    height: auto !important;
 }

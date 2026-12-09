@@ -11,10 +11,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.test.esdp.dto.EnrollmentAdminView;
+import org.test.esdp.model.Company;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.EnrollmentRepository;
+import org.test.esdp.service.CompanyService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.SupportTransferService;
 import org.test.esdp.service.UserService;
@@ -50,6 +52,9 @@ class EnrollmentServiceImplTest {
 
     @Mock
     private SupportTransferService supportTransferService;
+
+    @Mock
+    private CompanyService companyService;
 
     @Spy
     private Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
@@ -126,12 +131,15 @@ class EnrollmentServiceImplTest {
         when(userService.getByEmail("student@test.kg")).thenReturn(student);
         when(courseService.getByIdForAdmin(5L)).thenReturn(course(5L));
         when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
+        Company alpha = Company.builder().name("ООО Альфа").build();
+        when(companyService.findOrCreate("  ООО Альфа  ")).thenReturn(alpha);
 
         enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.CORPORATE, "  ООО Альфа  ");
 
         ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
         verify(enrollmentRepository).save(captor.capture());
-        assertEquals("ООО Альфа", captor.getValue().getCompanyName());
+        assertEquals(alpha, captor.getValue().getCompany());
+        assertEquals(Enrollment.SourceType.CORPORATE, captor.getValue().getSourceType());
     }
 
     @Test
@@ -145,7 +153,42 @@ class EnrollmentServiceImplTest {
 
         ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
         verify(enrollmentRepository).save(captor.capture());
-        assertNull(captor.getValue().getCompanyName());
+        assertNull(captor.getValue().getCompany());
+        verify(companyService, never()).findOrCreate(any());
+    }
+
+    @Test
+    void giftOnCorporateEnrollmentDetachesCompany() {
+        User student = user(1L, User.Role.STUDENT);
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, now.plusDays(10), now);
+        existing.setSourceType(Enrollment.SourceType.CORPORATE);
+        existing.setCompany(Company.builder().name("ООО Альфа").build());
+        when(userService.getByEmail("student@test.kg")).thenReturn(student);
+        when(courseService.getByIdForAdmin(5L)).thenReturn(course(5L));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
+
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.GIFT, null);
+
+        assertEquals(Enrollment.SourceType.GIFT, existing.getSourceType());
+        assertNull(existing.getCompany());
+    }
+
+    @Test
+    void corporateGrantOnManualEnrollmentSetsSourceAndCompany() {
+        User student = user(1L, User.Role.STUDENT);
+        LocalDateTime now = LocalDateTime.now(clock);
+        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, now.plusDays(10), now);
+        Company alpha = Company.builder().name("ООО Альфа").build();
+        when(userService.getByEmail("student@test.kg")).thenReturn(student);
+        when(courseService.getByIdForAdmin(5L)).thenReturn(course(5L));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
+        when(companyService.findOrCreate("ООО Альфа")).thenReturn(alpha);
+
+        enrollmentService.grantManual("student@test.kg", 5L, 30, Enrollment.SourceType.CORPORATE, "ООО Альфа");
+
+        assertEquals(Enrollment.SourceType.CORPORATE, existing.getSourceType());
+        assertEquals(alpha, existing.getCompany());
     }
 
     @Test
