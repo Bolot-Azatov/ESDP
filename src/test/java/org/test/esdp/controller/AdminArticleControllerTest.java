@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.dto.ArticleForm;
 import org.test.esdp.model.Article;
 import org.test.esdp.service.ArticleService;
+import org.test.esdp.service.FileStorageService;
 import org.test.esdp.service.MarkdownService;
 
 import java.util.List;
@@ -37,6 +38,8 @@ class AdminArticleControllerTest extends ControllerTestBase {
     private ArticleService articleService;
     @MockitoBean
     private MarkdownService markdownService;
+    @MockitoBean
+    private FileStorageService fileStorageService;
 
     @Test
     @WithMockUser(username = STUDENT, roles = "STUDENT")
@@ -125,6 +128,9 @@ class AdminArticleControllerTest extends ControllerTestBase {
     @Test
     @WithMockUser(username = ADMIN, roles = "ADMIN")
     void validArticleIsUpdated() throws Exception {
+        ArticleForm existing = new ArticleForm();
+        when(articleService.toForm(4L)).thenReturn(existing);
+
         mockMvc.perform(post("/admin/articles/4").with(csrf())
                         .param("title", "Новый заголовок")
                         .param("content", "Текст"))
