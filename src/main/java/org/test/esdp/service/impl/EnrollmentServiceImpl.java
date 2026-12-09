@@ -7,11 +7,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.test.esdp.dto.EnrollmentAdminView;
+import org.test.esdp.model.Company;
 import org.test.esdp.model.Course;
 import org.test.esdp.model.Enrollment;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.EnrollmentRepository;
+import org.test.esdp.service.CompanyService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.SupportTransferService;
@@ -32,6 +34,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final UserService userService;
     private final CourseService courseService;
     private final SupportTransferService supportTransferService;
+    private final CompanyService companyService;
     private final Clock clock;
 
     @Override
@@ -157,9 +160,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         Course course = courseService.getByIdForAdmin(courseId);
 
-        String company = null;
+        Company company = null;
         if (source == Enrollment.SourceType.CORPORATE && companyName != null && !companyName.isBlank()) {
-            company = companyName.trim();
+            company = companyService.findOrCreate(companyName);
         }
 
         LocalDateTime now = LocalDateTime.now(clock);
@@ -188,9 +191,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
             enrollment.setStatus(Enrollment.Status.ACTIVE);
 
-            if (company != null) {
-                enrollment.setCompanyName(company);
-            }
+            enrollment.setSourceType(source);
+            enrollment.setCompany(company);
 
             enrollmentRepository.save(enrollment);
 
@@ -202,7 +204,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     .accessStartDate(now)
                     .accessEndDate(now.plusDays(days))
                     .sourceType(source)
-                    .companyName(company)
+                    .company(company)
                     .status(Enrollment.Status.ACTIVE)
                     .build();
 

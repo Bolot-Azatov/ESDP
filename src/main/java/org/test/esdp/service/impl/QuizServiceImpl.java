@@ -136,15 +136,16 @@ public class QuizServiceImpl implements QuizService {
         QuizResultView lastResult = null;
         List<QuizCorrectAnswerView> correctAnswers = List.of();
         AttemptAvailability availability = new AttemptAvailability(true, false, 0, MAX_ATTEMPTS_PER_DAY);
+        boolean passed = false;
 
         if (enrollment != null) {
             var last = quizAttemptRepository
                     .findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(enrollment.getId(), item.getId());
             lastResult = last.map(QuizResultView::from).orElse(null);
-            availability = getAttemptAvailability(enrollment.getId(), item.getId(), last.orElse(null), LocalDateTime.now());
+            passed = quizAttemptRepository.existsByEnrollmentIdAndModuleItemIdAndPassedTrue(enrollment.getId(), item.getId());
 
-            // Never include answer keys in the view until this student has passed the quiz.
-            if (lastResult != null && lastResult.isPassed()) {
+            if (passed) {
+                availability = new AttemptAvailability(false, false, 0, 0);
                 correctAnswers = questions.stream()
                         .map(question -> new QuizCorrectAnswerView(
                                 question.getText(),
@@ -155,10 +156,12 @@ public class QuizServiceImpl implements QuizService {
                                         .orElse("")
                         ))
                         .toList();
+            } else {
+                availability = getAttemptAvailability(enrollment.getId(), item.getId(), last.orElse(null), LocalDateTime.now());
             }
         }
 
-        return new QuizView(views, lastResult, correctAnswers,
+        return new QuizView(views, lastResult, correctAnswers, passed,
                 availability.canAttempt(), availability.dailyLimitReached(),
                 availability.minutesUntilNextAttempt(), availability.attemptsRemaining());
     }
@@ -178,7 +181,10 @@ public class QuizServiceImpl implements QuizService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Элемент не является тестом данного курса");
         }
 
-        // Enforce limits on the server, even if someone bypasses the disabled form.
+        if (quizAttemptRepository.existsByEnrollmentIdAndModuleItemIdAndPassedTrue(enrollment.getId(), itemId)) {
+            throw new IllegalArgumentException(messages.getMessage("quiz.error.alreadyPassed"));
+        }
+
         LocalDateTime now = LocalDateTime.now();
         QuizAttempt lastAttempt = quizAttemptRepository
                 .findFirstByEnrollmentIdAndModuleItemIdOrderByCreatedAtDescIdDesc(enrollment.getId(), itemId)

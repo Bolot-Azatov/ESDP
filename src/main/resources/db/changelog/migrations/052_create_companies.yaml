@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: "052"
+      author: Arlen
+      changes:
+        - createTable:
+            tableName: companies
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: hr_contact
+                  type: varchar(150)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - sql:
+            sql: create unique index ux_companies_name_lower on companies (lower(name))
+        - addColumn:
+            tableName: enrollments
+            columns:
+              - column:
+                  name: company_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_enrollments_company
+                    references: companies(id)
+        - sql:
+            sql: >
+              insert into companies (name, created_at)
+              select min(trim(regexp_replace(company_name, '\s+', ' ', 'g'))), now()
+              from enrollments
+              where company_name is not null and trim(company_name) <> ''
+              group by lower(trim(regexp_replace(company_name, '\s+', ' ', 'g')))
+        - sql:
+            sql: >
+              update enrollments e set company_id = c.id, source_type = 'CORPORATE'
+              from companies c
+              where e.company_name is not null
+              and lower(trim(regexp_replace(e.company_name, '\s+', ' ', 'g'))) = lower(c.name)
+        - dropColumn:
+            tableName: enrollments
+            columnName: company_name

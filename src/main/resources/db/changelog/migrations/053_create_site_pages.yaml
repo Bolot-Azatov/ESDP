@@ -1,0 +1,67 @@
+databaseChangeLog:
+  - changeSet:
+      id: "053"
+      author: Arlen
+      changes:
+        - createTable:
+            tableName: site_pages
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: slug
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: lang
+                  type: varchar(5)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: varchar(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content
+                  type: text
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+        - addUniqueConstraint:
+            tableName: site_pages
+            columnNames: slug, lang
+            constraintName: uq_site_pages_slug_lang
+        - sql:
+            sql: >
+              insert into site_pages (slug, lang, title, content, created_at) values
+              ('about', 'ru', 'О школе', '<p>Мы помогаем людям понимать свой мозг, восстанавливать внутренние ресурсы и раскрывать свои возможности через научные знания и осознанные практики. Чтобы каждый мог сохранять ясность ума, энергию и здоровье — и жить полноценной жизнью.</p>', now()),
+              ('about', 'ky', 'Мектеп жөнүндө', '<p>Биз адамдарга өз мээсин түшүнүүгө, ички ресурстарын калыбына келтирүүгө жана илимий билим менен аң-сезимдүү практикалар аркылуу мүмкүнчүлүктөрүн ачууга жардам беребиз. Ар бир адам акыл тунуктугун, энергиясын жана ден соолугун сактап, толук кандуу жашай алышы үчүн.</p>', now()),
+              ('about', 'en', 'About the school', '<p>We help people understand their brain, restore their inner resources and unlock their potential through scientific knowledge and mindful practices — so that everyone can keep a clear mind, energy and health, and live a full life.</p>', now()),
+              ('expert', 'ru', '[Имя Фамилия]', '<p>[Текст от заказчика.] Краткое представление эксперта: кто он, чем занимается и почему создал школу Brain Ecology.</p>', now()),
+              ('expert', 'ky', '[Аты-жөнү]', '<p>[Кардардын тексти.] Эксперт тууралуу кыскача маалымат: ал ким, эмне менен алектенет жана Brain Ecology мектебин эмне үчүн түзгөн.</p>', now()),
+              ('expert', 'en', '[Full Name]', '<p>[Client text.] A brief introduction to the expert: who they are, what they do, and why they founded Brain Ecology.</p>', now()),
+              ('corporate', 'ru', 'Корпоративное обучение', '<p>Программы развития стрессоустойчивости, профилактики выгорания и гигиены умственного труда для команд и руководителей.</p>', now()),
+              ('corporate', 'ky', 'Корпоративдик окутуу', '<p>Командалар жана жетекчилер үчүн стресске туруктуулукту өнүктүрүү жана акыл-эс чарчоосунун алдын алуу программалары.</p>', now()),
+              ('corporate', 'en', 'Corporate Training', '<p>Programs for developing stress resilience, burnout prevention, and mental wellness for teams and executives.</p>', now()),
+              ('legal-offer', 'ru', 'Публичная оферта', '<p>Редакция документа согласовывается. Актуальный текст будет опубликован на этой странице.</p>', now()),
+              ('legal-offer', 'ky', 'Ачык оферта', '<p>Документтин редакциясы макулдашылууда. Актуалдуу текст ушул баракта жарыяланат.</p>', now()),
+              ('legal-offer', 'en', 'Public offer', '<p>The document is being finalized. The current version will be published on this page.</p>', now()),
+              ('legal-privacy', 'ru', 'Политика конфиденциальности', '<p>Редакция документа согласовывается. Актуальный текст будет опубликован на этой странице.</p>', now()),
+              ('legal-privacy', 'ky', 'Купуялуулук саясаты', '<p>Документтин редакциясы макулдашылууда. Актуалдуу текст ушул баракта жарыяланат.</p>', now()),
+              ('legal-privacy', 'en', 'Privacy policy', '<p>The document is being finalized. The current version will be published on this page.</p>', now()),
+              ('legal-personal-data', 'ru', 'Согласие на обработку данных', '<p>Редакция документа согласовывается. Актуальный текст будет опубликован на этой странице.</p>', now()),
+              ('legal-personal-data', 'ky', 'Жеке маалыматтарды иштетүүгө макулдук', '<p>Документтин редакциясы макулдашылууда. Актуалдуу текст ушул баракта жарыяланат.</p>', now()),
+              ('legal-personal-data', 'en', 'Consent to personal data processing', '<p>The document is being finalized. The current version will be published on this page.</p>', now());

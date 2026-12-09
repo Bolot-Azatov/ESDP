@@ -35,9 +35,13 @@
                         </ol>
                     </nav>
                     <span class="eyebrow mt-3" style="color:#A9C6FF">${i.t("expert.profile.title")}</span>
-                    <h1><@text key="expert.profile.name"/></h1>
+                    <h1><#if page??>${page.title}<#else><@text key="expert.profile.name"/></#if></h1>
                     <p class="page-head__lead"><@text key="expert.profile.founder"/></p>
-                    <p class="page-head__lead"><@text key="expert.profile.description"/></p>
+                    <#if page?? && page.html?has_content>
+                        <div class="page-head__lead" data-zoomable>${page.html?no_esc}</div>
+                    <#else>
+                        <p class="page-head__lead"><@text key="expert.profile.description"/></p>
+                    </#if>
                 </div>
                 <div class="col-lg-5" data-reveal="zoom">
                     <div class="expert-photo">
@@ -45,7 +49,7 @@
                         <div class="expert-photo__ring"></div>
                         <i class="bi bi-person" aria-hidden="true"></i>
                         <div class="expert-photo__caption">
-                            <b class="d-block"><@text key="expert.profile.name"/></b>
+                            <b class="d-block"><#if page??>${page.title}<#else><@text key="expert.profile.name"/></#if></b>
                             <small>${i.t("expert.photo.alt")}</small>
                         </div>
                     </div>
