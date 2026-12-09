@@ -247,6 +247,8 @@ public class OrderServiceImpl implements OrderService {
     private void lockUser(User user) {
         userRepository.findByIdForUpdate(user.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден"));
+    }
+
     @Override
     @Transactional
     public void attachPaymentId(Long orderId, String paymentId) {
