@@ -49,9 +49,12 @@ public class CorporateRequestServiceImpl implements CorporateRequestService {
                 .status(CorporateRequest.Status.NEW)
                 .build();
 
-        corporateRequestRepository.save(request);
+        CorporateRequest savedRequest = corporateRequestRepository.save(request);
+
         notificationService.notifyAdmins("telegram.notify.corporate.new", "/admin/corporate-requests");
-        log.info("Сохранена корпоративная заявка от компании: {}", request.getCompanyName());
+
+        log.info("Сохранена корпоративная заявка id={}",
+                savedRequest.getId());
     }
 
     @Override

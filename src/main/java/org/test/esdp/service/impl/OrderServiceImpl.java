@@ -228,8 +228,8 @@ public class OrderServiceImpl implements OrderService {
             log.info("Повторный заказ PENDING для пользователя id={} и продукта {} не создан", user.getId(), productId);
             return existing.get();
         }
-        log.info("Создан заказ {} (PENDING) на продукт {} для пользователя {}",
-                savedOrder.getId(), productId, user.getEmail());
+        log.info("Создан заказ {} (PENDING) на продукт {} для пользователя id={}",
+                savedOrder.getId(), productId, user.getId());
         orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
                 "Продукт «" + product.getTitle() + "», сумма " + savedOrder.getAmount() + " " + savedOrder.getCurrency());
         return savedOrder;

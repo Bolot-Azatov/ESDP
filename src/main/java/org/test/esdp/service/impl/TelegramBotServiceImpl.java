@@ -169,7 +169,8 @@ public class TelegramBotServiceImpl implements TelegramBotService {
             HttpStatusCode status = e.getStatusCode();
             if (status.is4xxClientError() && status.value() != 429) {
                 pollingStopped = true;
-                log.warn("Локальный режим Telegram остановлен: {} {}", status.value(), e.getResponseBodyAsString());
+                log.warn("Локальный режим Telegram остановлен: HTTP {}",
+                        status.value());
                 return List.of();
             }
             logFailure("getUpdates", e);
@@ -194,11 +195,18 @@ public class TelegramBotServiceImpl implements TelegramBotService {
     }
 
     private void logFailure(String method, RestClientException e) {
+
         if (e instanceof RestClientResponseException response) {
-            log.warn("Telegram отклонил {}: {} {}", method, response.getStatusCode().value(),
-                    response.getResponseBodyAsString());
+
+            log.warn("Telegram отклонил запрос {}: HTTP {}",
+                    method,
+                    response.getStatusCode().value());
+
         } else {
-            log.warn("Telegram недоступен ({}): {}", method, e.getClass().getSimpleName());
+
+            log.warn("Telegram недоступен ({}): {}",
+                    method,
+                    e.getClass().getSimpleName());
         }
     }
 
