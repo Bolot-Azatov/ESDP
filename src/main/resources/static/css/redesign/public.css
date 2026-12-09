@@ -11,3 +11,9 @@
 .dir-filter__link:hover { border-color: var(--be-blue-400); color: var(--be-blue-600); }
 .dir-filter__link.is-active { background: var(--be-blue-600); border-color: var(--be-blue-600); color: #fff; }
 .course-card__cover--img img { position: absolute; inset: 0; }
+
+/* Ticket 24: long mission title at the tablet breakpoint. */
+.mission-tile__title { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .mission-tile { min-width: 0; padding-inline: 1rem; }
+}

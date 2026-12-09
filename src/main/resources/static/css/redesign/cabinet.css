@@ -471,3 +471,48 @@ body.lesson-body { background: var(--be-gray-100); }
         white-space: nowrap;
     }
 }
+
+/* Ticket 24: accessible practices toggle and touch targets. */
+.pr-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--be-blue-700);
+    cursor: pointer;
+    vertical-align: middle;
+}
+.pr-toggle:hover { background: var(--be-blue-50); }
+.pr-toggle:focus-visible, .cab-top__link:focus-visible, .lesson-bar__back:focus-visible {
+    outline: 3px solid var(--be-blue-400);
+    outline-offset: 2px;
+}
+.pr-row .pr-toggle .bi-chevron-down { margin: 0; }
+.pr-row.is-open .pr-toggle .bi-chevron-down { transform: rotate(180deg); }
+
+/* Corporate report: name and email always stack in one narrow table cell. */
+.corporate-report__person {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.corporate-report__person > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+
+@media (max-width: 767.98px) {
+    .cab-top__link,
+    .lesson-bar__back,
+    .cab-user .link-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

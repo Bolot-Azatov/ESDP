@@ -1,5 +1,6 @@
 package org.test.esdp.config;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,9 +19,24 @@ import org.springframework.web.servlet.HandlerMapping;
 import org.test.esdp.service.RateLimitService;
 import org.test.esdp.service.TelegramBotService;
 
+import java.util.regex.Pattern;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private static final String FAILED_LOGIN_EMAIL_SESSION_KEY = "lastFailedLoginEmail";
+    // Avoid echoing arbitrary user input (e.g. a password entered in the email field).
+    private static final Pattern EMAIL_LIKE = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
+    private static String safeLoginEmail(String input) {
+        if (input == null) {
+            return null;
+        }
+        String trimmed = input.trim();
+        return trimmed.length() <= 254 && EMAIL_LIKE.matcher(trimmed).matches()
+                ? trimmed : null;
+    }
 
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
@@ -101,10 +117,21 @@ public class SecurityConfig {
                         .usernameParameter("email")
                         .successHandler((request, response, authentication) -> {
                             loginRateLimitFilter.recordSuccess(request);
+                            HttpSession session = request.getSession(false);
+                            if (session != null) {
+                                session.removeAttribute(FAILED_LOGIN_EMAIL_SESSION_KEY);
+                            }
                             successHandler.onAuthenticationSuccess(request, response, authentication);
                         })
                         .failureHandler((request, response, exception) -> {
                             loginRateLimitFilter.recordFailure(request);
+                            String submittedEmail = safeLoginEmail(request.getParameter("email"));
+                            HttpSession session = request.getSession(true);
+                            if (submittedEmail == null) {
+                                session.removeAttribute(FAILED_LOGIN_EMAIL_SESSION_KEY);
+                            } else {
+                                session.setAttribute(FAILED_LOGIN_EMAIL_SESSION_KEY, submittedEmail);
+                            }
                             failureHandler.onAuthenticationFailure(request, response, exception);
                         })
                         .permitAll()

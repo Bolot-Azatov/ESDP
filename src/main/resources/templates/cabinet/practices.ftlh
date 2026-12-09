@@ -91,10 +91,15 @@
                         </td>
                         <td data-label="" class="text-nowrap text-end">
                             <a href="/learn/${p.courseId}/lessons/${p.itemId}" class="btn btn-sm btn-outline-primary">${c.t("cabinet.practices.toLesson")}</a>
-                            <i class="bi bi-chevron-down ms-2"></i>
+                            <button type="button" class="pr-toggle ms-2"
+                                    aria-label="${c.t("cabinet.practices.openHint")?html}"
+                                    aria-expanded="false"
+                                    aria-controls="practice-detail-${p.submissionId?c}">
+                                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                            </button>
                         </td>
                     </tr>
-                    <tr class="pr-detail" hidden>
+                    <tr class="pr-detail" id="practice-detail-${p.submissionId?c}" hidden>
                         <td colspan="6"></td>
                     </tr>
                 </#list>

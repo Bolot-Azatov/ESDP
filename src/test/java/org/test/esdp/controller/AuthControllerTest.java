@@ -7,6 +7,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.mock.web.MockHttpSession;
 import org.test.esdp.dto.RegisterForm;
 import org.test.esdp.dto.ResetPasswordForm;
 import org.test.esdp.exception.EmailAlreadyExistsException;
@@ -19,6 +20,7 @@ import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.PasswordResetService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
@@ -150,6 +152,48 @@ class AuthControllerTest extends ControllerTestBase {
                 .andExpect(model().attribute("error", true))
                 .andExpect(model().attribute("registered", true))
                 .andExpect(model().attribute("reset", false));
+    }
+
+    @Test
+    void failedLoginRetainsEmailOnlyForOneRedirect() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(post("/login").session(session).with(csrf())
+                        .param("email", STUDENT)
+                        .param("password", "incorrect-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+
+        assertEquals(STUDENT, session.getAttribute("lastFailedLoginEmail"));
+
+        mockMvc.perform(get("/login").session(session).param("error", ""))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("loginEmail", STUDENT));
+
+        assertNull(session.getAttribute("lastFailedLoginEmail"));
+    }
+
+    @Test
+    void loginFailureDoesNotSaveNonEmailInput() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(post("/login").session(session).with(csrf())
+                        .param("email", "password typed in email field")
+                        .param("password", "some-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+
+        assertNull(session.getAttribute("lastFailedLoginEmail"));
+    }
+
+    @Test
+    void loginPageConsumesStaleEmailWithoutShowingItAfterNormalVisit() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("lastFailedLoginEmail", STUDENT);
+
+        mockMvc.perform(get("/login").session(session))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("loginEmail", ""));
+
+        assertNull(session.getAttribute("lastFailedLoginEmail"));
     }
 
     @Test

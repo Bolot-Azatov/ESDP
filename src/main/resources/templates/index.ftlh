@@ -77,7 +77,7 @@
                         <div class="col-md-4" data-reveal style="--d:.25s">
                             <div class="mission-tile">
                                 <div class="icon-badge"><i class="bi bi-chat-heart"></i></div>
-                                <h3 class="h5"><@spring.message "home.mission.support.title"/></h3>
+                                <h3 class="h5 mission-tile__title"><@spring.message "home.mission.support.title"/></h3>
                                 <p class="text-secondary mb-0"><@spring.message "home.mission.support.description"/></p>
                             </div>
                         </div>

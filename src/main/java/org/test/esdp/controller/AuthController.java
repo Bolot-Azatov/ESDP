@@ -1,6 +1,7 @@
 package org.test.esdp.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -79,10 +80,21 @@ public class AuthController {
     public String login(@RequestParam(required = false) String error,
                         @RequestParam(required = false) String registered,
                         @RequestParam(required = false) String reset,
+                        HttpServletRequest request,
                         Model model) {
         if (isLoggedIn(model)) {
             return "redirect:/cabinet";
         }
+        String loginEmail = "";
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            Object stored = session.getAttribute("lastFailedLoginEmail");
+            session.removeAttribute("lastFailedLoginEmail");
+            if (error != null && stored instanceof String email) {
+                loginEmail = email;
+            }
+        }
+        model.addAttribute("loginEmail", loginEmail);
         model.addAttribute("error", error != null);
         model.addAttribute("registered", registered != null);
         model.addAttribute("reset", reset != null);

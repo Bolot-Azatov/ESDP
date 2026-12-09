@@ -123,7 +123,7 @@
 
                 <label for="menu-toggle"
                        class="burger"
-                       aria-label="Меню">
+                       aria-label="<@spring.message "nav.menu"/>">
 
                     <svg width="24"
                          height="24"
@@ -143,7 +143,7 @@
                 <div class="site-header__menu" id="site-menu">
 
                     <nav class="site-nav"
-                         aria-label="Основное меню">
+                         aria-label="<@spring.message "nav.menu"/>">
 
                         <a href="/">
                             <@ui key="nav.home"

@@ -5,6 +5,7 @@
     const grid = document.getElementById('schulte-grid');
     const targetDisplay = document.getElementById('schulte-target');
     const timerDisplay = document.getElementById('schulte-timer');
+    const secondsLabel = timerDisplay ? (timerDisplay.dataset.secondsLabel || 's') : 's';
     const mistakesDisplay = document.getElementById('schulte-mistakes-text');
     const form = document.getElementById('schulte-form');
     const inputTimeMs = document.getElementById('schulte-time-ms');
@@ -84,7 +85,7 @@
         timerInterval = setInterval(function () {
             const elapsedMs = Date.now() - startTime;
             const sec = (elapsedMs / 1000).toFixed(1);
-            timerDisplay.textContent = sec + ' с';
+            timerDisplay.textContent = sec + ' ' + secondsLabel;
         }, 100);
     }
 
@@ -109,7 +110,7 @@
         mistakes = 0;
         targetDisplay.textContent = '1';
         mistakesDisplay.textContent = '0';
-        timerDisplay.textContent = '0.0 с';
+        timerDisplay.textContent = '0.0 ' + secondsLabel;
         running = true;
 
         renderGrid();

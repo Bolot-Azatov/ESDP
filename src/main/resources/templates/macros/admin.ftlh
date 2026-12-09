@@ -128,7 +128,7 @@
                         <#if !userName?has_content><#assign userName = currentUser.email></#if>
                         <#assign userEmail = currentUser.email>
                     <#else>
-                        <#assign initials = "АД">
+                        <#assign initials = (c.lang() == "en")?then("AD", "АД")>
                         <#assign userName = c.t("admin.role.ADMIN")>
                         <#assign userEmail = "">
                     </#if>

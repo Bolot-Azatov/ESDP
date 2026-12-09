@@ -4,20 +4,39 @@ document.querySelectorAll(".pr-row").forEach(function (row) {
             return;
         }
 
-        var detailRow = row.nextElementSibling;
+        toggleDetails();
+    });
+
+    var toggle = row.querySelector(".pr-toggle");
+    var detailRow = row.nextElementSibling;
+    var cell = detailRow.querySelector("td");
+    var loading = false;
+
+    function setExpanded(expanded) {
+        detailRow.hidden = !expanded;
+        row.classList.toggle("is-open", expanded);
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", String(expanded));
+        }
+    }
+
+    function toggleDetails() {
+        if (loading) {
+            return;
+        }
         if (!detailRow.hidden) {
-            detailRow.hidden = true;
-            row.classList.remove("is-open");
+            setExpanded(false);
             return;
         }
-
-        var cell = detailRow.querySelector("td");
         if (cell.dataset.loaded) {
-            detailRow.hidden = false;
-            row.classList.add("is-open");
+            setExpanded(true);
             return;
         }
 
+        loading = true;
+        if (toggle) {
+            toggle.setAttribute("aria-busy", "true");
+        }
         fetch(row.dataset.detailUrl, {credentials: "same-origin"})
             .then(function (response) {
                 if (!response.ok) {
@@ -28,8 +47,7 @@ document.querySelectorAll(".pr-row").forEach(function (row) {
             .then(function (html) {
                 cell.innerHTML = html;
                 cell.dataset.loaded = "true";
-                detailRow.hidden = false;
-                row.classList.add("is-open");
+                setExpanded(true);
 
                 var mark = row.querySelector(".pr-new");
                 if (mark) {
@@ -44,6 +62,16 @@ document.querySelectorAll(".pr-row").forEach(function (row) {
                         }
                     }
                 }
+            })
+            .catch(function () {
+                // Permit retry; do not mark an unsuccessful response as loaded.
+                cell.dataset.loaded = "";
+            })
+            .finally(function () {
+                loading = false;
+                if (toggle) {
+                    toggle.removeAttribute("aria-busy");
+                }
             });
-    });
+    }
 });
