@@ -20,8 +20,12 @@ import org.test.esdp.service.RitualService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -117,47 +121,61 @@ public class RitualServiceImpl implements RitualService {
         LocalDate startOfWeek = today.with(java.time.DayOfWeek.MONDAY);
         LocalDate endOfWeek = startOfWeek.plusDays(6);
 
-        List<NeuroRitualLog> logs = neuroRitualLogRepository.findByUserIdAndLogDateBetween(user.getId(), startOfWeek, endOfWeek);
-
-        List<Long> seenRitualIds = new ArrayList<>();
-
+        // Структуры курсов, ритуалы и отметки за неделю загружаются заранее: число запросов
+        // не растёт вместе с числом ритуалов (SCRUM-614)
+        List<CourseStructure> structures = new ArrayList<>();
+        List<Long> ritualItemIds = new ArrayList<>();
         for (Enrollment enrollment : enrollments) {
-            Long courseId = enrollment.getCourse().getId();
-            CourseStructure structure = courseService.getStructure(courseId);
-
+            CourseStructure structure = courseService.getStructure(enrollment.getCourse().getId());
+            structures.add(structure);
             for (ModuleView moduleView : structure.getModules()) {
                 for (ModuleItem item : moduleView.getItems()) {
-                    if (item.getItemType() != ModuleItem.ItemType.NEURO_RITUAL) {
+                    if (item.getItemType() == ModuleItem.ItemType.NEURO_RITUAL) {
+                        ritualItemIds.add(item.getId());
+                    }
+                }
+            }
+        }
+        if (ritualItemIds.isEmpty()) {
+            return result;
+        }
+
+        Map<Long, NeuroRitual> ritualsByItemId = new HashMap<>();
+        for (NeuroRitual ritual : neuroRitualRepository.findByModuleItemIdIn(ritualItemIds)) {
+            ritualsByItemId.putIfAbsent(ritual.getModuleItem().getId(), ritual);
+        }
+        if (ritualsByItemId.isEmpty()) {
+            return result;
+        }
+
+        Map<Long, Set<LocalDate>> completedDatesByRitual = new HashMap<>();
+        for (NeuroRitualLog log : neuroRitualLogRepository.findByUserIdAndLogDateBetween(user.getId(), startOfWeek, endOfWeek)) {
+            if (Boolean.TRUE.equals(log.getIsCompleted())) {
+                completedDatesByRitual.computeIfAbsent(log.getRitual().getId(), id -> new HashSet<>()).add(log.getLogDate());
+            }
+        }
+
+        Set<Long> seenRitualIds = new HashSet<>();
+
+        for (int e = 0; e < enrollments.size(); e++) {
+            Enrollment enrollment = enrollments.get(e);
+            Long courseId = enrollment.getCourse().getId();
+
+            for (ModuleView moduleView : structures.get(e).getModules()) {
+                for (ModuleItem item : moduleView.getItems()) {
+                    NeuroRitual ritual = ritualsByItemId.get(item.getId());
+                    if (ritual == null || !seenRitualIds.add(ritual.getId())) {
                         continue;
                     }
 
-                    Optional<NeuroRitual> ritualOpt = neuroRitualRepository.findByModuleItemId(item.getId());
-                    if (ritualOpt.isEmpty()) {
-                        continue;
-                    }
-
-                    NeuroRitual ritual = ritualOpt.get();
-                    if (seenRitualIds.contains(ritual.getId())) {
-                        continue;
-                    }
-                    seenRitualIds.add(ritual.getId());
-
+                    Set<LocalDate> completedDates = completedDatesByRitual.getOrDefault(ritual.getId(), Set.of());
                     List<RitualDayView> days = new ArrayList<>();
                     int completedCount = 0;
                     boolean doneToday = false;
 
                     for (int i = 0; i < 7; i++) {
                         LocalDate date = startOfWeek.plusDays(i);
-                        boolean completedOnDate = false;
-
-                        for (NeuroRitualLog log : logs) {
-                            if (log.getRitual().getId().equals(ritual.getId()) && log.getLogDate().equals(date)) {
-                                if (Boolean.TRUE.equals(log.getIsCompleted())) {
-                                    completedOnDate = true;
-                                    break;
-                                }
-                            }
-                        }
+                        boolean completedOnDate = completedDates.contains(date);
 
                         if (completedOnDate) {
                             completedCount++;

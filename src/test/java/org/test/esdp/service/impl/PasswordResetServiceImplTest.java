@@ -11,6 +11,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.MessageSource;
 import org.springframework.mail.MailSendException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,6 +46,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -71,6 +73,8 @@ class PasswordResetServiceImplTest {
     private MessageSource messageSource;
     @Mock
     private UserSessionService userSessionService;
+    @Mock
+    private ApplicationEventPublisher events;
     @Spy
     private Clock clock = Clock.fixed(Instant.parse("2026-11-30T10:00:00Z"), ZoneId.of("Asia/Bishkek"));
 
@@ -85,6 +89,10 @@ class PasswordResetServiceImplTest {
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(resetService, "baseUrl", "http://localhost:8080");
+        doAnswer(call -> {
+            resetService.sendResetMail(call.getArgument(0, PasswordResetServiceImpl.ResetMail.class));
+            return null;
+        }).when(events).publishEvent(any(Object.class));
         when(messageSource.getMessage(eq("mail.reset.subject"), any(), any(Locale.class)))
                 .thenAnswer(call -> "subject-" + call.getArgument(2, Locale.class).getLanguage());
         when(messageSource.getMessage(eq("mail.reset.text"), any(), any(Locale.class)))
@@ -129,6 +137,31 @@ class PasswordResetServiceImplTest {
         assertEquals(LocalDateTime.now(clock).plusHours(1), token.getExpiresAt());
         verify(emailService).send("student@test.local", "subject-ky",
                 "Айгерим|http://localhost:8080/reset-password?token=" + token.getToken());
+    }
+
+    @Test
+    void letterIsNotSentInsideRequestButHandedToBackgroundAfterCommit() {
+        when(userRepository.findByEmail("student@test.local")).thenReturn(Optional.of(user));
+        reset(events);
+
+        resetService.requestReset("student@test.local", "192.0.2.10");
+
+        verify(emailService, never()).send(anyString(), anyString(), anyString());
+        ArgumentCaptor<PasswordResetServiceImpl.ResetMail> mail =
+                ArgumentCaptor.forClass(PasswordResetServiceImpl.ResetMail.class);
+        verify(events).publishEvent(mail.capture());
+        assertEquals(1L, mail.getValue().userId());
+        assertEquals("student@test.local", mail.getValue().to());
+        assertEquals("subject-ky", mail.getValue().subject());
+    }
+
+    @Test
+    void unknownEmailPublishesNoLetter() {
+        when(userRepository.findByEmail("nobody@test.local")).thenReturn(Optional.empty());
+
+        resetService.requestReset("nobody@test.local", "192.0.2.10");
+
+        verify(events, never()).publishEvent(any(Object.class));
     }
 
     @Test

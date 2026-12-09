@@ -1,3 +1,108 @@
+# Миграции перечислены явно, в порядке применения (SCRUM-615).
+#
+# Новая миграция: файл migrations/NNN_что_делает.yaml со следующим свободным номером
+# (сейчас 054) и строка include в конце этого списка. id changeSet'а — номер файла
+# (если changeSet'ов в файле несколько — 052-1, 052-2).
+#
+# Уже применённые миграции не переименовывать, не перемещать и не удалять: Liquibase узнаёт
+# их по id, автору и пути к файлу и иначе попробует накатить заново. Поэтому дубли номеров
+# 035_* и 050_* остаются как есть (у них разные авторы, конфликта в базе нет).
 databaseChangeLog:
-  - includeAll:
-      path: db/changelog/migrations
+  - include:
+      file: db/changelog/migrations/001_create_users.yaml
+  - include:
+      file: db/changelog/migrations/002_create_categories.yaml
+  - include:
+      file: db/changelog/migrations/003_create_courses.yaml
+  - include:
+      file: db/changelog/migrations/004_create_modules.yaml
+  - include:
+      file: db/changelog/migrations/005_create_module_items.yaml
+  - include:
+      file: db/changelog/migrations/006_create_orders.yaml
+  - include:
+      file: db/changelog/migrations/007_create_enrollments.yaml
+  - include:
+      file: db/changelog/migrations/008_create_item_completions.yaml
+  - include:
+      file: db/changelog/migrations/009_create_practice_submissions.yaml
+  - include:
+      file: db/changelog/migrations/010_create_neuro_rituals.yaml
+  - include:
+      file: db/changelog/migrations/011_create_neuro_ritual_logs.yaml
+  - include:
+      file: db/changelog/migrations/012_create_neuro_training_logs.yaml
+  - include:
+      file: db/changelog/migrations/013_create_diagnostic_submissions.yaml
+  - include:
+      file: db/changelog/migrations/014_create_state_assessments.yaml
+  - include:
+      file: db/changelog/migrations/015_create_support_threads.yaml
+  - include:
+      file: db/changelog/migrations/016_create_thread_messages.yaml
+  - include:
+      file: db/changelog/migrations/017_create_certificates.yaml
+  - include:
+      file: db/changelog/migrations/018_create_email_verification_tokens.yaml
+  - include:
+      file: db/changelog/migrations/019_create_password_reset_tokens.yaml
+  - include:
+      file: db/changelog/migrations/020_create_feedback_messages.yaml
+  - include:
+      file: db/changelog/migrations/021_add_course_card_fields.yaml
+  - include:
+      file: db/changelog/migrations/022_add_enrollments_unique.yaml
+  - include:
+      file: db/changelog/migrations/023_seed_course1.yaml
+  - include:
+      file: db/changelog/migrations/024_seed_course1_items.yaml
+  - include:
+      file: db/changelog/migrations/025_seed_course2.yaml
+  - include:
+      file: db/changelog/migrations/026_add_course_card_fields_to_old_db.yaml
+  - include:
+      file: db/changelog/migrations/028_create_corporate_requests.yaml
+  - include:
+      file: db/changelog/migrations/034_create_order_events.yaml
+  - include:
+      file: db/changelog/migrations/035_add_is_feedback_viewed_to_practice_submissions.yaml
+  - include:
+      file: db/changelog/migrations/035_create_content_translations.yaml
+  - include:
+      file: db/changelog/migrations/036_add_course_translation_texts.yaml
+  - include:
+      file: db/changelog/migrations/037_add_user_language.yaml
+  - include:
+      file: db/changelog/migrations/038_add_max_score_to_diagnostic_submissions.yaml
+  - include:
+      file: db/changelog/migrations/039_create_quiz_tables.yaml
+  - include:
+      file: db/changelog/migrations/040_create_products.yaml
+  - include:
+      file: db/changelog/migrations/041_create_articles.yaml
+  - include:
+      file: db/changelog/migrations/042_create_video_positions.yaml
+  - include:
+      file: db/changelog/migrations/043_create_diagnostic_questions.yaml
+  - include:
+      file: db/changelog/migrations/044_course_directions.yaml
+  - include:
+      file: db/changelog/migrations/045_add_article_rubric.yaml
+  - include:
+      file: db/changelog/migrations/046_email_verification_send_count.yaml
+  - include:
+      file: db/changelog/migrations/047_add_paid_at_to_orders.yaml
+  - include:
+      file: db/changelog/migrations/048_unique_state_assessment_per_day.yaml
+  - include:
+      file: db/changelog/migrations/049_unique_pending_order.yaml
+  - include:
+      file: db/changelog/migrations/050_add_company_name_to_enrollments.yaml
+  - include:
+      file: db/changelog/migrations/050_add_product_file_and_order_product.yaml
+  - include:
+      file: db/changelog/migrations/051_add_telegram_to_users.yaml
+  - include:
+      file: db/changelog/migrations/052_create_companies.yaml
+  - include:
+      file: db/changelog/migrations/053_create_site_pages.yaml

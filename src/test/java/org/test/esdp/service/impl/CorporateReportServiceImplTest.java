@@ -2,6 +2,8 @@ package org.test.esdp.service.impl;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -22,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -127,6 +130,47 @@ class CorporateReportServiceImplTest {
         assertEquals(2, lines.length);
         assertEquals("\"H\";\"H\";\"H\";\"H\";\"H\";\"H\";\"H\"", lines[0]);
         assertTrue(lines[1].startsWith("\"Анна \"\"Аня\"\" Иванова\";\"anna@test.kg\";\"Курс; первый\";\"50%\";\"\";\"2027-01-15\""));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "=1+1", "+1+1", "-1+1", "@SUM(A1:A2)",
+            "=HYPERLINK(\"http://evil.example\",\"x\")",
+            " =1+1", "   +1", "\t=1+1", "\n=1+1", "\r=1+1", "\r\n@cmd"
+    })
+    void csvNeutralizesFormulaAtTheStartOfCell(String name) {
+        when(messages.getMessage(anyString())).thenReturn("H");
+
+        String csv = reportService.toCsv(List.of(row(name, "Курс", null)));
+
+        assertTrue(csv.contains("\"'" + name.replace("\"", "\"\"") + "\""),
+                "ячейка должна начинаться с апострофа: " + csv);
+    }
+
+    @Test
+    void csvNeutralizesFormulaInAnyColumn() {
+        when(messages.getMessage(anyString())).thenReturn("H");
+
+        String csv = reportService.toCsv(List.of(row("Анна Иванова", "=cmd|' /C calc'!A0", "@lesson")));
+
+        assertTrue(csv.contains("\"'=cmd|' /C calc'!A0\""));
+        assertTrue(csv.contains("\"'@lesson\""));
+    }
+
+    @Test
+    void csvKeepsOrdinaryValuesAsIs() {
+        when(messages.getMessage(anyString())).thenReturn("H");
+
+        String csv = reportService.toCsv(List.of(row("Анна-Мария 1+1", "Курс - первый", "Урок @home")));
+        String data = csv.split("\r\n")[1];
+
+        assertTrue(data.startsWith("\"Анна-Мария 1+1\";\"user@test.kg\";\"Курс - первый\";\"50%\";\"Урок @home\";\"2027-01-15\""), data);
+        assertFalse(data.contains("'"));
+    }
+
+    private CorporateEmployeeRow row(String name, String course, String lastLesson) {
+        return new CorporateEmployeeRow(name, "user@test.kg", course, 50, lastLesson,
+                LocalDateTime.of(2027, 1, 15, 10, 0), Enrollment.Status.ACTIVE);
     }
 
     private Course course(Long id) {
