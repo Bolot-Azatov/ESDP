@@ -6,12 +6,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.MessageSource;
 import org.test.esdp.dto.TelegramUpdate;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.TelegramBotService;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -21,11 +25,13 @@ import java.util.Locale;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -42,6 +48,20 @@ class TelegramLinkServiceImplTest {
     private MessageSource messageSource;
     @Spy
     private Clock clock = Clock.fixed(Instant.parse("2026-12-03T06:00:00Z"), ZoneId.of("Asia/Bishkek"));
+    @Spy
+    private TransactionOperations transactionOperations = new TransactionOperations() {
+        @Override
+        public <T> T execute(TransactionCallback<T> action) {
+            transactionOpen = true;
+            try {
+                return action.doInTransaction(null);
+            } finally {
+                transactionOpen = false;
+            }
+        }
+    };
+
+    private boolean transactionOpen;
 
     @InjectMocks
     private TelegramLinkServiceImpl linkService;
@@ -137,20 +157,60 @@ class TelegramLinkServiceImplTest {
     }
 
     @Test
-    void chatOfAnotherAccountMovesToNewOne() {
+    void chatOfAnotherAccountIsNotTakenSilently() {
         User other = new User();
         other.setId(2L);
         other.setTelegramChatId(42L);
+        other.setLanguage("ru");
         user.setTelegramLinkCode("code-1");
         user.setTelegramLinkExpiresAt(LocalDateTime.now(clock).plusMinutes(10));
         when(userRepository.findByTelegramLinkCode("code-1")).thenReturn(Optional.of(user));
         when(userRepository.findByTelegramChatId(42L)).thenReturn(Optional.of(other));
+        when(messageSource.getMessage(eq("telegram.bot.alreadyLinked"), isNull(), eq(Locale.forLanguageTag("ru"))))
+                .thenReturn("Уже подключён");
 
         linkService.handleUpdate(message("private", "/start code-1", null));
 
-        assertNull(other.getTelegramChatId());
-        verify(userRepository).saveAndFlush(other);
-        assertEquals(42L, user.getTelegramChatId());
+        assertEquals(42L, other.getTelegramChatId());
+        assertNull(user.getTelegramChatId());
+        verify(userRepository, never()).save(any());
+        verify(userRepository, never()).saveAndFlush(any());
+        verify(bot).sendMessage(42L, "Уже подключён");
+    }
+
+    @Test
+    void linkedMessageShowsAccount() {
+        user.setTelegramLinkCode("code-1");
+        user.setTelegramLinkExpiresAt(LocalDateTime.now(clock).plusMinutes(10));
+        when(userRepository.findByTelegramLinkCode("code-1")).thenReturn(Optional.of(user));
+        when(userRepository.findByTelegramChatId(42L)).thenReturn(Optional.empty());
+
+        linkService.handleUpdate(message("private", "/start code-1", null));
+
+        verify(messageSource).getMessage(eq("telegram.bot.linked"),
+                eq(new Object[]{"Айгерим", "s***@test.local"}), eq(Locale.forLanguageTag("ky")));
+    }
+
+    @Test
+    void messageIsSentAfterTransactionIsClosed() {
+        user.setTelegramLinkCode("code-1");
+        user.setTelegramLinkExpiresAt(LocalDateTime.now(clock).plusMinutes(10));
+        when(userRepository.findByTelegramLinkCode("code-1")).thenReturn(Optional.of(user));
+        when(userRepository.findByTelegramChatId(42L)).thenReturn(Optional.empty());
+        when(messageSource.getMessage(eq("telegram.bot.linked"), any(), any(Locale.class))).thenReturn("Готово");
+        final boolean[] openWhileSending = {true};
+        doAnswer(new Answer<Void>() {
+            @Override
+            public Void answer(InvocationOnMock invocation) {
+                openWhileSending[0] = transactionOpen;
+                return null;
+            }
+        }).when(bot).sendMessage(42L, "Готово");
+
+        linkService.handleUpdate(message("private", "/start code-1", null));
+
+        verify(transactionOperations).execute(any());
+        assertFalse(openWhileSending[0]);
     }
 
     @Test

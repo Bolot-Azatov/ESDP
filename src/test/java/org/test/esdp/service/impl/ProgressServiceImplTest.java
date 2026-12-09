@@ -156,15 +156,47 @@ class ProgressServiceImplTest {
     }
 
     @Test
-    void countCompletedModulesSkipsModulesWithoutMandatoryItems() {
-        ModuleItem optional = moduleItem(43L);
+    void optionalModuleIsNotDoneUntilCourseIsFinished() {
+        ModuleItem mandatory = moduleItem(44L);
+        ModuleItem optional = moduleItem(45L);
         optional.setIsMandatory(false);
         CourseStructure structure = new CourseStructure(null, List.of(
-                new ModuleView(null, List.of(optional), 1)));
+                new ModuleView(null, List.of(mandatory), 1),
+                new ModuleView(null, List.of(optional), 2)));
+        when(itemCompletionRepository.findByEnrollmentIdAndIsCompletedTrue(9L)).thenReturn(List.of());
+
+        assertEquals(0, progressService.countCompletedModules(enrollment, structure));
+    }
+
+    @Test
+    void optionalModuleCountsWhenAllMandatoryItemsAreDone() {
+        ModuleItem first = moduleItem(46L);
+        ModuleItem second = moduleItem(47L);
+        ModuleItem optional = moduleItem(48L);
+        optional.setIsMandatory(false);
+        CourseStructure structure = new CourseStructure(null, List.of(
+                new ModuleView(null, List.of(first), 1),
+                new ModuleView(null, List.of(optional), 2),
+                new ModuleView(null, List.of(second), 3)));
+        when(itemCompletionRepository.findByEnrollmentIdAndIsCompletedTrue(9L)).thenReturn(List.of(
+                completion(first), completion(second)));
+
+        assertEquals(3, progressService.countCompletedModules(enrollment, structure));
+        assertEquals(3, structure.moduleCount());
+    }
+
+    @Test
+    void optionalModuleCountsWhenAllItsItemsAreDone() {
+        ModuleItem mandatory = moduleItem(49L);
+        ModuleItem optional = moduleItem(50L);
+        optional.setIsMandatory(false);
+        CourseStructure structure = new CourseStructure(null, List.of(
+                new ModuleView(null, List.of(mandatory), 1),
+                new ModuleView(null, List.of(optional), 2)));
         when(itemCompletionRepository.findByEnrollmentIdAndIsCompletedTrue(9L)).thenReturn(List.of(
                 completion(optional)));
 
-        assertEquals(0, progressService.countCompletedModules(enrollment, structure));
+        assertEquals(1, progressService.countCompletedModules(enrollment, structure));
     }
 
     @Test

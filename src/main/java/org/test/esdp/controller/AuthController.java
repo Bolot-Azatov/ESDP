@@ -25,15 +25,24 @@ import org.test.esdp.model.User;
 import org.test.esdp.dto.ResetPasswordForm;
 import org.test.esdp.exception.RateLimitExceededException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.test.esdp.service.CaptchaService;
+import org.test.esdp.service.RateLimitService;
+
+import java.time.Duration;
 
 @Controller
 @RequiredArgsConstructor
 @Slf4j
 public class AuthController {
 
+    private static final int REGISTER_LIMIT = 5;
+    private static final int RESET_PASSWORD_LIMIT = 10;
+
     private final UserService userService;
     private final EmailVerificationService emailVerificationService;
     private final PasswordResetService passwordResetService;
+    private final RateLimitService rateLimitService;
+    private final CaptchaService captchaService;
 
     @GetMapping("/register")
     public String register(Model model) {
@@ -48,11 +57,29 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registerForm") RegisterForm registerForm,
                            BindingResult bindingResult,
-                           Model model) {
+                           Model model,
+                           HttpServletRequest request,
+                           HttpServletResponse response) {
         if (isLoggedIn(model)) {
             return "redirect:/cabinet";
         }
         if(bindingResult.hasErrors()) {
+            return "register";
+        }
+        if (captchaService.rejects(request)) {
+            model.addAttribute("captchaError", true);
+            return "register";
+        }
+        try {
+            rateLimitService.acquireAll(
+                    new RateLimitService.Rule(
+                            "register:ip:" + request.getRemoteAddr(),
+                            REGISTER_LIMIT,
+                            Duration.ofHours(1)
+                    )
+            );
+        } catch (RateLimitExceededException ex) {
+            rejectByRateLimit(ex, response, model);
             return "register";
         }
         try{
@@ -79,6 +106,7 @@ public class AuthController {
     public String login(@RequestParam(required = false) String error,
                         @RequestParam(required = false) String registered,
                         @RequestParam(required = false) String reset,
+                        @RequestParam(required = false) String captcha,
                         Model model) {
         if (isLoggedIn(model)) {
             return "redirect:/cabinet";
@@ -86,6 +114,7 @@ public class AuthController {
         model.addAttribute("error", error != null);
         model.addAttribute("registered", registered != null);
         model.addAttribute("reset", reset != null);
+        model.addAttribute("captchaError", captcha != null);
 
         return "login";
     }
@@ -133,6 +162,12 @@ public class AuthController {
             return "forgot-password";
         }
 
+        if (captchaService.rejects(request)) {
+            model.addAttribute("captchaError", true);
+            model.addAttribute("email", email);
+            return "forgot-password";
+        }
+
         try {
             passwordResetService.requestReset(email, request.getRemoteAddr());
 
@@ -177,7 +212,23 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     public String resetPassword(@Valid @ModelAttribute("resetPasswordForm") ResetPasswordForm resetPasswordForm,
-                                BindingResult bindingResult) {
+                                BindingResult bindingResult,
+                                Model model,
+                                HttpServletRequest request,
+                                HttpServletResponse response) {
+        try {
+            rateLimitService.acquireAll(
+                    new RateLimitService.Rule(
+                            "reset-password:ip:" + request.getRemoteAddr(),
+                            RESET_PASSWORD_LIMIT,
+                            Duration.ofHours(1)
+                    )
+            );
+        } catch (RateLimitExceededException ex) {
+            rejectByRateLimit(ex, response, model);
+            return "reset-password";
+        }
+
         String token = resetPasswordForm.getToken();
 
         if (token == null || token.isBlank() || !passwordResetService.isValid(token)) {
@@ -256,6 +307,12 @@ public class AuthController {
         }
 
         return "redirect:/verify-email";
+    }
+
+    private void rejectByRateLimit(RateLimitExceededException ex, HttpServletResponse response, Model model) {
+        response.setStatus(429);
+        response.setHeader("Retry-After", String.valueOf(ex.getRemainingSeconds()));
+        model.addAttribute("rateLimitMinutes", ex.getRemainingMinutes());
     }
 
     private boolean isLoggedIn(Model model) {

@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.CorporateRequestForm;
 import org.test.esdp.exception.RateLimitExceededException;
 import org.test.esdp.service.CorporateRequestService;
+import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
 
 import java.time.Duration;
@@ -30,6 +31,7 @@ public class CorporateRequestController {
 
     private final CorporateRequestService corporateRequestService;
     private final RateLimitService rateLimitService;
+    private final CaptchaService captchaService;
 
     @PostMapping("/corporate-request")
     public String createRequest(
@@ -61,6 +63,17 @@ public class CorporateRequestController {
             redirectAttributes.addFlashAttribute(
                     BINDING_RESULT_KEY, result
             );
+
+            redirectAttributes.addFlashAttribute(
+                    FORM_NAME, form
+            );
+
+            return redirectUrl;
+        }
+
+        if (captchaService.rejects(request)) {
+
+            redirectAttributes.addFlashAttribute("captchaError", true);
 
             redirectAttributes.addFlashAttribute(
                     FORM_NAME, form

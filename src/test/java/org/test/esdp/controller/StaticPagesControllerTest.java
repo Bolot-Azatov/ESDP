@@ -5,8 +5,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import jakarta.servlet.http.Cookie;
+import org.test.esdp.dto.SitePageView;
+import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.Course;
 import org.test.esdp.service.CourseService;
+import org.test.esdp.service.SitePageService;
 
 import java.util.List;
 
@@ -22,6 +26,8 @@ class StaticPagesControllerTest extends ControllerTestBase {
 
     @MockitoBean
     private CourseService courseService;
+    @MockitoBean
+    private SitePageService sitePageService;
 
     @ParameterizedTest
     @CsvSource({
@@ -48,5 +54,25 @@ class StaticPagesControllerTest extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("corporateCourses", courses))
                 .andExpect(model().attributeExists("corporateRequestForm"));
+    }
+
+    @Test
+    void legalPageIsLoadedBySlug() throws Exception {
+        SitePageView page = new SitePageView("Публичная оферта", "<p>Текст</p>");
+        when(sitePageService.getPage("legal-offer", ContentLanguage.RU)).thenReturn(page);
+
+        mockMvc.perform(get("/legal/offer"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", page));
+    }
+
+    @Test
+    void pageIsLoadedInChosenLanguage() throws Exception {
+        SitePageView page = new SitePageView("About the school", "<p>Text</p>");
+        when(sitePageService.getPage("about", ContentLanguage.EN)).thenReturn(page);
+
+        mockMvc.perform(get("/about").cookie(new Cookie("brain_ecology_lang", "en")))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", page));
     }
 }

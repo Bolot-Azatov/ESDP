@@ -1,4 +1,5 @@
 <#import "/spring.ftl" as spring>
+<#import "captcha.ftlh" as cap>
 
 <#macro field name label type="text" maxlength="" placeholder=" " min="">
     <@spring.bind "corporateRequestForm." + name/>
@@ -76,6 +77,7 @@
                 <input type="text" name="honeypot" tabindex="-1" autocomplete="off" value="">
             </div>
             <div class="col-12">
+                <@cap.widget alertClass="alert alert-danger"/>
                 <button type="submit" class="btn btn-primary btn-lg w-100">
                     <@spring.message "home.corporate.button"/> <i class="bi bi-send ms-1"></i>
                 </button>

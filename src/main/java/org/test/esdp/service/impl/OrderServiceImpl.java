@@ -2,7 +2,6 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +15,7 @@ import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.repository.ProductRepository;
+import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
 
@@ -41,13 +41,17 @@ public class OrderServiceImpl implements OrderService {
     private final OrderEventService orderEventService;
     private final Clock clock;
     private final ProductRepository productRepository;
+    private final UserRepository userRepository;
 
     @Override
+    @Transactional
     public Order create(User user, Long courseId) {
 
         Course course = courseRepository.findByIdAndIsPublishedTrue(courseId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Курс не найден или не опубликован")
         );
+
+        lockUser(user);
 
         Optional<Order> pendingOrder = orderRepository.findFirstByUserIdAndCourseIdAndStatus(
                 user.getId(),
@@ -68,21 +72,7 @@ public class OrderServiceImpl implements OrderService {
                 .status(Order.OrderStatus.PENDING)
                 .build();
 
-        Order savedOrder;
-        try {
-            savedOrder = orderRepository.saveAndFlush(order);
-        } catch (DataIntegrityViolationException e) {
-            Optional<Order> existing = orderRepository.findFirstByUserIdAndCourseIdAndStatus(
-                    user.getId(),
-                    courseId,
-                    Order.OrderStatus.PENDING
-            );
-            if (existing.isEmpty()) {
-                throw e;
-            }
-            log.info("Повторный заказ PENDING для пользователя id={} и курса {} не создан", user.getId(), courseId);
-            return existing.get();
-        }
+        Order savedOrder = orderRepository.saveAndFlush(order);
         log.info("Создан заказ {} (PENDING) для пользователя id={}", savedOrder.getId(), user.getId());
         orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
                 "Курс «" + course.getTitle() + "», сумма " + savedOrder.getAmount() + " " + savedOrder.getCurrency());
@@ -189,10 +179,13 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public Order createForProduct(User user, Long productId) {
         Product product = productRepository.findByIdAndIsPublishedTrue(productId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Продукт не найден или не опубликован")
         );
+
+        lockUser(user);
 
         Optional<Order> pendingOrder = orderRepository.findFirstByUserIdAndProductIdAndStatus(
                 user.getId(),
@@ -213,21 +206,7 @@ public class OrderServiceImpl implements OrderService {
                 .status(Order.OrderStatus.PENDING)
                 .build();
 
-        Order savedOrder;
-        try {
-            savedOrder = orderRepository.saveAndFlush(order);
-        } catch (DataIntegrityViolationException e) {
-            Optional<Order> existing = orderRepository.findFirstByUserIdAndProductIdAndStatus(
-                    user.getId(),
-                    productId,
-                    Order.OrderStatus.PENDING
-            );
-            if (existing.isEmpty()) {
-                throw e;
-            }
-            log.info("Повторный заказ PENDING для пользователя id={} и продукта {} не создан", user.getId(), productId);
-            return existing.get();
-        }
+        Order savedOrder = orderRepository.saveAndFlush(order);
         log.info("Создан заказ {} (PENDING) на продукт {} для пользователя {}",
                 savedOrder.getId(), productId, user.getEmail());
         orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
@@ -265,6 +244,22 @@ public class OrderServiceImpl implements OrderService {
         return products;
     }
 
+    private void lockUser(User user) {
+        userRepository.findByIdForUpdate(user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден"));
+    }
+
+    @Override
+    @Transactional
+    public void attachPaymentId(Long orderId, String paymentId) {
+        if (paymentId == null || paymentId.isBlank()) {
+            return;
+        }
+        Order order = findOrder(orderId, "привязка paymentId");
+        order.setPaymentId(paymentId.trim());
+        orderRepository.save(order);
+    }
+
     private void grantAccess(Order order) {
         User user = order.getUser();
         Course course = order.getCourse();
@@ -293,6 +288,8 @@ public class OrderServiceImpl implements OrderService {
             }
             enrollment.setAccessEndDate(baseDate.plusDays(durationDays));
             enrollment.setStatus(Enrollment.Status.ACTIVE);
+            enrollment.setSourceType(Enrollment.SourceType.PURCHASE);
+            enrollment.setCompany(null);
             enrollmentRepository.save(enrollment);
             log.info("Продлён доступ к курсу {} для пользователя id={} до {}", course.getId(), user.getId(), enrollment.getAccessEndDate());
             orderEventService.record(order, OrderEvent.Action.ACCESS_GRANTED, null, null,

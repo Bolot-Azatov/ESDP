@@ -42,7 +42,7 @@ public class CorporateReportServiceImpl implements CorporateReportService {
         Map<String, List<Integer>> percentsByCompany = new LinkedHashMap<>();
 
         for (Enrollment enrollment : enrollmentRepository.findCorporateWithDetails()) {
-            String company = enrollment.getCompanyName();
+            String company = enrollment.getCompany().getName();
             if (!studentsByCompany.containsKey(company)) {
                 studentsByCompany.put(company, new HashSet<>());
                 percentsByCompany.put(company, new ArrayList<>());

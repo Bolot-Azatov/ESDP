@@ -43,6 +43,8 @@ class VerifyEmailPageMvcTest {
 
     @MockitoBean
     protected RateLimitService rateLimitService;
+    @MockitoBean
+    protected CaptchaService captchaService;
 
     @Test
     void waitBeforeResendIsShownInMinutesAndSeconds() throws Exception {

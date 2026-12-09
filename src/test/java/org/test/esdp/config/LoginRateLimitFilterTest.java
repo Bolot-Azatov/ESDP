@@ -7,6 +7,13 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.test.esdp.service.impl.RateLimitServiceImpl;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -25,34 +32,19 @@ class LoginRateLimitFilterTest {
     void firstFiveAttemptsAreAllowed() throws Exception {
 
         for (int i = 0; i < 5; i++) {
-
-            MockHttpServletRequest request =
-                    loginRequest("student@test.local");
-
-            MockHttpServletResponse response =
-                    new MockHttpServletResponse();
-
-            FilterChain chain = mock(FilterChain.class);
-
-            filter.doFilter(request, response, chain);
-
-            verify(chain).doFilter(request, response);
-
-            filter.recordFailure(request);
+            assertEquals(200, attempt("student@test.local", "127.0.0.1"));
         }
     }
 
     @Test
-    void sixthFailedAttemptIsBlocked() throws Exception {
+    void sixthAttemptIsBlocked() throws Exception {
 
         for (int i = 0; i < 5; i++) {
-            filter.recordFailure(
-                    loginRequest("student@test.local")
-            );
+            attempt("student@test.local", "127.0.0.1");
         }
 
         MockHttpServletRequest request =
-                loginRequest("student@test.local");
+                loginRequest("student@test.local", "127.0.0.1");
 
         MockHttpServletResponse response =
                 new MockHttpServletResponse();
@@ -78,112 +70,120 @@ class LoginRateLimitFilterTest {
     }
 
     @Test
-    void successfulLoginResetsEmailAttempts() throws Exception {
+    void successfulLoginResetsAttempts() throws Exception {
 
         for (int i = 0; i < 4; i++) {
-            filter.recordFailure(
-                    loginRequest("student@test.local")
-            );
+            attempt("student@test.local", "127.0.0.1");
         }
 
         filter.recordSuccess(
-                loginRequest("student@test.local")
+                loginRequest("student@test.local", "127.0.0.1")
         );
 
-        filter.recordFailure(
-                loginRequest("student@test.local")
-        );
-
-        MockHttpServletRequest request =
-                loginRequest("student@test.local");
-
-        MockHttpServletResponse response =
-                new MockHttpServletResponse();
-
-        FilterChain chain = mock(FilterChain.class);
-
-        filter.doFilter(request, response, chain);
-
-        verify(chain).doFilter(request, response);
+        for (int i = 0; i < 5; i++) {
+            assertEquals(200, attempt("student@test.local", "127.0.0.1"));
+        }
     }
 
     @Test
     void emailIsNormalized() throws Exception {
 
         for (int i = 0; i < 5; i++) {
-            filter.recordFailure(
-                    loginRequest("Student@Test.Local")
-            );
+            attempt("Student@Test.Local", "127.0.0.1");
         }
 
-        MockHttpServletRequest request =
-                loginRequest("student@test.local");
-
-        MockHttpServletResponse response =
-                new MockHttpServletResponse();
-
-        FilterChain chain = mock(FilterChain.class);
-
-        filter.doFilter(request, response, chain);
-
-        assertEquals(429, response.getStatus());
-
-        verifyNoInteractions(chain);
+        assertEquals(429, attempt("student@test.local", "127.0.0.1"));
     }
 
     @Test
     void ipLimitBlocksTwentyFirstAttempt() throws Exception {
 
         for (int i = 0; i < 20; i++) {
-            filter.recordFailure(
-                    loginRequest("student" + i + "@test.local")
-            );
+            attempt("student" + i + "@test.local", "127.0.0.1");
         }
 
-        MockHttpServletRequest request =
-                loginRequest("another@test.local");
-
-        MockHttpServletResponse response =
-                new MockHttpServletResponse();
-
-        FilterChain chain = mock(FilterChain.class);
-
-        filter.doFilter(request, response, chain);
-
-        assertEquals(429, response.getStatus());
-
-        verifyNoInteractions(chain);
+        assertEquals(429, attempt("another@test.local", "127.0.0.1"));
     }
 
     @Test
-    void anotherEmailIsNotBlockedByEmailLimit() throws Exception {
+    void attackerFromOtherIpDoesNotBlockOwner() throws Exception {
+
+        for (int i = 0; i < 10; i++) {
+            attempt("student@test.local", "10.0.0.5");
+        }
+
+        assertEquals(200, attempt("student@test.local", "127.0.0.1"));
+    }
+
+    @Test
+    void forwardedForHeaderDoesNotResetCounter() throws Exception {
 
         for (int i = 0; i < 5; i++) {
-            filter.recordFailure(
-                    loginRequest("student@test.local")
-            );
+            MockHttpServletRequest request =
+                    loginRequest("student@test.local", "127.0.0.1");
+            request.addHeader("X-Forwarded-For", "1.2.3." + i);
+            filter.doFilter(request, new MockHttpServletResponse(), mock(FilterChain.class));
         }
 
         MockHttpServletRequest request =
-                loginRequest("another@test.local");
+                loginRequest("student@test.local", "127.0.0.1");
+        request.addHeader("X-Forwarded-For", "1.2.3.4");
 
-        MockHttpServletResponse response =
-                new MockHttpServletResponse();
+        MockHttpServletResponse response = new MockHttpServletResponse();
 
-        FilterChain chain = mock(FilterChain.class);
+        filter.doFilter(request, response, mock(FilterChain.class));
 
-        filter.doFilter(request, response, chain);
-
-        verify(chain).doFilter(request, response);
+        assertEquals(429, response.getStatus());
     }
 
-    private MockHttpServletRequest loginRequest(String email) {
+    @Test
+    void parallelAttemptsDoNotBypassLimit() throws Exception {
+
+        ExecutorService executor = Executors.newFixedThreadPool(10);
+
+        try {
+            List<Callable<Integer>> tasks = new ArrayList<>();
+
+            for (int i = 0; i < 30; i++) {
+                tasks.add(new Callable<Integer>() {
+                    @Override
+                    public Integer call() throws Exception {
+                        return attempt("student@test.local", "127.0.0.1");
+                    }
+                });
+            }
+
+            int passed = 0;
+
+            for (Future<Integer> future : executor.invokeAll(tasks)) {
+                if (future.get() == 200) {
+                    passed++;
+                }
+            }
+
+            assertEquals(5, passed);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    private int attempt(String email, String ip) throws Exception {
+
+        MockHttpServletRequest request = loginRequest(email, ip);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, mock(FilterChain.class));
+
+        return response.getStatus();
+    }
+
+    private MockHttpServletRequest loginRequest(String email, String ip) {
 
         MockHttpServletRequest request =
                 new MockHttpServletRequest("POST", "/login");
 
         request.setServletPath("/login");
-        request.setRemoteAddr("127.0.0.1");
+        request.setRemoteAddr(ip);
         request.addParameter("email", email);
 
         return request;

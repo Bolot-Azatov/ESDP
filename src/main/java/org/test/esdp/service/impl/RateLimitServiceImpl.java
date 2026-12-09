@@ -1,17 +1,28 @@
 package org.test.esdp.service.impl;
 
 import org.springframework.stereotype.Service;
+import org.test.esdp.exception.RateLimitExceededException;
 import org.test.esdp.service.RateLimitService;
 
 import java.time.Duration;
-import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import org.test.esdp.exception.RateLimitExceededException;
 
 @Service
 public class RateLimitServiceImpl implements RateLimitService {
 
-    private final Map<String, Attempt> attempts = new HashMap<>();
+    static final int DEFAULT_MAX_KEYS = 10_000;
+
+    private final Map<String, Attempt> attempts;
+
+    public RateLimitServiceImpl() {
+        this(DEFAULT_MAX_KEYS);
+    }
+
+    RateLimitServiceImpl(int maxKeys) {
+        this.attempts = new BoundedMap(maxKeys);
+    }
 
     private static class Attempt {
 
@@ -21,6 +32,21 @@ public class RateLimitServiceImpl implements RateLimitService {
         private Attempt(int count, long expiresAt) {
             this.count = count;
             this.expiresAt = expiresAt;
+        }
+    }
+
+    private static class BoundedMap extends LinkedHashMap<String, Attempt> {
+
+        private final int maxKeys;
+
+        private BoundedMap(int maxKeys) {
+            super(16, 0.75f, true);
+            this.maxKeys = maxKeys;
+        }
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Attempt> eldest) {
+            return size() > maxKeys;
         }
     }
 
@@ -115,10 +141,33 @@ public class RateLimitServiceImpl implements RateLimitService {
         attempts.remove(key);
     }
 
+    @Override
+    public synchronized void release(String key) {
+        Attempt attempt = attempts.get(key);
+
+        if (attempt == null) {
+            return;
+        }
+
+        if (attempt.count <= 1) {
+            attempts.remove(key);
+        } else {
+            attempt.count--;
+        }
+    }
+
+    synchronized int size() {
+        return attempts.size();
+    }
+
     private void removeExpiredAttempts(long now) {
-        attempts.entrySet().removeIf(
-                entry -> entry.getValue().expiresAt <= now
-        );
+        Iterator<Map.Entry<String, Attempt>> iterator = attempts.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            if (iterator.next().getValue().expiresAt <= now) {
+                iterator.remove();
+            }
+        }
     }
 
     @Override

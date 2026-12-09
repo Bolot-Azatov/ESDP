@@ -14,6 +14,7 @@ import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
+import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
 
 @Import({SecurityConfig.class, ControllerTestBase.NoTemplateConfig.class})
@@ -36,6 +37,8 @@ abstract class ControllerTestBase {
     protected CuratorDashboardService curatorDashboardService;
     @MockitoBean
     protected RateLimitService rateLimitService;
+    @MockitoBean
+    protected CaptchaService captchaService;
 
     protected User user(Long id, String email) {
         User user = new User();
