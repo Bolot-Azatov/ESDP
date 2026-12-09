@@ -15,6 +15,7 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationFa
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.web.servlet.HandlerMapping;
+import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
 import org.test.esdp.service.TelegramBotService;
 
@@ -24,11 +25,11 @@ public class SecurityConfig {
 
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com",
+            "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
             "img-src 'self' data: blob:",
-            "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+            "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://challenges.cloudflare.com",
             "connect-src 'self' https://cdn.jsdelivr.net",
             "object-src 'none'",
             "base-uri 'self'",
@@ -40,7 +41,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             @Qualifier("requestMappingHandlerMapping") HandlerMapping handlerMapping,
-            RateLimitService rateLimitService
+            RateLimitService rateLimitService,
+            CaptchaService captchaService
     ) throws Exception {
 
         LoginRateLimitFilter loginRateLimitFilter = new LoginRateLimitFilter(rateLimitService);
@@ -96,6 +98,7 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(new NotFoundAwareEntryPoint(handlerMapping))
                 )
+                .addFilterBefore(new CaptchaLoginFilter(captchaService), UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .formLogin(f -> f
                         .loginPage("/login")
@@ -104,10 +107,7 @@ public class SecurityConfig {
                             loginRateLimitFilter.recordSuccess(request);
                             successHandler.onAuthenticationSuccess(request, response, authentication);
                         })
-                        .failureHandler((request, response, exception) -> {
-                            loginRateLimitFilter.recordFailure(request);
-                            failureHandler.onAuthenticationFailure(request, response, exception);
-                        })
+                        .failureHandler(failureHandler)
                         .permitAll()
                 )
                 .logout(l -> l

@@ -1,4 +1,5 @@
 <#import "/spring.ftl" as spring>
+<#import "macros/captcha.ftlh" as cap>
 <#import "layout.ftlh" as l>
 
 <#assign pageTitle><@spring.message "auth.register.title"/></#assign>
@@ -13,6 +14,13 @@
     <form class="auth-form" method="post" action="/register" novalidate>
         <#if _csrf??>
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+        </#if>
+
+        <#if rateLimitMinutes??>
+            <div class="auth-alert auth-alert--error mb-3" role="alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <span>${springMacroRequestContext.getMessage("auth.rateLimit.exceeded", [rateLimitMinutes?c])}</span>
+            </div>
         </#if>
 
         <div class="row g-3 mb-3">
@@ -92,6 +100,8 @@
             </label>
             <#if spring.status.error><div class="invalid-feedback d-block">${spring.status.errorMessages?first}</div></#if>
         </div>
+
+        <@cap.widget/>
 
         <button type="submit" class="btn btn-primary w-100 btn-submit">
             <span class="spinner-border me-2" aria-hidden="true"></span>

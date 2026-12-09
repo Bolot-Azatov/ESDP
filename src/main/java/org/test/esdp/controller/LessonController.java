@@ -130,6 +130,7 @@ public class LessonController {
         model.addAttribute("contentHtml", markdownService.toHtml(itemText.getContent()));
         model.addAttribute("module", module);
         model.addAttribute("completedIds", completedIds);
+        model.addAttribute("doneModules", structure.completedModuleNumbers(completedIds));
         model.addAttribute("nextItem", nextItem);
         model.addAttribute("canComplete", canComplete);
         model.addAttribute("progressPercent", progressPercent);
@@ -212,6 +213,12 @@ public class LessonController {
         if (item.getItemType() == ModuleItem.ItemType.PRACTICE) {
             Optional<PracticeSubmissionView> last = practiceService.getLast(enrollment.getId(), item.getId());
             return last.isPresent() && last.get().getStatus() == PracticeSubmission.ReviewStatus.APPROVED;
+        }
+        if (item.getItemType() == ModuleItem.ItemType.NEURO_TRAINING) {
+            return false;
+        }
+        if (item.getItemType() == ModuleItem.ItemType.NEURO_RITUAL) {
+            return ritualService.findByModuleItemId(item.getId()).isEmpty();
         }
         return true;
     }

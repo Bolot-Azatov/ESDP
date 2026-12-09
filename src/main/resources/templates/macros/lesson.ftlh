@@ -1,11 +1,10 @@
 <#import "cabinet.ftlh" as c>
 
-<#macro lessonNav structure currentItem completedIds tx>
+<#macro lessonNav structure currentItem completedIds tx doneModules=[]>
     <nav aria-label="${c.t('lesson.program')}">
         <#list structure.modules as m>
             <#assign isModCurrent = m.items?filter(i -> i.id == currentItem.id)?has_content>
-            <#assign mandatoryItems = m.items?filter(i -> i.isMandatory)>
-            <#assign isModDone = mandatoryItems?has_content && mandatoryItems?filter(i -> !completedIds?seq_contains(i.id))?size == 0>
+            <#assign isModDone = doneModules?seq_contains(m.number)>
 
             <div class="toc-module<#if isModDone> is-done</#if><#if isModCurrent> is-current</#if>">
                 <button type="button" data-bs-toggle="collapse" data-bs-target="#tm${m.number}"

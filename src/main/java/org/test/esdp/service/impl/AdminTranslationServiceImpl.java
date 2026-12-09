@@ -16,6 +16,7 @@ import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.ModuleItemTranslation;
 import org.test.esdp.model.ModuleTranslation;
 import org.test.esdp.model.TranslationStatus;
+import org.test.esdp.util.VideoUrls;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.CourseTranslationRepository;
 import org.test.esdp.repository.ModuleItemRepository;
@@ -158,7 +159,7 @@ public class AdminTranslationServiceImpl implements AdminTranslationService {
         ModuleItem item = getItem(itemId);
         String title = clean(form.getTitle());
         String content = clean(form.getContent());
-        String videoUrl = clean(form.getVideoUrl());
+        String videoUrl = VideoUrls.normalize(form.getVideoUrl());
         String attachmentUrl = clean(form.getAttachmentUrl());
 
         if (title == null && content == null && videoUrl == null && attachmentUrl == null) {

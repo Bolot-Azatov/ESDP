@@ -1,4 +1,5 @@
 <#import "/spring.ftl" as spring>
+<#import "macros/captcha.ftlh" as cap>
 <#import "layout.ftlh" as l>
 <#import "macros/i18n.ftlh" as i>
 
@@ -132,6 +133,7 @@
                             </div>
 
                             <div class="col-12">
+                                <@cap.widget alertClass="alert alert-danger"/>
                                 <button type="submit" class="btn btn-primary btn-lg">${i.t("contacts.form.submit")} <i class="bi bi-send ms-1"></i></button>
                             </div>
                         </div>

@@ -20,6 +20,7 @@ import org.test.esdp.model.QuizAttempt;
 import org.test.esdp.model.QuizOption;
 import org.test.esdp.model.QuizQuestion;
 import org.test.esdp.model.User;
+import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.repository.QuizAttemptRepository;
 import org.test.esdp.repository.QuizQuestionRepository;
@@ -50,6 +51,7 @@ public class QuizServiceImpl implements QuizService {
     private final AccessService accessService;
     private final CourseService courseService;
     private final EnrollmentService enrollmentService;
+    private final EnrollmentRepository enrollmentRepository;
     private final ProgressService progressService;
     private final MessageSourceAccessor messages;
 
@@ -181,6 +183,10 @@ public class QuizServiceImpl implements QuizService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Элемент не является тестом данного курса");
         }
 
+        enrollmentRepository.findByIdForUpdate(enrollment.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Зачисление на курс не найдено"));
+
+        // Enforce limits on the server, even if someone bypasses the disabled form.
         if (quizAttemptRepository.existsByEnrollmentIdAndModuleItemIdAndPassedTrue(enrollment.getId(), itemId)) {
             throw new IllegalArgumentException(messages.getMessage("quiz.error.alreadyPassed"));
         }

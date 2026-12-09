@@ -1,4 +1,5 @@
 <#import "/spring.ftl" as spring>
+<#import "macros/captcha.ftlh" as cap>
 <#import "layout.ftlh" as l>
 
 <#assign pageTitle><@spring.message "auth.login.title"/></#assign>
@@ -86,6 +87,8 @@
                 <@spring.message "auth.login.forgot"/>
             </a>
         </div>
+
+        <@cap.widget/>
 
         <button type="submit" class="btn btn-primary w-100 btn-submit">
             <span class="spinner-border me-2" aria-hidden="true"></span>
