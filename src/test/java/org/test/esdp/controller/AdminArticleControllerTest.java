@@ -128,6 +128,9 @@ class AdminArticleControllerTest extends ControllerTestBase {
     @Test
     @WithMockUser(username = ADMIN, roles = "ADMIN")
     void validArticleIsUpdated() throws Exception {
+        ArticleForm existing = new ArticleForm();
+        when(articleService.toForm(4L)).thenReturn(existing);
+
         mockMvc.perform(post("/admin/articles/4").with(csrf())
                         .param("title", "Новый заголовок")
                         .param("content", "Текст"))
