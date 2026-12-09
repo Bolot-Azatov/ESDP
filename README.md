@@ -56,7 +56,7 @@
 | `DB_PORT`       | Внешний порт БД на хосте                                                                      | `5433` |
 | `DB_HOST`       | Хост БД для внешних подключений                                                               | `localhost` |
 | `APP_BASE_URL`  | Базовый адрес приложения для ссылок в письмах                                                 | `http://localhost:8080` |
-| `SESSION_COOKIE_SECURE` | `true` на сервере с HTTPS: cookie сессии (`SameSite=Lax`) передаётся только по HTTPS. Локально `false` | `false` |
+| `SESSION_COOKIE_SECURE` | `true` на сервере с HTTPS: cookie сессии (`SameSite=Lax`) передаётся только по HTTPS. Локально `false` | `true` |
 | `UPLOAD_DIR`| Базовый адрес приложения для хранения файлов                                                  | *(пусто)* |
 | `SPRING_PROFILES_ACTIVE` | Профиль Spring. `dev` создаёт тестовые аккаунты (раздел 5), на боевом сервере оставить пустым | *(пусто)*, локально `dev` |
 | `LIQUIBASE_CONTEXTS` | Контекст миграций. `dev` добавляет тестовые данные, на боевом сервере `prod`                  | `prod`, локально `dev` |
