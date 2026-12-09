@@ -24,12 +24,12 @@ public class SecurityConfig {
 
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com",
+            "script-src 'self' https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js https://www.youtube.com",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
             "img-src 'self' data: blob:",
             "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
-            "connect-src 'self' https://cdn.jsdelivr.net",
+            "connect-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self' https://t.me",
@@ -138,4 +138,4 @@ public class SecurityConfig {
     public HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();
     }
-}
+}

@@ -45,6 +45,9 @@
 
         var config = {
             target: textarea,
+            // Все плагины, тема, иконки и стили загружаются с нашего сайта.
+            base_url: "/js/vendor/tinymce",
+            suffix: ".min",
             license_key: "gpl",
             height: height,
             min_height: 180,
@@ -85,7 +88,7 @@
 
         if (useRu) {
             config.language = "ru";
-            config.language_url = "https://cdn.jsdelivr.net/npm/tinymce-i18n@26.11.2/langs7/ru.min.js";
+            config.language_url = "/js/vendor/tinymce/langs/ru.js";
         }
 
         window.tinymce.init(config);

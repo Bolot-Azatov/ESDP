@@ -217,7 +217,7 @@
     <script src="/js/redesign/common.js"></script>
     <script src="/js/redesign/admin.js"></script>
     <#if hasRichEditor>
-        <script src="https://cdn.jsdelivr.net/npm/tinymce@7.9.1/tinymce.min.js" referrerpolicy="origin" integrity="sha384-iy+2/hS0JAwbPvXz6SU2zPXPItmY660ajxpp4mhbgX8RZEyUBFvzwXbOqw0J/cDp" crossorigin="anonymous"></script>
+        <script src="/js/vendor/tinymce/tinymce.min.js"></script>
         <script src="/js/redesign/rich-editor.js" defer></script>
     </#if>
     <#list js as jsFile>
