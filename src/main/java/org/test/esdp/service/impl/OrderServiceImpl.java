@@ -265,6 +265,17 @@ public class OrderServiceImpl implements OrderService {
         return products;
     }
 
+    @Override
+    @Transactional
+    public void attachPaymentId(Long orderId, String paymentId) {
+        if (paymentId == null || paymentId.isBlank()) {
+            return;
+        }
+        Order order = findOrder(orderId, "привязка paymentId");
+        order.setPaymentId(paymentId.trim());
+        orderRepository.save(order);
+    }
+
     private void grantAccess(Order order) {
         User user = order.getUser();
         Course course = order.getCourse();

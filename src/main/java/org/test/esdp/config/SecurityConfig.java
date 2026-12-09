@@ -32,7 +32,7 @@ public class SecurityConfig {
             "connect-src 'self' https://cdn.jsdelivr.net",
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self' https://t.me",
+            "form-action 'self' https://t.me https://*.freedompay.kg https://*.freedompay.kz",
             "frame-ancestors 'self'"
     );
 
@@ -53,6 +53,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(
+                                "/payments/freedompay/**",
                                 "/",
                                 "/css/**",
                                 "/js/**",
@@ -88,7 +89,7 @@ public class SecurityConfig {
                         .requestMatchers("/cabinet", "/cabinet/**", "/learn/**").authenticated()
                         .anyRequest().authenticated()
                 )
-                .csrf(c -> c.ignoringRequestMatchers(TelegramBotService.WEBHOOK_PATH))
+                .csrf(c -> c.ignoringRequestMatchers(TelegramBotService.WEBHOOK_PATH, "/payments/freedompay/result"))
                 .headers(h -> h
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                 )
@@ -138,4 +139,4 @@ public class SecurityConfig {
     public HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();
     }
-}
+}

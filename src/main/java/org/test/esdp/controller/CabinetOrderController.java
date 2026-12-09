@@ -6,10 +6,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.model.Order;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
+import org.test.esdp.service.FreedomPayService;
 import org.test.esdp.service.OrderService;
 import org.test.esdp.service.UserService;
 
@@ -26,6 +30,7 @@ public class CabinetOrderController {
     private final OrderService orderService;
     private final AccessService accessService;
     private final UserService userService;
+    private final FreedomPayService freedomPayService;
 
     @GetMapping("/cabinet/orders")
     public String myOrders(
@@ -44,5 +49,24 @@ public class CabinetOrderController {
         model.addAttribute("accessEndDates", accessEndDates);
 
         return "orders";
+    }
+
+    @PostMapping("/cabinet/orders/{id}/pay")
+    public String payOrder(@PathVariable Long id,
+                           Authentication authentication,
+                           RedirectAttributes redirectAttributes) {
+        User user = userService.getByEmail(authentication.getName());
+        Order order = orderService.getOrder(id);
+        if (!order.getUser().getId().equals(user.getId()) || order.getStatus() != Order.OrderStatus.PENDING) {
+            return "redirect:/cabinet/orders";
+        }
+        if (freedomPayService.isEnabled()) {
+            try {
+                return "redirect:" + freedomPayService.initPayment(order);
+            } catch (Exception e) {
+                redirectAttributes.addFlashAttribute("paymentError", "Не удалось создать платёж. Попробуйте позже.");
+            }
+        }
+        return "redirect:/cabinet/orders";
     }
 }

@@ -10,8 +10,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.model.Order;
 import org.test.esdp.model.User;
+import org.test.esdp.service.FreedomPayService;
 import org.test.esdp.service.OrderService;
 import org.test.esdp.service.UserService;
+
+import java.math.BigDecimal;
 
 @Controller
 @RequiredArgsConstructor
@@ -20,6 +23,12 @@ public class OrderController {
 
     private final OrderService orderService;
     private final UserService userService;
+    private final FreedomPayService freedomPayService;
+
+    @GetMapping("/courses/{id}/buy")
+    public String redirectToCourse(@PathVariable Long id) {
+        return "redirect:/courses/" + id;
+    }
 
     @PostMapping("/courses/{id}/buy")
     public String buyCourse(@PathVariable Long id,
@@ -31,14 +40,7 @@ public class OrderController {
         }
 
         Order order = orderService.create(user, id);
-
-        redirectAttributes.addFlashAttribute("orderCreated", "Заказ создан и ожидает оплаты");
-        return "redirect:/cabinet/orders";
-    }
-
-    @GetMapping("/courses/{id}/buy")
-    public String redirectToCourse(@PathVariable Long id) {
-        return "redirect:/courses/" + id;
+        return redirectToPaymentOrOrders(order, redirectAttributes);
     }
 
     @PostMapping("/products/{id}/buy")
@@ -49,8 +51,26 @@ public class OrderController {
         if (orderService.hasPaidProduct(user, id)) {
             return "redirect:/cabinet/materials";
         }
-        orderService.createForProduct(user, id);
+        Order order = orderService.createForProduct(user, id);
+        return redirectToPaymentOrOrders(order, redirectAttributes);
+    }
 
+    private String redirectToPaymentOrOrders(Order order, RedirectAttributes redirectAttributes) {
+        if (order.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            orderService.markPaid(order.getId());
+            redirectAttributes.addFlashAttribute("paymentSuccess", "Доступ открыт!");
+            return "redirect:/cabinet/orders";
+        }
+        if (freedomPayService.isEnabled()) {
+            try {
+                String redirectUrl = freedomPayService.initPayment(order);
+                return "redirect:" + redirectUrl;
+            } catch (Exception e) {
+                log.error("Не удалось инициировать оплату заказа #{}: {}", order.getId(), e.getMessage());
+                redirectAttributes.addFlashAttribute("paymentError", "Не удалось перейти к оплате. Попробуйте ещё раз в списке заказов.");
+                return "redirect:/cabinet/orders";
+            }
+        }
         redirectAttributes.addFlashAttribute("orderCreated", "Заказ создан и ожидает оплаты");
         return "redirect:/cabinet/orders";
     }
