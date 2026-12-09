@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.test.esdp.config.SecurityConfig;
 import org.test.esdp.model.User;
 import org.test.esdp.repository.UserRepository;
+import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.RateLimitService;
@@ -67,6 +68,8 @@ class ErrorPageMvcTest {
     private CuratorDashboardService curatorDashboardService;
     @MockitoBean
     private RateLimitService rateLimitService;
+    @MockitoBean
+    private CaptchaService captchaService;
 
     @BeforeEach
     void setUp() {

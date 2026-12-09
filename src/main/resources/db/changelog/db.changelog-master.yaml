@@ -1,7 +1,7 @@
 # Миграции перечислены явно, в порядке применения (SCRUM-615).
 #
 # Новая миграция: файл migrations/NNN_что_делает.yaml со следующим свободным номером
-# (сейчас 052) и строка include в конце этого списка. id changeSet'а — номер файла
+# (сейчас 054) и строка include в конце этого списка. id changeSet'а — номер файла
 # (если changeSet'ов в файле несколько — 052-1, 052-2).
 #
 # Уже применённые миграции не переименовывать, не перемещать и не удалять: Liquibase узнаёт
@@ -102,3 +102,7 @@ databaseChangeLog:
       file: db/changelog/migrations/050_add_product_file_and_order_product.yaml
   - include:
       file: db/changelog/migrations/051_add_telegram_to_users.yaml
+  - include:
+      file: db/changelog/migrations/052_create_companies.yaml
+  - include:
+      file: db/changelog/migrations/053_create_site_pages.yaml
