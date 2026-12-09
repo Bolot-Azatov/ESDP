@@ -58,18 +58,42 @@
 
 /* ---------- Проверка задания ---------- */
 .review { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1.25rem; align-items: start; }
-.review__aside { position: sticky; top: 90px; }
+.review > * { min-width: 0; }
+.review .d-grid > *,
+.review .panel { min-width: 0; }
+.review__aside { position: sticky; top: 90px; min-width: 0; }
 @media (max-width: 1199.98px) {
-    .review { grid-template-columns: 1fr; }
+    .review { grid-template-columns: minmax(0, 1fr); }
     .review__aside { position: static; }
 }
 .meta-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
 .meta-row > div { padding: .8rem 1rem; border-radius: .9rem; background: var(--be-gray-100); min-width: 0; }
 .meta-row small { display: block; color: var(--be-gray-500); font-weight: 700; font-size: .78rem; }
-.meta-row b { word-break: break-word; }
-@media (max-width: 575.98px) { .meta-row { grid-template-columns: 1fr; } }
-.task-box { white-space: pre-line; line-height: 1.7; }
-.answer-box { white-space: pre-line; line-height: 1.75; font-size: 1.05rem; padding: 1.1rem 1.25rem; border-radius: 1rem; border: 1px solid var(--be-gray-200); background: #fff; border-left: 4px solid var(--be-blue-600); }
+.meta-row b,
+.meta-row a,
+.meta-row span { overflow-wrap: anywhere; word-break: break-word; }
+@media (max-width: 575.98px) { .meta-row { grid-template-columns: minmax(0, 1fr); } }
+.task-box { white-space: pre-line; line-height: 1.7; overflow-wrap: anywhere; word-break: break-word; }
+.answer-box { white-space: pre-line; line-height: 1.75; font-size: 1.05rem; padding: 1.1rem 1.25rem; border-radius: 1rem; border: 1px solid var(--be-gray-200); background: #fff; border-left: 4px solid var(--be-blue-600); overflow-wrap: anywhere; word-break: break-word; }
+.task-box pre,
+.task-box code,
+.answer-box pre,
+.answer-box code,
+.review-current pre,
+.review-current code { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.task-box pre,
+.answer-box pre,
+.review-current pre { overflow-x: auto; white-space: pre-wrap; }
+.task-box table,
+.answer-box table,
+.review-current table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.task-box th,
+.task-box td,
+.answer-box th,
+.answer-box td,
+.review-current th,
+.review-current td { overflow-wrap: anywhere; word-break: break-word; }
+.task-box img { max-width: 100%; height: auto; }
 .section-label { font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--be-gray-500); margin-bottom: .6rem; }
 .quick-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
 .quick-chips button { border: 1px solid var(--be-gray-300); background: #fff; border-radius: 999px; padding: .3rem .75rem; font-size: .8rem; font-weight: 700; color: var(--be-gray-700); transition: all .2s; }
@@ -99,5 +123,5 @@
 .task-box.content { white-space: normal; }
 .task-box.content > :last-child { margin-bottom: 0; }
 /* Текущая рецензия куратора */
-.review-current { white-space: pre-line; line-height: 1.7; }
+.review-current { white-space: pre-line; line-height: 1.7; overflow-wrap: anywhere; word-break: break-word; }
 .eyebrow::before { content: none; }

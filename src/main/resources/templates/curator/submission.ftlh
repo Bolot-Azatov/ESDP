@@ -31,7 +31,7 @@
             <section class="panel panel--soft">
                 <div class="section-label">${i.t("curator.submission.condition")}</div>
                 <#if (taskConditionHtml!'')?has_content>
-                    <div class="task-box content">${taskConditionHtml?no_esc}</div>
+                    <div class="task-box content" data-zoomable>${taskConditionHtml?no_esc}</div>
                 <#else>
                     <div class="task-box">${sub.taskCondition}</div>
                 </#if>

@@ -83,3 +83,10 @@ app:
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+
+freedompay:
+  enabled: ${FREEDOMPAY_ENABLED:false}
+  api-url: ${FREEDOMPAY_API_URL:https://api.freedompay.kg}
+  merchant-id: ${FREEDOMPAY_MERCHANT_ID:}
+  secret-key: ${FREEDOMPAY_SECRET_KEY:}
+  testing-mode: ${FREEDOMPAY_TESTING_MODE:true}
