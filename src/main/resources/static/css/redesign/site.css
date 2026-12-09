@@ -54,8 +54,8 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 .be-nav .navbar-brand { font-weight: 800; color: #fff; display: flex; align-items: center; gap: .55rem; }
 .be-nav .nav-link { color: rgba(255, 255, 255, .82); font-weight: 600; position: relative; }
 .be-nav .nav-link:hover, .be-nav .nav-link.active { color: #fff; }
-.be-nav .nav-link:not(.dropdown-toggle)::after { content: ""; position: absolute; left: var(--bs-navbar-nav-link-padding-x); right: var(--bs-navbar-nav-link-padding-x); bottom: .25rem; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--be-ease); }
-.be-nav .nav-link:not(.dropdown-toggle):hover::after, .be-nav .nav-link:not(.dropdown-toggle).active::after { transform: scaleX(1); }
+.be-nav .nav-link::after { content: ""; position: absolute; left: var(--bs-navbar-nav-link-padding-x); right: var(--bs-navbar-nav-link-padding-x); bottom: .25rem; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--be-ease); }
+.be-nav .nav-link:hover::after, .be-nav .nav-link.active::after { transform: scaleX(1); }
 .be-nav.is-scrolled { background: rgba(255, 255, 255, .88); backdrop-filter: saturate(180%) blur(14px); box-shadow: var(--be-shadow-sm); padding-block: .6rem; }
 .be-nav.is-scrolled .navbar-brand { color: var(--be-blue-800); }
 .be-nav.is-scrolled .nav-link { color: var(--be-gray-700); }
@@ -521,29 +521,7 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 
 
 /* ---------- Выпадающее меню «Курсы» в шапке ---------- */
-/* Navbar-dropdown: собственный stacking context поверх содержимого страницы. */
-.be-nav { overflow: visible; }
-.be-nav .navbar-collapse { overflow: visible; }
-.be-nav .nav-item.dropdown { position: relative; }
-.be-nav .dropdown-menu { border: 0; border-radius: 1rem; padding: .5rem; box-shadow: var(--be-shadow-lg); margin-top: .5rem !important; min-width: 260px; z-index: 1050; }
-.be-nav .dropdown-menu.show { display: block; visibility: visible; opacity: 1; }
-@media (max-width: 1199.98px) {
-    /* Bootstrap navbar-expand-xl: подменю участвует в потоке раскрытого бургера. */
-    .be-nav #navMenu.show { max-height: 70vh; max-height: 70dvh; overflow-x: hidden; overflow-y: auto; }
-    .be-nav #navMenu .navbar-nav .dropdown-menu {
-        position: static !important;
-        inset: auto !important;
-        transform: none !important;
-        float: none;
-        width: 100%;
-        min-width: 0;
-        max-width: 100%;
-        margin: .35rem 0 .6rem !important;
-        border: 1px solid var(--be-gray-200);
-        background: var(--be-blue-50);
-        box-shadow: none;
-    }
-}
+.be-nav .dropdown-menu { border: 0; border-radius: 1rem; padding: .5rem; box-shadow: var(--be-shadow-lg); margin-top: .5rem !important; min-width: 260px; }
 .be-nav .dropdown-item { border-radius: .7rem; padding: .6rem .8rem; font-weight: 600; display: flex; gap: .7rem; align-items: center; white-space: normal; }
 .be-nav .dropdown-item i { color: var(--be-blue-600); font-size: 1.1rem; }
 .be-nav .dropdown-item small { display: block; color: var(--be-gray-500); font-weight: 500; }
@@ -577,3 +555,57 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 .image-modal .modal-content { background: transparent; border: 0; box-shadow: none; align-items: center; }
 .image-modal .btn-close { align-self: flex-end; margin-bottom: .5rem; }
 .image-modal__img { max-width: 100%; max-height: 85vh; width: auto; height: auto; border-radius: .5rem; }
+
+
+/* Ticket 8: long unbroken text must not enlarge flex/grid tracks or be clipped.
+   Keep overflow-x: clip as the page's visual safeguard, not as the layout fix. */
+.page-head .container, .page-head .row > *,
+.section .container, .section .row > *,
+.container .row > *,
+.course-card, .course-card__body, .course-card__body > *,
+.course-card__foot > *, .course-card__inside,
+.panel, .be-empty, .certificate, .certificate__title,
+.breadcrumb, .breadcrumb-item, .breadcrumb-item a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* A very long title/slug must wrap inside its own column. */
+.page-head h1, .page-head__lead, .section-title,
+.course-card h3, .course-card p,
+.certificate__title b, .certificate__title span,
+.be-empty h2, .be-empty p {
+    overflow-wrap: anywhere;
+}
+.page-head .breadcrumb, .adm-crumbs { flex-wrap: wrap; }
+.page-head .breadcrumb .text-truncate {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+/* Keep cards' price and CTA inside the card instead of cutting them off. */
+.course-card__foot { flex-wrap: wrap; }
+.course-card__price, .course-card__foot .btn {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.tag, .be-table .tag {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.hero__title .word { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Pills must shrink to the available width; the cabinet progress page
+   intentionally uses its own inner horizontal scroller on small screens. */
+.be-pills { max-width: 100%; min-width: 0; }
+.be-pills .nav-link { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* Prevent data-heavy stack tables from growing wider than their panel. */
+.be-table-wrap { max-width: 100%; }
+.be-table--stack td, .be-table--stack-xl td, .be-table--stack-xxl td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}

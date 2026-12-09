@@ -101,3 +101,19 @@
 /* Текущая рецензия куратора */
 .review-current { white-space: pre-line; line-height: 1.7; }
 .eyebrow::before { content: none; }
+
+
+/* Ticket 8: shrink the student/review grid tracks and wrap supplied text. */
+.student-head, .student-head > *,
+.student-head__contacts, .student-head__contacts > *,
+.review, .review > *,
+.meta-row > *, .progress-cell > *,
+.mod-list, .mod-list .accordion-button,
+.mod-list .accordion-button > span:not(.mod-num):not(.mod-count),
+.chat--curator .msg, .chat--curator .msg__body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.student-head h2, .student-head__contacts a,
+.student-head__contacts span, .mod-list li,
+.review .panel { overflow-wrap: anywhere; }

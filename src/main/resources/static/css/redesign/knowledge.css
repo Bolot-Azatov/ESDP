@@ -64,3 +64,25 @@
 .article-body th, .article-body td { border: 1px solid var(--be-gray-200); padding: .5rem .75rem; }
 .page-head .post-meta { color: rgba(255, 255, 255, .7); }
 .toc[hidden] { display: none; }
+
+
+/* Ticket 8: product/blog cards and article body must wrap long values. */
+.product-card, .product-card__body, .product-card__body > *,
+.product-card__foot, .product-card__foot > *,
+.post-card, .post-card__body, .post-card__body > *,
+.post-featured, .post-featured > *,
+.article-layout, .article-layout > *, .article-body,
+.article-side, .toc, .author-box, .author-box > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.product-card h3, .product-card__text, .product-card__meta,
+.post-card h2, .post-card h3, .post-card p,
+.article-body h1, .article-body h2, .article-body h3,
+.article-body p, .article-body blockquote, .toc a {
+    overflow-wrap: anywhere;
+}
+.product-card__foot { flex-wrap: wrap; }
+.product-card__price { white-space: normal; overflow-wrap: anywhere; }
+.article-body table { table-layout: fixed; max-width: 100%; }
+.article-body th, .article-body td { overflow-wrap: anywhere; }

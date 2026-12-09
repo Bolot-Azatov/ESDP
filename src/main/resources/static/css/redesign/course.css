@@ -118,3 +118,32 @@ body.has-buy-bar .mock-switch { bottom: 5.5rem; }
 /* шапка свёрнута в бургер до 1200px — она ниже */
 .course-tabs { top: 65px; }
 @media (max-width: 575.98px) { .course-tabs { top: 61px; } }
+
+
+/* Ticket 8: course detail — long course, module and product titles. */
+.course-hero .row > *, .course-hero h1,
+.hero-facts, .hero-fact, .hero-fact > *,
+.buy-col, .buy-card, .buy-card__body, .buy-card__body > *,
+.buy-card__perks li, .buy-card__perks li > *,
+.persona, .persona > *, .problem-list li > *,
+.outcome, .every-module,
+.part-tile, .part-tile > *, .material,
+.info-card, .final-cta, .final-cta > *,
+.buy-bar > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.course-hero h1, .buy-card__price, .hero-fact b,
+.persona p, .outcome p, .part-tile b,
+.material b, .final-cta h2 { overflow-wrap: anywhere; }
+/* Bootstrap's accordion button is a flex row with an icon and module title. */
+.program-acc .accordion-button,
+.program-acc .accordion-button > :not(.mod-num):not(.mod-count) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+@media (max-width: 575.98px) {
+    .hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .course-tabs__buy { min-width: 0; }
+}

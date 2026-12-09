@@ -431,3 +431,43 @@ body.lesson-body { background: var(--be-gray-100); }
 .state-bars__bar.is-empty { height: 4px; background: var(--be-gray-200); }
 .state-bars__value { font-size: .72rem; font-weight: 800; color: var(--be-blue-800); }
 .state-bars__label { font-size: .7rem; font-weight: 700; color: var(--be-gray-500); }
+
+
+/* Ticket 8: content in the student cabinet may contain 80-character words. */
+.cab, .cab-main, .cab-main > *, .cab-top, .cab-top > *,
+.cab-top__actions, .cab-user > *,
+.hello, .hello > *, .profile-head, .profile-head > *,
+.my-course, .my-course > *, .my-course__meta > *,
+.mat-card, .mat-card > *,
+.cert-card, .cert-card > *,
+.thread-list, .thread-list > a, .thread-list > a > *,
+.chat, .chat > *, .msg, .msg__head, .msg__head > *, .msg__body,
+.panel__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.hello h2, .hello p, .my-course h3, .mat-card h3,
+.thread-list__subject, .thread-list__meta,
+.profile-head h1, .profile-head h2,
+.cert-card .certificate__title b,
+.msg__body { overflow-wrap: anywhere; }
+
+/* In the progress tab bar scrolling is local to the pills, never the page. */
+@media (max-width: 575.98px) {
+    .cab-main .be-pills {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        border-radius: .9rem;
+    }
+    .cab-main .be-pills .nav-link {
+        flex: 0 0 auto;
+        max-width: none;
+        white-space: nowrap;
+    }
+}
