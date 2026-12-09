@@ -54,8 +54,8 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 .be-nav .navbar-brand { font-weight: 800; color: #fff; display: flex; align-items: center; gap: .55rem; }
 .be-nav .nav-link { color: rgba(255, 255, 255, .82); font-weight: 600; position: relative; }
 .be-nav .nav-link:hover, .be-nav .nav-link.active { color: #fff; }
-.be-nav .nav-link::after { content: ""; position: absolute; left: var(--bs-navbar-nav-link-padding-x); right: var(--bs-navbar-nav-link-padding-x); bottom: .25rem; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--be-ease); }
-.be-nav .nav-link:hover::after, .be-nav .nav-link.active::after { transform: scaleX(1); }
+.be-nav .nav-link:not(.dropdown-toggle)::after { content: ""; position: absolute; left: var(--bs-navbar-nav-link-padding-x); right: var(--bs-navbar-nav-link-padding-x); bottom: .25rem; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--be-ease); }
+.be-nav .nav-link:not(.dropdown-toggle):hover::after, .be-nav .nav-link:not(.dropdown-toggle).active::after { transform: scaleX(1); }
 .be-nav.is-scrolled { background: rgba(255, 255, 255, .88); backdrop-filter: saturate(180%) blur(14px); box-shadow: var(--be-shadow-sm); padding-block: .6rem; }
 .be-nav.is-scrolled .navbar-brand { color: var(--be-blue-800); }
 .be-nav.is-scrolled .nav-link { color: var(--be-gray-700); }
@@ -521,7 +521,29 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 
 
 /* ---------- Выпадающее меню «Курсы» в шапке ---------- */
-.be-nav .dropdown-menu { border: 0; border-radius: 1rem; padding: .5rem; box-shadow: var(--be-shadow-lg); margin-top: .5rem !important; min-width: 260px; }
+/* Navbar-dropdown: собственный stacking context поверх содержимого страницы. */
+.be-nav { overflow: visible; }
+.be-nav .navbar-collapse { overflow: visible; }
+.be-nav .nav-item.dropdown { position: relative; }
+.be-nav .dropdown-menu { border: 0; border-radius: 1rem; padding: .5rem; box-shadow: var(--be-shadow-lg); margin-top: .5rem !important; min-width: 260px; z-index: 1050; }
+.be-nav .dropdown-menu.show { display: block; visibility: visible; opacity: 1; }
+@media (max-width: 1199.98px) {
+    /* Bootstrap navbar-expand-xl: подменю участвует в потоке раскрытого бургера. */
+    .be-nav #navMenu.show { max-height: 70vh; max-height: 70dvh; overflow-x: hidden; overflow-y: auto; }
+    .be-nav #navMenu .navbar-nav .dropdown-menu {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        float: none;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        margin: .35rem 0 .6rem !important;
+        border: 1px solid var(--be-gray-200);
+        background: var(--be-blue-50);
+        box-shadow: none;
+    }
+}
 .be-nav .dropdown-item { border-radius: .7rem; padding: .6rem .8rem; font-weight: 600; display: flex; gap: .7rem; align-items: center; white-space: normal; }
 .be-nav .dropdown-item i { color: var(--be-blue-600); font-size: 1.1rem; }
 .be-nav .dropdown-item small { display: block; color: var(--be-gray-500); font-weight: 500; }

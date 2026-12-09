@@ -24,12 +24,16 @@
         toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     }
 
-    // Закрывать мобильное меню при переходе
+    // Закрывать мобильное меню только при переходе по ссылке, а не при раскрытии dropdown.
     const menu = document.getElementById("navMenu");
     if (menu) {
-        menu.querySelectorAll(".nav-link").forEach(link => link.addEventListener("click", () => {
-            if (menu.classList.contains("show")) bootstrap.Collapse.getOrCreateInstance(menu).hide();
-        }));
+        menu.querySelectorAll(".nav-link:not(.dropdown-toggle), .dropdown-item").forEach(link => {
+            link.addEventListener("click", () => {
+                if (menu.classList.contains("show") && window.bootstrap?.Collapse) {
+                    bootstrap.Collapse.getOrCreateInstance(menu).hide();
+                }
+            });
+        });
     }
 
     /* ---------- Появление элементов при прокрутке ---------- */
