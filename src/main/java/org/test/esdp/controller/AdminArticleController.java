@@ -92,6 +92,9 @@ public class AdminArticleController {
         return Article.Rubric.values();
     }
 
+
+    
+
     private String toEditorHtml(String value) {
         return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);
     }
