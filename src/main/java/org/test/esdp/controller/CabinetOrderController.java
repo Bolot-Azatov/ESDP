@@ -1,6 +1,7 @@
 package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -17,6 +18,7 @@ import org.test.esdp.service.FreedomPayService;
 import org.test.esdp.service.OrderService;
 import org.test.esdp.service.UserService;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -30,7 +32,7 @@ public class CabinetOrderController {
     private final OrderService orderService;
     private final AccessService accessService;
     private final UserService userService;
-    private final FreedomPayService freedomPayService;
+    private final ObjectProvider<FreedomPayService> freedomPayServiceProvider;
 
     @GetMapping("/cabinet/orders")
     public String myOrders(
@@ -48,6 +50,9 @@ public class CabinetOrderController {
         model.addAttribute("page", ordersPage);
         model.addAttribute("accessEndDates", accessEndDates);
 
+        FreedomPayService freedomPayService = freedomPayServiceProvider.getIfAvailable();
+        model.addAttribute("freedomPayEnabled", freedomPayService != null && freedomPayService.isEnabled());
+
         return "orders";
     }
 
@@ -57,10 +62,19 @@ public class CabinetOrderController {
                            RedirectAttributes redirectAttributes) {
         User user = userService.getByEmail(authentication.getName());
         Order order = orderService.getOrder(id);
-        if (!order.getUser().getId().equals(user.getId()) || order.getStatus() != Order.OrderStatus.PENDING) {
+        if (order.getUser() == null
+                || !order.getUser().getId().equals(user.getId())
+                || order.getStatus() != Order.OrderStatus.PENDING) {
             return "redirect:/cabinet/orders";
         }
-        if (freedomPayService.isEnabled()) {
+
+        FreedomPayService freedomPayService = freedomPayServiceProvider.getIfAvailable();
+        if (freedomPayService != null && freedomPayService.isEnabled()) {
+            if (order.getAmount() != null && order.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+                orderService.markPaid(order.getId());
+                redirectAttributes.addFlashAttribute("paymentSuccess", "Доступ открыт!");
+                return "redirect:/cabinet/orders";
+            }
             try {
                 return "redirect:" + freedomPayService.initPayment(order);
             } catch (Exception e) {

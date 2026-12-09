@@ -2,6 +2,7 @@ package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,12 +24,7 @@ public class OrderController {
 
     private final OrderService orderService;
     private final UserService userService;
-    private final FreedomPayService freedomPayService;
-
-    @GetMapping("/courses/{id}/buy")
-    public String redirectToCourse(@PathVariable Long id) {
-        return "redirect:/courses/" + id;
-    }
+    private final ObjectProvider<FreedomPayService> freedomPayServiceProvider;
 
     @PostMapping("/courses/{id}/buy")
     public String buyCourse(@PathVariable Long id,
@@ -43,6 +39,11 @@ public class OrderController {
         return redirectToPaymentOrOrders(order, redirectAttributes);
     }
 
+    @GetMapping("/courses/{id}/buy")
+    public String redirectToCourse(@PathVariable Long id) {
+        return "redirect:/courses/" + id;
+    }
+
     @PostMapping("/products/{id}/buy")
     public String buyProduct(@PathVariable Long id,
                              Authentication authentication,
@@ -55,13 +56,19 @@ public class OrderController {
         return redirectToPaymentOrOrders(order, redirectAttributes);
     }
 
+    @GetMapping("/products/{id}/buy")
+    public String redirectToProduct(@PathVariable Long id) {
+        return "redirect:/products/" + id;
+    }
+
     private String redirectToPaymentOrOrders(Order order, RedirectAttributes redirectAttributes) {
-        if (order.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            orderService.markPaid(order.getId());
-            redirectAttributes.addFlashAttribute("paymentSuccess", "Доступ открыт!");
-            return "redirect:/cabinet/orders";
-        }
-        if (freedomPayService.isEnabled()) {
+        FreedomPayService freedomPayService = freedomPayServiceProvider.getIfAvailable();
+        if (freedomPayService != null && freedomPayService.isEnabled()) {
+            if (order.getAmount() != null && order.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+                orderService.markPaid(order.getId());
+                redirectAttributes.addFlashAttribute("paymentSuccess", "Доступ открыт!");
+                return "redirect:/cabinet/orders";
+            }
             try {
                 String redirectUrl = freedomPayService.initPayment(order);
                 return "redirect:" + redirectUrl;
@@ -73,10 +80,5 @@ public class OrderController {
         }
         redirectAttributes.addFlashAttribute("orderCreated", "Заказ создан и ожидает оплаты");
         return "redirect:/cabinet/orders";
-    }
-
-    @GetMapping("/products/{id}/buy")
-    public String redirectToProduct(@PathVariable Long id) {
-        return "redirect:/products/" + id;
     }
 }
