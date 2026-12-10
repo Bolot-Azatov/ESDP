@@ -46,6 +46,7 @@ services:
       CAPTCHA_ENABLED: ${CAPTCHA_ENABLED:-false}
       CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
       CAPTCHA_SECRET_KEY: ${CAPTCHA_SECRET_KEY:-}
+      CAPTCHA_HOSTNAME: ${CAPTCHA_HOSTNAME:-}
     volumes:
       - uploads_data:/app/uploads
       - logs_data:/app/logs

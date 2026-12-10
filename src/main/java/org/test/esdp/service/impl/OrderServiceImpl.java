@@ -19,6 +19,7 @@ import org.test.esdp.repository.ProductRepository;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
+import org.test.esdp.util.LogMasks;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -222,8 +223,8 @@ public class OrderServiceImpl implements OrderService {
             log.info("Повторный заказ PENDING для пользователя id={} и продукта {} не создан", user.getId(), productId);
             return existing.get();
         }
-        log.info("Создан заказ {} (PENDING) на продукт {} для пользователя id={}",
-                savedOrder.getId(), productId, user.getId());
+        log.info("Создан заказ {} (PENDING) на продукт {} для пользователя {}",
+                savedOrder.getId(), productId, LogMasks.maskEmail(user.getEmail()));
         orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
                 "Продукт «" + product.getTitle() + "», сумма " + savedOrder.getAmount() + " " + savedOrder.getCurrency());
         return savedOrder;

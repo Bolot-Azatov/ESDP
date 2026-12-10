@@ -1,6 +1,9 @@
 package org.test.esdp.service.impl;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -10,6 +13,7 @@ import org.springframework.web.client.RestClient;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
@@ -17,6 +21,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+@ExtendWith(OutputCaptureExtension.class)
 class CaptchaServiceImplTest {
 
     private MockRestServiceServer server;
@@ -31,11 +36,23 @@ class CaptchaServiceImplTest {
     }
 
     @Test
-    void enabledWithoutKeysStaysOff() {
-        CaptchaServiceImpl captcha = new CaptchaServiceImpl(RestClient.builder(), true, "", "");
+    void disabledWithoutKeysStartsNormally() {
+        CaptchaServiceImpl captcha = new CaptchaServiceImpl(RestClient.builder(), false, "", "", "");
 
         assertFalse(captcha.isEnabled());
         assertFalse(captcha.rejects(new MockHttpServletRequest()));
+    }
+
+    @Test
+    void enabledWithoutSiteKeyFailsFast() {
+        assertThrows(IllegalStateException.class,
+                () -> new CaptchaServiceImpl(RestClient.builder(), true, " ", "secret", ""));
+    }
+
+    @Test
+    void enabledWithoutSecretKeyFailsFast() {
+        assertThrows(IllegalStateException.class,
+                () -> new CaptchaServiceImpl(RestClient.builder(), true, "site", "", ""));
     }
 
     @Test
@@ -60,13 +77,60 @@ class CaptchaServiceImplTest {
     }
 
     @Test
-    void invalidTokenIsRejected() {
+    void validTokenWithMatchingHostnamePasses() {
+        CaptchaServiceImpl captcha = create(true, "brainecology.kg");
+        server.expect(requestTo(CaptchaServiceImpl.VERIFY_URL))
+                .andRespond(withSuccess("{\"success\":true,\"hostname\":\"BrainEcology.KG\"}",
+                        MediaType.APPLICATION_JSON));
+
+        assertFalse(captcha.rejects(request("token-1")));
+        server.verify();
+    }
+
+    @Test
+    void validTokenWithOneOfAllowedHostnamesPasses() {
+        CaptchaServiceImpl captcha = create(true, "brainecology.kg, www.brainecology.kg");
+        server.expect(requestTo(CaptchaServiceImpl.VERIFY_URL))
+                .andRespond(withSuccess("{\"success\":true,\"hostname\":\"www.brainecology.kg\"}",
+                        MediaType.APPLICATION_JSON));
+
+        assertFalse(captcha.rejects(request("token-1")));
+        server.verify();
+    }
+
+    @Test
+    void tokenWithForeignHostnameIsRejected(CapturedOutput output) {
+        CaptchaServiceImpl captcha = create(true, "brainecology.kg");
+        server.expect(requestTo(CaptchaServiceImpl.VERIFY_URL))
+                .andRespond(withSuccess("{\"success\":true,\"hostname\":\"evil.example\"}",
+                        MediaType.APPLICATION_JSON));
+
+        assertTrue(captcha.rejects(request("token-1")));
+        assertTrue(output.getOut().contains("evil.example"));
+        server.verify();
+    }
+
+    @Test
+    void tokenWithoutHostnameIsRejectedWhenHostnameConfigured() {
+        CaptchaServiceImpl captcha = create(true, "brainecology.kg");
+        server.expect(requestTo(CaptchaServiceImpl.VERIFY_URL))
+                .andRespond(withSuccess("{\"success\":true}", MediaType.APPLICATION_JSON));
+
+        assertTrue(captcha.rejects(request("token-1")));
+        server.verify();
+    }
+
+    @Test
+    void invalidTokenIsRejectedAndLogsErrorCodes(CapturedOutput output) {
         CaptchaServiceImpl captcha = create(true);
         server.expect(requestTo(CaptchaServiceImpl.VERIFY_URL))
-                .andRespond(withSuccess("{\"success\":false,\"error-codes\":[\"invalid-input-response\"]}",
+                .andRespond(withSuccess(
+                        "{\"success\":false,\"error-codes\":[\"invalid-input-response\",\"timeout-or-duplicate\"]}",
                         MediaType.APPLICATION_JSON));
 
         assertTrue(captcha.rejects(request("bad")));
+        assertTrue(output.getOut().contains("invalid-input-response"));
+        assertTrue(output.getOut().contains("timeout-or-duplicate"));
     }
 
     @Test
@@ -85,8 +149,12 @@ class CaptchaServiceImplTest {
     }
 
     private CaptchaServiceImpl create(boolean enabled) {
+        return create(enabled, "");
+    }
+
+    private CaptchaServiceImpl create(boolean enabled, String expectedHostname) {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        return new CaptchaServiceImpl(builder, enabled, "site", "secret");
+        return new CaptchaServiceImpl(builder, enabled, "site", "secret", expectedHostname);
     }
 }

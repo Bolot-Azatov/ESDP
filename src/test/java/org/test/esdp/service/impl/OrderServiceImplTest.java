@@ -19,6 +19,8 @@ import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.repository.ProductRepository;
 import org.test.esdp.service.OrderEventService;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -46,7 +48,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@ExtendWith({MockitoExtension.class, OutputCaptureExtension.class})
 class OrderServiceImplTest {
 
     @Mock
@@ -503,5 +505,21 @@ class OrderServiceImplTest {
     void guestHasNoPaidProducts() {
         assertTrue(orderService.getPaidProducts(null).isEmpty());
         verifyNoInteractions(orderRepository);
+    }
+
+    @Test
+    void createForProductMasksUserEmailInLogs(CapturedOutput output) {
+        User user = user();
+        Product product = product();
+        Order saved = productOrder(Order.OrderStatus.PENDING);
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty());
+        when(orderRepository.saveAndFlush(any(Order.class))).thenReturn(saved);
+
+        orderService.createForProduct(user, 7L);
+
+        assertTrue(output.getOut().contains("s***@test.local"));
+        assertFalse(output.getOut().contains("student@test.local"));
     }
 }
