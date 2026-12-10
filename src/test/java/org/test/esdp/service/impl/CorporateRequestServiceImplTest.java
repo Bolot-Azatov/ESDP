@@ -72,6 +72,13 @@ class CorporateRequestServiceImplTest {
         course.setId(5L);
         when(courseRepository.findById(5L)).thenReturn(Optional.of(course));
 
+        when(corporateRequestRepository.save(any(CorporateRequest.class)))
+                .thenAnswer(invocation -> {
+                    CorporateRequest saved = invocation.getArgument(0);
+                    saved.setId(100L);
+                    return saved;
+                });
+
         corporateRequestService.createRequest(form);
 
         ArgumentCaptor<CorporateRequest> captor = ArgumentCaptor.forClass(CorporateRequest.class);
@@ -99,6 +106,13 @@ class CorporateRequestServiceImplTest {
         CorporateRequestForm form = form();
         form.setCourseId(3L);
 
+        when(corporateRequestRepository.save(any(CorporateRequest.class)))
+                .thenAnswer(invocation -> {
+                    CorporateRequest saved = invocation.getArgument(0);
+                    saved.setId(100L);
+                    return saved;
+                });
+
         corporateRequestService.createRequest(form);
 
         ArgumentCaptor<CorporateRequest> captor = ArgumentCaptor.forClass(CorporateRequest.class);
@@ -122,6 +136,13 @@ class CorporateRequestServiceImplTest {
         form.setCourseId(99L);
         form.setPhone(" +996 555 000 000 ");
         form.setMessage(" Нужно обучение для 25 сотрудников ");
+
+        when(corporateRequestRepository.save(any(CorporateRequest.class)))
+                .thenAnswer(invocation -> {
+                    CorporateRequest saved = invocation.getArgument(0);
+                    saved.setId(100L);
+                    return saved;
+                });
 
         corporateRequestService.createRequest(form);
 

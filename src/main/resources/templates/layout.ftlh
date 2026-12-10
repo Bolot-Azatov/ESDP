@@ -123,7 +123,7 @@
 
                 <label for="menu-toggle"
                        class="burger"
-                       aria-label="Меню">
+                       aria-label="<@spring.message "nav.menu"/>">
 
                     <svg width="24"
                          height="24"
@@ -143,7 +143,7 @@
                 <div class="site-header__menu" id="site-menu">
 
                     <nav class="site-nav"
-                         aria-label="Основное меню">
+                         aria-label="<@spring.message "nav.menu"/>">
 
                         <a href="/">
                             <@ui key="nav.home"
@@ -677,11 +677,11 @@
                         <@navLink href="/" key="nav.home" active=(path == "/")/>
 
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle<#if coursesActive> active</#if>" href="/courses" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false"<#if coursesActive> aria-current="page"</#if>>
+                            <a id="coursesDropdown" class="nav-link dropdown-toggle<#if coursesActive> active</#if>" href="/courses" role="button"
+                               data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-controls="coursesDropdownMenu"<#if coursesActive> aria-current="page"</#if>>
                                 <@spring.message "nav.courses"/>
                             </a>
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu" id="coursesDropdownMenu" aria-labelledby="coursesDropdown">
                                 <li>
                                     <a class="dropdown-item" href="/courses">
                                         <i class="bi bi-journal-bookmark"></i>

@@ -1,124 +1,123 @@
-<#import "../layout.ftlh" as l>
 <#import "../macros/cabinet.ftlh" as c>
+<#import "../macros/admin.ftlh" as a>
 
 <#assign monthNames = c.t("admin.revenue.months")?split(",")>
+<#assign crumbs = [
+    {"label": c.t("admin.menu.dashboard"), "url": "/admin"},
+    {"label": c.t("admin.menu.revenue"), "url": ""}
+]>
 
 <#macro amounts row>
     <#if row.amounts?has_content>
         <#list row.amounts?keys as currency>
-            <span class="rev-amount">${row.amounts[currency]?string[",##0.00"]} ${currency}</span>
+            <span class="d-block">${row.amounts[currency]?string[",##0.00"]} ${currency}</span>
         </#list>
     <#else>
         0
     </#if>
 </#macro>
 
-<@l.main title=c.t("admin.revenue.title")>
-    <link rel="stylesheet" href="/css/admin-structure.css">
-    <link rel="stylesheet" href="/css/admin-revenue.css">
+<@a.admin title=c.t("admin.revenue.title")
+active="revenue"
+subtitle=c.t("admin.revenue.subtitle")
+crumbs=crumbs>
 
-    <section class="section">
-        <div class="wrap">
-            <div class="adm-head">
-                <div>
-                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
-                    <h1 class="h2">${c.t("admin.revenue.title")}</h1>
-                    <p class="muted">${c.t("admin.revenue.subtitle")}</p>
-                </div>
-            </div>
+    <section class="mb-4">
+        <div class="be-table-wrap">
+            <table class="be-table adm-table be-table--stack be-table--stack-xl">
+                <thead>
+                <tr>
+                    <th>${c.t("admin.revenue.col.month")}</th>
+                    <th>${c.t("admin.revenue.col.orders")}</th>
+                    <th>${c.t("admin.revenue.col.amount")}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <#list months as row>
+                    <tr<#if row.orders == 0> class="text-secondary"</#if>>
+                        <td data-label="${c.t("admin.revenue.col.month")}">
+                            ${monthNames[row.month.monthValue - 1]} ${row.month.year?c}
+                        </td>
+                        <td data-label="${c.t("admin.revenue.col.orders")}">${row.orders?c}</td>
+                        <td data-label="${c.t("admin.revenue.col.amount")}"><@amounts row=row/></td>
+                    </tr>
+                </#list>
+                </tbody>
+                <tfoot>
+                <tr class="fw-bold">
+                    <td data-label="${c.t("admin.revenue.col.month")}">${c.t("admin.revenue.total")}</td>
+                    <td data-label="${c.t("admin.revenue.col.orders")}">${total.orders?c}</td>
+                    <td data-label="${c.t("admin.revenue.col.amount")}"><@amounts row=total/></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
 
-            <div class="card adm-table-wrap">
-                <table class="adm-table rev-table">
+    <section class="mb-4">
+        <h2 class="h4 fw-bold mb-3">${c.t("admin.revenue.coursesTitle")}</h2>
+        <#if courses?has_content>
+            <div class="be-table-wrap">
+                <table class="be-table adm-table be-table--stack be-table--stack-xl">
                     <thead>
                     <tr>
-                        <th>${c.t("admin.revenue.col.month")}</th>
-                        <th class="rev-num">${c.t("admin.revenue.col.orders")}</th>
-                        <th class="rev-num">${c.t("admin.revenue.col.amount")}</th>
+                        <th>${c.t("admin.revenue.col.course")}</th>
+                        <th>${c.t("admin.revenue.col.orders")}</th>
+                        <th>${c.t("admin.revenue.col.amount")}</th>
                     </tr>
                     </thead>
                     <tbody>
-                    <#list months as row>
-                        <tr<#if row.orders == 0> class="rev-row--empty"</#if>>
-                            <td>${monthNames[row.month.monthValue - 1]} ${row.month.year?c}</td>
-                            <td class="rev-num">${row.orders?c}</td>
-                            <td class="rev-num"><@amounts row=row/></td>
+                    <#list courses as cRow>
+                        <tr>
+                            <td data-label="${c.t("admin.revenue.col.course")}" class="text-break fw-semibold">${cRow.courseTitle}</td>
+                            <td data-label="${c.t("admin.revenue.col.orders")}">${cRow.orders?c}</td>
+                            <td data-label="${c.t("admin.revenue.col.amount")}"><@amounts row=cRow/></td>
                         </tr>
                     </#list>
                     </tbody>
-                    <tfoot>
-                    <tr>
-                        <td>${c.t("admin.revenue.total")}</td>
-                        <td class="rev-num">${total.orders?c}</td>
-                        <td class="rev-num"><@amounts row=total/></td>
-                    </tr>
-                    </tfoot>
                 </table>
             </div>
-
-            <!-- Таблица выручки по курсам (137.2) -->
-            <div style="margin-top: 40px;">
-                <h2 class="h2" style="margin-bottom: 16px;">${c.t("admin.revenue.coursesTitle")}</h2>
+        <#else>
+            <div class="be-empty">
+                <div class="be-empty__icon"><i class="bi bi-journal-bookmark"></i></div>
+                <h3 class="h5">${c.t("admin.revenue.coursesEmpty")}</h3>
             </div>
-
-            <div class="card adm-table-wrap">
-                <#if courses?has_content>
-                    <table class="adm-table rev-table">
-                        <thead>
-                        <tr>
-                            <th>${c.t("admin.revenue.col.course")}</th>
-                            <th class="rev-num">${c.t("admin.revenue.col.orders")}</th>
-                            <th class="rev-num">${c.t("admin.revenue.col.amount")}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <#list courses as cRow>
-                            <tr>
-                                <td style="font-weight: 600;">${cRow.courseTitle}</td>
-                                <td class="rev-num">${cRow.orders?c}</td>
-                                <td class="rev-num"><@amounts row=cRow/></td>
-                            </tr>
-                        </#list>
-                        </tbody>
-                    </table>
-                <#else>
-                    <div style="text-align: center; padding: 30px; color: var(--mut);">
-                        ${c.t("admin.revenue.coursesEmpty")}
-                    </div>
-                </#if>
-            </div>
-
-            <div style="margin-top: 40px;">
-                <h2 class="h2" style="margin-bottom: 16px;">${c.t("admin.revenue.productsTitle")}</h2>
-            </div>
-
-            <div class="card adm-table-wrap">
-                <#if products?has_content>
-                    <table class="adm-table rev-table">
-                        <thead>
-                        <tr>
-                            <th>${c.t("admin.revenue.col.product")}</th>
-                            <th>${c.t("admin.revenue.col.type")}</th>
-                            <th class="rev-num">${c.t("admin.revenue.col.orders")}</th>
-                            <th class="rev-num">${c.t("admin.revenue.col.amount")}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <#list products as pRow>
-                            <tr>
-                                <td style="font-weight: 600;">${pRow.productTitle}</td>
-                                <td>${c.t("admin.products.type." + pRow.productType)}</td>
-                                <td class="rev-num">${pRow.orders?c}</td>
-                                <td class="rev-num"><@amounts row=pRow/></td>
-                            </tr>
-                        </#list>
-                        </tbody>
-                    </table>
-                <#else>
-                    <div style="text-align: center; padding: 30px; color: var(--mut);">
-                        ${c.t("admin.revenue.productsEmpty")}
-                    </div>
-                </#if>
-            </div>
-        </div>
+        </#if>
     </section>
-</@l.main>
+
+    <section>
+        <h2 class="h4 fw-bold mb-3">${c.t("admin.revenue.productsTitle")}</h2>
+        <#if products?has_content>
+            <div class="be-table-wrap">
+                <table class="be-table adm-table be-table--stack be-table--stack-xl">
+                    <thead>
+                    <tr>
+                        <th>${c.t("admin.revenue.col.product")}</th>
+                        <th>${c.t("admin.revenue.col.type")}</th>
+                        <th>${c.t("admin.revenue.col.orders")}</th>
+                        <th>${c.t("admin.revenue.col.amount")}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <#list products as pRow>
+                        <tr>
+                            <td data-label="${c.t("admin.revenue.col.product")}" class="text-break fw-semibold">${pRow.productTitle}</td>
+                            <td data-label="${c.t("admin.revenue.col.type")}">
+                                ${c.t("admin.products.type." + pRow.productType)}
+                            </td>
+                            <td data-label="${c.t("admin.revenue.col.orders")}">${pRow.orders?c}</td>
+                            <td data-label="${c.t("admin.revenue.col.amount")}"><@amounts row=pRow/></td>
+                        </tr>
+                    </#list>
+                    </tbody>
+                </table>
+            </div>
+        <#else>
+            <div class="be-empty">
+                <div class="be-empty__icon"><i class="bi bi-box-seam"></i></div>
+                <h3 class="h5">${c.t("admin.revenue.productsEmpty")}</h3>
+            </div>
+        </#if>
+    </section>
+
+</@a.admin>

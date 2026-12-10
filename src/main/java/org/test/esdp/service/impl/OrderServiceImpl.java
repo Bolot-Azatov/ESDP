@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -206,9 +207,23 @@ public class OrderServiceImpl implements OrderService {
                 .status(Order.OrderStatus.PENDING)
                 .build();
 
-        Order savedOrder = orderRepository.saveAndFlush(order);
-        log.info("Создан заказ {} (PENDING) на продукт {} для пользователя {}",
-                savedOrder.getId(), productId, user.getEmail());
+        Order savedOrder;
+        try {
+            savedOrder = orderRepository.saveAndFlush(order);
+        } catch (DataIntegrityViolationException e) {
+            Optional<Order> existing = orderRepository.findFirstByUserIdAndProductIdAndStatus(
+                    user.getId(),
+                    productId,
+                    Order.OrderStatus.PENDING
+            );
+            if (existing.isEmpty()) {
+                throw e;
+            }
+            log.info("Повторный заказ PENDING для пользователя id={} и продукта {} не создан", user.getId(), productId);
+            return existing.get();
+        }
+        log.info("Создан заказ {} (PENDING) на продукт {} для пользователя id={}",
+                savedOrder.getId(), productId, user.getId());
         orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
                 "Продукт «" + product.getTitle() + "», сумма " + savedOrder.getAmount() + " " + savedOrder.getCurrency());
         return savedOrder;

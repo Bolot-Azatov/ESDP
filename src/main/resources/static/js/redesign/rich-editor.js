@@ -45,6 +45,9 @@
 
         var config = {
             target: textarea,
+            // Все плагины, тема, иконки и стили загружаются с нашего сайта.
+            base_url: "/js/vendor/tinymce",
+            suffix: ".min",
             license_key: "gpl",
             height: height,
             min_height: 180,
@@ -63,7 +66,11 @@
             images_upload_handler: uploadImage,
             relative_urls: false,
             remove_script_host: true,
-            block_formats: "Абзац=p; Заголовок 2=h2; Заголовок 3=h3; Заголовок 4=h4",
+            block_formats: docLang.startsWith("en")
+                ? "Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4"
+                : (docLang.startsWith("ky")
+                    ? "Абзац=p; Аталыш 2=h2; Аталыш 3=h3; Аталыш 4=h4"
+                    : "Абзац=p; Заголовок 2=h2; Заголовок 3=h3; Заголовок 4=h4"),
             link_default_target: "_blank",
             link_assume_external_targets: "https",
             content_style: "body { font-family: Manrope, system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.65; color: #111827; padding: 8px 12px; } p { margin: 0 0 0.75em; } h2, h3, h4 { margin: 1em 0 0.5em; }",
@@ -85,7 +92,7 @@
 
         if (useRu) {
             config.language = "ru";
-            config.language_url = "https://cdn.jsdelivr.net/npm/tinymce-i18n@26.11.2/langs7/ru.min.js";
+            config.language_url = "/js/vendor/tinymce/langs/ru.js";
         }
 
         window.tinymce.init(config);

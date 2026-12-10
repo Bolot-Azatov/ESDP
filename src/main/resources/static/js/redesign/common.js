@@ -24,12 +24,15 @@
         toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     }
 
-    // Закрывать мобильное меню при переходе (но не при открытии выпадающего списка «Курсы»)
     const menu = document.getElementById("navMenu");
     if (menu) {
-        menu.querySelectorAll(".nav-link:not(.dropdown-toggle), .dropdown-item").forEach(link => link.addEventListener("click", () => {
-            if (menu.classList.contains("show")) bootstrap.Collapse.getOrCreateInstance(menu).hide();
-        }));
+        menu.querySelectorAll(".nav-link:not(.dropdown-toggle), .dropdown-item").forEach(link => {
+            link.addEventListener("click", () => {
+                if (menu.classList.contains("show") && window.bootstrap?.Collapse) {
+                    bootstrap.Collapse.getOrCreateInstance(menu).hide();
+                }
+            });
+        });
     }
 
     /* ---------- Появление элементов при прокрутке ---------- */

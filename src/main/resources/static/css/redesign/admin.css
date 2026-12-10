@@ -186,3 +186,22 @@ a.kpi:hover { transform: translateY(-3px); box-shadow: var(--be-shadow); color: 
     .diag-option .diag-option__text { flex-basis: 100%; }
 }
 .eyebrow::before { content: none; }
+
+
+/* Ticket 8: admin breadcrumbs, table details and module structure. */
+.adm-crumbs, .adm-crumbs > *, .adm-crumbs a,
+.struct-list, .struct-row, .struct-row > *,
+.struct-row__title, .struct-row__title a,
+.row-actions, .row-actions > *,
+.kpi, .kpi__top > *, .kpi__label,
+.rev-tile, .rev-tile__val,
+.activity li, .activity li > *,
+.form-section, .form-section__title, .form-section__sub {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.adm-crumbs { flex-wrap: wrap; }
+.struct-row__title small, .struct-row__link { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+    .struct-row .row-actions { flex-wrap: wrap; white-space: normal; }
+}

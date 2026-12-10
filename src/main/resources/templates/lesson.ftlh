@@ -199,7 +199,7 @@
                     <div id="schulte-board" style="display: none; flex-direction: column; gap: 14px;">
                         <div class="schulte-meta">
                             <span>${c.t("lesson.schulte.nextNumber")}: <b id="schulte-target">1</b></span>
-                            <span>${c.t("lesson.schulte.timer")}: <b id="schulte-timer">0.0 с</b></span>
+                            <span>${c.t("lesson.schulte.timer")}: <b id="schulte-timer" data-seconds-label="${c.t("lesson.schulte.seconds")?html}">0.0 ${c.t("lesson.schulte.seconds")}</b></span>
                             <span>${c.t("lesson.schulte.mistakes")}: <b id="schulte-mistakes-text">0</b></span>
                         </div>
                         <div id="schulte-grid" class="schulte" aria-label="${c.t("lesson.schulte.title")}"></div>

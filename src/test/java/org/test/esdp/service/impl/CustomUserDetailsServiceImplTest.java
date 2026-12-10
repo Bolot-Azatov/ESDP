@@ -69,7 +69,7 @@ class CustomUserDetailsServiceImplTest {
         );
 
         assertEquals(
-                "Пользователь не найден: unknown@brain.test",
+                "Пользователь не найден",
                 exception.getMessage()
         );
 

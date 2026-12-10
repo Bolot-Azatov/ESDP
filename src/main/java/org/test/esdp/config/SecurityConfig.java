@@ -1,5 +1,7 @@
+
 package org.test.esdp.config;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,18 +23,38 @@ import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
 import org.test.esdp.service.TelegramBotService;
 
+import java.util.regex.Pattern;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
+    private static final String FAILED_LOGIN_EMAIL_SESSION_KEY =
+            "lastFailedLoginEmail";
+
+    private static final Pattern EMAIL_LIKE =
+            Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
+    private static String safeLoginEmail(String input) {
+        if (input == null) {
+            return null;
+        }
+
+        String trimmed = input.trim();
+
+        return trimmed.length() <= 254
+                && EMAIL_LIKE.matcher(trimmed).matches()
+                ? trimmed : null;
+    }
+
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com https://challenges.cloudflare.com",
+            "script-src 'self' https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js https://www.youtube.com https://challenges.cloudflare.com",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
             "img-src 'self' data: blob:",
             "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://challenges.cloudflare.com",
-            "connect-src 'self' https://cdn.jsdelivr.net",
+            "connect-src 'self' https://challenges.cloudflare.com",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self' https://t.me https://*.freedompay.kg https://*.freedompay.kz",
@@ -47,12 +69,16 @@ public class SecurityConfig {
             CaptchaService captchaService
     ) throws Exception {
 
-        LoginRateLimitFilter loginRateLimitFilter = new LoginRateLimitFilter(rateLimitService);
+        LoginRateLimitFilter loginRateLimitFilter =
+                new LoginRateLimitFilter(rateLimitService);
 
-        SavedRequestAwareAuthenticationSuccessHandler successHandler = new SavedRequestAwareAuthenticationSuccessHandler();
+        SavedRequestAwareAuthenticationSuccessHandler successHandler =
+                new SavedRequestAwareAuthenticationSuccessHandler();
+
         successHandler.setDefaultTargetUrl("/");
 
-        SimpleUrlAuthenticationFailureHandler failureHandler = new SimpleUrlAuthenticationFailureHandler("/login?error");
+        SimpleUrlAuthenticationFailureHandler failureHandler =
+                new SimpleUrlAuthenticationFailureHandler("/login?error");
 
         http
                 .authorizeHttpRequests(a -> a
@@ -88,38 +114,92 @@ public class SecurityConfig {
                                 "/error",
                                 TelegramBotService.WEBHOOK_PATH
                         ).permitAll()
-                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/curator", "/curator/**").hasAnyRole("CURATOR", "ADMIN")
-                        .requestMatchers("/cabinet", "/cabinet/**", "/learn/**").authenticated()
+                        .requestMatchers("/admin", "/admin/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers("/curator", "/curator/**")
+                        .hasAnyRole("CURATOR", "ADMIN")
+                        .requestMatchers("/cabinet", "/cabinet/**", "/learn/**")
+                        .authenticated()
                         .anyRequest().authenticated()
                 )
-                .csrf(c -> c.ignoringRequestMatchers(TelegramBotService.WEBHOOK_PATH, "/payments/freedompay/result"))
+
+                .csrf(c -> c.ignoringRequestMatchers(
+                        TelegramBotService.WEBHOOK_PATH,
+                        "/payments/freedompay/result"
+                ))
+
                 .headers(h -> h
-                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                        .contentSecurityPolicy(csp ->
+                                csp.policyDirectives(CONTENT_SECURITY_POLICY))
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin)
-                        .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .referrerPolicy(r ->
+                                r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                 )
+
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint(new NotFoundAwareEntryPoint(handlerMapping))
+                        .authenticationEntryPoint(
+                                new NotFoundAwareEntryPoint(handlerMapping))
                 )
-                .addFilterBefore(new CaptchaLoginFilter(captchaService), UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
+
+                .addFilterBefore(
+                        new CaptchaLoginFilter(captchaService),
+                        UsernamePasswordAuthenticationFilter.class
+                )
+
+                .addFilterBefore(
+                        loginRateLimitFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                )
+
                 .formLogin(f -> f
                         .loginPage("/login")
                         .usernameParameter("email")
+
                         .successHandler((request, response, authentication) -> {
                             loginRateLimitFilter.recordSuccess(request);
-                            successHandler.onAuthenticationSuccess(request, response, authentication);
+
+                            HttpSession session = request.getSession(false);
+
+                            if (session != null) {
+                                session.removeAttribute(
+                                        FAILED_LOGIN_EMAIL_SESSION_KEY);
+                            }
+
+                            successHandler.onAuthenticationSuccess(
+                                    request, response, authentication);
                         })
-                        .failureHandler(failureHandler)
+
+                        .failureHandler((request, response, exception) -> {
+                            loginRateLimitFilter.recordFailure(request);
+
+                            String submittedEmail =
+                                    safeLoginEmail(request.getParameter("email"));
+
+                            HttpSession session = request.getSession(true);
+
+                            if (submittedEmail == null) {
+                                session.removeAttribute(
+                                        FAILED_LOGIN_EMAIL_SESSION_KEY);
+                            } else {
+                                session.setAttribute(
+                                        FAILED_LOGIN_EMAIL_SESSION_KEY,
+                                        submittedEmail);
+                            }
+
+                            failureHandler.onAuthenticationFailure(
+                                    request, response, exception);
+                        })
+
                         .permitAll()
                 )
+
                 .logout(l -> l
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                 )
+
                 .sessionManagement(sm -> sm
                         .maximumSessions(-1)
                         .sessionRegistry(sessionRegistry())

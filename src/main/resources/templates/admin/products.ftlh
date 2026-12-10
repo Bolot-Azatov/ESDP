@@ -1,84 +1,94 @@
-<#import "../layout.ftlh" as l>
 <#import "../macros/cabinet.ftlh" as c>
+<#import "../macros/admin.ftlh" as a>
 <#import "../macros/pagination.ftlh" as pg>
 
-<@l.main title=c.t("admin.products.title")>
-    <link rel="stylesheet" href="/css/admin-courses.css">
+<#assign crumbs = [
+    {"label": c.t("admin.menu.dashboard"), "url": "/admin"},
+    {"label": c.t("admin.products.title"), "url": ""}
+]>
 
-    <section class="section">
-        <div class="wrap">
-            <div class="courses-head">
-                <div>
-                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
-                    <h1 class="h2">${c.t("admin.products.title")}</h1>
-                </div>
-                <a href="/admin/products/new" class="admin-btn">${c.t("admin.products.new")}</a>
-            </div>
+<@a.admin title=c.t("admin.products.title")
+active="products"
+crumbs=crumbs
+topActionUrl="/admin/products/new"
+topActionLabel=c.t("admin.products.new")>
 
-            <#if productMessage??>
-                <div class="alert alert--success">${productMessage}</div>
-            </#if>
-
-            <#if products?has_content>
-                <div class="card courses-table-wrap">
-                    <table class="admin-table">
-                        <thead>
-                        <tr>
-                            <th>${c.t("admin.courses.col.order")}</th>
-                            <th>${c.t("admin.title")}</th>
-                            <th>${c.t("admin.products.col.type")}</th>
-                            <th>${c.t("admin.courses.col.price")}</th>
-                            <th>${c.t("admin.products.col.file")}</th>
-                            <th>${c.t("admin.status")}</th>
-                            <th>${c.t("admin.courses.col.actions")}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <#list products as product>
-                            <tr>
-                                <td>${product.sortOrder}</td>
-                                <td><strong>${product.title}</strong></td>
-                                <td>${c.t("admin.products.type." + product.productType)}</td>
-                                <td>${product.price} ${product.currency}</td>
-                                <td>
-                                    <#if product.fileUrl?has_content>
-                                        <span class="courses-status courses-status--on">${c.t("admin.products.fileAttached")}</span>
-                                    <#else>
-                                        <span class="courses-status courses-status--off">${c.t("admin.products.fileMissing")}</span>
-                                    </#if>
-                                </td>
-                                <td>
-                                    <#if product.isPublished>
-                                        <span class="courses-status courses-status--on">${c.t("admin.courses.published")}</span>
-                                    <#else>
-                                        <span class="courses-status courses-status--off">${c.t("admin.courses.draft")}</span>
-                                    </#if>
-                                </td>
-                                <td>
-                                    <div class="courses-actions">
-                                        <a href="/admin/products/${product.id?c}/edit" class="admin-btn">${c.t("admin.edit")}</a>
-                                        <form method="post" action="/admin/products/${product.id?c}/publish">
-                                            <#if _csrf??>
-                                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                                            </#if>
-                                            <#if product.isPublished>
-                                                <button type="submit" class="admin-btn admin-btn--danger">${c.t("admin.courses.unpublish")}</button>
-                                            <#else>
-                                                <button type="submit" class="admin-btn">${c.t("admin.courses.publish")}</button>
-                                            </#if>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        </#list>
-                        </tbody>
-                    </table>
-                </div>
-
-                <@pg.pager page=page url="/admin/products" extra=""/>
-            <#else>
-                <div class="card">${c.t("admin.products.empty")}</div>
-            </#if>
+    <#if productMessage??>
+        <div class="be-alert be-alert--success mb-3" role="status">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <span>${productMessage}</span>
         </div>
-    </section>
-</@l.main>
+    </#if>
+
+    <#if products?has_content>
+        <div class="be-table-wrap mb-3">
+            <table class="be-table adm-table be-table--stack be-table--stack-xl">
+                <thead>
+                <tr>
+                    <th>${c.t("admin.courses.col.order")}</th>
+                    <th>${c.t("admin.title")}</th>
+                    <th>${c.t("admin.products.col.type")}</th>
+                    <th>${c.t("admin.courses.col.price")}</th>
+                    <th>${c.t("admin.products.col.file")}</th>
+                    <th>${c.t("admin.status")}</th>
+                    <th>${c.t("admin.courses.col.actions")}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <#list products as product>
+                    <tr>
+                        <td data-label="${c.t("admin.courses.col.order")}">
+                            <span class="num-pill d-inline-grid" style="width:34px;height:34px">${product.sortOrder}</span>
+                        </td>
+                        <td data-label="${c.t("admin.title")}" class="text-break">
+                            <strong>${product.title}</strong>
+                        </td>
+                        <td data-label="${c.t("admin.products.col.type")}">
+                            ${c.t("admin.products.type." + product.productType)}
+                        </td>
+                        <td data-label="${c.t("admin.courses.col.price")}">
+                            ${product.price} ${product.currency}
+                        </td>
+                        <td data-label="${c.t("admin.products.col.file")}">
+                            <#if product.fileUrl?has_content>
+                                <span class="tag tag--success">${c.t("admin.products.fileAttached")}</span>
+                            <#else>
+                                <span class="tag">${c.t("admin.products.fileMissing")}</span>
+                            </#if>
+                        </td>
+                        <td data-label="${c.t("admin.status")}">
+                            <form method="post" action="/admin/products/${product.id?c}/publish"
+                                  class="state-switch form-check form-switch">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       id="product-publish-${product.id?c}"
+                                       <#if product.isPublished>checked</#if>
+                                       data-auto-submit aria-label="${c.t("admin.status")}">
+                                <label class="form-check-label" for="product-publish-${product.id?c}">
+                                    <#if product.isPublished>${c.t("admin.courses.published")}<#else>${c.t("admin.courses.draft")}</#if>
+                                </label>
+                            </form>
+                        </td>
+                        <td data-label="${c.t("admin.courses.col.actions")}">
+                            <div class="row-actions d-flex flex-wrap gap-2 justify-content-end">
+                                <a href="/admin/products/${product.id?c}/edit" class="btn btn-sm btn-outline-primary">
+                                    ${c.t("admin.edit")}
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </#list>
+                </tbody>
+            </table>
+        </div>
+        <@pg.pager page=page url="/admin/products" extra=""/>
+    <#else>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-box-seam"></i></div>
+            <h2 class="h4">${c.t("admin.products.empty")}</h2>
+            <a href="/admin/products/new" class="btn btn-primary mt-2">${c.t("admin.products.new")}</a>
+        </div>
+    </#if>
+</@a.admin>

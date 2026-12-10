@@ -30,8 +30,10 @@ secondaryActionIcon="bi-arrow-left">
                 <#list rows as row>
                     <tr>
                         <td data-label="${c.t("admin.corporateReport.col.employee")}">
-                            <b>${row.studentName}</b>
-                            <small class="d-block text-secondary">${row.email}</small>
+                            <div class="corporate-report__person">
+                                <b>${row.studentName}</b>
+                                <small class="text-secondary">${row.email}</small>
+                            </div>
                         </td>
                         <td data-label="${c.t("admin.corporateReport.col.course")}">${row.courseTitle}</td>
                         <td data-label="${c.t("admin.corporateReport.col.progress")}">

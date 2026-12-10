@@ -199,6 +199,9 @@ a.contact-card:hover { border-color: var(--be-blue-400); box-shadow: var(--be-sh
     pointer-events: none;
 }
 
+/* Ticket 24: prevent long translated biography heading from exceeding its column. */
+.expert-bio__heading { min-width: 0; }
+.expert-bio__heading .section-title { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 .verify-details {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -61,7 +61,7 @@
     <section class="section" id="biography">
         <div class="container">
             <div class="row g-4 g-lg-5">
-                <div class="col-lg-4" data-reveal="left">
+                <div class="col-lg-4 expert-bio__heading" data-reveal="left">
                     <span class="eyebrow">${i.t("expert.bio.eyebrow")}</span>
                     <h2 class="section-title">${i.t("expert.bio.title")}</h2>
                 </div>

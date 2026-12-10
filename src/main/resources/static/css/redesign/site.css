@@ -591,3 +591,57 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .display-4 { font-weight: 800; lett
 .image-modal .modal-content { background: transparent; border: 0; box-shadow: none; align-items: center; }
 .image-modal .btn-close { align-self: flex-end; margin-bottom: .5rem; }
 .image-modal__img { max-width: 100%; max-height: 85vh; width: auto; height: auto; border-radius: .5rem; }
+
+
+/* Ticket 8: long unbroken text must not enlarge flex/grid tracks or be clipped.
+   Keep overflow-x: clip as the page's visual safeguard, not as the layout fix. */
+.page-head .container, .page-head .row > *,
+.section .container, .section .row > *,
+.container .row > *,
+.course-card, .course-card__body, .course-card__body > *,
+.course-card__foot > *, .course-card__inside,
+.panel, .be-empty, .certificate, .certificate__title,
+.breadcrumb, .breadcrumb-item, .breadcrumb-item a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* A very long title/slug must wrap inside its own column. */
+.page-head h1, .page-head__lead, .section-title,
+.course-card h3, .course-card p,
+.certificate__title b, .certificate__title span,
+.be-empty h2, .be-empty p {
+    overflow-wrap: anywhere;
+}
+.page-head .breadcrumb, .adm-crumbs { flex-wrap: wrap; }
+.page-head .breadcrumb .text-truncate {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+/* Keep cards' price and CTA inside the card instead of cutting them off. */
+.course-card__foot { flex-wrap: wrap; }
+.course-card__price, .course-card__foot .btn {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.tag, .be-table .tag {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.hero__title .word { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Pills must shrink to the available width; the cabinet progress page
+   intentionally uses its own inner horizontal scroller on small screens. */
+.be-pills { max-width: 100%; min-width: 0; }
+.be-pills .nav-link { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* Prevent data-heavy stack tables from growing wider than their panel. */
+.be-table-wrap { max-width: 100%; }
+.be-table--stack td, .be-table--stack-xl td, .be-table--stack-xxl td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}

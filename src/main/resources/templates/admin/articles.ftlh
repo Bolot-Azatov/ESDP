@@ -1,76 +1,83 @@
-<#import "../layout.ftlh" as l>
 <#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/format.ftlh" as f>
+<#import "../macros/admin.ftlh" as a>
 <#import "../macros/pagination.ftlh" as pg>
 
-<@l.main title=c.t("admin.articles.title")>
-    <link rel="stylesheet" href="/css/admin-courses.css">
+<#assign crumbs = [
+    {"label": c.t("admin.menu.dashboard"), "url": "/admin"},
+    {"label": c.t("admin.articles.title"), "url": ""}
+]>
 
-    <section class="section">
-        <div class="wrap">
-            <div class="courses-head">
-                <div>
-                    <span class="eyebrow">${c.t("admin.eyebrow")}</span>
-                    <h1 class="h2">${c.t("admin.articles.title")}</h1>
-                </div>
-                <a href="/admin/articles/new" class="admin-btn">${c.t("admin.articles.new")}</a>
-            </div>
+<@a.admin title=c.t("admin.articles.title")
+active="articles"
+crumbs=crumbs
+topActionUrl="/admin/articles/new"
+topActionLabel=c.t("admin.articles.new")>
 
-            <#if articleMessage??>
-                <div class="alert alert--success">${articleMessage}</div>
-            </#if>
-
-            <#if articles?has_content>
-                <div class="card courses-table-wrap">
-                    <table class="admin-table">
-                        <thead>
-                        <tr>
-                            <th>${c.t("admin.title")}</th>
-                            <th>${c.t("admin.articles.col.publishedAt")}</th>
-                            <th>${c.t("admin.status")}</th>
-                            <th>${c.t("admin.courses.col.actions")}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <#list articles as article>
-                            <tr>
-                                <td><strong>${article.title}</strong></td>
-                                <td><#if article.publishedAt??>${f.dateTime(article.publishedAt)}<#else>—</#if></td>
-                                <td>
-                                    <#if article.isPublished>
-                                        <span class="courses-status courses-status--on">${c.t("admin.courses.published")}</span>
-                                    <#else>
-                                        <span class="courses-status courses-status--off">${c.t("admin.courses.draft")}</span>
-                                    </#if>
-                                </td>
-                                <td>
-                                    <div class="courses-actions">
-                                        <a href="/admin/articles/${article.id?c}/edit" class="admin-btn">${c.t("admin.edit")}</a>
-                                        <#if article.isPublished>
-                                            <a href="/blog/${article.id?c}" class="admin-btn" target="_blank">${c.t("admin.courses.onSite")}</a>
-                                        </#if>
-                                        <form method="post" action="/admin/articles/${article.id?c}/publish">
-                                            <#if _csrf??>
-                                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                                            </#if>
-                                            <#if article.isPublished>
-                                                <button type="submit" class="admin-btn admin-btn--danger">${c.t("admin.courses.unpublish")}</button>
-                                            <#else>
-                                                <button type="submit" class="admin-btn">${c.t("admin.courses.publish")}</button>
-                                            </#if>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        </#list>
-                        </tbody>
-                    </table>
-                </div>
-
-                <@pg.pager page=page url="/admin/articles" extra=""/>
-            <#else>
-                <div class="card">${c.t("admin.articles.empty")}</div>
-            </#if>
+    <#if articleMessage??>
+        <div class="be-alert be-alert--success mb-3" role="status">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <span>${articleMessage}</span>
         </div>
-    </section>
-</@l.main>
+    </#if>
+
+    <#if articles?has_content>
+        <div class="be-table-wrap mb-3">
+            <table class="be-table adm-table be-table--stack be-table--stack-xl">
+                <thead>
+                <tr>
+                    <th>${c.t("admin.title")}</th>
+                    <th>${c.t("admin.articles.col.publishedAt")}</th>
+                    <th>${c.t("admin.status")}</th>
+                    <th>${c.t("admin.courses.col.actions")}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <#list articles as article>
+                    <tr>
+                        <td data-label="${c.t("admin.title")}" class="text-break">
+                            <strong>${article.title}</strong>
+                        </td>
+                        <td data-label="${c.t("admin.articles.col.publishedAt")}">
+                            <#if article.publishedAt??>${f.dateTime(article.publishedAt)}<#else>—</#if>
+                        </td>
+                        <td data-label="${c.t("admin.status")}">
+                            <form method="post" action="/admin/articles/${article.id?c}/publish"
+                                  class="state-switch form-check form-switch">
+                                <#if _csrf??>
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </#if>
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       id="article-publish-${article.id?c}"
+                                       <#if article.isPublished>checked</#if>
+                                       data-auto-submit aria-label="${c.t("admin.status")}">
+                                <label class="form-check-label" for="article-publish-${article.id?c}">
+                                    <#if article.isPublished>${c.t("admin.courses.published")}<#else>${c.t("admin.courses.draft")}</#if>
+                                </label>
+                            </form>
+                        </td>
+                        <td data-label="${c.t("admin.courses.col.actions")}">
+                            <div class="row-actions d-flex flex-wrap gap-2 justify-content-end">
+                                <a href="/admin/articles/${article.id?c}/edit" class="btn btn-sm btn-outline-primary">
+                                    ${c.t("admin.edit")}
+                                </a>
+                                <#if article.isPublished>
+                                    <a href="/blog/${article.id?c}" target="_blank" rel="noopener"
+                                       class="btn btn-sm btn-outline-primary">${c.t("admin.courses.onSite")}</a>
+                                </#if>
+                            </div>
+                        </td>
+                    </tr>
+                </#list>
+                </tbody>
+            </table>
+        </div>
+        <@pg.pager page=page url="/admin/articles" extra=""/>
+    <#else>
+        <div class="be-empty">
+            <div class="be-empty__icon"><i class="bi bi-file-earmark-richtext"></i></div>
+            <h2 class="h4">${c.t("admin.articles.empty")}</h2>
+            <a href="/admin/articles/new" class="btn btn-primary mt-2">${c.t("admin.articles.new")}</a>
+        </div>
+    </#if>
+</@a.admin>
