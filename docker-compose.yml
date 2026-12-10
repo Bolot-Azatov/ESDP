@@ -18,7 +18,7 @@ services:
     restart: always
 
   app:
-    image: ghcr.io/bolot-azatov/esdp:latest
+    image: ${APP_IMAGE:-ghcr.io/bolot-azatov/esdp:latest}
     build: .
     container_name: esdp-app
     ports:
