@@ -1,0 +1,390 @@
+databaseChangeLog:
+  - changeSet:
+      id: "054"
+      author: presentation
+      context: dev
+      changes:
+        # 1. Пользователи (админ, куратор, основной ученик + 2 доп. ученика), верификация почты = true
+        - sql:
+            sql: |
+              INSERT INTO users (email, password, first_name, last_name, phone, role, is_email_verified, is_active, language, created_at)
+              SELECT 'admin@brainecology.test', '$2a$12$TqDQNs84gdlOB1h7X4S5Q.fUK2FYWIoeR0EnZTkP0wmwuQ/aho9M6', 'Азамат', 'Кадыров', '+996 555 100 001', 'ADMIN', true, true, 'ru', CURRENT_TIMESTAMP - INTERVAL '60 days'
+              WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'admin@brainecology.test');
+
+              INSERT INTO users (email, password, first_name, last_name, phone, role, is_email_verified, is_active, language, created_at)
+              SELECT 'curator@brainecology.test', '$2a$12$TqDQNs84gdlOB1h7X4S5Q.fUK2FYWIoeR0EnZTkP0wmwuQ/aho9M6', 'Елена', 'Соколова', '+996 555 100 002', 'CURATOR', true, true, 'ru', CURRENT_TIMESTAMP - INTERVAL '55 days'
+              WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'curator@brainecology.test');
+
+              INSERT INTO users (email, password, first_name, last_name, phone, role, is_email_verified, is_active, language, created_at)
+              SELECT 'student@brainecology.test', '$2a$12$TqDQNs84gdlOB1h7X4S5Q.fUK2FYWIoeR0EnZTkP0wmwuQ/aho9M6', 'Тимур', 'Бектуров', '+996 700 200 003', 'STUDENT', true, true, 'ru', CURRENT_TIMESTAMP - INTERVAL '30 days'
+              WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'student@brainecology.test');
+
+              INSERT INTO users (email, password, first_name, last_name, phone, role, is_email_verified, is_active, language, created_at)
+              SELECT 'aibek@brainecology.test', '$2a$12$TqDQNs84gdlOB1h7X4S5Q.fUK2FYWIoeR0EnZTkP0wmwuQ/aho9M6', 'Айбек', 'Садыков', '+996 770 300 004', 'STUDENT', true, true, 'ru', CURRENT_TIMESTAMP - INTERVAL '25 days'
+              WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'aibek@brainecology.test');
+
+              INSERT INTO users (email, password, first_name, last_name, phone, role, is_email_verified, is_active, language, created_at)
+              SELECT 'madina@brainecology.test', '$2a$12$TqDQNs84gdlOB1h7X4S5Q.fUK2FYWIoeR0EnZTkP0wmwuQ/aho9M6', 'Мадина', 'Алымова', '+996 500 400 005', 'STUDENT', true, true, 'ky', CURRENT_TIMESTAMP - INTERVAL '20 days'
+              WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'madina@brainecology.test');
+
+        # 2. Компании для корпоративного обучения
+        - sql:
+            sql: |
+              INSERT INTO companies (name, hr_contact, created_at)
+              SELECT 'ОсОО ТехноСфера Бишкек', 'hr@technosfera.kg (+996 550 889 900)', CURRENT_TIMESTAMP - INTERVAL '40 days'
+              WHERE NOT EXISTS (SELECT 1 FROM companies WHERE lower(name) = lower('ОсОО ТехноСфера Бишкек'));
+
+              INSERT INTO companies (name, hr_contact, created_at)
+              SELECT 'Банк Ала-Тоо Финанс', 'a.osmonova@alatoo-bank.kg (+996 312 654 321)', CURRENT_TIMESTAMP - INTERVAL '35 days'
+              WHERE NOT EXISTS (SELECT 1 FROM companies WHERE lower(name) = lower('Банк Ала-Тоо Финанс'));
+
+        # 3. Дозаполняем карточки старых курсов (если они уже есть и у них пустые описания карточки)
+        - sql:
+            sql: |
+              UPDATE courses
+              SET audience = COALESCE(audience, 'Офисные специалисты, IT-команды, менеджеры и руководители с высокой когнитивной нагрузкой.'),
+                  problems = COALESCE(problems, 'Хроническая усталость к середине дня, расфокус, боли в шее и спине, поверхностный сон.'),
+                  results = COALESCE(results, 'Устойчивая концентрация до 4 часов в день, нормализация сна и снижение напряжения в теле.'),
+                  format_info = COALESCE(format_info, 'Видеоуроки + практики + проверка куратором'),
+                  duration_info = COALESCE(duration_info, '6 недель (12 модулей)'),
+                  materials_info = COALESCE(materials_info, 'PDF-методички, чек-листы эргономики и дневник восстановления'),
+                  curator_info = COALESCE(curator_info, 'Личная обратная связь по практикам в течение 24 часов'),
+                  certificate_rules = COALESCE(certificate_rules, 'Выдаётся после прохождения всех обязательных уроков и финальной диагностики')
+              WHERE title = 'Восстановление мозга и тела офисного работника';
+
+              UPDATE courses
+              SET audience = COALESCE(audience, 'Специалисты и руководители в состоянии высокого давления и постоянных дедлайнов.'),
+                  problems = COALESCE(problems, 'Постоянная тревожность, эмоциональные срывы, прокрастинация и ощущение выгорания.'),
+                  results = COALESCE(results, 'Инструменты быстрой саморегуляции за 3 минуты и стабильный эмоциональный фон.'),
+                  format_info = COALESCE(format_info, 'Интерактивные уроки + нейроритуалы'),
+                  duration_info = COALESCE(duration_info, '4 недели'),
+                  materials_info = COALESCE(materials_info, 'Карта триггеров стресса и аудиопротоколы дыхания'),
+                  curator_info = COALESCE(curator_info, 'Поддержка куратора в личных тредах'),
+                  certificate_rules = COALESCE(certificate_rules, 'Выдаётся после выполнения 100% обязательных практик')
+              WHERE title = 'Стрессоустойчивый мозг';
+
+        # 4. Новые курсы во всех трёх направлениях (recovery, wellness, development)
+        - sql:
+            sql: |
+              INSERT INTO courses (category_id, title, description, price, currency, access_duration_days, is_published, audience, problems, results, format_info, duration_info, materials_info, curator_info, certificate_rules, sort_order, created_at)
+              SELECT (SELECT id FROM categories WHERE code = 'wellness'),
+                     'Гигиена сна и циркадные ритмы',
+                     'Научный подход к восстановлению глубокого сна, утренней бодрости и выработке мелатонина без медикаментов.',
+                     6500.00, 'KGS', 180, true,
+                     'Люди с трудным засыпанием, частыми пробуждениями и дефицитом энергии по утрам.',
+                     'Сбитый режим, зависимость от кофеина, утренний туман в голове, поздний скроллинг.',
+                     'Лёгкое засыпание за 15 минут, стабильный подъём без будильника и рост дневной энергии.',
+                     'Видеоуроки + трекер сна + дневник состояния',
+                     '3 недели (4 модуля)',
+                     'Гайд по световой гигиене, чек-лист спальни, протокол вечернего торможения',
+                     'Разбор вашего дневника сна с куратором',
+                     'Выдаётся при завершении всех модулей и ведении трекера от 7 дней',
+                     3, CURRENT_TIMESTAMP - INTERVAL '45 days'
+              WHERE NOT EXISTS (SELECT 1 FROM courses WHERE title = 'Гигиена сна и циркадные ритмы');
+
+              INSERT INTO courses (category_id, title, description, price, currency, access_duration_days, is_published, audience, problems, results, format_info, duration_info, materials_info, curator_info, certificate_rules, sort_order, created_at)
+              SELECT (SELECT id FROM categories WHERE code = 'development'),
+                     'Глубокий фокус и управление вниманием',
+                     'Тренировка префронтальной коры, работа без переключений, защита от информационного шума и дофаминового перегруза.',
+                     7900.00, 'KGS', 180, true,
+                     'Разработчики, аналитики, предприниматели и студенты, работающие со сложными задачами.',
+                     'Постоянное отвлечение на мессенджеры, невозможность читать длинные тексты, усталость от многозадачности.',
+                     'Увеличение глубины концентрации в 2 раза и выполнение ключевых задач до обеда.',
+                     'Теория + нейротренажёры + практические спринты',
+                     '4 недели (4 модуля)',
+                     'Шаблон планирования когнитивных блоков, протокол цифрового детокса',
+                     'Еженедельный разбор прогресса с куратором',
+                     'Выдаётся после прохождения диагностики и всех практических заданий',
+                     4, CURRENT_TIMESTAMP - INTERVAL '40 days'
+              WHERE NOT EXISTS (SELECT 1 FROM courses WHERE title = 'Глубокий фокус и управление вниманием');
+
+              INSERT INTO courses (category_id, title, description, price, currency, access_duration_days, is_published, audience, problems, results, format_info, duration_info, materials_info, curator_info, certificate_rules, sort_order, created_at)
+              SELECT (SELECT id FROM categories WHERE code = 'recovery'),
+                     'Антивыгорание для руководителей и тимлидов',
+                     'Система ранней диагностики истощения, экологичного делегирования и восстановления ресурса управленца.',
+                     12000.00, 'KGS', 365, true,
+                     'Руководители отделов, тимлиды, собственники бизнеса и HR-директора.',
+                     'Потеря мотивации, раздражительность, хронический недосып, ощущение груза ответственности.',
+                     'Восстановленный эмоциональный ресурс, чёткие границы и устойчивый темп работы команды.',
+                     'Кейсы + видео + диагностика + чат с куратором',
+                     '5 недель (3 модуля)',
+                     'Матрица энергозатратных задач, протокол 1-on-1 без выгорания',
+                     'Индивидуальные комментарии куратора по каждой практике',
+                     'Именной сертификат школы Brain Ecology',
+                     5, CURRENT_TIMESTAMP - INTERVAL '35 days'
+              WHERE NOT EXISTS (SELECT 1 FROM courses WHERE title = 'Антивыгорание для руководителей и тимлидов');
+
+        # 5. Переводы новых курсов (ky, en)
+        - sql:
+            sql: |
+              INSERT INTO course_translations (course_id, lang, title, description, format_info, duration_info, created_at)
+              SELECT id, 'en', 'Sleep Hygiene and Circadian Rhythms',
+                     'Science-based protocol for restoring deep sleep, morning clarity, and natural melatonin production.',
+                     'Video lessons + sleep tracker', '3 weeks (4 modules)', CURRENT_TIMESTAMP
+              FROM courses WHERE title = 'Гигиена сна и циркадные ритмы'
+              ON CONFLICT (course_id, lang) DO NOTHING;
+
+              INSERT INTO course_translations (course_id, lang, title, description, format_info, duration_info, created_at)
+              SELECT id, 'ky', 'Уйку гигиенасы жана циркаддык ритмдер',
+                     'Терең уйкуну калыбына келтирүү жана эртең мененки сергектикти жогорулатуу боюнча илимий программа.',
+                     'Видео сабактар + уйку трекери', '3 жума (4 модуль)', CURRENT_TIMESTAMP
+              FROM courses WHERE title = 'Гигиена сна и циркадные ритмы'
+              ON CONFLICT (course_id, lang) DO NOTHING;
+
+              INSERT INTO course_translations (course_id, lang, title, description, format_info, duration_info, created_at)
+              SELECT id, 'en', 'Deep Focus and Attention Management',
+                     'Prefrontal cortex training, distraction-free workflow, and protection from information overload.',
+                     'Theory + neuro-training + sprints', '4 weeks (4 modules)', CURRENT_TIMESTAMP
+              FROM courses WHERE title = 'Глубокий фокус и управление вниманием'
+              ON CONFLICT (course_id, lang) DO NOTHING;
+
+              INSERT INTO course_translations (course_id, lang, title, description, format_info, duration_info, created_at)
+              SELECT id, 'en', 'Burnout Recovery for Leaders and Team Leads',
+                     'Early exhaustion diagnostics, sustainable delegation, and executive energy management.',
+                     'Cases + diagnostics + curator feedback', '5 weeks (3 modules)', CURRENT_TIMESTAMP
+              FROM courses WHERE title = 'Антивыгорание для руководителей и тимлидов'
+              ON CONFLICT (course_id, lang) DO NOTHING;
+
+        # 6. Модули для 3 новых курсов
+        - sql:
+            sql: |
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Биология сна и циркадные часы', 'Понять, как свет, температура и аденозин управляют вашим засыпанием.', 1, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Гигиена сна и циркадные ритмы'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 1);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Архитектура идеального вечера', 'Сформировать персональный ритуал торможения нервной системы перед сном.', 2, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Гигиена сна и циркадные ритмы'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 2);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Утренний запуск кортизолового пика', 'Настроить быстрое пробуждение без трёх чашек кофе.', 3, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Гигиена сна и циркадные ритмы'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 3);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Восстановление после переработок и перелётов', 'Быстро возвращать режим после сбоев графика.', 4, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Гигиена сна и циркадные ритмы'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 4);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Нейробиология внимания и рабочая память', 'Разобраться, почему мозг устаёт от переключения контекста.', 1, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Глубокий фокус и управление вниманием'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 1);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Дофаминовая гигиена и цифровой детокс', 'Убрать дешёвые стимулы, ворующие концентрацию.', 2, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Глубокий фокус и управление вниманием'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 2);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Протокол глубоких рабочих спринтов', 'Внедрить 90-минутные блоки фокусировки в свой календарь.', 3, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Глубокий фокус и управление вниманием'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 3);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Индивидуальная система защиты фокуса', 'Закрепить привычки и пройти итоговую диагностику.', 4, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Глубокий фокус и управление вниманием'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 4);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Стадии управленческого выгорания', 'Определить свою текущую точку истощения и ключевые стрессоры.', 1, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Антивыгорание для руководителей и тимлидов'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 1);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Энергоменеджмент и границы', 'Перестроить график встреч и научиться восстанавливаться между ними.', 2, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Антивыгорание для руководителей и тимлидов'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 2);
+
+              INSERT INTO modules (course_id, title, goal, order_index, is_active, created_at)
+              SELECT id, 'Экологичное лидерство и профилактика в команде', 'Внедрить правила бережной работы для всей команды.', 3, true, CURRENT_TIMESTAMP
+              FROM courses c WHERE c.title = 'Антивыгорание для руководителей и тимлидов'
+                AND NOT EXISTS (SELECT 1 FROM modules m WHERE m.course_id = c.id AND m.order_index = 3);
+
+        # 7. Уроки (module_items) для курса "Гигиена сна и циркадные ритмы"
+        - sql:
+            sql: |
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Знакомство с курсом и цели', 'INTRODUCTION', 1,
+                     'В этом курсе вы выстроите стабильный режим сна за 21 день без жёстких ограничений и препаратов.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Гигиена сна и циркадные ритмы' AND m.order_index = 1
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, video_url, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Супрахиазматическое ядро и роль света', 'THEORY', 2, 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+                     'Как утренний солнечный свет и вечерний синий спектр экранов управляют выработкой мелатонина и кортизола.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Гигиена сна и циркадные ритмы' AND m.order_index = 1
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 2);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Первичная диагностика качества сна', 'DIAGNOSTIC', 3,
+                     'Оцените, как часто за последние 2 недели у вас возникали следующие ситуации.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Гигиена сна и циркадные ритмы' AND m.order_index = 1
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 3);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, video_url, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Правило тёмной и прохладной спальни', 'THEORY', 1, 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+                     'Оптимальная температура 18-19 градусов, затемнение и снижение когнитивной стимуляции за 60 минут до сна.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Гигиена сна и циркадные ритмы' AND m.order_index = 2
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Вечерний чек-лист отключения от задач', 'PRACTICE', 2,
+                     'Выпишите 3 дела на завтра на бумагу за час до сна и проведите 3 дня без телефона в кровати. Опишите свои наблюдения.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Гигиена сна и циркадные ритмы' AND m.order_index = 2
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 2);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Протокол утреннего света и воды', 'PRACTICE', 1,
+                     'Выходите на дневной свет на 10 минут в первый час после пробуждения и отложите кофе на 60 минут. Поделитесь изменениями в энергии.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Гигиена сна и циркадные ритмы' AND m.order_index = 3
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, attachment_url, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Памятка по восстановлению после джетлага', 'MATERIAL_PDF', 1, 'sleep-recovery-guide.pdf',
+                     'Сводная шпаргалка для быстрого возвращения в режим после командировок и ночных дедлайнов.', false, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Гигиена сна и циркадные ритмы' AND m.order_index = 4
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+        # 8. Уроки для курса "Глубокий фокус и управление вниманием"
+        - sql:
+            sql: |
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Введение: цена одного переключения', 'INTRODUCTION', 1,
+                     'Одно отвлечение на сообщение стоит мозгу до 23 минут возврата в состояние глубокой концентрации.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Глубокий фокус и управление вниманием' AND m.order_index = 1
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, video_url, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Префронтальная кора и когнитивный бюджет', 'THEORY', 2, 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+                     'Почему сила воли заканчивается к вечеру и как планировать сложные задачи в пиковые окна внимания.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Глубокий фокус и управление вниманием' AND m.order_index = 1
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 2);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Диагностика когнитивной перегрузки', 'DIAGNOSTIC', 3,
+                     'Ответьте честно на вопросы о вашем текущем уровне концентрации и информационной усталости.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Глубокий фокус и управление вниманием' AND m.order_index = 1
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 3);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Аудит цифровых триггеров', 'PRACTICE', 1,
+                     'Отключите пуш-уведомления на 48 часов и замерьте экранное время. Запишите, какие триггеры тянули вас к телефону чаще всего.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Глубокий фокус и управление вниманием' AND m.order_index = 2
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, video_url, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Ультрадианные циклы 90/20', 'THEORY', 1, 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+                     'Как строить рабочие блоки по 90 минут с полноценной 20-минутной разгрузкой без экрана.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Глубокий фокус и управление вниманием' AND m.order_index = 3
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Итоговый план защиты внимания', 'PRACTICE', 1,
+                     'Сформулируйте свои 3 личных правила рабочего дня и приложите расписание утреннего фокус-блока.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Глубокий фокус и управление вниманием' AND m.order_index = 4
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+        # 9. Уроки для курса "Антивыгорание для руководителей и тимлидов"
+        - sql:
+            sql: |
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Карта управленческого стресса', 'INTRODUCTION', 1,
+                     'Почему руководители замечают выгорание позже остальных и как распознать первые маркеры истощения.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Антивыгорание для руководителей и тимлидов' AND m.order_index = 1
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, video_url, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Аллостатическая нагрузка и принятие решений', 'THEORY', 1, 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+                     'Как усталость от решений снижает качество менеджмента и как внедрять буферы между созвонами.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Антивыгорание для руководителей и тимлидов' AND m.order_index = 2
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+              INSERT INTO module_items (module_id, title, item_type, order_index, content, is_mandatory, is_active, created_at)
+              SELECT m.id, 'Ревизия календаря и делегирование', 'PRACTICE', 1,
+                     'Проведите аудит встреч за прошлую неделю и отметьте 2 типа задач, которые можно передать команде. Опишите результат.', true, true, CURRENT_TIMESTAMP
+              FROM modules m JOIN courses c ON m.course_id = c.id
+              WHERE c.title = 'Антивыгорание для руководителей и тимлидов' AND m.order_index = 3
+                AND NOT EXISTS (SELECT 1 FROM module_items mi WHERE mi.module_id = m.id AND mi.order_index = 1);
+
+        # 10. Вопросы и варианты ответов для диагностик
+        - sql:
+            sql: |
+              INSERT INTO diagnostic_questions (module_item_id, text, order_index, created_at)
+              SELECT mi.id, 'Мне требуется больше 30 минут, чтобы заснуть после того, как я лёг в кровать', 1, CURRENT_TIMESTAMP
+              FROM module_items mi WHERE mi.title = 'Первичная диагностика качества сна'
+                AND NOT EXISTS (SELECT 1 FROM diagnostic_questions dq WHERE dq.module_item_id = mi.id AND dq.order_index = 1);
+
+              INSERT INTO diagnostic_questions (module_item_id, text, order_index, created_at)
+              SELECT mi.id, 'Я просыпаюсь среди ночи и с трудом засыпаю снова', 2, CURRENT_TIMESTAMP
+              FROM module_items mi WHERE mi.title = 'Первичная диагностика качества сна'
+                AND NOT EXISTS (SELECT 1 FROM diagnostic_questions dq WHERE dq.module_item_id = mi.id AND dq.order_index = 2);
+
+              INSERT INTO diagnostic_questions (module_item_id, text, order_index, created_at)
+              SELECT mi.id, 'Утром после пробуждения я чувствую разбитость и тяжесть в голове', 3, CURRENT_TIMESTAMP
+              FROM module_items mi WHERE mi.title = 'Первичная диагностика качества сна'
+                AND NOT EXISTS (SELECT 1 FROM diagnostic_questions dq WHERE dq.module_item_id = mi.id AND dq.order_index = 3);
+
+              INSERT INTO diagnostic_questions (module_item_id, text, order_index, created_at)
+              SELECT mi.id, 'Я проверяю мессенджеры или почту во время выполнения сложной задачи', 1, CURRENT_TIMESTAMP
+              FROM module_items mi WHERE mi.title = 'Диагностика когнитивной перегрузки'
+                AND NOT EXISTS (SELECT 1 FROM diagnostic_questions dq WHERE dq.module_item_id = mi.id AND dq.order_index = 1);
+
+              INSERT INTO diagnostic_questions (module_item_id, text, order_index, created_at)
+              SELECT mi.id, 'К середине рабочего дня мне трудно удерживать внимание на одном документе более 10 минут', 2, CURRENT_TIMESTAMP
+              FROM module_items mi WHERE mi.title = 'Диагностика когнитивной перегрузки'
+                AND NOT EXISTS (SELECT 1 FROM diagnostic_questions dq WHERE dq.module_item_id = mi.id AND dq.order_index = 2);
+
+              INSERT INTO diagnostic_questions (module_item_id, text, order_index, created_at)
+              SELECT mi.id, 'После работы я продолжаю прокручивать в голове незавершённые задачи', 3, CURRENT_TIMESTAMP
+              FROM module_items mi WHERE mi.title = 'Диагностика когнитивной перегрузки'
+                AND NOT EXISTS (SELECT 1 FROM diagnostic_questions dq WHERE dq.module_item_id = mi.id AND dq.order_index = 3);
+
+        - sql:
+            sql: |
+              INSERT INTO diagnostic_options (question_id, text, score, order_index, created_at)
+              SELECT dq.id, s.label, s.score, s.score + 1, CURRENT_TIMESTAMP
+              FROM diagnostic_questions dq
+              CROSS JOIN (VALUES (0, 'Никогда'), (1, 'Иногда'), (2, 'Часто'), (3, 'Почти всегда')) AS s(score, label)
+              WHERE NOT EXISTS (SELECT 1 FROM diagnostic_options dopt WHERE dopt.question_id = dq.id);
+
+        # 11. Публичные статьи для раздела блога
+        - sql:
+            sql: |
+              INSERT INTO articles (title, summary, content, is_published, published_at, created_at)
+              SELECT 'Почему мозг устаёт от многозадачности быстрее, чем от сложной работы',
+                     'Разбираем метаболизм префронтальной коры и цену постоянных переключений между чатами и задачами.',
+                     '<p>Каждый раз, когда вы прерываете работу ради короткого сообщения в мессенджере, мозг тратит дополнительную глюкозу на перегрузку контекста.</p><p>Исследования показывают, что даже 10-секундное отвлечение оставляет так называемый «остаток внимания» на предыдущей задаче. Практика 60-90 минутных блоков без уведомлений снижает субъективную усталость к вечеру на 35%.</p>',
+                     true, CURRENT_TIMESTAMP - INTERVAL '12 days', CURRENT_TIMESTAMP - INTERVAL '12 days'
+              WHERE NOT EXISTS (SELECT 1 FROM articles WHERE title = 'Почему мозг устаёт от многозадачности быстрее, чем от сложной работы');
+
+              INSERT INTO articles (title, summary, content, is_published, published_at, created_at)
+              SELECT 'Утренний свет и кофеин: как не загнать нервную систему в энергетическую яму',
+                     'Простой протокол первых 90 минут утра, который выравнивает уровень бодрости до конца дня.',
+                     '<p>Сразу после пробуждения в организме естественно повышается уровень кортизола — это встроенный механизм запуска бодрости. Если выпить кофе в первые 15 минут, он накладывается на этот пик и формирует привыкание.</p><p>Перенос первой чашки кофе на 60-90 минут после подъёма и 10 минут дневного света позволяют избежать резкого спада энергии в 15:00.</p>',
+                     true, CURRENT_TIMESTAMP - INTERVAL '7 days', CURRENT_TIMESTAMP - INTERVAL '7 days'
+              WHERE NOT EXISTS (SELECT 1 FROM articles WHERE title = 'Утренний свет и кофеин: как не загнать нервную систему в энергетическую яму');
+
+              INSERT INTO articles (title, summary, content, is_published, published_at, created_at)
+              SELECT '5 телесных сигналов начинающегося выгорания, которые мы игнорируем',
+                     'Как вовремя заметить перегрузку симпатической нервной системы через сон, зрение и дыхание.',
+                     '<p>Выгорание редко начинается с эмоций — чаще первыми реагируют тело и вегетативная нервная система: поверхностное дыхание, зажатые плечи, сухость глаз к обеду и пробуждения в 4 утра.</p><p>Регулярный дневник состояния помогает увидеть негативный тренд на 2-3 недели раньше, чем наступит полный спад работоспособности.</p>',
+                     true, CURRENT_TIMESTAMP - INTERVAL '3 days', CURRENT_TIMESTAMP - INTERVAL '3 days'
+              WHERE NOT EXISTS (SELECT 1 FROM articles WHERE title = '5 телесных сигналов начинающегося выгорания, которые мы игнорируем');

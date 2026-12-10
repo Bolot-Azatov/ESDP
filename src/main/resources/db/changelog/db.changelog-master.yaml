@@ -106,3 +106,7 @@ databaseChangeLog:
       file: db/changelog/migrations/052_create_companies.yaml
   - include:
       file: db/changelog/migrations/053_create_site_pages.yaml
+  - include:
+      file: db/changelog/migrations/054_seed_presentation_catalog.yaml
+  - include:
+      file: db/changelog/migrations/055_seed_presentation_activity.yaml

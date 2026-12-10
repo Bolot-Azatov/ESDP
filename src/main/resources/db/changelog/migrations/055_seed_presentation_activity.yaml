@@ -1,0 +1,380 @@
+databaseChangeLog:
+  - changeSet:
+      id: "055"
+      author: presentation
+      context: dev
+      changes:
+        # 1. Заказы (оплаченные, в ожидании, отменённый — для красивой таблицы заказов у админа)
+        - sql:
+            sql: |
+              INSERT INTO orders (user_id, course_id, amount, currency, status, payment_id, paid_at, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Гигиена сна и циркадные ритмы'),
+                     6500.00, 'KGS', 'PAID', 'DEMO-PAY-1001', CURRENT_TIMESTAMP - INTERVAL '25 days', CURRENT_TIMESTAMP - INTERVAL '25 days'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM orders o
+                WHERE o.user_id = (SELECT id FROM users WHERE email = 'student@brainecology.test')
+                  AND o.course_id = (SELECT id FROM courses WHERE title = 'Гигиена сна и циркадные ритмы')
+                  AND o.status = 'PAID'
+              );
+
+              INSERT INTO orders (user_id, course_id, amount, currency, status, payment_id, paid_at, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Глубокий фокус и управление вниманием'),
+                     7900.00, 'KGS', 'PAID', 'DEMO-PAY-1002', CURRENT_TIMESTAMP - INTERVAL '14 days', CURRENT_TIMESTAMP - INTERVAL '14 days'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM orders o
+                WHERE o.user_id = (SELECT id FROM users WHERE email = 'student@brainecology.test')
+                  AND o.course_id = (SELECT id FROM courses WHERE title = 'Глубокий фокус и управление вниманием')
+                  AND o.status = 'PAID'
+              );
+
+              INSERT INTO orders (user_id, course_id, amount, currency, status, payment_id, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Антивыгорание для руководителей и тимлидов'),
+                     12000.00, 'KGS', 'PENDING', 'DEMO-PENDING-1003', CURRENT_TIMESTAMP - INTERVAL '1 day'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM orders o
+                WHERE o.user_id = (SELECT id FROM users WHERE email = 'student@brainecology.test')
+                  AND o.course_id = (SELECT id FROM courses WHERE title = 'Антивыгорание для руководителей и тимлидов')
+                  AND o.status = 'PENDING'
+              );
+
+              INSERT INTO orders (user_id, course_id, amount, currency, status, payment_id, paid_at, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'aibek@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Глубокий фокус и управление вниманием'),
+                     7900.00, 'KGS', 'PAID', 'DEMO-PAY-1004', CURRENT_TIMESTAMP - INTERVAL '10 days', CURRENT_TIMESTAMP - INTERVAL '10 days'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM orders o
+                WHERE o.user_id = (SELECT id FROM users WHERE email = 'aibek@brainecology.test')
+                  AND o.course_id = (SELECT id FROM courses WHERE title = 'Глубокий фокус и управление вниманием')
+                  AND o.status = 'PAID'
+              );
+
+              INSERT INTO orders (user_id, course_id, amount, currency, status, payment_id, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'madina@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Гигиена сна и циркадные ритмы'),
+                     6500.00, 'KGS', 'CANCELLED', 'DEMO-CANCEL-1005', CURRENT_TIMESTAMP - INTERVAL '8 days'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM orders o
+                WHERE o.user_id = (SELECT id FROM users WHERE email = 'madina@brainecology.test')
+                  AND o.course_id = (SELECT id FROM courses WHERE title = 'Гигиена сна и циркадные ритмы')
+                  AND o.status = 'CANCELLED'
+              );
+
+        # 2. Записи на курсы (enrollments) с назначенным куратором и привязкой к компаниям
+        - sql:
+            sql: |
+              INSERT INTO enrollments (user_id, course_id, assigned_curator_id, company_id, access_start_date, access_end_date, source_type, status, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Гигиена сна и циркадные ритмы'),
+                     (SELECT id FROM users WHERE email = 'curator@brainecology.test'),
+                     (SELECT id FROM companies WHERE name = 'ОсОО ТехноСфера Бишкек'),
+                     CURRENT_TIMESTAMP - INTERVAL '25 days',
+                     CURRENT_TIMESTAMP + INTERVAL '155 days',
+                     'CORPORATE', 'ACTIVE', CURRENT_TIMESTAMP - INTERVAL '25 days'
+              ON CONFLICT (user_id, course_id) DO NOTHING;
+
+              INSERT INTO enrollments (user_id, course_id, assigned_curator_id, company_id, access_start_date, access_end_date, source_type, status, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Глубокий фокус и управление вниманием'),
+                     (SELECT id FROM users WHERE email = 'curator@brainecology.test'),
+                     (SELECT id FROM companies WHERE name = 'ОсОО ТехноСфера Бишкек'),
+                     CURRENT_TIMESTAMP - INTERVAL '14 days',
+                     CURRENT_TIMESTAMP + INTERVAL '166 days',
+                     'CORPORATE', 'ACTIVE', CURRENT_TIMESTAMP - INTERVAL '14 days'
+              ON CONFLICT (user_id, course_id) DO NOTHING;
+
+              INSERT INTO enrollments (user_id, course_id, assigned_curator_id, company_id, access_start_date, access_end_date, source_type, status, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'aibek@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Глубокий фокус и управление вниманием'),
+                     (SELECT id FROM users WHERE email = 'curator@brainecology.test'),
+                     (SELECT id FROM companies WHERE name = 'ОсОО ТехноСфера Бишкек'),
+                     CURRENT_TIMESTAMP - INTERVAL '10 days',
+                     CURRENT_TIMESTAMP + INTERVAL '170 days',
+                     'CORPORATE', 'ACTIVE', CURRENT_TIMESTAMP - INTERVAL '10 days'
+              ON CONFLICT (user_id, course_id) DO NOTHING;
+
+              INSERT INTO enrollments (user_id, course_id, assigned_curator_id, company_id, access_start_date, access_end_date, source_type, status, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'madina@brainecology.test'),
+                     (SELECT id FROM courses WHERE title = 'Антивыгорание для руководителей и тимлидов'),
+                     (SELECT id FROM users WHERE email = 'curator@brainecology.test'),
+                     (SELECT id FROM companies WHERE name = 'Банк Ала-Тоо Финанс'),
+                     CURRENT_TIMESTAMP - INTERVAL '18 days',
+                     CURRENT_TIMESTAMP + INTERVAL '347 days',
+                     'CORPORATE', 'ACTIVE', CURRENT_TIMESTAMP - INTERVAL '18 days'
+              ON CONFLICT (user_id, course_id) DO NOTHING;
+
+        # 3. Прогресс по урокам: "Гигиена сна" пройдена на 100%, "Глубокий фокус" частично (~50%)
+        - sql:
+            sql: |
+              INSERT INTO item_completions (enrollment_id, module_item_id, is_completed, completed_at, created_at)
+              SELECT e.id, mi.id, true, CURRENT_TIMESTAMP - INTERVAL '5 days', CURRENT_TIMESTAMP - INTERVAL '5 days'
+              FROM enrollments e
+              JOIN users u ON e.user_id = u.id
+              JOIN courses c ON e.course_id = c.id
+              JOIN modules m ON m.course_id = c.id
+              JOIN module_items mi ON mi.module_id = m.id
+              WHERE u.email = 'student@brainecology.test'
+                AND c.title = 'Гигиена сна и циркадные ритмы'
+              ON CONFLICT (enrollment_id, module_item_id) DO NOTHING;
+
+              INSERT INTO item_completions (enrollment_id, module_item_id, is_completed, completed_at, created_at)
+              SELECT e.id, mi.id, true, CURRENT_TIMESTAMP - INTERVAL '3 days', CURRENT_TIMESTAMP - INTERVAL '3 days'
+              FROM enrollments e
+              JOIN users u ON e.user_id = u.id
+              JOIN courses c ON e.course_id = c.id
+              JOIN modules m ON m.course_id = c.id
+              JOIN module_items mi ON mi.module_id = m.id
+              WHERE u.email = 'student@brainecology.test'
+                AND c.title = 'Глубокий фокус и управление вниманием'
+                AND m.order_index IN (1, 2)
+              ON CONFLICT (enrollment_id, module_item_id) DO NOTHING;
+
+              UPDATE enrollments e
+              SET last_opened_item_id = (
+                SELECT mi.id FROM module_items mi
+                JOIN modules m ON mi.module_id = m.id
+                JOIN courses c ON m.course_id = c.id
+                WHERE c.title = 'Глубокий фокус и управление вниманием' AND m.order_index = 3 AND mi.order_index = 1
+                LIMIT 1
+              )
+              WHERE e.user_id = (SELECT id FROM users WHERE email = 'student@brainecology.test')
+                AND e.course_id = (SELECT id FROM courses WHERE title = 'Глубокий фокус и управление вниманием')
+                AND e.last_opened_item_id IS NULL;
+
+        # 4. Позиция просмотра видео
+        - sql:
+            sql: |
+              INSERT INTO video_positions (user_id, module_item_id, position_seconds, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT mi.id FROM module_items mi JOIN modules m ON mi.module_id = m.id JOIN courses c ON m.course_id = c.id
+                      WHERE c.title = 'Глубокий фокус и управление вниманием' AND m.order_index = 3 AND mi.order_index = 1 LIMIT 1),
+                     245, CURRENT_TIMESTAMP - INTERVAL '1 day'
+              ON CONFLICT (user_id, module_item_id) DO NOTHING;
+
+        # 5. Сертификат за полностью пройденный курс "Гигиена сна и циркадные ритмы"
+        - sql:
+            sql: |
+              INSERT INTO certificates (enrollment_id, certificate_number, issued_date, pdf_url, verification_code, created_at)
+              SELECT e.id, 'BE-2026-00042', CURRENT_DATE - 5, '/uploads/certificates/demo-be-2026-00042.pdf', 'VERIF-BE-2026-9X7K', CURRENT_TIMESTAMP - INTERVAL '5 days'
+              FROM enrollments e
+              JOIN users u ON e.user_id = u.id
+              JOIN courses c ON e.course_id = c.id
+              WHERE u.email = 'student@brainecology.test'
+                AND c.title = 'Гигиена сна и циркадные ритмы'
+              ON CONFLICT DO NOTHING;
+
+        # 6. Практические задания (SUBMITTED — ждут проверки куратором)
+        - sql:
+            sql: |
+              INSERT INTO practice_submissions (enrollment_id, module_item_id, student_answer, status, is_feedback_viewed, created_at)
+              SELECT e.id, mi.id,
+                     'Отключил уведомления в Telegram и Slack на рабочее время, убрал телефон в другую комнату на 2 дня. Первые 3 часа была сильная тяга проверять экран каждые 10 минут, но на второй день удалось без пауз проработать 2 блока по 90 минут.',
+                     'SUBMITTED', false, CURRENT_TIMESTAMP - INTERVAL '1 day'
+              FROM enrollments e
+              JOIN users u ON e.user_id = u.id
+              JOIN courses c ON e.course_id = c.id
+              JOIN modules m ON m.course_id = c.id
+              JOIN module_items mi ON mi.module_id = m.id
+              WHERE u.email = 'student@brainecology.test'
+                AND c.title = 'Глубокий фокус и управление вниманием'
+                AND mi.title = 'Аудит цифровых триггеров'
+                AND NOT EXISTS (SELECT 1 FROM practice_submissions ps WHERE ps.enrollment_id = e.id AND ps.module_item_id = mi.id);
+
+              INSERT INTO practice_submissions (enrollment_id, module_item_id, student_answer, status, is_feedback_viewed, created_at)
+              SELECT e.id, mi.id,
+                     'Поставил правило: с 09:30 до 11:30 только одна ключевая задача в календаре. Мелкие созвоны перенёс на время после 14:00.',
+                     'SUBMITTED', false, CURRENT_TIMESTAMP - INTERVAL '6 hours'
+              FROM enrollments e
+              JOIN users u ON e.user_id = u.id
+              JOIN courses c ON e.course_id = c.id
+              JOIN modules m ON m.course_id = c.id
+              JOIN module_items mi ON mi.module_id = m.id
+              WHERE u.email = 'aibek@brainecology.test'
+                AND c.title = 'Глубокий фокус и управление вниманием'
+                AND mi.title = 'Итоговый план защиты внимания'
+                AND NOT EXISTS (SELECT 1 FROM practice_submissions ps WHERE ps.enrollment_id = e.id AND ps.module_item_id = mi.id);
+
+              INSERT INTO practice_submissions (enrollment_id, module_item_id, student_answer, status, is_feedback_viewed, created_at)
+              SELECT e.id, mi.id,
+                     'Сократила 4 регулярных статус-созвона до коротких письменных отчётов в пятницу, освободилось около 3 часов в неделю.',
+                     'SUBMITTED', false, CURRENT_TIMESTAMP - INTERVAL '3 hours'
+              FROM enrollments e
+              JOIN users u ON e.user_id = u.id
+              JOIN courses c ON e.course_id = c.id
+              JOIN modules m ON m.course_id = c.id
+              JOIN module_items mi ON mi.module_id = m.id
+              WHERE u.email = 'madina@brainecology.test'
+                AND c.title = 'Антивыгорание для руководителей и тимлидов'
+                AND mi.title = 'Ревизия календаря и делегирование'
+                AND NOT EXISTS (SELECT 1 FROM practice_submissions ps WHERE ps.enrollment_id = e.id AND ps.module_item_id = mi.id);
+
+        # 7. Результаты диагностик (показывают прогресс ученика)
+        - sql:
+            sql: |
+              INSERT INTO diagnostic_submissions (user_id, module_item_id, total_score, max_score, answers_payload, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT id FROM module_items WHERE title = 'Первичная диагностика качества сна' LIMIT 1),
+                     6, 9, '{"q1": 2, "q2": 2, "q3": 2}', CURRENT_TIMESTAMP - INTERVAL '24 days'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM diagnostic_submissions ds
+                WHERE ds.user_id = (SELECT id FROM users WHERE email = 'student@brainecology.test')
+                  AND ds.module_item_id = (SELECT id FROM module_items WHERE title = 'Первичная диагностика качества сна' LIMIT 1)
+              );
+
+              INSERT INTO diagnostic_submissions (user_id, module_item_id, total_score, max_score, answers_payload, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT id FROM module_items WHERE title = 'Диагностика когнитивной перегрузки' LIMIT 1),
+                     4, 9, '{"q1": 2, "q2": 1, "q3": 1}', CURRENT_TIMESTAMP - INTERVAL '10 days'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM diagnostic_submissions ds
+                WHERE ds.user_id = (SELECT id FROM users WHERE email = 'student@brainecology.test')
+                  AND ds.module_item_id = (SELECT id FROM module_items WHERE title = 'Диагностика когнитивной перегрузки' LIMIT 1)
+              );
+
+        # 8. Дневник состояния ученика за последние 10 дней (видна положительная динамика для графиков)
+        - sql:
+            sql: |
+              INSERT INTO state_assessments (user_id, assessment_date, stress_level, mental_clarity, energy_level, sleep_quality, notes, created_at)
+              SELECT u.id, CURRENT_DATE - v.days_ago, v.stress, v.clarity, v.energy, v.sleep, v.note, CURRENT_TIMESTAMP - (v.days_ago || ' days')::interval
+              FROM users u
+              CROSS JOIN (VALUES
+                (9, 4, 2, 2, 2, 'Тяжёлый старт недели, много отвлечений на созвонах'),
+                (8, 4, 3, 2, 3, 'Лёг спать на 40 минут раньше обычного'),
+                (7, 3, 3, 3, 3, 'Начал убирать телефон за час до сна'),
+                (6, 3, 3, 4, 3, 'Утренняя прогулка хорошо разбудила'),
+                (5, 3, 4, 4, 4, 'Проработал 2 фокус-блока без мессенджеров'),
+                (4, 2, 4, 4, 4, 'Спокойный день, меньше суеты'),
+                (3, 2, 4, 4, 5, 'Выспался без пробуждений'),
+                (2, 2, 5, 5, 4, 'Высокая ясность ума до самого вечера'),
+                (1, 2, 5, 4, 5, 'Стабильная энергия, без послеобеденного спада'),
+                (0, 1, 5, 5, 5, 'Отличное самочувствие и высокий фокус')
+              ) AS v(days_ago, stress, clarity, energy, sleep, note)
+              WHERE u.email = 'student@brainecology.test'
+              ON CONFLICT (user_id, assessment_date) DO NOTHING;
+
+        # 9. Нейроритуалы, логи ритуалов и логи нейротренажёров
+        - sql:
+            sql: |
+              INSERT INTO neuro_rituals (module_item_id, title, instructions, target_frequency_per_week, created_at)
+              SELECT mi.id, 'Вечернее отключение экранов за 60 минут до сна',
+                     'Переведите телефон в режим сна, приглушите верхний свет и запишите план на завтра на бумагу.', 7, CURRENT_TIMESTAMP - INTERVAL '20 days'
+              FROM module_items mi WHERE mi.title = 'Вечерний чек-лист отключения от задач'
+                AND NOT EXISTS (SELECT 1 FROM neuro_rituals nr WHERE nr.module_item_id = mi.id);
+
+              INSERT INTO neuro_rituals (module_item_id, title, instructions, target_frequency_per_week, created_at)
+              SELECT mi.id, 'Утренний свет 10 минут без телефона',
+                     'Выйдите на балкон или на улицу в первый час после пробуждения.', 7, CURRENT_TIMESTAMP - INTERVAL '20 days'
+              FROM module_items mi WHERE mi.title = 'Протокол утреннего света и воды'
+                AND NOT EXISTS (SELECT 1 FROM neuro_rituals nr WHERE nr.module_item_id = mi.id);
+
+        - sql:
+            sql: |
+              INSERT INTO neuro_ritual_logs (user_id, ritual_id, log_date, is_completed, note, created_at)
+              SELECT u.id, nr.id, CURRENT_DATE - d.day_offset, true, 'Выполнено по протоколу', CURRENT_TIMESTAMP
+              FROM users u
+              JOIN neuro_rituals nr ON nr.title = 'Утренний свет 10 минут без телефона'
+              CROSS JOIN (VALUES (0), (1), (2), (3), (4), (5), (6)) AS d(day_offset)
+              WHERE u.email = 'student@brainecology.test'
+              ON CONFLICT (user_id, ritual_id, log_date) DO NOTHING;
+
+              INSERT INTO neuro_training_logs (user_id, module_item_id, score, reaction_time_ms, accuracy_percentage, created_at)
+              SELECT u.id, mi.id, t.score, t.rt, t.acc, CURRENT_TIMESTAMP - (t.days_ago || ' days')::interval
+              FROM users u
+              CROSS JOIN (SELECT id FROM module_items WHERE title = 'Аудит цифровых триггеров' LIMIT 1) mi
+              CROSS JOIN (VALUES
+                (12, 680, 78.5, 82.0),
+                (9,  740, 610,  86.5),
+                (6,  830, 540,  91.0),
+                (3,  910, 485,  94.5),
+                (1,  960, 440,  97.0)
+              ) AS t(days_ago, score, rt, acc)
+              WHERE u.email = 'student@brainecology.test'
+                AND NOT EXISTS (SELECT 1 FROM neuro_training_logs ntl WHERE ntl.user_id = u.id AND ntl.score = t.score);
+
+        # 10. Сообщения для куратора (support_threads + thread_messages)
+        - sql:
+            sql: |
+              INSERT INTO support_threads (student_id, curator_id, module_item_id, subject, status, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     (SELECT id FROM users WHERE email = 'curator@brainecology.test'),
+                     (SELECT id FROM module_items WHERE title = 'Аудит цифровых триггеров' LIMIT 1),
+                     'Вопрос по утреннему блоку глубокого фокуса', 'OPEN', CURRENT_TIMESTAMP - INTERVAL '2 days'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM support_threads st
+                WHERE st.student_id = (SELECT id FROM users WHERE email = 'student@brainecology.test')
+                  AND st.subject = 'Вопрос по утреннему блоку глубокого фокуса'
+              );
+
+              INSERT INTO support_threads (student_id, curator_id, module_item_id, subject, status, created_at)
+              SELECT (SELECT id FROM users WHERE email = 'aibek@brainecology.test'),
+                     (SELECT id FROM users WHERE email = 'curator@brainecology.test'),
+                     (SELECT id FROM module_items WHERE title = 'Итоговый план защиты внимания' LIMIT 1),
+                     'Как совмещать фокус-блоки со срочными созвонами?', 'OPEN', CURRENT_TIMESTAMP - INTERVAL '1 day'
+              WHERE NOT EXISTS (
+                SELECT 1 FROM support_threads st
+                WHERE st.student_id = (SELECT id FROM users WHERE email = 'aibek@brainecology.test')
+                  AND st.subject = 'Как совмещать фокус-блоки со срочными созвонами?'
+              );
+
+        - sql:
+            sql: |
+              INSERT INTO thread_messages (thread_id, sender_id, message, is_read, created_at)
+              SELECT st.id, (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     'Елена, здравствуйте! Подскажите, если утром в 9:00 у нас короткий дейли-созвон на 15 минут, лучше ставить блок глубокой работы сразу после него или вставать раньше?',
+                     true, CURRENT_TIMESTAMP - INTERVAL '2 days'
+              FROM support_threads st WHERE st.subject = 'Вопрос по утреннему блоку глубокого фокуса'
+                AND NOT EXISTS (SELECT 1 FROM thread_messages tm WHERE tm.thread_id = st.id);
+
+              INSERT INTO thread_messages (thread_id, sender_id, message, is_read, created_at)
+              SELECT st.id, (SELECT id FROM users WHERE email = 'curator@brainecology.test'),
+                     'Тимур, добрый день! Отлично подойдёт вариант сразу после дейли — с 9:20 до 10:50. Главное заложить 5 минут на переход и отключить уведомления перед началом блока.',
+                     true, CURRENT_TIMESTAMP - INTERVAL '1 day'
+              FROM support_threads st WHERE st.subject = 'Вопрос по утреннему блоку глубокого фокуса'
+                AND (SELECT COUNT(*) FROM thread_messages tm WHERE tm.thread_id = st.id) = 1;
+
+              INSERT INTO thread_messages (thread_id, sender_id, message, is_read, created_at)
+              SELECT st.id, (SELECT id FROM users WHERE email = 'student@brainecology.test'),
+                     'Понял, попробую с 9:20! Подскажите ещё, можно ли во время 20-минутного перерыва пить зелёный чай или лучше просто воду и разминку?',
+                     false, CURRENT_TIMESTAMP - INTERVAL '2 hours'
+              FROM support_threads st WHERE st.subject = 'Вопрос по утреннему блоку глубокого фокуса'
+                AND (SELECT COUNT(*) FROM thread_messages tm WHERE tm.thread_id = st.id) = 2;
+
+              INSERT INTO thread_messages (thread_id, sender_id, message, is_read, created_at)
+              SELECT st.id, (SELECT id FROM users WHERE email = 'aibek@brainecology.test'),
+                     'Здравствуйте! Коллеги часто просят подключиться по срочным вопросам утром. Как лучше обозначать границы?',
+                     false, CURRENT_TIMESTAMP - INTERVAL '5 hours'
+              FROM support_threads st WHERE st.subject = 'Как совмещать фокус-блоки со срочными созвонами?'
+                AND NOT EXISTS (SELECT 1 FROM thread_messages tm WHERE tm.thread_id = st.id);
+
+        # 11. Обращения и корпоративные заявки для админа
+        - sql:
+            sql: |
+              INSERT INTO feedback_messages (name, email, message, created_at)
+              SELECT 'Данияр Токтогулов', 'daniyar.t@example.kg',
+                     'Здравствуйте! Хотим приобрести доступ к курсу по глубокому фокусу для команды из 12 разработчиков. Возможна ли оплата по счёту для юрлица?',
+                     CURRENT_TIMESTAMP - INTERVAL '3 days'
+              WHERE NOT EXISTS (SELECT 1 FROM feedback_messages WHERE email = 'daniyar.t@example.kg');
+
+              INSERT INTO feedback_messages (name, email, message, created_at)
+              SELECT 'Асель Исаева', 'asel.isaeva@example.kg',
+                     'Добрый день! После прохождения курса по гигиене сна хочу подключить следующий модуль для руководителей. Есть ли скидка на второй курс?',
+                     CURRENT_TIMESTAMP - INTERVAL '12 hours'
+              WHERE NOT EXISTS (SELECT 1 FROM feedback_messages WHERE email = 'asel.isaeva@example.kg');
+
+        - sql:
+            sql: |
+              INSERT INTO corporate_requests (company_name, contact_name, email, phone, employees_count, course_id, message, status, created_at)
+              SELECT 'ОсОО МегаСтрой Групп', 'Руслан Жумабеков', 'r.zhumabekov@megastroy.kg', '+996 555 771 122', 35,
+                     (SELECT id FROM courses WHERE title = 'Антивыгорание для руководителей и тимлидов' LIMIT 1),
+                     'Заинтересованы в программе профилактики выгорания для руководителей проектов и офисного штата. Просим прислать коммерческое предложение.',
+                     'NEW', CURRENT_TIMESTAMP - INTERVAL '2 days'
+              WHERE NOT EXISTS (SELECT 1 FROM corporate_requests WHERE email = 'r.zhumabekov@megastroy.kg');
+
+              INSERT INTO corporate_requests (company_name, contact_name, email, phone, employees_count, course_id, message, status, created_at)
+              SELECT 'ИТ-Академия Ош', 'Камила Нурматова', 'kamila@itacademy.kg', '+996 772 889 011', 18,
+                     (SELECT id FROM courses WHERE title = 'Глубокий фокус и управление вниманием' LIMIT 1),
+                     'Хотим запустить пилотную группу для преподавателей и менторов со следующего месяца.',
+                     'NEW', CURRENT_TIMESTAMP - INTERVAL '8 hours'
+              WHERE NOT EXISTS (SELECT 1 FROM corporate_requests WHERE email = 'kamila@itacademy.kg');
