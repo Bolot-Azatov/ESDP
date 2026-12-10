@@ -170,8 +170,6 @@ public class SecurityConfig {
                         })
 
                         .failureHandler((request, response, exception) -> {
-                            loginRateLimitFilter.recordFailure(request);
-
                             String submittedEmail =
                                     safeLoginEmail(request.getParameter("email"));
 

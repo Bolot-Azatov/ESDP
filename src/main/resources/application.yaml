@@ -102,6 +102,7 @@ app:
     enabled: ${CAPTCHA_ENABLED:false}
     site-key: ${CAPTCHA_SITE_KEY:}
     secret-key: ${CAPTCHA_SECRET_KEY:}
+    hostname: ${CAPTCHA_HOSTNAME:}
 freedompay:
   enabled: ${FREEDOMPAY_ENABLED:false}
   api-url: ${FREEDOMPAY_API_URL:https://api.freedompay.kg}
