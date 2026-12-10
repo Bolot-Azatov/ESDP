@@ -1,13 +1,16 @@
 package org.test.esdp.service.impl;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.mockito.InOrder;
+import org.springframework.transaction.annotation.Transactional;
+import org.test.esdp.repository.UserRepository;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.model.*;
@@ -27,11 +30,16 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -61,6 +69,14 @@ class OrderServiceImplTest {
 
     @Mock
     private ProductRepository productRepository;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @BeforeEach
+    void lockUserStub() {
+        lenient().when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(user()));
+    }
 
     @Test
     void secondMarkPaidDoesNotExtendAccessAgain() {
@@ -138,20 +154,39 @@ class OrderServiceImplTest {
     }
 
     @Test
-    void createParallelSecondCallReturnsSameOrder() {
+    void createLocksUserBeforeLookingForPendingOrder() {
         User user = user();
-        Course course = course(30);
         Order pending = order(Order.OrderStatus.PENDING);
-        when(courseRepository.findByIdAndIsPublishedTrue(5L)).thenReturn(Optional.of(course));
+        when(courseRepository.findByIdAndIsPublishedTrue(5L)).thenReturn(Optional.of(course(30)));
         when(orderRepository.findFirstByUserIdAndCourseIdAndStatus(1L, 5L, Order.OrderStatus.PENDING))
-                .thenReturn(Optional.empty(), Optional.of(pending));
-        when(orderRepository.saveAndFlush(any(Order.class)))
-                .thenThrow(new DataIntegrityViolationException("uq_orders_pending_user_course"));
+                .thenReturn(Optional.of(pending));
 
         Order result = orderService.create(user, 5L);
 
         assertEquals(pending, result);
-        verifyNoInteractions(orderEventService);
+        InOrder inOrder = inOrder(userRepository, orderRepository);
+        inOrder.verify(userRepository).findByIdForUpdate(1L);
+        inOrder.verify(orderRepository).findFirstByUserIdAndCourseIdAndStatus(1L, 5L, Order.OrderStatus.PENDING);
+    }
+
+    @Test
+    void createFailsWholeWhenEventIsNotSaved() {
+        when(courseRepository.findByIdAndIsPublishedTrue(5L)).thenReturn(Optional.of(course(30)));
+        when(orderRepository.findFirstByUserIdAndCourseIdAndStatus(1L, 5L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty());
+        when(orderRepository.saveAndFlush(any(Order.class))).thenReturn(order(Order.OrderStatus.PENDING));
+        doThrow(new IllegalStateException("db")).when(orderEventService)
+                .record(any(), any(), any(), any(), any());
+
+        assertThrows(IllegalStateException.class, () -> orderService.create(user(), 5L));
+    }
+
+    @Test
+    void orderCreationMethodsAreTransactional() throws Exception {
+        assertNotNull(OrderServiceImpl.class.getMethod("create", User.class, Long.class)
+                .getAnnotation(Transactional.class));
+        assertNotNull(OrderServiceImpl.class.getMethod("createForProduct", User.class, Long.class)
+                .getAnnotation(Transactional.class));
     }
 
     @Test
@@ -238,6 +273,23 @@ class OrderServiceImplTest {
     }
 
     @Test
+    void purchaseOnCorporateEnrollmentDetachesCompany() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        Order order = order(Order.OrderStatus.PENDING);
+        Enrollment existing = enrollment(Enrollment.Status.ACTIVE, now.plusDays(10), now);
+        existing.setSourceType(Enrollment.SourceType.CORPORATE);
+        existing.setCompany(Company.builder().name("ООО Альфа").build());
+        when(orderRepository.markPaid(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)).thenReturn(1);
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.of(existing));
+
+        orderService.markPaid(10L);
+
+        assertEquals(Enrollment.SourceType.PURCHASE, existing.getSourceType());
+        assertNull(existing.getCompany());
+    }
+
+    @Test
     void repeatPurchaseExtendsExpiredAccessFromToday() {
         LocalDateTime now = LocalDateTime.now(clock);
         Order order = order(Order.OrderStatus.PENDING);
@@ -310,20 +362,18 @@ class OrderServiceImplTest {
     }
 
     @Test
-    void createForProductParallelSecondCallReturnsSameOrder() {
-        User user = user();
-        Product product = product();
+    void createForProductLocksUserBeforeLookingForPendingOrder() {
         Order pending = productOrder(Order.OrderStatus.PENDING);
-        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product()));
         when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
-                .thenReturn(Optional.empty(), Optional.of(pending));
-        when(orderRepository.saveAndFlush(any(Order.class)))
-                .thenThrow(new DataIntegrityViolationException("uq_orders_pending_user_product"));
+                .thenReturn(Optional.of(pending));
 
-        Order result = orderService.createForProduct(user, 7L);
+        Order result = orderService.createForProduct(user(), 7L);
 
         assertEquals(pending, result);
-        verifyNoInteractions(orderEventService);
+        InOrder inOrder = inOrder(userRepository, orderRepository);
+        inOrder.verify(userRepository).findByIdForUpdate(1L);
+        inOrder.verify(orderRepository).findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING);
     }
 
     @Test

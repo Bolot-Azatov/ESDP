@@ -30,4 +30,6 @@ public interface OrderService {
     boolean hasPaidProduct(User user, Long productId);
 
     List<Product> getPaidProducts(User user);
+
+    void attachPaymentId(Long orderId, String paymentId);
 }

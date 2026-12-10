@@ -1,4 +1,5 @@
 <#import "/spring.ftl" as spring>
+<#import "macros/i18n.ftlh" as i>
 <#import "layout.ftlh" as l>
 <#import "macros/format.ftlh" as f>
 <#import "macros/pagination.ftlh" as pg>
@@ -59,7 +60,7 @@
                 </a>
                 <#list directions![] as item>
                     <a href="/courses?${queryExtra}${sortExtra}direction=${item.code()}" class="dir-filter__link<#if currentDirection == item.code()> is-active</#if>"<#if currentDirection == item.code()> aria-current="page"</#if>>
-                        <@spring.messageText "home.directions." + item.code() + ".title", item.title()/>
+                        ${i.textOr("home.directions." + item.code() + ".title", item.title())}
                     </a>
                 </#list>
             </nav>
@@ -110,7 +111,7 @@
                                 <div class="course-card__body">
                                     <div class="d-flex flex-wrap gap-2">
                                         <#if (course.category.code)??>
-                                            <span class="tag tag--blue"><i class="bi bi-bookmark"></i> <@spring.messageText "home.directions." + course.category.code + ".title", course.category.title/></span>
+                                            <span class="tag tag--blue"><i class="bi bi-bookmark"></i> ${i.textOr("home.directions." + course.category.code + ".title", course.category.title)}</span>
                                         </#if>
                                         <span class="tag"><i class="bi bi-collection"></i> ${f.modulesLabel(activeModules?size)}</span>
                                         <span class="tag"><i class="bi bi-person-check"></i> <@spring.message "home.programs.curator"/></span>

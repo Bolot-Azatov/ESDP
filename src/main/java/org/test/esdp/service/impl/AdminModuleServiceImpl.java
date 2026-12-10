@@ -12,6 +12,7 @@ import org.test.esdp.model.Course;
 import org.test.esdp.model.Module;
 import org.test.esdp.model.ModuleItem;
 import org.test.esdp.model.NeuroRitual;
+import org.test.esdp.util.VideoUrls;
 import org.test.esdp.repository.CourseRepository;
 import org.test.esdp.repository.ModuleItemRepository;
 import org.test.esdp.repository.ModuleRepository;
@@ -307,7 +308,7 @@ public class AdminModuleServiceImpl implements AdminModuleService {
         item.setTitle(form.getTitle().trim());
         item.setItemType(form.getItemType());
         item.setOrderIndex(form.getOrderIndex());
-        item.setVideoUrl(blankToNull(form.getVideoUrl()));
+        item.setVideoUrl(VideoUrls.normalize(form.getVideoUrl()));
         item.setContent(blankToNull(form.getContent()));
         item.setAttachmentUrl(blankToNull(form.getAttachmentUrl()));
         item.setIsMandatory(Boolean.TRUE.equals(form.getIsMandatory()));

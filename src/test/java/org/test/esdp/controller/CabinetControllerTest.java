@@ -246,7 +246,7 @@ class CabinetControllerTest extends ControllerTestBase {
 
     @Test
     @WithMockUser(username = STUDENT)
-    void moduleCountSkipsModulesWithoutMandatoryItems() throws Exception {
+    void moduleCountIncludesOptionalModules() throws Exception {
         Module optionalModule = new Module();
         optionalModule.setId(4L);
         optionalModule.setCourse(course);
@@ -263,6 +263,6 @@ class CabinetControllerTest extends ControllerTestBase {
                 .andReturn().getModelAndView().getModel().get("courses");
 
         MyCourseView view = (MyCourseView) courses.get(0);
-        assertEquals(1, view.getModuleCount());
+        assertEquals(2, view.getModuleCount());
     }
 }

@@ -3,10 +3,13 @@ package org.test.esdp.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.MessageSource;
 import org.springframework.mail.MailException;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.test.esdp.model.ContentLanguage;
 import org.test.esdp.model.PasswordResetToken;
 import org.test.esdp.model.User;
@@ -39,6 +42,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final MessageSource messageSource;
     private final UserSessionService userSessionService;
     private final RateLimitService rateLimitService;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     @Value("${app.base-url}")
@@ -108,12 +112,18 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                 locale
         );
 
+        events.publishEvent(new ResetMail(user.getId(), user.getEmail(), subject, text));
+    }
+
+    @Async
+    @TransactionalEventListener(fallbackExecution = true)
+    public void sendResetMail(ResetMail mail) {
         try {
-            emailService.send(user.getEmail(), subject, text);
+            emailService.send(mail.to(), mail.subject(), mail.text());
         } catch (MailException e) {
             log.error(
                     "Не удалось отправить письмо для сброса пароля пользователю id={} (тип ошибки: {})",
-                    user.getId(),
+                    mail.userId(),
                     e.getClass().getSimpleName()
             );
         }
@@ -157,5 +167,8 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         tokenRepository.deleteByUser(user);
         userSessionService.expireAllSessions(user);
         log.info("Пароль пользователя id={} успешно изменён", user.getId());
+    }
+
+    public record ResetMail(Long userId, String to, String subject, String text) {
     }
 }

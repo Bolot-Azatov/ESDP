@@ -1,4 +1,5 @@
 <#import "/spring.ftl" as spring>
+<#import "macros/i18n.ftlh" as i>
 <#import "layout.ftlh" as l>
 <#import "macros/format.ftlh" as f>
 <#import "macros/corporate-form.ftlh" as cf>
@@ -112,7 +113,7 @@
                                     data-bs-target="#dir-${direction.code}" type="button" role="tab"
                                     aria-selected="${direction?is_first?c}">
                                 <span class="num">0${direction?counter}</span>
-                                <@spring.messageText "home.directions." + direction.code + ".title", direction.title/>
+                                ${i.textOr("home.directions." + direction.code + ".title", direction.title)}
                                 <i class="bi bi-arrow-right arr"></i>
                             </button>
                         </#list>
@@ -125,8 +126,8 @@
                                 <div class="dir-panel h-100">
                                     <i class="bi ${direction.icon} dir-panel__bg"></i>
                                     <div class="dir-panel__icon"><i class="bi ${direction.icon}"></i></div>
-                                    <h3 class="h2"><@spring.messageText "home.directions." + direction.code + ".title", direction.title/></h3>
-                                    <p class="fs-5 opacity-75"><@spring.messageText "home.directions." + direction.code + ".description", ""/></p>
+                                    <h3 class="h2">${i.textOr("home.directions." + direction.code + ".title", direction.title)}</h3>
+                                    <p class="fs-5 opacity-75">${i.textOr("home.directions." + direction.code + ".description", "")}</p>
                                     <#if direction.points gt 0>
                                         <ul>
                                             <#list 1..direction.points as point>

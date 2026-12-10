@@ -19,6 +19,8 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
     Optional<QuizAttempt> findFirstByEnrollmentIdAndModuleItemIdAndCreatedAtGreaterThanEqualOrderByCreatedAtAscIdAsc(
             Long enrollmentId, Long moduleItemId, LocalDateTime since);
 
+    boolean existsByEnrollmentIdAndModuleItemIdAndPassedTrue(Long enrollmentId, Long moduleItemId);
+
     @Query("select a.moduleItem.id, max(a.scorePercent) from QuizAttempt a "
             + "where a.enrollment.id = :enrollmentId group by a.moduleItem.id")
     List<Object[]> findBestPercentByItem(@Param("enrollmentId") Long enrollmentId);

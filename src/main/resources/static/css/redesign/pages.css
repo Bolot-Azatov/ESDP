@@ -202,3 +202,29 @@ a.contact-card:hover { border-color: var(--be-blue-400); box-shadow: var(--be-sh
 /* Ticket 24: prevent long translated biography heading from exceeding its column. */
 .expert-bio__heading { min-width: 0; }
 .expert-bio__heading .section-title { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+.verify-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    margin: 0;
+}
+.verify-detail {
+    min-width: 0;
+    padding: .9rem 1.1rem;
+    border-radius: .9rem;
+    background: var(--be-gray-100);
+}
+.verify-detail dt {
+    color: var(--be-gray-500);
+    font-weight: 700;
+    font-size: .78rem;
+    margin-bottom: .2rem;
+}
+.verify-detail dd {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--be-gray-900);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}

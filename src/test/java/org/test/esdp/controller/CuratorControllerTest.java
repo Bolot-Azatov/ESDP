@@ -19,6 +19,7 @@ import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.CuratorStudentService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
+import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
 
 
@@ -57,6 +58,8 @@ class CuratorControllerTest {
 
     @MockitoBean
     protected RateLimitService rateLimitService;
+    @MockitoBean
+    protected CaptchaService captchaService;
 
     @Test
     @WithMockUser(username = "curator@test.local", roles = "CURATOR")

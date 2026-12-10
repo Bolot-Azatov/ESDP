@@ -12,10 +12,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.ArticleForm;
 import org.test.esdp.model.Article;
 import org.test.esdp.service.ArticleService;
+import org.test.esdp.service.FileStorageService;
 import org.test.esdp.service.MarkdownService;
 
 @Controller
@@ -26,6 +29,7 @@ public class AdminArticleController {
 
     private final ArticleService articleService;
     private final MessageSourceAccessor messages;
+    private final FileStorageService fileStorageService;
     private final MarkdownService markdownService;
 
     @GetMapping("/admin/articles")
@@ -61,8 +65,18 @@ public class AdminArticleController {
     @PostMapping("/admin/articles")
     public String createArticle(@Valid @ModelAttribute("articleForm") ArticleForm articleForm,
                                 BindingResult bindingResult,
+                                @RequestParam(value = "coverFile", required = false) MultipartFile coverFile,
                                 RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
+            return "admin/article-form";
+        }
+
+        try {
+            if (coverFile != null && !coverFile.isEmpty()) {
+                articleForm.setCoverUrl("/uploads/" + fileStorageService.save(coverFile, "covers"));
+            }
+        } catch (ResponseStatusException ex) {
+            bindingResult.reject("upload", ex.getReason());
             return "admin/article-form";
         }
 
@@ -75,9 +89,22 @@ public class AdminArticleController {
     public String updateArticle(@PathVariable Long id,
                                 @Valid @ModelAttribute("articleForm") ArticleForm articleForm,
                                 BindingResult bindingResult,
+                                @RequestParam(value = "coverFile", required = false) MultipartFile coverFile,
                                 Model model,
                                 RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("articleId", id);
+            return "admin/article-form";
+        }
+
+        try {
+            if (coverFile != null && !coverFile.isEmpty()) {
+                articleForm.setCoverUrl("/uploads/" + fileStorageService.save(coverFile, "covers"));
+            } else if (articleForm.getCoverUrl() == null || articleForm.getCoverUrl().isBlank()) {
+                articleForm.setCoverUrl(articleService.toForm(id).getCoverUrl());
+            }
+        } catch (ResponseStatusException ex) {
+            bindingResult.reject("upload", ex.getReason());
             model.addAttribute("articleId", id);
             return "admin/article-form";
         }
@@ -91,6 +118,9 @@ public class AdminArticleController {
     public Article.Rubric[] rubrics() {
         return Article.Rubric.values();
     }
+
+
+    
 
     private String toEditorHtml(String value) {
         return (value == null || value.isBlank()) ? value : markdownService.toHtml(value);

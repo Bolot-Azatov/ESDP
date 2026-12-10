@@ -24,17 +24,19 @@
 {"key":"support", "icon":"bi-chat-heart"}
 ]>
 
-<@l.main title=i.t("about.page.title") redesign=true pages=true>
+<#assign pageHeading = (page.title)!i.t("about.page.title")>
+
+<@l.main title=pageHeading redesign=true pages=true>
 
     <header class="page-head">
         <div class="container">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item"><a href="/">${i.t("nav.home")}</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">${i.t("about.page.title")}</li>
+                    <li class="breadcrumb-item active" aria-current="page">${pageHeading}</li>
                 </ol>
             </nav>
-            <h1>${i.t("about.page.title")}</h1>
+            <h1>${pageHeading}</h1>
             <p class="page-head__lead">${i.t("about.page.lead")}</p>
         </div>
     </header>
@@ -49,7 +51,11 @@
                 </div>
                 <div class="col-lg-7" data-reveal="right">
                     <div class="about-quote">
-                        <p><@text key="about.mission.description"/></p>
+                        <#if page?? && page.html?has_content>
+                            <div data-zoomable>${page.html?no_esc}</div>
+                        <#else>
+                            <p><@text key="about.mission.description"/></p>
+                        </#if>
                     </div>
                 </div>
             </div>

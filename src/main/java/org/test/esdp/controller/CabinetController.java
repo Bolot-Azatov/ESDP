@@ -91,7 +91,7 @@ public class CabinetController {
                     enrollment.getAccessEndDate(),
                     progressService.getLastOpenedItem(enrollment, structure),
                     progressService.countCompletedModules(enrollment, structure),
-                    structure.mandatoryModuleCount()
+                    structure.moduleCount()
             ));
         }
 

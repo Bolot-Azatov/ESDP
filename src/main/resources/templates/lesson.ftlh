@@ -65,7 +65,7 @@
         </div>
         <div class="offcanvas-body d-block">
             <div class="lesson-toc__label">${c.t("lesson.modules", structure.modules?size)}</div>
-            <@ln.lessonNav structure=structure currentItem=item completedIds=completedIds tx=tx/>
+            <@ln.lessonNav structure=structure currentItem=item completedIds=completedIds tx=tx doneModules=doneModules/>
         </div>
     </aside>
 
@@ -159,7 +159,7 @@
                     <h2 class="h4">${ritual.title}</h2>
 
                     <#if ritual.instructions?has_content>
-                        <div class="ritual-card__instr content mb-3"<#if (ritualInstructionsHtml!'')?has_content> style="white-space: normal"</#if>>
+                        <div class="ritual-card__instr content mb-3" data-zoomable<#if (ritualInstructionsHtml!'')?has_content> style="white-space: normal"</#if>>
                             <#if (ritualInstructionsHtml!'')?has_content>${ritualInstructionsHtml?no_esc}<#else>${ritual.instructions}</#if>
                         </div>
                     </#if>
@@ -272,6 +272,7 @@
                             <span class="tag tag--success">${c.t("lesson.done")}</span>
                         <#elseif item.itemType.name() == "PRACTICE" && !(submission?? && submission.status.name() == "APPROVED")>
                             <span class="text-muted small">${c.t("lesson.practice.completeHint")}</span>
+                        <#elseif item.itemType.name() == "NEURO_TRAINING" || (item.itemType.name() == "NEURO_RITUAL" && ritual??)>
                         <#elseif (!(diagnostic??) || !diagnostic.questions?has_content) && (!(quiz??) || !quiz.questions?has_content)>
                             <form method="post" action="/learn/${structure.course.id}/lessons/${item.id}/complete" class="m-0">
                                 <#if _csrf??>

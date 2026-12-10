@@ -20,7 +20,10 @@ import org.test.esdp.service.TodayService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -53,8 +56,17 @@ public class TodayServiceImpl implements TodayService {
 
         LocalDate today = LocalDate.now(clock);
 
+        // Структура каждого курса берётся один раз и дальше используется везде (SCRUM-614)
+        Map<Long, CourseStructure> structures = new HashMap<>();
+        for (Enrollment enrollment : enrollments) {
+            Long courseId = enrollment.getCourse().getId();
+            if (!structures.containsKey(courseId)) {
+                structures.put(courseId, courseService.getStructure(courseId));
+            }
+        }
+
         Enrollment mainEnrollment = enrollments.get(0);
-        CourseStructure structure = courseService.getStructure(mainEnrollment.getCourse().getId());
+        CourseStructure structure = structures.get(mainEnrollment.getCourse().getId());
         List<ModuleItem> allItems = structure.allItems();
         Set<Long> completedIds = progressService.getCompletedItemIds(mainEnrollment.getId());
 
@@ -71,42 +83,7 @@ public class TodayServiceImpl implements TodayService {
             tasks.add(new TodayTaskView(lessonText, "/learn/" + mainEnrollment.getCourse().getId() + "/lessons/" + nextItem.getId(), false));
         }
 
-        List<Long> seenRitualIds = new ArrayList<>();
-        for (Enrollment enrollment : enrollments) {
-            CourseStructure st = enrollment == mainEnrollment
-                    ? structure
-                    : courseService.getStructure(enrollment.getCourse().getId());
-            for (ModuleView mv : st.getModules()) {
-                for (ModuleItem item : mv.getItems()) {
-                    if (item.getItemType() != ModuleItem.ItemType.NEURO_RITUAL) {
-                        continue;
-                    }
-
-                    Optional<NeuroRitual> ritualOpt = neuroRitualRepository.findByModuleItemId(item.getId());
-                    if (ritualOpt.isEmpty()) {
-                        continue;
-                    }
-
-                    NeuroRitual ritual = ritualOpt.get();
-                    if (seenRitualIds.contains(ritual.getId())) {
-                        continue;
-                    }
-                    seenRitualIds.add(ritual.getId());
-
-                    Optional<NeuroRitualLog> logOpt = neuroRitualLogRepository
-                            .findByUserIdAndRitualIdAndLogDate(user.getId(), ritual.getId(), today);
-
-                    String ritualUrl = "/learn/" + enrollment.getCourse().getId() + "/lessons/" + item.getId();
-                    if (logOpt.isEmpty()) {
-                        String ritualText = messages.getMessage("cabinet.today.ritual", new Object[]{ritual.getTitle()});
-                        tasks.add(new TodayTaskView(ritualText, ritualUrl, false));
-                    } else {
-                        String ritualText = messages.getMessage("cabinet.today.ritualDone", new Object[]{ritual.getTitle()});
-                        tasks.add(new TodayTaskView(ritualText, ritualUrl, true));
-                    }
-                }
-            }
-        }
+        addRitualTasks(tasks, user, enrollments, structures, today);
 
         Optional<StateAssessment> stateOpt = stateAssessmentRepository.findByUserIdAndAssessmentDate(user.getId(), today);
         if (stateOpt.isEmpty()) {
@@ -117,16 +94,82 @@ public class TodayServiceImpl implements TodayService {
             tasks.add(new TodayTaskView(stateText, "/cabinet/state", true));
         }
 
-        for (Enrollment enrollment : enrollments) {
-            List<PracticeSubmission> submissions = practiceSubmissionRepository.findByEnrollmentIdOrderByCreatedAtDesc(enrollment.getId());
-            List<Long> seenItemIds = new ArrayList<>();
+        addRevisionTasks(tasks, enrollments);
 
-            for (PracticeSubmission sub : submissions) {
+        return tasks;
+    }
+
+    // Ритуалы всех курсов и отметки за сегодня загружаются двумя запросами, а не двумя на каждый ритуал
+    private void addRitualTasks(List<TodayTaskView> tasks, User user, List<Enrollment> enrollments,
+                                Map<Long, CourseStructure> structures, LocalDate today) {
+        List<Long> ritualItemIds = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            for (ModuleView mv : structures.get(enrollment.getCourse().getId()).getModules()) {
+                for (ModuleItem item : mv.getItems()) {
+                    if (item.getItemType() == ModuleItem.ItemType.NEURO_RITUAL) {
+                        ritualItemIds.add(item.getId());
+                    }
+                }
+            }
+        }
+        if (ritualItemIds.isEmpty()) {
+            return;
+        }
+
+        Map<Long, NeuroRitual> ritualsByItemId = new HashMap<>();
+        for (NeuroRitual ritual : neuroRitualRepository.findByModuleItemIdIn(ritualItemIds)) {
+            ritualsByItemId.putIfAbsent(ritual.getModuleItem().getId(), ritual);
+        }
+        if (ritualsByItemId.isEmpty()) {
+            return;
+        }
+
+        Set<Long> doneTodayIds = new HashSet<>();
+        for (NeuroRitualLog log : neuroRitualLogRepository.findByUserIdAndLogDateBetween(user.getId(), today, today)) {
+            doneTodayIds.add(log.getRitual().getId());
+        }
+
+        Set<Long> seenRitualIds = new HashSet<>();
+        for (Enrollment enrollment : enrollments) {
+            for (ModuleView mv : structures.get(enrollment.getCourse().getId()).getModules()) {
+                for (ModuleItem item : mv.getItems()) {
+                    NeuroRitual ritual = ritualsByItemId.get(item.getId());
+                    if (ritual == null || !seenRitualIds.add(ritual.getId())) {
+                        continue;
+                    }
+
+                    String ritualUrl = "/learn/" + enrollment.getCourse().getId() + "/lessons/" + item.getId();
+                    if (doneTodayIds.contains(ritual.getId())) {
+                        String ritualText = messages.getMessage("cabinet.today.ritualDone", new Object[]{ritual.getTitle()});
+                        tasks.add(new TodayTaskView(ritualText, ritualUrl, true));
+                    } else {
+                        String ritualText = messages.getMessage("cabinet.today.ritual", new Object[]{ritual.getTitle()});
+                        tasks.add(new TodayTaskView(ritualText, ritualUrl, false));
+                    }
+                }
+            }
+        }
+    }
+
+    // Ответы на практики по всем курсам — одним запросом; задача, если последний ответ вернули на доработку
+    private void addRevisionTasks(List<TodayTaskView> tasks, List<Enrollment> enrollments) {
+        List<Long> enrollmentIds = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            enrollmentIds.add(enrollment.getId());
+        }
+
+        Map<Long, List<PracticeSubmission>> submissionsByEnrollment = new HashMap<>();
+        for (PracticeSubmission sub : practiceSubmissionRepository.findByEnrollmentIdInOrderByCreatedAtDesc(enrollmentIds)) {
+            submissionsByEnrollment.computeIfAbsent(sub.getEnrollment().getId(), id -> new ArrayList<>()).add(sub);
+        }
+
+        for (Enrollment enrollment : enrollments) {
+            Set<Long> seenItemIds = new HashSet<>();
+            for (PracticeSubmission sub : submissionsByEnrollment.getOrDefault(enrollment.getId(), List.of())) {
                 Long itemId = sub.getModuleItem().getId();
-                if (seenItemIds.contains(itemId)) {
+                if (!seenItemIds.add(itemId)) {
                     continue;
                 }
-                seenItemIds.add(itemId);
 
                 if (sub.getStatus() == PracticeSubmission.ReviewStatus.REVISION_NEEDED) {
                     String practiceText = messages.getMessage("cabinet.today.revision", new Object[]{sub.getModuleItem().getTitle()});
@@ -134,7 +177,5 @@ public class TodayServiceImpl implements TodayService {
                 }
             }
         }
-
-        return tasks;
     }
 }

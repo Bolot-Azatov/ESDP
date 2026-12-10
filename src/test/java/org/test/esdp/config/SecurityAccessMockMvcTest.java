@@ -15,8 +15,10 @@ import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.CuratorDashboardService;
 import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
+import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
 
+import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,6 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         SecurityAccessMockMvcTest.TestEndpoints.class
 })
 class SecurityAccessMockMvcTest {
+
+    private static final String SAVED_REQUEST = "SPRING_SECURITY_SAVED_REQUEST";
 
     @Autowired
     MockMvc mockMvc;
@@ -45,6 +49,8 @@ class SecurityAccessMockMvcTest {
 
     @MockitoBean
     private RateLimitService rateLimitService;
+    @MockitoBean
+    private CaptchaService captchaService;
 
     @Test
     void guestIsRedirectedFromProtectedPages() throws Exception {
@@ -56,6 +62,27 @@ class SecurityAccessMockMvcTest {
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/login"));
         }
+    }
+
+    @Test
+    void guestIsReturnedToProtectedPageAfterLogin() throws Exception {
+        mockMvc.perform(get("/cabinet/courses"))
+                .andExpect(redirectedUrl("/login"))
+                .andExpect(request().sessionAttribute(SAVED_REQUEST, notNullValue()));
+    }
+
+    @Test
+    void unknownPageIsNotRememberedForRedirectAfterLogin() throws Exception {
+        mockMvc.perform(get("/no-such-page"))
+                .andExpect(status().isNotFound())
+                .andExpect(request().sessionAttributeDoesNotExist(SAVED_REQUEST));
+    }
+
+    @Test
+    void pagesSendReferrerPolicyAndSameOriginFrameOptions() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"));
     }
 
     @Test
