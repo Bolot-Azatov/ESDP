@@ -47,6 +47,11 @@ services:
       CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
       CAPTCHA_SECRET_KEY: ${CAPTCHA_SECRET_KEY:-}
       CAPTCHA_HOSTNAME: ${CAPTCHA_HOSTNAME:-}
+      FREEDOMPAY_ENABLED: ${FREEDOMPAY_ENABLED:-false}
+      FREEDOMPAY_API_URL: ${FREEDOMPAY_API_URL:-https://api.freedompay.kg}
+      FREEDOMPAY_MERCHANT_ID: ${FREEDOMPAY_MERCHANT_ID:-}
+      FREEDOMPAY_SECRET_KEY: ${FREEDOMPAY_SECRET_KEY:-}
+      FREEDOMPAY_TESTING_MODE: ${FREEDOMPAY_TESTING_MODE:-false}
     volumes:
       - uploads_data:/app/uploads
       - logs_data:/app/logs
