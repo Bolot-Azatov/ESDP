@@ -10,14 +10,22 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.test.esdp.model.Order;
 import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
+import org.test.esdp.service.FreedomPayService;
 import org.test.esdp.service.OrderService;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -30,6 +38,8 @@ class CabinetOrderControllerTest extends ControllerTestBase {
     private OrderService orderService;
     @MockitoBean
     private AccessService accessService;
+    @MockitoBean
+    private FreedomPayService freedomPayService;
 
     private User student;
 
@@ -37,6 +47,66 @@ class CabinetOrderControllerTest extends ControllerTestBase {
     void setUp() {
         student = user(1L, STUDENT);
         when(userService.getByEmail(STUDENT)).thenReturn(student);
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void payButtonSendsOwnPendingOrderToGateway() throws Exception {
+        Order order = order(student, Order.OrderStatus.PENDING);
+        when(orderService.getOrder(7L)).thenReturn(order);
+        when(freedomPayService.isEnabled()).thenReturn(true);
+        when(freedomPayService.initPayment(order)).thenReturn("https://customer.freedompay.kg/pay?id=1");
+
+        mockMvc.perform(post("/cabinet/orders/7/pay").with(csrf()))
+                .andExpect(redirectedUrl("https://customer.freedompay.kg/pay?id=1"));
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void gatewayErrorShowsTranslatedMessage() throws Exception {
+        Order order = order(student, Order.OrderStatus.PENDING);
+        when(orderService.getOrder(7L)).thenReturn(order);
+        when(freedomPayService.isEnabled()).thenReturn(true);
+        when(freedomPayService.initPayment(order)).thenThrow(new IllegalStateException("FreedomPay error"));
+
+        mockMvc.perform(post("/cabinet/orders/7/pay").with(csrf()))
+                .andExpect(redirectedUrl("/cabinet/orders"))
+                .andExpect(flash().attribute("paymentError", "cabinet.payment.initFailed"));
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void someoneElsesOrderIsNotSentToGateway() throws Exception {
+        when(orderService.getOrder(7L)).thenReturn(order(user(2L, "other@test.local"), Order.OrderStatus.PENDING));
+        when(freedomPayService.isEnabled()).thenReturn(true);
+
+        mockMvc.perform(post("/cabinet/orders/7/pay").with(csrf()))
+                .andExpect(redirectedUrl("/cabinet/orders"));
+
+        verify(freedomPayService, never()).initPayment(any());
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT)
+    void paidOrderIsNotSentToGatewayAgain() throws Exception {
+        when(orderService.getOrder(7L)).thenReturn(order(student, Order.OrderStatus.PAID));
+        when(freedomPayService.isEnabled()).thenReturn(true);
+
+        mockMvc.perform(post("/cabinet/orders/7/pay").with(csrf()))
+                .andExpect(redirectedUrl("/cabinet/orders"));
+
+        verify(freedomPayService, never()).initPayment(any());
+    }
+
+    private Order order(User owner, Order.OrderStatus status) {
+        Order order = Order.builder()
+                .user(owner)
+                .amount(new BigDecimal("1500"))
+                .currency("KGS")
+                .status(status)
+                .build();
+        order.setId(7L);
+        return order;
     }
 
     @Test

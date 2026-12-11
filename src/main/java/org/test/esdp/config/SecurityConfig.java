@@ -83,7 +83,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(
-                                "/payments/freedompay/**",
+                                "/payments/freedompay/result",
                                 "/",
                                 "/css/**",
                                 "/js/**",
