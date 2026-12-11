@@ -70,7 +70,7 @@ hasConfirmModal=true>
                             <small class="d-block text-secondary">${order.user.email}</small>
                         </td>
                         <td data-label="${c.t("admin.amount")}" class="fw-bold text-nowrap">
-                            ${order.amount} ${order.currency}
+                            ${f.money(order.amount, order.currency)}
                         </td>
                         <td data-label="${c.t("admin.status")}">
                             <#if order.status == "PENDING">
