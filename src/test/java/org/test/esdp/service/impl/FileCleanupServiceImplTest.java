@@ -54,6 +54,8 @@ class FileCleanupServiceImplTest {
         assertTrue(cleanup.isOrphan("old.png", now.minus(Duration.ofHours(25)), used, now));
         assertFalse(cleanup.isOrphan("used.png", now.minus(Duration.ofDays(10)), used, now));
         assertFalse(cleanup.isOrphan("fresh.png", now.minus(Duration.ofHours(2)), used, now));
+        assertFalse(cleanup.isOrphan("used-480w.png", now.minus(Duration.ofDays(10)), used, now));
+        assertTrue(cleanup.isOrphan("old-960w.png", now.minus(Duration.ofDays(10)), used, now));
     }
 
     @Test

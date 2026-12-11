@@ -1,6 +1,11 @@
 package org.test.esdp.service.impl;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -108,5 +113,32 @@ class MarkdownServiceImplTest {
 
         assertFalse(html.contains("<img"), html);
         assertTrue(html.contains("Текст"), html);
+    }
+
+    @Test
+    void ownImageGetsSrcsetWhenVariantsExist(@TempDir Path tempDir) throws Exception {
+        MarkdownServiceImpl service = new MarkdownServiceImpl();
+        ReflectionTestUtils.setField(service, "uploadDir", tempDir.toString());
+        Path folder = Files.createDirectories(tempDir.resolve("content"));
+        String name = "123e4567-e89b-12d3-a456-426614174000";
+        Files.write(folder.resolve(name + "-480w.png"), new byte[]{1});
+        Files.write(folder.resolve(name + "-960w.png"), new byte[]{1});
+
+        String html = service.toHtml("<p><img src=\"/uploads/content/" + name + ".png\"></p>");
+
+        assertTrue(html.contains("srcset=\"/uploads/content/" + name + "-480w.png 480w, /uploads/content/"
+                + name + "-960w.png 960w, /uploads/content/" + name + ".png 1600w\""), html);
+        assertTrue(html.contains("sizes=\"(max-width: 768px) 100vw, 900px\""), html);
+    }
+
+    @Test
+    void ownImageWithoutVariantsHasNoSrcset(@TempDir Path tempDir) {
+        MarkdownServiceImpl service = new MarkdownServiceImpl();
+        ReflectionTestUtils.setField(service, "uploadDir", tempDir.toString());
+
+        String html = service.toHtml("<p><img src=\"/uploads/content/123e4567-e89b-12d3-a456-426614174000.png\"></p>");
+
+        assertTrue(html.contains("<img"), html);
+        assertFalse(html.contains("srcset"), html);
     }
 }

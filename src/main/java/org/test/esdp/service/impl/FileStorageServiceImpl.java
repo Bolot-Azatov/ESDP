@@ -2,6 +2,7 @@ package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -11,11 +12,14 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.service.FileStorageService;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +32,10 @@ public class FileStorageServiceImpl implements FileStorageService {
     private static final long MAX_BYTES = 20L * 1024 * 1024;
 
     private static final long MAX_CONTENT_IMAGE_BYTES = 5L * 1024 * 1024;
+
+    private static final int MAX_IMAGE_WIDTH = 1600;
+
+    private static final int[] VARIANT_WIDTHS = {480, 960};
 
     private static final Set<String> IMAGE_EXTENSIONS =
             Set.of("jpg", "jpeg", "png", "webp");
@@ -112,6 +120,10 @@ public class FileStorageServiceImpl implements FileStorageService {
                 Files.copy(stream, target);
             }
 
+            if ("content".equals(folder) && !"webp".equals(extension)) {
+                createVariants(target);
+            }
+
             return folder + "/" + target.getFileName();
 
         } catch (IOException ex) {
@@ -141,8 +153,46 @@ public class FileStorageServiceImpl implements FileStorageService {
 
         try {
             Files.deleteIfExists(target);
+            if (relative.startsWith("content/")) {
+                for (int width : VARIANT_WIDTHS) {
+                    Files.deleteIfExists(variantPath(target, width));
+                }
+            }
         } catch (IOException ex) {
             log.warn("Не удалось удалить файл {}", relative);
+        }
+    }
+
+    public static Path variantPath(Path original, int width) {
+        String name = original.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+        return original.resolveSibling(name.substring(0, dot) + "-" + width + "w" + name.substring(dot));
+    }
+
+    private void createVariants(Path original) {
+        try {
+            BufferedImage image = ImageIO.read(original.toFile());
+            if (image == null) {
+                return;
+            }
+
+            int width = image.getWidth();
+
+            if (width > MAX_IMAGE_WIDTH) {
+                Path temp = original.resolveSibling("tmp-" + original.getFileName());
+                Thumbnails.of(original.toFile()).width(MAX_IMAGE_WIDTH).toFile(temp.toFile());
+                Files.move(temp, original, StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            for (int variantWidth : VARIANT_WIDTHS) {
+                if (width > variantWidth) {
+                    Thumbnails.of(original.toFile())
+                            .width(variantWidth)
+                            .toFile(variantPath(original, variantWidth).toFile());
+                }
+            }
+        } catch (IOException | RuntimeException ex) {
+            log.warn("Не удалось создать уменьшенные копии {}", original.getFileName());
         }
     }
 

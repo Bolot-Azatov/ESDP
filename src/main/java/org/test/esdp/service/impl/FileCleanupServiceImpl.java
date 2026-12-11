@@ -83,6 +83,7 @@ public class FileCleanupServiceImpl implements FileCleanupService {
     }
 
     public boolean isOrphan(String name, Instant modified, Set<String> used, Instant now) {
-        return !used.contains(name) && modified.isBefore(now.minus(MIN_AGE));
+        String original = name.replaceAll("-(480|960)w(?=\\.)", "");
+        return !used.contains(original) && modified.isBefore(now.minus(MIN_AGE));
     }
 }
