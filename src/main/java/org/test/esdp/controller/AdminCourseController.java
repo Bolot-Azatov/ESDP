@@ -122,8 +122,17 @@ public class AdminCourseController {
             return "admin/course-form";
         }
 
+        boolean hasNewCover = coverFile != null && !coverFile.isEmpty();
+        String oldCover = null;
+        if (hasNewCover) {
+            CourseForm current = adminCourseService.toForm(id);
+            if (current != null) {
+                oldCover = current.getCoverUrl();
+            }
+        }
+
         try {
-            if (coverFile != null && !coverFile.isEmpty()) {
+            if (hasNewCover) {
                 courseForm.setCoverUrl(
                         "/uploads/" + fileStorageService.save(coverFile, "covers")
                 );
@@ -141,6 +150,10 @@ public class AdminCourseController {
         }
 
         adminCourseService.update(id, courseForm);
+
+        if (hasNewCover) {
+            fileStorageService.delete(oldCover);
+        }
 
         redirectAttributes.addFlashAttribute(
                 "versionMessage",

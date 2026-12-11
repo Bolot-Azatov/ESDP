@@ -1,6 +1,7 @@
 package org.test.esdp.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -19,6 +20,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class FileStorageServiceImpl implements FileStorageService {
@@ -114,6 +116,33 @@ public class FileStorageServiceImpl implements FileStorageService {
 
         } catch (IOException ex) {
             throw error("admin.upload.failed", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @Override
+    public void delete(String path) {
+        if (path == null || path.isBlank()) {
+            return;
+        }
+
+        String relative = path.startsWith("/uploads/") ? path.substring("/uploads/".length()) : path;
+
+        if (!relative.startsWith("covers/") && !relative.startsWith("materials/")
+                && !relative.startsWith("content/") && !relative.startsWith("products/")) {
+            return;
+        }
+
+        Path base = Path.of(uploadDir).toAbsolutePath().normalize();
+        Path target = base.resolve(relative).normalize();
+
+        if (!target.startsWith(base)) {
+            return;
+        }
+
+        try {
+            Files.deleteIfExists(target);
+        } catch (IOException ex) {
+            log.warn("Не удалось удалить файл {}", relative);
         }
     }
 

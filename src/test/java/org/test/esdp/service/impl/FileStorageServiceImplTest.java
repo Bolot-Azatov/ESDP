@@ -79,4 +79,40 @@ class FileStorageServiceImplTest {
     private MockMultipartFile file(String name, byte[] content) {
         return new MockMultipartFile("file", name, "application/octet-stream", content);
     }
+
+    @Test
+    void deleteRemovesFileInsideUploads() throws Exception {
+        Path folder = Files.createDirectories(tempDir.resolve("products"));
+        Path pdf = Files.write(folder.resolve("old.pdf"), "%PDF-1.7".getBytes());
+        Path cover = Files.write(Files.createDirectories(tempDir.resolve("covers")).resolve("old.png"), new byte[]{1});
+
+        storage.delete("products/old.pdf");
+        storage.delete("/uploads/covers/old.png");
+
+        assertFalse(Files.exists(pdf));
+        assertFalse(Files.exists(cover));
+    }
+
+    @Test
+    void deleteIgnoresPathsOutsideUploadFolders() throws Exception {
+        Path uploads = Files.createDirectories(tempDir.resolve("uploads"));
+        ReflectionTestUtils.setField(storage, "uploadDir", uploads.toString());
+        Path secret = Files.write(tempDir.resolve("secret.txt"), "secret".getBytes());
+        Path own = Files.write(uploads.resolve("app.txt"), "app".getBytes());
+
+        storage.delete("covers/../../secret.txt");
+        storage.delete("/images/covers/article1.jpg");
+        storage.delete("https://cdn.test/c.png");
+        storage.delete("app.txt");
+
+        assertTrue(Files.exists(secret));
+        assertTrue(Files.exists(own));
+    }
+
+    @Test
+    void deleteWithEmptyPathDoesNothing() {
+        assertDoesNotThrow(() -> storage.delete(null));
+        assertDoesNotThrow(() -> storage.delete(" "));
+        assertDoesNotThrow(() -> storage.delete("content/missing.png"));
+    }
 }
