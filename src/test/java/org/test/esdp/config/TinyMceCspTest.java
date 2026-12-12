@@ -21,9 +21,13 @@ class TinyMceCspTest {
                 .orElseThrow();
 
         assertTrue(scripts.contains("'self'"));
-        assertTrue(scripts.contains("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"));
-        assertFalse(Arrays.asList(scripts.split("\\s+")).contains("https://cdn.jsdelivr.net"));
+        assertFalse(scripts.contains("cdn.jsdelivr.net"), "Scripts must not be loaded from jsdelivr");
         assertFalse(scripts.contains("tinymce@"), "TinyMCE must use local scripts");
+    }
+
+    @Test
+    void bootstrapScriptIsBundled() {
+        assertNotNull(getClass().getClassLoader().getResource("static/js/vendor/bootstrap/bootstrap.bundle.min.js"));
     }
 
     @Test
