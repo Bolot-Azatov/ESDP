@@ -3,6 +3,7 @@ package org.test.esdp.controller;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 import java.nio.file.Files;
@@ -14,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = UploadedCoverController.class)
+@Import(LocalFileStorageTestConfig.class)
 @TestPropertySource(properties = "app.upload-dir=target/test-uploads")
 class UploadedCoverControllerTest extends ControllerTestBase {
 
