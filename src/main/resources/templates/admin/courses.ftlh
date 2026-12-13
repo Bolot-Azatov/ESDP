@@ -1,5 +1,6 @@
 <#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/admin.ftlh" as a>
+<#import "../macros/format.ftlh" as f>
 <#import "../macros/pagination.ftlh" as pg>
 
 <@a.admin title=c.t("admin.courses.title")
@@ -52,7 +53,7 @@ topActionIcon="bi-plus-lg">
                             </div>
                         </td>
                         <td data-label="${c.t("admin.courses.col.price")}" class="text-nowrap">
-                            ${course.price} ${course.currency}
+                            ${f.money(course.price, course.currency)}
                         </td>
                         <td data-label="${c.t("admin.courses.col.access")}" class="text-nowrap">
                             ${c.t("admin.courses.days", course.accessDurationDays?c)}

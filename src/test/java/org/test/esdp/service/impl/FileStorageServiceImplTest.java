@@ -7,8 +7,11 @@ import org.springframework.context.MessageSource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.imageio.ImageIO;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -95,5 +98,80 @@ class FileStorageServiceImplTest {
 
     private MockMultipartFile file(String name, byte[] content) {
         return new MockMultipartFile("file", name, "application/octet-stream", content);
+    }
+
+    @Test
+    void deleteRemovesFileInsideUploads() throws Exception {
+        Path folder = Files.createDirectories(tempDir.resolve("products"));
+        Path pdf = Files.write(folder.resolve("old.pdf"), "%PDF-1.7".getBytes());
+        Path cover = Files.write(Files.createDirectories(tempDir.resolve("covers")).resolve("old.png"), new byte[]{1});
+
+        storage.delete("products/old.pdf");
+        storage.delete("/uploads/covers/old.png");
+
+        assertFalse(Files.exists(pdf));
+        assertFalse(Files.exists(cover));
+    }
+
+    @Test
+    void deleteIgnoresPathsOutsideUploadFolders() throws Exception {
+        Path uploads = Files.createDirectories(tempDir.resolve("uploads"));
+        ReflectionTestUtils.setField(storage, "uploadDir", uploads.toString());
+        Path secret = Files.write(tempDir.resolve("secret.txt"), "secret".getBytes());
+        Path own = Files.write(uploads.resolve("app.txt"), "app".getBytes());
+
+        storage.delete("covers/../../secret.txt");
+        storage.delete("/images/covers/article1.jpg");
+        storage.delete("https://cdn.test/c.png");
+        storage.delete("app.txt");
+
+        assertTrue(Files.exists(secret));
+        assertTrue(Files.exists(own));
+    }
+
+    @Test
+    void deleteWithEmptyPathDoesNothing() {
+        assertDoesNotThrow(() -> storage.delete(null));
+        assertDoesNotThrow(() -> storage.delete(" "));
+        assertDoesNotThrow(() -> storage.delete("content/missing.png"));
+    }
+
+    @Test
+    void bigContentImageGetsVariantsAndIsLimitedTo1600() throws Exception {
+        String relative = storage.save(file("photo.png", png(2000, 1000)), "content");
+        Path original = tempDir.resolve(relative);
+
+        assertEquals(1600, ImageIO.read(original.toFile()).getWidth());
+        assertEquals(480, ImageIO.read(FileStorageServiceImpl.variantPath(original, 480).toFile()).getWidth());
+        assertEquals(960, ImageIO.read(FileStorageServiceImpl.variantPath(original, 960).toFile()).getWidth());
+    }
+
+    @Test
+    void smallContentImageIsNotEnlarged() throws Exception {
+        String relative = storage.save(file("small.png", png(300, 200)), "content");
+        Path original = tempDir.resolve(relative);
+
+        assertEquals(300, ImageIO.read(original.toFile()).getWidth());
+        assertFalse(Files.exists(FileStorageServiceImpl.variantPath(original, 480)));
+        assertFalse(Files.exists(FileStorageServiceImpl.variantPath(original, 960)));
+    }
+
+    @Test
+    void deleteRemovesContentVariants() throws Exception {
+        Path folder = Files.createDirectories(tempDir.resolve("content"));
+        Path original = Files.write(folder.resolve("a.png"), new byte[]{1});
+        Path small = Files.write(folder.resolve("a-480w.png"), new byte[]{1});
+
+        storage.delete("/uploads/content/a.png");
+
+        assertFalse(Files.exists(original));
+        assertFalse(Files.exists(small));
+    }
+
+    private byte[] png(int width, int height) throws Exception {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return out.toByteArray();
     }
 }

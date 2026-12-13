@@ -60,4 +60,16 @@ class UploadedCoverControllerTest extends ControllerTestBase {
         mockMvc.perform(get("/uploads/covers/" + NAME.replace('1', '9') + ".png"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void contentVariantIsServedAndUnknownSuffixIsNot() throws Exception {
+        Path folder = Files.createDirectories(Path.of("target/test-uploads/content"));
+        Files.write(folder.resolve(NAME + "-480w.png"), new byte[]{7});
+
+        mockMvc.perform(get("/uploads/content/" + NAME + "-480w.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().bytes(new byte[]{7}));
+        mockMvc.perform(get("/uploads/content/" + NAME + "-123w.png"))
+                .andExpect(status().isNotFound());
+    }
 }

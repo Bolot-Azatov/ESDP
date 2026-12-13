@@ -31,7 +31,7 @@ public class UploadedCoverController {
     }
 
     private ResponseEntity<Resource> serve(String folder, String name) {
-        if (!name.matches("[0-9a-fA-F-]{36}\\.(?i:jpg|jpeg|png|webp)")) {
+        if (!name.matches("[0-9a-fA-F-]{36}(-480w|-960w)?\\.(?i:jpg|jpeg|png|webp)")) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 

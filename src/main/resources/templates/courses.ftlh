@@ -156,7 +156,7 @@
                                 </#if>
                                 <div class="course-card__foot">
                                     <div class="course-card__price">
-                                        <small><@spring.message "course.buy.price"/></small>${course.price?string("#,##0")} ${course.currency}
+                                        <small><@spring.message "course.buy.price"/></small>${f.money(course.price, course.currency)}
                                         <#if course.accessDurationDays??>
                                             <span class="course-card__access">
                                                 <i class="bi bi-clock"></i>

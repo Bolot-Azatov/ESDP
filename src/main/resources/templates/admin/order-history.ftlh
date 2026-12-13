@@ -40,7 +40,7 @@ topActionIcon="bi-arrow-left">
             <div class="col-sm-6 col-xl-3">
                 <div class="panel panel--soft p-3 h-100">
                     <small class="text-secondary fw-bold d-block">${c.t("admin.amount")}</small>
-                    <b class="fs-5">${order.amount} ${order.currency}</b>
+                    <b class="fs-5">${f.money(order.amount, order.currency)}</b>
                 </div>
             </div>
 

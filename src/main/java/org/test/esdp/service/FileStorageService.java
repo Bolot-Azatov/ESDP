@@ -9,5 +9,6 @@ public interface FileStorageService {
 
     String save(MultipartFile file, String folder);
 
+    void delete(String path);
     Optional<Resource> load(String path);
 }

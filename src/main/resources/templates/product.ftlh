@@ -1,5 +1,7 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "macros/format.ftlh" as f>
+<#import "macros/payments.ftlh" as pay>
 
 <#assign typeIcons = {"GUIDE": "bi-file-earmark-pdf", "INTENSIVE": "bi-lightning-charge", "WORKSHOP": "bi-people"}>
 <#assign type = product.productType?string>
@@ -38,7 +40,7 @@
                         <div class="buy-card__body">
                             <div class="mb-3">
                                 <div class="buy-card__label"><@spring.message "course.buy.price"/></div>
-                                <div class="buy-card__price">${product.price} ${product.currency}</div>
+                                <div class="buy-card__price">${f.money(product.price, product.currency)}</div>
                             </div>
 
                             <#if owned>
@@ -64,6 +66,11 @@
                                 </a>
                                 <p class="small text-secondary mb-2"><@spring.message "product.buy.loginHint"/></p>
                             </#if>
+
+                            <#if !owned>
+                                <p class="small text-secondary mb-2"><@spring.message "course.buy.offerNote"/> <a href="/legal/offer"><@spring.message "course.buy.offerLink"/></a></p>
+                            </#if>
+                            <@pay.logos/>
 
                             <#if !owned>
                                 <ul class="buy-card__perks">

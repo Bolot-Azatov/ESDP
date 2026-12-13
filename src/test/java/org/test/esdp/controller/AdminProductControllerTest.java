@@ -271,4 +271,32 @@ class AdminProductControllerTest extends ControllerTestBase {
         verify(productService).update(eq(2L), captor.capture());
         assertEquals("products/new.pdf", captor.getValue().getFileUrl());
     }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void replacingPdfDeletesOldFile() throws Exception {
+        ProductForm saved = new ProductForm();
+        saved.setFileUrl("products/old.pdf");
+        when(productService.toForm(2L)).thenReturn(saved);
+        when(fileStorageService.save(any(), eq("products"))).thenReturn("products/new.pdf");
+
+        mockMvc.perform(validProduct("/admin/products/2").file(pdf).param("coverUrl", "https://cdn.test/c.png"))
+                .andExpect(redirectedUrl("/admin/products/2/edit"));
+
+        verify(fileStorageService).delete("products/old.pdf");
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void failedPdfUploadDeletesNewCover() throws Exception {
+        when(fileStorageService.save(any(), eq("covers"))).thenReturn("covers/new.png");
+        when(fileStorageService.save(any(), eq("products")))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "bad pdf"));
+
+        mockMvc.perform(validProduct("/admin/products").file(cover).file(pdf))
+                .andExpect(view().name("admin/product-form"));
+
+        verify(fileStorageService).delete("/uploads/covers/new.png");
+        verify(productService, never()).create(any());
+    }
 }

@@ -1,6 +1,7 @@
 <#import "macros/cabinet.ftlh" as c>
 <#import "/spring.ftl" as spring>
 <#import "macros/brand.ftlh" as b>
+<#import "macros/payments.ftlh" as pay>
 
 
 <#macro ui key ru backOffice=false>
@@ -492,6 +493,8 @@
                         backOffice=ruOnly/>
                     </p>
 
+                    <@pay.logos/>
+
                 </div>
 
 
@@ -798,6 +801,7 @@
                     <a href="/" class="footer__brand"><@b.logo/></a>
                     <p class="mt-3 mb-1"><@spring.message "footer.tagline"/></p>
                     <p><@spring.message "footer.countries"/></p>
+                    <@pay.logos/>
                 </div>
 
                 <div class="col-6 col-lg-2 offset-lg-1">

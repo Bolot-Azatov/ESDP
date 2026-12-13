@@ -2319,3 +2319,7 @@ html {
     color: var(--muted, #5b6b70);
     text-align: center;
 }
+
+.pay-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.pay-logos__label { width: 100%; font-size: .8rem; opacity: .75; }
+.pay-logo { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 28px; padding: 0 8px; border: 1px dashed currentColor; border-radius: 6px; font-size: .75rem; font-weight: 700; opacity: .8; }

@@ -49,7 +49,7 @@
                     <tr>
                         <td data-label="${c.t("cabinet.orders.course")}" class="fw-bold">
                             <#if order.course??>${order.course.title}<#elseif order.product??><a href="/products/${order.product.id?c}" class="text-reset">${order.product.title}</a><small class="d-block text-secondary fw-normal">${c.t("products.type." + order.product.productType?string)}</small></#if>
-                        </td>                        <td data-label="${c.t("cabinet.orders.amount")}" class="text-nowrap">${order.amount} ${order.currency}</td>
+                        </td>                        <td data-label="${c.t("cabinet.orders.amount")}" class="text-nowrap">${f.money(order.amount, order.currency)}</td>
                         <td data-label="${c.t("cabinet.orders.status")}">
                             <span class="tag ${statusTag[status]!""}">${c.t("cabinet.order.status." + status)}</span>
                         </td>
