@@ -55,7 +55,7 @@
 | `DB_NAME`       | Название базы данных                                                                          | `main_db` |
 | `DB_PORT`       | Внешний порт БД на хосте                                                                      | `5433` |
 | `DB_HOST`       | Хост БД для внешних подключений                                                               | `localhost` |
-| `APP_BASE_URL`  | Базовый адрес приложения для ссылок в письмах                                                 | `http://localhost:8080` |
+| `APP_BASE_URL`  | Базовый адрес приложения для ссылок в письмах и адресов возврата из FreedomPay                | `http://localhost:8080` |
 | `SESSION_COOKIE_SECURE` | `true` на сервере с HTTPS: cookie сессии (`SameSite=Lax`) передаётся только по HTTPS. Локально `false` | `true` |
 | `UPLOAD_DIR`| Базовый адрес приложения для хранения файлов                                                  | *(пусто)* |
 | `MINIO_ENDPOINT` | Адрес MinIO, где хранятся загруженные файлы. Пусто = файлы лежат в `UPLOAD_DIR`. Из IntelliJ: `http://localhost:9000` | в Docker `http://minio:9000` |
@@ -71,6 +71,11 @@
 | `MAIL_PASSWORD` | Пароль SMTP (для Gmail — пароль приложения, не пароль от почты)                               | *(пусто)* |
 | `MAIL_FROM`     | Email отправителя (для Gmail — тот же адрес, что в `MAIL_USER`)                               | значение `MAIL_USER`, если он задан, иначе `no-reply@brainecology.local` |
 | `MAIL_CONSOLE`  | Вывод писем в консоль вместо SMTP (true/false)                                                | `false`, локально без SMTP `true` |
+| `FREEDOMPAY_ENABLED` | Включить онлайн-оплату FreedomPay. Работает, только если заданы ID магазина и секретный ключ | `false` |
+| `FREEDOMPAY_API_URL` | Адрес API FreedomPay                                                                     | `https://api.freedompay.kg` |
+| `FREEDOMPAY_MERCHANT_ID` | ID магазина из личного кабинета FreedomPay                                           | *(пусто)* |
+| `FREEDOMPAY_SECRET_KEY` | Секретный ключ магазина для подписи запросов                                          | *(пусто)* |
+| `FREEDOMPAY_TESTING_MODE` | `true`: тестовые платежи тестовыми картами. `false`: настоящие платежи              | `false` |
 | `ADMIN_EMAIL`   | Email главного администратора (создаётся при запуске)                                         | *(пусто)* |
 | `ADMIN_PASSWORD`| Пароль главного администратора                                                                | *(пусто)* |
 

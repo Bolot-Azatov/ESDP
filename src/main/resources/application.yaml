@@ -116,4 +116,4 @@ freedompay:
   api-url: ${FREEDOMPAY_API_URL:https://api.freedompay.kg}
   merchant-id: ${FREEDOMPAY_MERCHANT_ID:}
   secret-key: ${FREEDOMPAY_SECRET_KEY:}
-  testing-mode: ${FREEDOMPAY_TESTING_MODE:true}
+  testing-mode: ${FREEDOMPAY_TESTING_MODE:false}

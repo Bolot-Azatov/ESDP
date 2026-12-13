@@ -5,15 +5,20 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.model.Order;
+import org.test.esdp.model.User;
 import org.test.esdp.service.FreedomPayService;
 import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
+import org.test.esdp.service.UserService;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -28,6 +33,7 @@ public class FreedomPayController {
     private final FreedomPayService freedomPayService;
     private final OrderService orderService;
     private final OrderEventService orderEventService;
+    private final UserService userService;
 
     @PostMapping(value = "/result", produces = MediaType.APPLICATION_XML_VALUE)
     public ResponseEntity<String> result(HttpServletRequest request) {
@@ -55,44 +61,95 @@ public class FreedomPayController {
             String reason = params.getOrDefault("pg_failure_description", "Платёж не прошёл");
             log.info("FreedomPay: неуспешная оплата заказа #{} (paymentId={}): {}", orderId, pgPaymentId, reason);
             orderEventService.recordFailure(orderId, "FreedomPay pg_result=" + pgResult + ": " + reason);
-            return ResponseEntity.ok()
-                    .contentType(MediaType.APPLICATION_XML)
-                    .body(freedomPayService.buildCallbackResponseXml("ok", "Failure acknowledged"));
+            return callbackResponse("ok", "Failure acknowledged");
         }
 
-        Order order = orderService.getOrder(orderId);
+        Order order;
+        try {
+            order = orderService.getOrder(orderId);
+        } catch (ResponseStatusException e) {
+            log.error("FreedomPay: успешный платёж paymentId={} по несуществующему заказу #{}", pgPaymentId, orderId);
+            return callbackResponse("rejected", "Order not found");
+        }
+
         if (!matchesAmountAndCurrency(order, params)) {
             log.error("FreedomPay: несовпадение суммы/валюты для заказа #{}! Ожидалось {} {}, пришло {} {}",
                     orderId, order.getAmount(), order.getCurrency(),
                     params.get("pg_amount"), params.get("pg_currency"));
             orderEventService.recordFailure(orderId, "Несовпадение суммы или валюты в callback FreedomPay");
-            return ResponseEntity.ok()
-                    .contentType(MediaType.APPLICATION_XML)
-                    .body(freedomPayService.buildCallbackResponseXml("rejected", "Amount mismatch"));
+            return callbackResponse("rejected", "Amount mismatch");
         }
 
-        if (pgPaymentId != null && !pgPaymentId.isBlank()) {
-            orderService.attachPaymentId(orderId, pgPaymentId);
+        if (order.getStatus() == Order.OrderStatus.PENDING && orderService.markPaid(orderId, pgPaymentId)) {
+            log.info("FreedomPay: заказ #{} оплачен, paymentId={}", orderId, pgPaymentId);
+            return callbackResponse("ok", "Payment confirmed");
         }
 
-        boolean marked = orderService.markPaid(orderId);
-        log.info("FreedomPay: заказ #{} обработан (markPaid={})", orderId, marked);
+        Order current = order.getStatus() == Order.OrderStatus.PENDING ? orderService.getOrder(orderId) : order;
+        if (current.getStatus() == Order.OrderStatus.PAID && samePayment(current.getPaymentId(), pgPaymentId)) {
+            log.info("FreedomPay: повторный callback по уже оплаченному заказу #{}, paymentId={}", orderId, pgPaymentId);
+            return callbackResponse("ok", "Payment already confirmed");
+        }
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_XML)
-                .body(freedomPayService.buildCallbackResponseXml("ok", "Payment confirmed"));
+        log.error("FreedomPay: платёж не принят, заказ #{} в статусе {}. Сохранённый paymentId={}, пришёл paymentId={}. "
+                        + "Нужна ручная проверка и возврат",
+                orderId, current.getStatus(), current.getPaymentId(), pgPaymentId);
+        orderEventService.recordFailure(orderId, "FreedomPay: платёж " + pgPaymentId + " не принят, статус "
+                + current.getStatus() + ", сохранённый платёж " + current.getPaymentId());
+        return callbackResponse("rejected", "Order is not awaiting payment");
     }
 
-    @GetMapping("/success")
-    public String success(RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("paymentSuccess", "Оплата успешно выполнена! Доступ открыт.");
+    private ResponseEntity<String> callbackResponse(String status, String description) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_XML)
+                .body(freedomPayService.buildCallbackResponseXml(status, description));
+    }
+
+    private boolean samePayment(String savedPaymentId, String receivedPaymentId) {
+        return savedPaymentId != null && receivedPaymentId != null
+                && savedPaymentId.trim().equals(receivedPaymentId.trim());
+    }
+
+    @GetMapping({"/success", "/success/{orderId}"})
+    public String success(@PathVariable(required = false) Long orderId,
+                          HttpServletRequest request,
+                          Authentication authentication,
+                          RedirectAttributes redirectAttributes) {
+        Long id = orderId != null ? orderId : resolveOrderId(extractParams(request));
+        Order order = findOwnOrder(id, authentication);
+        if (order == null) {
+            return "redirect:/cabinet/orders";
+        }
+        switch (order.getStatus()) {
+            case PAID -> redirectAttributes.addFlashAttribute("paymentSuccess", "cabinet.payment.paid");
+            case PENDING -> redirectAttributes.addFlashAttribute("paymentInfo", "cabinet.payment.processing");
+            default -> redirectAttributes.addFlashAttribute("paymentError", "cabinet.payment.failed");
+        }
         return "redirect:/cabinet/orders";
     }
 
     @GetMapping("/failure")
     public String failure(RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("paymentError", "Оплата была отменена или не завершена. Вы можете попробовать снова.");
+        redirectAttributes.addFlashAttribute("paymentError", "cabinet.payment.failed");
         return "redirect:/cabinet/orders";
+    }
+
+    private Order findOwnOrder(Long orderId, Authentication authentication) {
+        if (orderId == null || authentication == null) {
+            return null;
+        }
+        Order order;
+        try {
+            order = orderService.getOrder(orderId);
+        } catch (ResponseStatusException e) {
+            return null;
+        }
+        User user = userService.getByEmail(authentication.getName());
+        if (order.getUser() == null || !order.getUser().getId().equals(user.getId())) {
+            log.warn("FreedomPay: пользователь id={} открыл страницу успеха чужого заказа #{}", user.getId(), orderId);
+            return null;
+        }
+        return order;
     }
 
     private Map<String, String> extractParams(HttpServletRequest request) {

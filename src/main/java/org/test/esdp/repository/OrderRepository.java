@@ -61,6 +61,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                      @Param("updatedAt") LocalDateTime updatedAt);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update Order o set o.status = :newStatus, o.paidAt = :paidAt, o.updatedAt = :paidAt, o.paymentId = :paymentId where o.id = :id and o.status = :oldStatus")
+    int markPaidWithPayment(@Param("id") Long id,
+                            @Param("oldStatus") Order.OrderStatus oldStatus,
+                            @Param("newStatus") Order.OrderStatus newStatus,
+                            @Param("paidAt") LocalDateTime paidAt,
+                            @Param("paymentId") String paymentId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Order o set o.status = :newStatus, o.paidAt = :paidAt, o.updatedAt = :paidAt where o.id = :id and o.status = :oldStatus")
     int markPaid(@Param("id") Long id,
                  @Param("oldStatus") Order.OrderStatus oldStatus,
