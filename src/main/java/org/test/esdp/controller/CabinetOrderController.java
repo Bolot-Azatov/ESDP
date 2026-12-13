@@ -1,6 +1,7 @@
 package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
+@Slf4j
 public class CabinetOrderController {
 
     private static final int PAGE_SIZE = 20;
@@ -72,13 +74,14 @@ public class CabinetOrderController {
         if (freedomPayService != null && freedomPayService.isEnabled()) {
             if (order.getAmount() != null && order.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
                 orderService.markPaid(order.getId());
-                redirectAttributes.addFlashAttribute("paymentSuccess", "Доступ открыт!");
+                redirectAttributes.addFlashAttribute("paymentSuccess", "cabinet.payment.free");
                 return "redirect:/cabinet/orders";
             }
             try {
                 return "redirect:" + freedomPayService.initPayment(order);
             } catch (Exception e) {
-                redirectAttributes.addFlashAttribute("paymentError", "Не удалось создать платёж. Попробуйте позже.");
+                log.error("Не удалось инициировать повторную оплату заказа #{}: {}", order.getId(), e.getMessage());
+                redirectAttributes.addFlashAttribute("paymentError", "cabinet.payment.initFailed");
             }
         }
         return "redirect:/cabinet/orders";

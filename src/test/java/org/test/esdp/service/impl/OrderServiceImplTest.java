@@ -432,6 +432,43 @@ class OrderServiceImplTest {
         assertFalse(orderService.hasPaidProduct(user, null));
     }
 
+    @Test
+    void paymentIdIsSavedInTheSameUpdateAsPaidStatus() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        when(orderRepository.markPaidWithPayment(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now, "555"))
+                .thenReturn(1);
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order(Order.OrderStatus.PAID)));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
+
+        assertTrue(orderService.markPaid(10L, " 555 "));
+
+        verify(orderRepository, never()).markPaid(any(), any(), any(), any());
+        verify(enrollmentRepository).save(any(Enrollment.class));
+    }
+
+    @Test
+    void paymentIdIsNotOverwrittenOnPaidOrder() {
+        Order order = order(Order.OrderStatus.PAID);
+        order.setPaymentId("555");
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+
+        orderService.attachPaymentId(10L, "777");
+
+        assertEquals("555", order.getPaymentId());
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void paymentIdIsAttachedToPendingOrder() {
+        Order order = order(Order.OrderStatus.PENDING);
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+
+        orderService.attachPaymentId(10L, " 777 ");
+
+        assertEquals("777", order.getPaymentId());
+        verify(orderRepository).save(order);
+    }
+
     private static User user() {
         User user = new User();
         user.setId(1L);

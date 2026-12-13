@@ -162,8 +162,17 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public boolean markPaid(Long orderId) {
+        return markPaid(orderId, null);
+    }
+
+    @Override
+    @Transactional
+    public boolean markPaid(Long orderId, String paymentId) {
         LocalDateTime now = LocalDateTime.now(clock);
-        int updated = orderRepository.markPaid(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now);
+        String payment = paymentId == null || paymentId.isBlank() ? null : paymentId.trim();
+        int updated = payment == null
+                ? orderRepository.markPaid(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)
+                : orderRepository.markPaidWithPayment(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now, payment);
         Order order = findOrder(orderId, "оплата");
 
         if (updated == 0) {
@@ -272,6 +281,11 @@ public class OrderServiceImpl implements OrderService {
             return;
         }
         Order order = findOrder(orderId, "привязка paymentId");
+        if (order.getStatus() != Order.OrderStatus.PENDING) {
+            log.warn("paymentId {} не привязан к заказу {}: статус {}, сохранённый paymentId {}",
+                    paymentId, orderId, order.getStatus(), order.getPaymentId());
+            return;
+        }
         order.setPaymentId(paymentId.trim());
         orderRepository.save(order);
     }

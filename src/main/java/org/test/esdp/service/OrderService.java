@@ -23,6 +23,8 @@ public interface OrderService {
 
     boolean markPaid(Long orderId);
 
+    boolean markPaid(Long orderId, String paymentId);
+
     boolean cancel(Long orderId);
 
     Order createForProduct(User user, Long productId);

@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.context.MessageSource;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.awt.image.BufferedImage;
@@ -23,8 +22,7 @@ class FileStorageServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        storage = new FileStorageServiceImpl(mock(MessageSource.class));
-        ReflectionTestUtils.setField(storage, "uploadDir", tempDir.toString());
+        storage = new FileStorageServiceImpl(mock(MessageSource.class), new LocalObjectStorage(tempDir));
     }
 
     @Test
@@ -77,6 +75,25 @@ class FileStorageServiceImplTest {
 
         byte[] png = new byte[]{(byte) 137, 'P', 'N', 'G', 13, 10, 26, 10};
         assertThrows(ResponseStatusException.class, () -> storage.save(file("cover.png", png), "products"));
+    }
+
+    @Test
+    void loadsSavedFileByPathWithOrWithoutUploadsPrefix() throws Exception {
+        byte[] png = new byte[]{(byte) 137, 'P', 'N', 'G', 13, 10, 26, 10, 1, 2, 3, 4};
+        String relative = storage.save(file("cover.png", png), "covers");
+
+        assertArrayEquals(png, storage.load(relative).orElseThrow().getInputStream().readAllBytes());
+        assertTrue(storage.load("/uploads/" + relative).isPresent());
+    }
+
+    @Test
+    void loadReturnsEmptyForMissingOrUnsafePaths() throws Exception {
+        Files.writeString(tempDir.getParent().resolve("secret.txt"), "secret");
+
+        assertTrue(storage.load("materials/absent.pdf").isEmpty());
+        assertTrue(storage.load("../secret.txt").isEmpty());
+        assertTrue(storage.load("/etc/passwd").isEmpty());
+        assertTrue(storage.load(null).isEmpty());
     }
 
     private MockMultipartFile file(String name, byte[] content) {

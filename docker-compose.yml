@@ -17,6 +17,17 @@ services:
       retries: 5
     restart: always
 
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: minio-main
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+    volumes:
+      - minio_data:/data
+    restart: always
+
   app:
     image: ghcr.io/bolot-azatov/esdp:latest
     build: .
@@ -32,6 +43,11 @@ services:
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
       UPLOAD_DIR: ${UPLOAD_DIR:-/app/uploads}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-esdp-uploads}
+      MINIO_MIGRATE_LOCAL: ${MINIO_MIGRATE_LOCAL:-true}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
       LIQUIBASE_CONTEXTS: ${LIQUIBASE_CONTEXTS:-prod}
       MAIL_HOST: ${MAIL_HOST:-localhost}
@@ -47,15 +63,23 @@ services:
       CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
       CAPTCHA_SECRET_KEY: ${CAPTCHA_SECRET_KEY:-}
       CAPTCHA_HOSTNAME: ${CAPTCHA_HOSTNAME:-}
+      FREEDOMPAY_ENABLED: ${FREEDOMPAY_ENABLED:-false}
+      FREEDOMPAY_API_URL: ${FREEDOMPAY_API_URL:-https://api.freedompay.kg}
+      FREEDOMPAY_MERCHANT_ID: ${FREEDOMPAY_MERCHANT_ID:-}
+      FREEDOMPAY_SECRET_KEY: ${FREEDOMPAY_SECRET_KEY:-}
+      FREEDOMPAY_TESTING_MODE: ${FREEDOMPAY_TESTING_MODE:-false}
     volumes:
       - uploads_data:/app/uploads
       - logs_data:/app/logs
     depends_on:
       postgres:
         condition: service_healthy
+      minio:
+        condition: service_started
     restart: always
 
 volumes:
   postgres_data:
   uploads_data:
+  minio_data:
   logs_data:

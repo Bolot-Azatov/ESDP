@@ -14,5 +14,5 @@ public class FreedomPayProperties {
     private String apiUrl = "https://api.freedompay.kg";
     private String merchantId = "";
     private String secretKey = "";
-    private boolean testingMode = true;
+    private boolean testingMode = false;
 }
