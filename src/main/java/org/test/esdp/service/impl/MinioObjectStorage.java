@@ -6,6 +6,7 @@ import io.minio.GetObjectResponse;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
 import io.minio.StatObjectArgs;
 import io.minio.errors.ErrorResponseException;
 import io.minio.errors.MinioException;
@@ -95,6 +96,18 @@ public class MinioObjectStorage implements ObjectStorage {
             throw new IOException("MinIO: не удалось проверить файл", e);
         } catch (MinioException | GeneralSecurityException e) {
             throw new IOException("MinIO: не удалось проверить файл", e);
+        }
+    }
+
+    @Override
+    public void delete(String key) throws IOException {
+        try {
+            client.removeObject(RemoveObjectArgs.builder()
+                    .bucket(bucket)
+                    .object(key)
+                    .build());
+        } catch (MinioException | GeneralSecurityException e) {
+            throw new IOException("MinIO: не удалось удалить файл", e);
         }
     }
 
