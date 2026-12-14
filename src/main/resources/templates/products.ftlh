@@ -1,5 +1,6 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
+<#import "macros/format.ftlh" as f>
 <#import "macros/pagination.ftlh" as pg>
 
 <#assign pageTitle><@spring.message "products.page.title"/></#assign>
@@ -66,7 +67,7 @@
                                         <p class="product-card__text"><#if text?length gt 160>${text[0..159]}…<#else>${text}</#if></p>
                                     </#if>
                                     <div class="product-card__foot">
-                                        <span class="product-card__price">${product.price} ${product.currency}</span>
+                                        <span class="product-card__price">${f.money(product.price, product.currency)}</span>
                                         <a href="/products/${product.id?c}" class="btn btn-sm btn-primary"><@spring.message "products.card.more"/> <i class="bi bi-arrow-up-right ms-1"></i></a>
                                     </div>
                                 </div>

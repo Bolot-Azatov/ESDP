@@ -7,9 +7,12 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.safety.Safelist;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.test.esdp.service.MarkdownService;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.regex.Pattern;
 
 @Service
@@ -32,6 +35,11 @@ public class MarkdownServiceImpl implements MarkdownService {
 
     private static final Document.OutputSettings OUTPUT_SETTINGS =
             new Document.OutputSettings().prettyPrint(false);
+
+    private static final String IMAGE_SIZES = "(max-width: 768px) 100vw, 900px";
+
+    @Value("${app.upload-dir:}")
+    private String uploadDir;
 
     private final Parser parser = Parser.builder().build();
 
@@ -77,9 +85,42 @@ public class MarkdownServiceImpl implements MarkdownService {
                 img.remove();
             } else {
                 img.attr("loading", "lazy");
+                String srcset = buildSrcset(src);
+                if (!srcset.isEmpty()) {
+                    img.attr("srcset", srcset);
+                    img.attr("sizes", IMAGE_SIZES);
+                }
             }
         }
         return document.body().html();
+    }
+
+    private String buildSrcset(String src) {
+        if (uploadDir == null || uploadDir.isBlank()) {
+            return "";
+        }
+
+        Path folder = Path.of(uploadDir).toAbsolutePath().normalize().resolve("content");
+        String name = src.substring("/uploads/content/".length());
+        int dot = name.lastIndexOf('.');
+        String baseName = name.substring(0, dot);
+        String extension = name.substring(dot);
+
+        StringBuilder srcset = new StringBuilder();
+        int[] widths = {480, 960};
+        for (int width : widths) {
+            String variant = baseName + "-" + width + "w" + extension;
+            if (Files.isRegularFile(folder.resolve(variant))) {
+                srcset.append("/uploads/content/").append(variant).append(" ").append(width).append("w, ");
+            }
+        }
+
+        if (srcset.length() == 0) {
+            return "";
+        }
+
+        srcset.append(src).append(" 1600w");
+        return srcset.toString();
     }
 
     private boolean looksLikeRichHtml(String text) {

@@ -82,11 +82,11 @@ public class AdminProductController {
             return "admin/product-form";
         }
 
+        String newCover = null;
         try {
             if (coverFile != null && !coverFile.isEmpty()) {
-                productForm.setCoverUrl(
-                        "/uploads/" + fileStorageService.save(coverFile, "covers")
-                );
+                newCover = "/uploads/" + fileStorageService.save(coverFile, "covers");
+                productForm.setCoverUrl(newCover);
             }
             if (pdfFile != null && !pdfFile.isEmpty()) {
                 productForm.setFileUrl(
@@ -94,6 +94,7 @@ public class AdminProductController {
                 );
             }
         } catch (ResponseStatusException ex) {
+            fileStorageService.delete(newCover);
             bindingResult.reject("upload", ex.getReason());
             addFormData(model);
             return "admin/product-form";
@@ -127,23 +128,36 @@ public class AdminProductController {
             return "admin/product-form";
         }
 
+        boolean hasNewCover = coverFile != null && !coverFile.isEmpty();
+        boolean hasNewPdf = pdfFile != null && !pdfFile.isEmpty();
+        String oldCover = null;
+        String oldPdf = null;
+        if (hasNewCover || hasNewPdf) {
+            ProductForm current = productService.toForm(id);
+            if (current != null) {
+                oldCover = current.getCoverUrl();
+                oldPdf = current.getFileUrl();
+            }
+        }
+
+        String newCover = null;
         try {
-            if (coverFile != null && !coverFile.isEmpty()) {
-                productForm.setCoverUrl(
-                        "/uploads/" + fileStorageService.save(coverFile, "covers")
-                );
+            if (hasNewCover) {
+                newCover = "/uploads/" + fileStorageService.save(coverFile, "covers");
+                productForm.setCoverUrl(newCover);
             } else if (productForm.getCoverUrl() == null ||
                     productForm.getCoverUrl().isBlank()) {
                 productForm.setCoverUrl(
                         productService.toForm(id).getCoverUrl()
                 );
             }
-            if (pdfFile != null && !pdfFile.isEmpty()) {
+            if (hasNewPdf) {
                 productForm.setFileUrl(
                         fileStorageService.save(pdfFile, "products")
                 );
             }
         } catch (ResponseStatusException ex) {
+            fileStorageService.delete(newCover);
             bindingResult.reject("upload", ex.getReason());
             model.addAttribute("productId", id);
             addFormData(model);
@@ -151,6 +165,13 @@ public class AdminProductController {
         }
 
         productService.update(id, productForm);
+
+        if (hasNewCover) {
+            fileStorageService.delete(oldCover);
+        }
+        if (hasNewPdf) {
+            fileStorageService.delete(oldPdf);
+        }
 
         redirectAttributes.addFlashAttribute(
                 "productMessage",

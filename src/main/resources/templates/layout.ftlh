@@ -1,6 +1,7 @@
 <#import "macros/cabinet.ftlh" as c>
 <#import "/spring.ftl" as spring>
 <#import "macros/brand.ftlh" as b>
+<#import "macros/payments.ftlh" as pay>
 
 
 <#macro ui key ru backOffice=false>
@@ -492,6 +493,8 @@
                         backOffice=ruOnly/>
                     </p>
 
+                    <@pay.logos/>
+
                 </div>
 
 
@@ -598,7 +601,7 @@
     </#if>
 
     <#if redesign>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+        <script src="/js/vendor/bootstrap/bootstrap.bundle.min.js"></script>
         <script src="/js/redesign/common.js"></script>
     <#if pages>
         <script src="/js/redesign/pages.js"></script>
@@ -798,6 +801,7 @@
                     <a href="/" class="footer__brand"><@b.logo/></a>
                     <p class="mt-3 mb-1"><@spring.message "footer.tagline"/></p>
                     <p><@spring.message "footer.countries"/></p>
+                    <@pay.logos/>
                 </div>
 
                 <div class="col-6 col-lg-2 offset-lg-1">
@@ -906,7 +910,7 @@
 
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="/js/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="/js/redesign/common.js"></script>
     <script src="/js/redesign/auth.js"></script>
     </body>

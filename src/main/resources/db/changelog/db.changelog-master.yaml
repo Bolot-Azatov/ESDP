@@ -110,3 +110,5 @@ databaseChangeLog:
       file: db/changelog/migrations/054_seed_presentation_catalog.yaml
   - include:
       file: db/changelog/migrations/055_seed_presentation_activity.yaml
+  - include:
+      file: db/changelog/migrations/054_fill_legal_pages.yaml
