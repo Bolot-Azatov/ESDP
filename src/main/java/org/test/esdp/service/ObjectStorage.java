@@ -16,6 +16,8 @@ public interface ObjectStorage {
 
     boolean exists(String key) throws IOException;
 
+    void delete(String key) throws IOException;
+
     boolean isRemote();
 
     String describe();
