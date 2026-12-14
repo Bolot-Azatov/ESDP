@@ -70,11 +70,6 @@ public class ContactController {
             return "contacts";
         }
 
-        if (captchaService.rejects(request)) {
-            model.addAttribute("captchaError", true);
-            return "contacts";
-        }
-
         try {
 
             rateLimitService.acquireAll(
@@ -99,6 +94,11 @@ public class ContactController {
                     ex.getRemainingMinutes()
             );
 
+            return "contacts";
+        }
+
+        if (captchaService.rejects(request)) {
+            model.addAttribute("captchaError", true);
             return "contacts";
         }
 

@@ -1,195 +1,222 @@
 package org.test.esdp.service.impl;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.benmanes.caffeine.cache.Expiry;
 import org.springframework.stereotype.Service;
 import org.test.esdp.exception.RateLimitExceededException;
 import org.test.esdp.service.RateLimitService;
+import org.test.esdp.util.RateLimitKeys;
 
 import java.time.Duration;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 public class RateLimitServiceImpl implements RateLimitService {
 
     static final int DEFAULT_MAX_KEYS = 10_000;
+    private static final int LOCK_COUNT = 64;
+    private final Cache<String, Attempt> attempts;
+    private final ReentrantLock[] locks = new ReentrantLock[LOCK_COUNT];
 
-    private final Map<String, Attempt> attempts;
+    private static final class Attempt {
+        private int count;
+        private final long expiresAt;
+
+        private Attempt(long expiresAt) {
+            this.count = 1;
+            this.expiresAt = expiresAt;
+        }
+    }
 
     public RateLimitServiceImpl() {
         this(DEFAULT_MAX_KEYS);
     }
 
     RateLimitServiceImpl(int maxKeys) {
-        this.attempts = new BoundedMap(maxKeys);
+        for (int i = 0; i < locks.length; i++) {
+            locks[i] = new ReentrantLock();
+        }
+        attempts = Caffeine.newBuilder()
+                .maximumSize(maxKeys)
+                .expireAfter(new Expiry<String, Attempt>() {
+                    @Override
+                    public long expireAfterCreate(String key, Attempt attempt, long currentTime) {
+                        return TimeUnit.MILLISECONDS.toNanos(
+                                Math.max(1L, attempt.expiresAt - System.currentTimeMillis()));
+                    }
+
+                    @Override
+                    public long expireAfterUpdate(String key, Attempt attempt,
+                                                  long currentTime, long currentDuration) {
+                        return currentDuration;
+                    }
+
+                    @Override
+                    public long expireAfterRead(String key, Attempt attempt,
+                                                long currentTime, long currentDuration) {
+                        return currentDuration;
+                    }
+                })
+                .build();
     }
 
-    private static class Attempt {
-
-        private int count;
-        private final long expiresAt;
-
-        private Attempt(int count, long expiresAt) {
-            this.count = count;
-            this.expiresAt = expiresAt;
-        }
+    private String safeKey(String key) {
+        return RateLimitKeys.boundedKey(key);
     }
 
-    private static class BoundedMap extends LinkedHashMap<String, Attempt> {
-
-        private final int maxKeys;
-
-        private BoundedMap(int maxKeys) {
-            super(16, 0.75f, true);
-            this.maxKeys = maxKeys;
-        }
-
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Attempt> eldest) {
-            return size() > maxKeys;
-        }
+    private int stripe(String key) {
+        return (key.hashCode() & Integer.MAX_VALUE) % LOCK_COUNT;
     }
 
-    @Override
-    public synchronized boolean tryAcquire(
-            String key,
-            int limit,
-            Duration window
-    ) {
-        long now = System.currentTimeMillis();
+    private Attempt current(String key, long now) {
+        Attempt attempt = attempts.getIfPresent(key);
+        if (attempt != null && attempt.expiresAt <= now) {
+            attempts.invalidate(key);
+            return null;
+        }
+        return attempt;
+    }
 
-        removeExpiredAttempts(now);
-
-        Attempt attempt = attempts.get(key);
-
+    private void record(String key, Duration window, long now) {
+        Attempt attempt = current(key, now);
         if (attempt == null) {
-            attempts.put(
-                    key,
-                    new Attempt(1, now + window.toMillis())
-            );
-
-            return true;
-        }
-
-        if (attempt.count >= limit) {
-            return false;
-        }
-
-        attempt.count++;
-
-        return true;
-    }
-
-    @Override
-    public synchronized boolean isBlocked(
-            String key,
-            int limit,
-            Duration window
-    ) {
-        long now = System.currentTimeMillis();
-
-        removeExpiredAttempts(now);
-
-        Attempt attempt = attempts.get(key);
-
-        return attempt != null && attempt.count >= limit;
-    }
-
-    @Override
-    public synchronized void recordAttempt(
-            String key,
-            Duration window
-    ) {
-        long now = System.currentTimeMillis();
-
-        removeExpiredAttempts(now);
-
-        Attempt attempt = attempts.get(key);
-
-        if (attempt == null) {
-            attempts.put(
-                    key,
-                    new Attempt(1, now + window.toMillis())
-            );
+            attempts.put(key, new Attempt(now + window.toMillis()));
         } else {
             attempt.count++;
         }
     }
 
     @Override
-    public synchronized long getRemainingSeconds(
-            String key,
-            Duration window
-    ) {
-        long now = System.currentTimeMillis();
-
-        removeExpiredAttempts(now);
-
-        Attempt attempt = attempts.get(key);
-
-        if (attempt == null) {
-            return 0;
+    public boolean tryAcquire(String rawKey, int limit, Duration window) {
+        String key = safeKey(rawKey);
+        ReentrantLock lock = locks[stripe(key)];
+        lock.lock();
+        try {
+            long now = System.currentTimeMillis();
+            Attempt attempt = current(key, now);
+            if (attempt != null && attempt.count >= limit) {
+                return false;
+            }
+            record(key, window, now);
+            return true;
+        } finally {
+            lock.unlock();
         }
-
-        long remainingMillis = attempt.expiresAt - now;
-
-        return Math.max(0, (remainingMillis + 999) / 1000);
     }
 
     @Override
-    public synchronized void reset(String key) {
-        attempts.remove(key);
+    public boolean isBlocked(String rawKey, int limit, Duration window) {
+        String key = safeKey(rawKey);
+        ReentrantLock lock = locks[stripe(key)];
+        lock.lock();
+        try {
+            Attempt attempt = current(key, System.currentTimeMillis());
+            return attempt != null && attempt.count >= limit;
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
-    public synchronized void release(String key) {
-        Attempt attempt = attempts.get(key);
+    public void recordAttempt(String rawKey, Duration window) {
+        String key = safeKey(rawKey);
+        ReentrantLock lock = locks[stripe(key)];
+        lock.lock();
+        try {
+            record(key, window, System.currentTimeMillis());
+        } finally {
+            lock.unlock();
+        }
+    }
 
-        if (attempt == null) {
+    @Override
+    public long getRemainingSeconds(String rawKey, Duration window) {
+        String key = safeKey(rawKey);
+        ReentrantLock lock = locks[stripe(key)];
+        lock.lock();
+        try {
+            long now = System.currentTimeMillis();
+            Attempt attempt = current(key, now);
+            return attempt == null ? 0 : Math.max(0, (attempt.expiresAt - now + 999) / 1000);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void reset(String rawKey) {
+        String key = safeKey(rawKey);
+        ReentrantLock lock = locks[stripe(key)];
+        lock.lock();
+        try {
+            attempts.invalidate(key);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void release(String rawKey) {
+        String key = safeKey(rawKey);
+        ReentrantLock lock = locks[stripe(key)];
+        lock.lock();
+        try {
+            Attempt attempt = current(key, System.currentTimeMillis());
+            if (attempt != null) {
+                if (attempt.count <= 1) {
+                    attempts.invalidate(key);
+                } else {
+                    attempt.count--;
+                }
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void acquireAll(Rule... rules) {
+        if (rules == null || rules.length == 0) {
             return;
         }
-
-        if (attempt.count <= 1) {
-            attempts.remove(key);
-        } else {
-            attempt.count--;
+        String[] keys = new String[rules.length];
+        int[] stripes = new int[rules.length];
+        for (int i = 0; i < rules.length; i++) {
+            keys[i] = safeKey(rules[i].key());
+            stripes[i] = stripe(keys[i]);
         }
-    }
-
-    synchronized int size() {
-        return attempts.size();
-    }
-
-    private void removeExpiredAttempts(long now) {
-        Iterator<Map.Entry<String, Attempt>> iterator = attempts.entrySet().iterator();
-
-        while (iterator.hasNext()) {
-            if (iterator.next().getValue().expiresAt <= now) {
-                iterator.remove();
+        int[] ordered = Arrays.stream(stripes).distinct().sorted().toArray();
+        for (int index : ordered) {
+            locks[index].lock();
+        }
+        try {
+            long now = System.currentTimeMillis();
+            long remaining = 0;
+            for (int i = 0; i < rules.length; i++) {
+                Attempt attempt = current(keys[i], now);
+                if (attempt != null && attempt.count >= rules[i].limit()) {
+                    remaining = Math.max(remaining,
+                            (attempt.expiresAt - now + 999) / 1000);
+                }
+            }
+            if (remaining > 0) {
+                throw new RateLimitExceededException(remaining);
+            }
+            for (int i = 0; i < rules.length; i++) {
+                record(keys[i], rules[i].window(), now);
+            }
+        } finally {
+            for (int i = ordered.length - 1; i >= 0; i--) {
+                locks[ordered[i]].unlock();
             }
         }
     }
 
-    @Override
-    public synchronized void acquireAll(Rule... rules) {
-
-        long remainingSeconds = 0;
-
-        for (Rule rule : rules) {
-            if (isBlocked(rule.key(), rule.limit(), rule.window())) {
-                remainingSeconds = Math.max(
-                        remainingSeconds,
-                        getRemainingSeconds(rule.key(), rule.window())
-                );
-            }
-        }
-
-        if (remainingSeconds > 0) {
-            throw new RateLimitExceededException(remainingSeconds);
-        }
-
-        for (Rule rule : rules) {
-            recordAttempt(rule.key(), rule.window());
-        }
+    int size() {
+        attempts.cleanUp();
+        return Math.toIntExact(attempts.estimatedSize());
     }
 }

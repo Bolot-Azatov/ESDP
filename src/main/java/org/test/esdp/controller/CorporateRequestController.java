@@ -71,17 +71,6 @@ public class CorporateRequestController {
             return redirectUrl;
         }
 
-        if (captchaService.rejects(request)) {
-
-            redirectAttributes.addFlashAttribute("captchaError", true);
-
-            redirectAttributes.addFlashAttribute(
-                    FORM_NAME, form
-            );
-
-            return redirectUrl;
-        }
-
         try {
 
             rateLimitService.acquireAll(
@@ -114,6 +103,12 @@ public class CorporateRequestController {
             return from.equals("corporate")
                     ? "forward:/corporate"
                     : "forward:/";
+        }
+
+        if (captchaService.rejects(request)) {
+            redirectAttributes.addFlashAttribute("captchaError", true);
+            redirectAttributes.addFlashAttribute(FORM_NAME, form);
+            return redirectUrl;
         }
 
         corporateRequestService.createRequest(form);

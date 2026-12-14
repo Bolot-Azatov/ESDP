@@ -148,7 +148,7 @@ public class SecurityConfig {
 
                 .addFilterBefore(
                         loginRateLimitFilter,
-                        UsernamePasswordAuthenticationFilter.class
+                        CaptchaLoginFilter.class
                 )
 
                 .formLogin(f -> f

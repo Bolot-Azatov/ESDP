@@ -243,6 +243,39 @@ class RateLimitServiceImplTest {
     }
 
     @Test
+    void longKeyIsBoundedAndStillRateLimited() {
+        String huge = "login:" + "x".repeat(5000);
+        rateLimitService.acquireAll(new RateLimitService.Rule(huge, 1, WINDOW));
+        assertThrows(RateLimitExceededException.class,
+                () -> rateLimitService.acquireAll(new RateLimitService.Rule(huge, 1, WINDOW)));
+    }
+
+    @Test
+    void concurrentRequestsRespectSameLimit() throws Exception {
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(8);
+        try {
+            java.util.List<java.util.concurrent.Callable<Boolean>> tasks = new java.util.ArrayList<>();
+            for (int i = 0; i < 40; i++) {
+                tasks.add(() -> {
+                    try {
+                        rateLimitService.acquireAll(new RateLimitService.Rule("same-ip", 5, WINDOW));
+                        return true;
+                    } catch (RateLimitExceededException ex) {
+                        return false;
+                    }
+                });
+            }
+            int accepted = 0;
+            for (java.util.concurrent.Future<Boolean> future : pool.invokeAll(tasks)) {
+                if (future.get()) accepted++;
+            }
+            assertEquals(5, accepted);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
     void shouldReleaseOneAttempt() {
         rateLimitService.recordAttempt("ip", WINDOW);
         rateLimitService.recordAttempt("ip", WINDOW);

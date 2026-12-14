@@ -7,10 +7,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.test.esdp.exception.RateLimitExceededException;
 import org.test.esdp.service.RateLimitService;
+import org.test.esdp.util.RateLimitKeys;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.Locale;
 
 public class LoginRateLimitFilter extends OncePerRequestFilter {
 
@@ -77,21 +77,11 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
     }
 
     private String getPairKey(HttpServletRequest request) {
-        return "login:pair:" + request.getRemoteAddr() + ":" + getEmail(request);
-    }
-
-    private String getEmail(HttpServletRequest request) {
-
-        String email = request.getParameter("email");
-
-        if (email == null) {
-            return "";
-        }
-
-        return email.trim().toLowerCase(Locale.ROOT);
+        return "login:pair:" + RateLimitKeys.clientIp(request.getRemoteAddr())
+                + ":" + RateLimitKeys.emailFingerprint(request.getParameter("email"));
     }
 
     private String getIpKey(HttpServletRequest request) {
-        return "login:ip:" + request.getRemoteAddr();
+        return "login:ip:" + RateLimitKeys.clientIp(request.getRemoteAddr());
     }
 }

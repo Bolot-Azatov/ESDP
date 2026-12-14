@@ -1,6 +1,8 @@
 package org.test.esdp.controller;
 
 import org.junit.jupiter.api.Test;
+import org.test.esdp.exception.RateLimitExceededException;
+import org.test.esdp.service.RateLimitService;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -10,8 +12,10 @@ import org.test.esdp.service.FeedbackService;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -19,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(controllers = ContactController.class)
@@ -69,6 +74,21 @@ class ContactControllerTest extends ControllerTestBase {
     void messageWithoutCsrfIsForbidden() throws Exception {
         mockMvc.perform(post("/contacts").param("name", "Гульмира"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void rateLimitRunsBeforeCaptcha() throws Exception {
+        doThrow(new RateLimitExceededException(90))
+                .when(rateLimitService).acquireAll(any(RateLimitService.Rule[].class));
+
+        mockMvc.perform(post("/contacts").with(csrf())
+                        .param("name", "Гульмира")
+                        .param("email", "gulmira@test.com")
+                        .param("message", "Хочу узнать о курсе"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "90"));
+
+        verify(captchaService, never()).rejects(any());
     }
 
     @Test
