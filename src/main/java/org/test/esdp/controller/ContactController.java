@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.FeedbackForm;
 import org.test.esdp.exception.RateLimitExceededException;
 import org.test.esdp.service.FeedbackService;
+import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
 
 import java.time.Duration;
@@ -25,6 +26,7 @@ public class ContactController {
 
     private final FeedbackService feedbackService;
     private final RateLimitService rateLimitService;
+    private final CaptchaService captchaService;
 
     @GetMapping("/contacts")
     public String contacts(HttpServletRequest request, Model model) {
@@ -65,6 +67,11 @@ public class ContactController {
         }
 
         if (result.hasErrors()) {
+            return "contacts";
+        }
+
+        if (captchaService.rejects(request)) {
+            model.addAttribute("captchaError", true);
             return "contacts";
         }
 

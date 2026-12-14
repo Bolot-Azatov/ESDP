@@ -46,6 +46,7 @@ import org.test.esdp.service.SupportService;
 import org.test.esdp.service.TrainingService;
 import org.test.esdp.service.UserService;
 import org.test.esdp.service.VideoPositionService;
+import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
 
 
@@ -113,6 +114,8 @@ class LessonControllerMvcTest {
 
     @MockitoBean
     protected RateLimitService rateLimitService;
+    @MockitoBean
+    protected CaptchaService captchaService;
 
     private User user;
     private Enrollment enrollment;
@@ -215,6 +218,29 @@ class LessonControllerMvcTest {
                 .andExpect(redirectedUrl("/learn/5/lessons/20"));
 
         verify(progressService).completeItem(enrollment, lesson);
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "STUDENT")
+    void trainingCannotBeCompletedManually() throws Exception {
+        lesson.setItemType(ModuleItem.ItemType.NEURO_TRAINING);
+
+        mockMvc.perform(post("/learn/5/lessons/20/complete").with(csrf()))
+                .andExpect(status().isBadRequest());
+
+        verify(progressService, never()).completeItem(any(), any());
+    }
+
+    @Test
+    @WithMockUser(username = EMAIL, roles = "STUDENT")
+    void ritualCannotBeCompletedManually() throws Exception {
+        lesson.setItemType(ModuleItem.ItemType.NEURO_RITUAL);
+        when(ritualService.findByModuleItemId(20L)).thenReturn(Optional.of(new NeuroRitual()));
+
+        mockMvc.perform(post("/learn/5/lessons/20/complete").with(csrf()))
+                .andExpect(status().isBadRequest());
+
+        verify(progressService, never()).completeItem(any(), any());
     }
 
     @Test

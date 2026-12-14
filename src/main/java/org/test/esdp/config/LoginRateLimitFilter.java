@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.test.esdp.exception.RateLimitExceededException;
 import org.test.esdp.service.RateLimitService;
 
 import java.io.IOException;
@@ -15,7 +16,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
 
     private static final Duration WINDOW = Duration.ofMinutes(15);
 
-    private static final int EMAIL_LIMIT = 5;
+    private static final int PAIR_LIMIT = 5;
     private static final int IP_LIMIT = 20;
 
     private final RateLimitService rateLimitService;
@@ -40,36 +41,25 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        String emailKey = getEmailKey(request);
-        String ipKey = getIpKey(request);
+        try {
 
-        long remainingSeconds = 0;
-
-        if (rateLimitService.isBlocked(emailKey, EMAIL_LIMIT, WINDOW)) {
-            remainingSeconds = rateLimitService.getRemainingSeconds(
-                    emailKey, WINDOW
+            rateLimitService.acquireAll(
+                    new RateLimitService.Rule(getPairKey(request), PAIR_LIMIT, WINDOW),
+                    new RateLimitService.Rule(getIpKey(request), IP_LIMIT, WINDOW)
             );
-        }
 
-        if (rateLimitService.isBlocked(ipKey, IP_LIMIT, WINDOW)) {
-            remainingSeconds = Math.max(
-                    remainingSeconds,
-                    rateLimitService.getRemainingSeconds(ipKey, WINDOW)
-            );
-        }
-
-        if (remainingSeconds > 0) {
+        } catch (RateLimitExceededException ex) {
 
             request.setAttribute(
                     "rateLimitMinutes",
-                    Math.max(1, (remainingSeconds + 59) / 60)
+                    ex.getRemainingMinutes()
             );
 
             response.setStatus(429);
 
             response.setHeader(
                     "Retry-After",
-                    String.valueOf(remainingSeconds)
+                    String.valueOf(ex.getRemainingSeconds())
             );
 
             request.getRequestDispatcher("/login-rate-limited")
@@ -81,25 +71,24 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    public void recordFailure(HttpServletRequest request) {
-        rateLimitService.recordAttempt(getEmailKey(request), WINDOW);
-        rateLimitService.recordAttempt(getIpKey(request), WINDOW);
-    }
-
     public void recordSuccess(HttpServletRequest request) {
-        rateLimitService.reset(getEmailKey(request));
+        rateLimitService.reset(getPairKey(request));
+        rateLimitService.release(getIpKey(request));
     }
 
-    private String getEmailKey(HttpServletRequest request) {
+    private String getPairKey(HttpServletRequest request) {
+        return "login:pair:" + request.getRemoteAddr() + ":" + getEmail(request);
+    }
+
+    private String getEmail(HttpServletRequest request) {
 
         String email = request.getParameter("email");
 
         if (email == null) {
-            email = "";
+            return "";
         }
 
-        return "login:email:"
-                + email.trim().toLowerCase(Locale.ROOT);
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 
     private String getIpKey(HttpServletRequest request) {

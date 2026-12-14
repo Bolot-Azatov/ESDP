@@ -3,6 +3,8 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .quiz__intro {
@@ -14,14 +16,19 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+    min-width: 0;
 }
 
 .quiz__question {
+    min-width: 0;
+    max-width: 100%;
     margin: 0;
     padding: 16px;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--bg);
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .quiz__question.is-missing {
@@ -35,6 +42,9 @@
     font-weight: 600;
     float: left;
     width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .quiz__number {
@@ -46,6 +56,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
 }
 
 .quiz__option {
@@ -57,6 +68,15 @@
     border-radius: 10px;
     background: var(--w);
     cursor: pointer;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.quiz__option span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .quiz__option:has(input:checked) {
@@ -83,6 +103,10 @@
     border-left: 4px solid var(--moss);
     border-radius: 12px;
     background: var(--bg);
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .quiz__result--failed {
@@ -111,6 +135,6 @@
 }
 
 /* Answer key is displayed only after the student passes the quiz. */
-.quiz__review { margin: 16px 0; padding-top: 12px; border-top: 1px solid var(--line); }
-.quiz__review-item { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: var(--w); }
+.quiz__review { margin: 16px 0; padding-top: 12px; border-top: 1px solid var(--line); min-width: 0; }
+.quiz__review-item { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: var(--w); min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 .quiz__review-item p { margin: 6px 0 0; color: var(--mut); }

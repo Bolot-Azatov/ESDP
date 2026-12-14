@@ -24,7 +24,6 @@
         toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     }
 
-    // Закрывать мобильное меню только при переходе по ссылке, а не при раскрытии dropdown.
     const menu = document.getElementById("navMenu");
     if (menu) {
         menu.querySelectorAll(".nav-link:not(.dropdown-toggle), .dropdown-item").forEach(link => {

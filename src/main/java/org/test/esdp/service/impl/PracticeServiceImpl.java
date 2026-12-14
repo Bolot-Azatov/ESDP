@@ -27,6 +27,7 @@ import org.test.esdp.service.AccessService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.EnrollmentService;
 import org.test.esdp.service.NotificationService;
+import org.test.esdp.service.ProgressService;
 import org.test.esdp.service.PracticeService;
 
 import java.time.Clock;
@@ -49,6 +50,7 @@ public class PracticeServiceImpl implements PracticeService {
     private final Clock clock;
     private final MessageSourceAccessor messages;
     private final NotificationService notificationService;
+    private final ProgressService progressService;
 
     @Override
     @Transactional
@@ -213,6 +215,10 @@ public class PracticeServiceImpl implements PracticeService {
 
         practiceSubmissionRepository.save(submission);
         log.info("Куратор {} проверил задание {} со статусом {}", curator.getId(), id, newStatus);
+
+        if (newStatus == PracticeSubmission.ReviewStatus.APPROVED && submission.getEnrollment() != null) {
+            progressService.completeItem(submission.getEnrollment(), submission.getModuleItem());
+        }
 
         if (submission.getEnrollment() != null) {
             String messageKey = newStatus == PracticeSubmission.ReviewStatus.APPROVED

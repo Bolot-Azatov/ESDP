@@ -9,6 +9,7 @@ import org.test.esdp.service.FeedbackService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -68,5 +69,19 @@ class ContactControllerTest extends ControllerTestBase {
     void messageWithoutCsrfIsForbidden() throws Exception {
         mockMvc.perform(post("/contacts").param("name", "Гульмира"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void messageWithoutCaptchaIsNotSaved() throws Exception {
+        when(captchaService.rejects(any())).thenReturn(true);
+
+        mockMvc.perform(post("/contacts").with(csrf())
+                        .param("name", "Гульмира")
+                        .param("email", "gulmira@test.com")
+                        .param("message", "Хочу узнать о курсе"))
+                .andExpect(view().name("contacts"))
+                .andExpect(model().attribute("captchaError", true));
+
+        verify(feedbackService, never()).save(any());
     }
 }

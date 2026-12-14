@@ -18,6 +18,13 @@
         </#if>
         <input type="hidden" name="token" value="${(resetPasswordForm.token)!''}">
 
+        <#if rateLimitMinutes??>
+            <div class="auth-alert auth-alert--error mb-3" role="alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <span>${springMacroRequestContext.getMessage("auth.rateLimit.exceeded", [rateLimitMinutes?c])}</span>
+            </div>
+        </#if>
+
         <@spring.bind "resetPasswordForm.password"/>
         <div class="mb-3">
             <div class="form-floating pw-field">

@@ -27,6 +27,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class CorporateReportServiceImpl implements CorporateReportService {
 
+    private static final String FORMULA_PREFIXES = "=+-@";
+
     private final EnrollmentRepository enrollmentRepository;
     private final CourseService courseService;
     private final ProgressService progressService;
@@ -40,7 +42,7 @@ public class CorporateReportServiceImpl implements CorporateReportService {
         Map<String, List<Integer>> percentsByCompany = new LinkedHashMap<>();
 
         for (Enrollment enrollment : enrollmentRepository.findCorporateWithDetails()) {
-            String company = enrollment.getCompanyName();
+            String company = enrollment.getCompany().getName();
             if (!studentsByCompany.containsKey(company)) {
                 studentsByCompany.put(company, new HashSet<>());
                 percentsByCompany.put(company, new ArrayList<>());
@@ -124,9 +126,30 @@ public class CorporateReportServiceImpl implements CorporateReportService {
                 line.append(';');
             }
             String value = values[i] == null ? "" : values[i];
-            line.append('"').append(value.replace("\"", "\"\"")).append('"');
+            line.append('"').append(neutralizeFormula(value).replace("\"", "\"\"")).append('"');
         }
         line.append("\r\n");
         return line.toString();
+    }
+
+    // Защита от CSV-инъекции (OWASP CSV Injection): Excel и LibreOffice выполняют ячейку как формулу,
+    // если она начинается с = + - @, в том числе после пробелов, табуляции или переводов строки.
+    // Апостроф в начале заставляет показать значение как обычный текст.
+    private String neutralizeFormula(String value) {
+        if (value.isEmpty()) {
+            return value;
+        }
+        char first = value.charAt(0);
+        if (first == '\t' || first == '\r') {
+            return "'" + value;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (Character.isWhitespace(c) || Character.isISOControl(c)) {
+                continue;
+            }
+            return FORMULA_PREFIXES.indexOf(c) >= 0 ? "'" + value : value;
+        }
+        return value;
     }
 }

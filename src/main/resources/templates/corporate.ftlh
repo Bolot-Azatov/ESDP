@@ -1,6 +1,7 @@
 <#import "/spring.ftl" as spring>
 <#import "layout.ftlh" as l>
 <#import "macros/i18n.ftlh" as i>
+<#import "macros/captcha.ftlh" as cap>
 
 <#macro field path id label type="text" col="col-md-6" maxlength="">
     <@spring.bind path/>
@@ -31,7 +32,9 @@
     {"num":"3", "icon":"bi-bar-chart-line"}
 ]>
 
-<@l.main title=i.t("corporate.page.title") redesign=true pages=true>
+<#assign pageHeading = (page.title)!i.t("corporate.page.title")>
+
+<@l.main title=pageHeading redesign=true pages=true>
 
     <header class="page-head">
         <div class="container">
@@ -42,8 +45,12 @@
                 </ol>
             </nav>
             <span class="eyebrow mt-3" style="color:#A9C6FF">${i.t("corporate.page.eyebrow")}</span>
-            <h1>${i.t("corporate.page.title")}</h1>
-            <p class="page-head__lead">${i.t("corporate.page.lead")}</p>
+            <h1>${pageHeading}</h1>
+            <#if page?? && page.html?has_content>
+                <div class="page-head__lead" data-zoomable>${page.html?no_esc}</div>
+            <#else>
+                <p class="page-head__lead">${i.t("corporate.page.lead")}</p>
+            </#if>
             <div class="d-flex flex-wrap gap-2 mt-4">
                 <a href="#request" class="btn btn-light btn-lg text-primary">${i.t("corporate.action.btn")} <i class="bi bi-arrow-down ms-1"></i></a>
             </div>
@@ -156,6 +163,7 @@
                             </div>
 
                             <div class="col-12">
+                                <@cap.widget alertClass="alert alert-danger"/>
                                 <button type="submit" class="btn btn-primary btn-lg w-100">${i.t("home.corporate.button")} <i class="bi bi-send ms-1"></i></button>
                             </div>
                         </div>

@@ -115,7 +115,14 @@ active="enrollments">
                        id="grantCompany"
                        name="companyName"
                        maxlength="150"
+                       list="companyOptions"
+                       autocomplete="off"
                        value="${grantAccessForm.companyName!""}">
+                <datalist id="companyOptions">
+                    <#list companies as company>
+                        <option value="${company.name}">
+                    </#list>
+                </datalist>
                 <div class="form-text">${c.t("admin.enrollments.companyHint")}</div>
                 <@fieldErrors "grantAccessForm.companyName"/>
             </div>

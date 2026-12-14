@@ -11,6 +11,8 @@ import org.test.esdp.service.TelegramLinkService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -83,6 +85,18 @@ class TelegramWebhookControllerTest extends ControllerTestBase {
         ArgumentCaptor<TelegramUpdate> captor = ArgumentCaptor.forClass(TelegramUpdate.class);
         verify(linkService).handleUpdate(captor.capture());
         assertNull(captor.getValue().message());
+    }
+
+    @Test
+    void errorWhileHandlingStillAnswersOk() throws Exception {
+        when(bot.acceptsWebhookSecret("s3cret")).thenReturn(true);
+        doThrow(new IllegalStateException("db down")).when(linkService).handleUpdate(any());
+
+        mockMvc.perform(post("/telegram/webhook")
+                        .header(SECRET_HEADER, "s3cret")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(START_UPDATE))
+                .andExpect(status().isOk());
     }
 
     private static final String START_UPDATE = """

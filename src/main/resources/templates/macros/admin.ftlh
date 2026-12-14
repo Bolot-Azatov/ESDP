@@ -96,6 +96,9 @@
                     <a href="/admin/corporate-clients"<#if active == "corporateClients" || path?starts_with("/admin/corporate-clients")> class="is-active" aria-current="page"</#if>>
                         <i class="bi bi-people"></i> ${c.t("admin.menu.corporateClients")}
                     </a>
+                    <a href="/admin/pages"<#if active == "pages" || path?starts_with("/admin/pages")> class="is-active" aria-current="page"</#if>>
+                        <i class="bi bi-file-earmark-richtext"></i> ${c.t("admin.menu.pages")}
+                    </a>
 
                     <div class="cab-nav__group">${c.t("admin.menu.group.links")}</div>
                     <a href="/curator">
