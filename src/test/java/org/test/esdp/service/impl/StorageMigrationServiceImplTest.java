@@ -168,6 +168,12 @@ class StorageMigrationServiceImplTest {
         }
 
         @Override
+        public void delete(String key) {
+            objects.remove(key);
+            types.remove(key);
+        }
+
+        @Override
         public boolean isRemote() {
             return true;
         }
