@@ -30,9 +30,10 @@ public class CompanyServiceImpl implements CompanyService {
         if (existing.isPresent()) {
             return existing.get();
         }
-        Company company = Company.builder()
-                .name(normalized)
-                .build();
-        return companyRepository.save(company);
+        companyRepository.insertIfAbsent(normalized);
+
+        return companyRepository.findByNameIgnoreCase(normalized)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Не удалось найти компанию после создания"));
     }
 }
