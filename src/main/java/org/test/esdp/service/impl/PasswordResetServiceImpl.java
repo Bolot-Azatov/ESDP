@@ -20,12 +20,14 @@ import org.test.esdp.service.PasswordResetService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.test.esdp.exception.InvalidTokenException;
 import org.test.esdp.service.UserSessionService;
+import org.test.esdp.util.RateLimitKeys;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 import org.test.esdp.service.RateLimitService;
 import java.time.Duration;
@@ -51,28 +53,32 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     @Override
     @Transactional
     public void requestReset(String email, String clientIp) {
+        checkRequestRateLimit(email, clientIp);
+        issueResetEmail(email.trim().toLowerCase(Locale.ROOT));
+    }
 
-        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
-        String ip = clientIp.trim();
+    @Override
+    @Transactional
+    public boolean requestResetWithCaptcha(String email, String clientIp, BooleanSupplier captchaRejects) {
+        checkRequestRateLimit(email, clientIp);
+        if (captchaRejects.getAsBoolean()) {
+            return true;
+        }
+        issueResetEmail(email.trim().toLowerCase(Locale.ROOT));
+        return false;
+    }
 
+    private void checkRequestRateLimit(String email, String clientIp) {
+        String ip = RateLimitKeys.clientIp(clientIp);
+        String pair = "forgot-password:pair:" + ip + ":" + RateLimitKeys.emailFingerprint(email);
         rateLimitService.acquireAll(
-                new RateLimitService.Rule(
-                        "forgot-password:minute:" + cleanEmail,
-                        1,
-                        Duration.ofMinutes(1)
-                ),
-                new RateLimitService.Rule(
-                        "forgot-password:hour:" + cleanEmail,
-                        5,
-                        Duration.ofHours(1)
-                ),
-                new RateLimitService.Rule(
-                        "forgot-password:ip:" + ip,
-                        20,
-                        Duration.ofHours(1)
-                )
+                new RateLimitService.Rule(pair + ":minute", 1, Duration.ofMinutes(1)),
+                new RateLimitService.Rule(pair + ":hour", 5, Duration.ofHours(1)),
+                new RateLimitService.Rule("forgot-password:ip:" + ip, 20, Duration.ofHours(1))
         );
+    }
 
+    private void issueResetEmail(String cleanEmail) {
         Optional<User> optionalUser = userRepository.findByEmail(cleanEmail);
 
         if (optionalUser.isEmpty()) {

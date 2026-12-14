@@ -67,10 +67,6 @@ public class AuthController {
         if(bindingResult.hasErrors()) {
             return "register";
         }
-        if (captchaService.rejects(request)) {
-            model.addAttribute("captchaError", true);
-            return "register";
-        }
         try {
             rateLimitService.acquireAll(
                     new RateLimitService.Rule(
@@ -81,6 +77,10 @@ public class AuthController {
             );
         } catch (RateLimitExceededException ex) {
             rejectByRateLimit(ex, response, model);
+            return "register";
+        }
+        if (captchaService.rejects(request)) {
+            model.addAttribute("captchaError", true);
             return "register";
         }
         try{
@@ -174,14 +174,13 @@ public class AuthController {
             return "forgot-password";
         }
 
-        if (captchaService.rejects(request)) {
-            model.addAttribute("captchaError", true);
-            model.addAttribute("email", email);
-            return "forgot-password";
-        }
-
         try {
-            passwordResetService.requestReset(email, request.getRemoteAddr());
+            if (passwordResetService.requestResetWithCaptcha(
+                    email, request.getRemoteAddr(), () -> captchaService.rejects(request))) {
+                model.addAttribute("captchaError", true);
+                model.addAttribute("email", email);
+                return "forgot-password";
+            }
 
         } catch (RateLimitExceededException ex) {
 

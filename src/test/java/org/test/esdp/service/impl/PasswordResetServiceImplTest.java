@@ -305,17 +305,44 @@ class PasswordResetServiceImplTest {
     }
 
     @Test
-    void emailMinuteLimitStillAppliesAcrossDifferentIps() {
+    void differentIpDoesNotBlockAccountReset() {
         when(userRepository.findByEmail("student@test.local"))
                 .thenReturn(Optional.of(user));
 
         resetService.requestReset("student@test.local", "192.0.2.10");
-        assertThrows(RateLimitExceededException.class, () ->
-                resetService.requestReset("student@test.local", "198.51.100.8")
-        );
+        assertDoesNotThrow(() -> resetService.requestReset(
+                "student@test.local", "198.51.100.8"));
 
-        verify(emailService, times(1))
+        verify(emailService, times(2))
                 .send(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void attackerIpsCannotExhaustVictimsOtherIpQuota() {
+        when(userRepository.findByEmail("student@test.local"))
+                .thenReturn(Optional.of(user));
+        for (int i = 1; i <= 5; i++) {
+            resetService.requestReset("student@test.local", "203.0.113." + i);
+        }
+        assertDoesNotThrow(() -> resetService.requestReset(
+                "student@test.local", "198.51.100.42"));
+    }
+
+    @Test
+    void rejectedLimitPreventsCaptchaCall() {
+        resetService.requestReset("student@test.local", "192.0.2.10");
+        assertThrows(RateLimitExceededException.class,
+                () -> resetService.requestResetWithCaptcha(
+                        "student@test.local", "192.0.2.10",
+                        () -> { throw new AssertionError("Cloudflare must not be called"); }));
+    }
+
+    @Test
+    void acceptedLimitChecksCaptchaBeforeAccessingUser() {
+        boolean captchaRejected = resetService.requestResetWithCaptcha(
+                "student@test.local", "192.0.2.10", () -> true);
+        assertTrue(captchaRejected);
+        verifyNoInteractions(userRepository);
     }
 
     private PasswordResetToken token(String value, LocalDateTime expiresAt) {

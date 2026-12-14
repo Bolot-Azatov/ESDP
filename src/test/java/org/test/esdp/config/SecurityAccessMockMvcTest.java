@@ -2,6 +2,8 @@ package org.test.esdp.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.servlet.Filter;
+import org.springframework.security.web.FilterChainProxy;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -17,6 +19,8 @@ import org.test.esdp.service.PracticeService;
 import org.test.esdp.service.UserService;
 import org.test.esdp.service.CaptchaService;
 import org.test.esdp.service.RateLimitService;
+
+import java.util.List;
 
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -51,6 +55,21 @@ class SecurityAccessMockMvcTest {
     private RateLimitService rateLimitService;
     @MockitoBean
     private CaptchaService captchaService;
+
+    @Autowired
+    private FilterChainProxy springSecurityFilterChain;
+
+    @Test
+    void loginRateLimitFilterRunsBeforeCloudflareCaptchaFilter() {
+        List<Filter> filters = springSecurityFilterChain.getFilters("/login");
+        int limit = -1;
+        int captcha = -1;
+        for (int i = 0; i < filters.size(); i++) {
+            if (filters.get(i) instanceof LoginRateLimitFilter) limit = i;
+            if (filters.get(i) instanceof CaptchaLoginFilter) captcha = i;
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(limit >= 0 && captcha > limit);
+    }
 
     @Test
     void guestIsRedirectedFromProtectedPages() throws Exception {

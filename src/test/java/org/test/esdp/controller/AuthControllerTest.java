@@ -20,10 +20,13 @@ import org.test.esdp.service.EmailVerificationService;
 import org.test.esdp.service.PasswordResetService;
 import org.test.esdp.service.RateLimitService;
 
+import java.util.function.BooleanSupplier;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -238,7 +241,7 @@ class AuthControllerTest extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(view().name("forgot-password-sent"));
 
-        verify(passwordResetService).requestReset(STUDENT, "127.0.0.1");
+        verify(passwordResetService).requestResetWithCaptcha(eq(STUDENT), eq("127.0.0.1"), any(BooleanSupplier.class));
     }
 
     @Test
@@ -252,13 +255,13 @@ class AuthControllerTest extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(view().name("forgot-password-sent"));
 
-        verify(passwordResetService).requestReset(STUDENT, "203.0.113.9");
+        verify(passwordResetService).requestResetWithCaptcha(eq(STUDENT), eq("203.0.113.9"), any(BooleanSupplier.class));
     }
 
     @Test
     void forgotPasswordRateLimitReturns429WithRetryAfter() throws Exception {
-        doThrow(new RateLimitExceededException(121))
-                .when(passwordResetService).requestReset(STUDENT, "203.0.113.9");
+        when(passwordResetService.requestResetWithCaptcha(eq(STUDENT), eq("203.0.113.9"), any(BooleanSupplier.class)))
+                .thenThrow(new RateLimitExceededException(121));
 
         mockMvc.perform(post("/forgot-password").with(csrf())
                         .with(request -> {
@@ -498,6 +501,19 @@ class AuthControllerTest extends ControllerTestBase {
     }
 
     @Test
+    void registrationRateLimitRejectsBeforeCaptcha() throws Exception {
+        doThrow(new RateLimitExceededException(67))
+                .when(rateLimitService).acquireAll(any(RateLimitService.Rule[].class));
+
+        mockMvc.perform(registerRequest("secret123", "secret123"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "67"));
+
+        verify(captchaService, never()).rejects(any());
+        verify(userService, never()).register(any());
+    }
+
+    @Test
     void registerWithoutCaptchaIsRejected() throws Exception {
         when(captchaService.rejects(any())).thenReturn(true);
 
@@ -512,11 +528,14 @@ class AuthControllerTest extends ControllerTestBase {
     void forgotPasswordWithoutCaptchaIsRejected() throws Exception {
         when(captchaService.rejects(any())).thenReturn(true);
 
+        when(passwordResetService.requestResetWithCaptcha(eq(STUDENT), anyString(), any(BooleanSupplier.class)))
+                .thenAnswer(call -> call.<BooleanSupplier>getArgument(2).getAsBoolean());
+
         mockMvc.perform(post("/forgot-password").with(csrf()).param("email", STUDENT))
                 .andExpect(view().name("forgot-password"))
                 .andExpect(model().attribute("captchaError", true));
 
-        verify(passwordResetService, never()).requestReset(anyString(), anyString());
+        verify(passwordResetService).requestResetWithCaptcha(eq(STUDENT), anyString(), any(BooleanSupplier.class));
     }
 
     @Test
