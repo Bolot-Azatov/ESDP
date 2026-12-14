@@ -204,6 +204,12 @@ public class AdminModuleController {
             return "admin/item-form";
         }
 
+        boolean hasNewPdf = pdfFile != null && !pdfFile.isEmpty();
+        String oldPdf = null;
+        if (hasNewPdf) {
+            oldPdf = adminModuleService.getItem(id).getAttachmentUrl();
+        }
+
         if (!savePdf(form, pdfFile, result)) {
             ModuleItem item = adminModuleService.getItem(id);
             addItemFormPage(item.getModule(), item, model);
@@ -215,10 +221,17 @@ public class AdminModuleController {
         try {
             item = adminModuleService.updateItem(id, form);
         } catch (IllegalArgumentException ex) {
+            if (hasNewPdf) {
+                fileStorageService.delete(form.getAttachmentUrl());
+            }
             result.rejectValue("moduleId", "admin.itemForm.moduleInvalid");
             ModuleItem currentItem = adminModuleService.getItem(id);
             addItemFormPage(currentItem.getModule(), currentItem, model);
             return "admin/item-form";
+        }
+
+        if (hasNewPdf) {
+            fileStorageService.delete(oldPdf);
         }
 
         if (!Objects.equals(previousModuleId, item.getModule().getId())) {

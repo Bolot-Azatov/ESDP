@@ -2,6 +2,7 @@
 <#import "macros/i18n.ftlh" as i>
 <#import "layout.ftlh" as l>
 <#import "macros/format.ftlh" as f>
+<#import "macros/payments.ftlh" as pay>
 
 <#function lines value>
     <#local result = []>
@@ -39,7 +40,7 @@
 <#assign curatorHtml = curatorInfoHtml!"">
 <#assign certificateHtml = certificateRulesHtml!"">
 <#assign hasSupport = curatorHtml?has_content || certificateHtml?has_content>
-<#assign price = course.price?string("#,##0") + " " + course.currency>
+<#assign price = f.money(course.price, course.currency)>
 
 <@l.main title=text.title redesign=true
          styles=["/css/content.css", "/css/redesign/public.css", "/css/redesign/course.css"]
@@ -126,7 +127,11 @@
                                 <p class="small text-secondary mb-2"><@spring.message "course.buy.loginHint"/></p>
                             </#if>
 
+                            <#if !hasAccess>
+                                <p class="small text-secondary mb-2"><@spring.message "course.buy.offerNote"/> <a href="/legal/offer"><@spring.message "course.buy.offerLink"/></a></p>
+                            </#if>
                             <a href="#program" class="btn btn-outline-primary w-100"><@spring.message "course.buy.viewProgram"/></a>
+                            <@pay.logos/>
                             <ul class="buy-card__perks">
                                 <li><i class="bi bi-person-check"></i> <@spring.message "course.curator.title"/></li>
                                 <#if certificateHtml?has_content>

@@ -66,7 +66,7 @@ public class OrderController {
         if (freedomPayService != null && freedomPayService.isEnabled()) {
             if (order.getAmount() != null && order.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
                 orderService.markPaid(order.getId());
-                redirectAttributes.addFlashAttribute("paymentSuccess", "Доступ открыт!");
+                redirectAttributes.addFlashAttribute("paymentSuccess", "cabinet.payment.free");
                 return "redirect:/cabinet/orders";
             }
             try {
@@ -74,11 +74,11 @@ public class OrderController {
                 return "redirect:" + redirectUrl;
             } catch (Exception e) {
                 log.error("Не удалось инициировать оплату заказа #{}: {}", order.getId(), e.getMessage());
-                redirectAttributes.addFlashAttribute("paymentError", "Не удалось перейти к оплате. Попробуйте ещё раз в списке заказов.");
+                redirectAttributes.addFlashAttribute("paymentError", "cabinet.payment.initFailed");
                 return "redirect:/cabinet/orders";
             }
         }
-        redirectAttributes.addFlashAttribute("orderCreated", "Заказ создан и ожидает оплаты");
+        redirectAttributes.addFlashAttribute("orderCreated", "cabinet.orders.created");
         return "redirect:/cabinet/orders";
     }
 }

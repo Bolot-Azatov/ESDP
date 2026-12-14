@@ -1,5 +1,6 @@
 <#import "../macros/cabinet.ftlh" as c>
 <#import "../macros/admin.ftlh" as a>
+<#import "../macros/format.ftlh" as f>
 <#import "../macros/pagination.ftlh" as pg>
 
 <#assign crumbs = [
@@ -47,7 +48,7 @@ topActionLabel=c.t("admin.products.new")>
                             ${c.t("admin.products.type." + product.productType)}
                         </td>
                         <td data-label="${c.t("admin.courses.col.price")}">
-                            ${product.price} ${product.currency}
+                            ${f.money(product.price, product.currency)}
                         </td>
                         <td data-label="${c.t("admin.products.col.file")}">
                             <#if product.fileUrl?has_content>

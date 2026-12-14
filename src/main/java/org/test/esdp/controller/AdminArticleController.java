@@ -97,8 +97,17 @@ public class AdminArticleController {
             return "admin/article-form";
         }
 
+        boolean hasNewCover = coverFile != null && !coverFile.isEmpty();
+        String oldCover = null;
+        if (hasNewCover) {
+            ArticleForm current = articleService.toForm(id);
+            if (current != null) {
+                oldCover = current.getCoverUrl();
+            }
+        }
+
         try {
-            if (coverFile != null && !coverFile.isEmpty()) {
+            if (hasNewCover) {
                 articleForm.setCoverUrl("/uploads/" + fileStorageService.save(coverFile, "covers"));
             } else if (articleForm.getCoverUrl() == null || articleForm.getCoverUrl().isBlank()) {
                 articleForm.setCoverUrl(articleService.toForm(id).getCoverUrl());
@@ -110,6 +119,10 @@ public class AdminArticleController {
         }
 
         articleService.update(id, articleForm);
+
+        if (hasNewCover) {
+            fileStorageService.delete(oldCover);
+        }
         redirectAttributes.addFlashAttribute("articleMessage", messages.getMessage("admin.articles.saved"));
         return "redirect:/admin/articles";
     }

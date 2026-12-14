@@ -92,7 +92,7 @@
                         <td data-label="" class="text-nowrap text-end">
                             <a href="/learn/${p.courseId}/lessons/${p.itemId}" class="btn btn-sm btn-outline-primary">${c.t("cabinet.practices.toLesson")}</a>
                             <button type="button" class="pr-toggle ms-2"
-                                    aria-label="${c.t("cabinet.practices.openHint")?html}"
+                                    aria-label="${c.t("cabinet.practices.openHint")}"
                                     aria-expanded="false"
                                     aria-controls="practice-detail-${p.submissionId?c}">
                                 <i class="bi bi-chevron-down" aria-hidden="true"></i>

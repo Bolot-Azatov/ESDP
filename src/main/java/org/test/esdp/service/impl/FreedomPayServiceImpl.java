@@ -91,7 +91,7 @@ public class FreedomPayServiceImpl implements FreedomPayService {
         params.put("pg_description", description);
         params.put("pg_result_url", baseUrl + "/payments/freedompay/result");
         params.put("pg_request_method", "POST");
-        params.put("pg_success_url", baseUrl + "/payments/freedompay/success");
+        params.put("pg_success_url", baseUrl + "/payments/freedompay/success/" + order.getId());
         params.put("pg_success_url_method", "GET");
         params.put("pg_failure_url", baseUrl + "/payments/freedompay/failure");
         params.put("pg_failure_url_method", "GET");

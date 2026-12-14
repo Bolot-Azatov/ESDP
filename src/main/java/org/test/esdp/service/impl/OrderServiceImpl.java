@@ -19,6 +19,7 @@ import org.test.esdp.repository.ProductRepository;
 import org.test.esdp.repository.UserRepository;
 import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
+import org.test.esdp.util.LogMasks;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -161,8 +162,17 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public boolean markPaid(Long orderId) {
+        return markPaid(orderId, null);
+    }
+
+    @Override
+    @Transactional
+    public boolean markPaid(Long orderId, String paymentId) {
         LocalDateTime now = LocalDateTime.now(clock);
-        int updated = orderRepository.markPaid(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now);
+        String payment = paymentId == null || paymentId.isBlank() ? null : paymentId.trim();
+        int updated = payment == null
+                ? orderRepository.markPaid(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now)
+                : orderRepository.markPaidWithPayment(orderId, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now, payment);
         Order order = findOrder(orderId, "оплата");
 
         if (updated == 0) {
@@ -222,8 +232,8 @@ public class OrderServiceImpl implements OrderService {
             log.info("Повторный заказ PENDING для пользователя id={} и продукта {} не создан", user.getId(), productId);
             return existing.get();
         }
-        log.info("Создан заказ {} (PENDING) на продукт {} для пользователя id={}",
-                savedOrder.getId(), productId, user.getId());
+        log.info("Создан заказ {} (PENDING) на продукт {} для пользователя {}",
+                savedOrder.getId(), productId, LogMasks.maskEmail(user.getEmail()));
         orderEventService.record(savedOrder, OrderEvent.Action.CREATED, null, Order.OrderStatus.PENDING,
                 "Продукт «" + product.getTitle() + "», сумма " + savedOrder.getAmount() + " " + savedOrder.getCurrency());
         return savedOrder;
@@ -271,6 +281,11 @@ public class OrderServiceImpl implements OrderService {
             return;
         }
         Order order = findOrder(orderId, "привязка paymentId");
+        if (order.getStatus() != Order.OrderStatus.PENDING) {
+            log.warn("paymentId {} не привязан к заказу {}: статус {}, сохранённый paymentId {}",
+                    paymentId, orderId, order.getStatus(), order.getPaymentId());
+            return;
+        }
         order.setPaymentId(paymentId.trim());
         orderRepository.save(order);
     }

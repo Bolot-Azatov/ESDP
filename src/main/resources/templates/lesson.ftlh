@@ -199,7 +199,7 @@
                     <div id="schulte-board" style="display: none; flex-direction: column; gap: 14px;">
                         <div class="schulte-meta">
                             <span>${c.t("lesson.schulte.nextNumber")}: <b id="schulte-target">1</b></span>
-                            <span>${c.t("lesson.schulte.timer")}: <b id="schulte-timer" data-seconds-label="${c.t("lesson.schulte.seconds")?html}">0.0 ${c.t("lesson.schulte.seconds")}</b></span>
+                            <span>${c.t("lesson.schulte.timer")}: <b id="schulte-timer" data-seconds-label="${c.t("lesson.schulte.seconds")}">0.0 ${c.t("lesson.schulte.seconds")}</b></span>
                             <span>${c.t("lesson.schulte.mistakes")}: <b id="schulte-mistakes-text">0</b></span>
                         </div>
                         <div id="schulte-grid" class="schulte" aria-label="${c.t("lesson.schulte.title")}"></div>
@@ -301,7 +301,7 @@
     </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="/js/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script src="/js/redesign/common.js"></script>
 <script src="/js/redesign/cabinet.js"></script>
 </body>

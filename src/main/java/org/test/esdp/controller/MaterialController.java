@@ -2,8 +2,6 @@ package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -22,13 +20,13 @@ import org.test.esdp.model.User;
 import org.test.esdp.service.AccessService;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
+import org.test.esdp.service.FileStorageService;
 import org.test.esdp.service.UserService;
+import org.test.esdp.util.StorageKeys;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Optional;
 
 @Controller
 @RequiredArgsConstructor
@@ -39,9 +37,7 @@ public class MaterialController {
     private final AccessService accessService;
     private final CourseService courseService;
     private final ContentTranslationService contentTranslationService;
-
-    @Value("${app.upload-dir}")
-    private String uploadDir;
+    private final FileStorageService fileStorageService;
 
     @GetMapping("/materials/{itemId}")
     public ResponseEntity<Resource> downloadMaterial(@PathVariable Long itemId,
@@ -62,16 +58,15 @@ public class MaterialController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Материал отсутствует");
         }
 
-        Path base = Path.of(uploadDir).toAbsolutePath().normalize();
-        Path file = base.resolve(attachmentUrl).normalize();
+        String key = StorageKeys.normalize(attachmentUrl);
+        Optional<Resource> resource = fileStorageService.load(attachmentUrl);
 
-        if (!file.startsWith(base) || !Files.exists(file)) {
-            log.warn("Попытка доступа к несуществующему файлу или Path Traversal: {}", file);
+        if (key == null || resource.isEmpty()) {
+            log.warn("Материал {} не найден в хранилище", itemId);
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Файл не найден");
         }
 
-        Resource resource = new FileSystemResource(file);
-        String fileName = buildDownloadName(itemText.getTitle(), file);
+        String fileName = buildDownloadName(itemText.getTitle(), key);
 
         ContentDisposition disposition = ContentDisposition.attachment()
                 .filename(fileName, StandardCharsets.UTF_8)
@@ -79,32 +74,20 @@ public class MaterialController {
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
-                .contentType(detectContentType(file))
-                .body(resource);
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(MediaType.parseMediaType(StorageKeys.contentType(key)))
+                .body(resource.get());
     }
 
-    private MediaType detectContentType(Path file) {
-        try {
-            String type = Files.probeContentType(file);
-            if (type != null) {
-                return MediaType.parseMediaType(type);
-            }
-        } catch (IOException e) {
-            log.warn("Не удалось определить тип файла {}", file.getFileName());
-        }
-        return MediaType.APPLICATION_OCTET_STREAM;
-    }
-
-    private String buildDownloadName(String title, Path file) {
-        String diskName = file.getFileName().toString();
-        String extension = "";
-        int dot = diskName.lastIndexOf('.');
-        if (dot >= 0) {
-            extension = diskName.substring(dot);
+    private String buildDownloadName(String title, String key) {
+        String storedName = StorageKeys.fileName(key);
+        String extension = StorageKeys.extension(key);
+        if (!extension.isEmpty()) {
+            extension = "." + extension;
         }
 
         if (title == null || title.isBlank()) {
-            return diskName;
+            return storedName;
         }
 
         String name = title.trim().replaceAll("[\\\\/:*?<>|\\r\\n]", "_");

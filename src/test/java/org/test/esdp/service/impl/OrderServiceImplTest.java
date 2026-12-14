@@ -19,6 +19,8 @@ import org.test.esdp.repository.EnrollmentRepository;
 import org.test.esdp.repository.OrderRepository;
 import org.test.esdp.repository.ProductRepository;
 import org.test.esdp.service.OrderEventService;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -46,7 +48,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@ExtendWith({MockitoExtension.class, OutputCaptureExtension.class})
 class OrderServiceImplTest {
 
     @Mock
@@ -430,6 +432,43 @@ class OrderServiceImplTest {
         assertFalse(orderService.hasPaidProduct(user, null));
     }
 
+    @Test
+    void paymentIdIsSavedInTheSameUpdateAsPaidStatus() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        when(orderRepository.markPaidWithPayment(10L, Order.OrderStatus.PENDING, Order.OrderStatus.PAID, now, "555"))
+                .thenReturn(1);
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order(Order.OrderStatus.PAID)));
+        when(enrollmentRepository.findByUserIdAndCourseId(1L, 5L)).thenReturn(Optional.empty());
+
+        assertTrue(orderService.markPaid(10L, " 555 "));
+
+        verify(orderRepository, never()).markPaid(any(), any(), any(), any());
+        verify(enrollmentRepository).save(any(Enrollment.class));
+    }
+
+    @Test
+    void paymentIdIsNotOverwrittenOnPaidOrder() {
+        Order order = order(Order.OrderStatus.PAID);
+        order.setPaymentId("555");
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+
+        orderService.attachPaymentId(10L, "777");
+
+        assertEquals("555", order.getPaymentId());
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void paymentIdIsAttachedToPendingOrder() {
+        Order order = order(Order.OrderStatus.PENDING);
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+
+        orderService.attachPaymentId(10L, " 777 ");
+
+        assertEquals("777", order.getPaymentId());
+        verify(orderRepository).save(order);
+    }
+
     private static User user() {
         User user = new User();
         user.setId(1L);
@@ -503,5 +542,21 @@ class OrderServiceImplTest {
     void guestHasNoPaidProducts() {
         assertTrue(orderService.getPaidProducts(null).isEmpty());
         verifyNoInteractions(orderRepository);
+    }
+
+    @Test
+    void createForProductMasksUserEmailInLogs(CapturedOutput output) {
+        User user = user();
+        Product product = product();
+        Order saved = productOrder(Order.OrderStatus.PENDING);
+        when(productRepository.findByIdAndIsPublishedTrue(7L)).thenReturn(Optional.of(product));
+        when(orderRepository.findFirstByUserIdAndProductIdAndStatus(1L, 7L, Order.OrderStatus.PENDING))
+                .thenReturn(Optional.empty());
+        when(orderRepository.saveAndFlush(any(Order.class))).thenReturn(saved);
+
+        orderService.createForProduct(user, 7L);
+
+        assertTrue(output.getOut().contains("s***@test.local"));
+        assertFalse(output.getOut().contains("student@test.local"));
     }
 }

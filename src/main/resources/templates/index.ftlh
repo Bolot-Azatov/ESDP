@@ -192,7 +192,7 @@
                                 </#if>
                                 <div class="course-card__foot">
                                     <div class="course-card__price">
-                                        <small><@spring.message "course.buy.price"/></small>${course.price?string("#,##0")} ${course.currency}
+                                        <small><@spring.message "course.buy.price"/></small>${f.money(course.price, course.currency)}
                                     </div>
                                     <a href="/courses/${course.id?c}" class="btn btn-primary">
                                         <@spring.message "home.programs.details"/> <i class="bi bi-arrow-up-right ms-1"></i>

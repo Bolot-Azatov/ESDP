@@ -80,3 +80,7 @@
     <#local month = springMacroRequestContext.getMessage("date.month." + value.monthValue?c)>
     <#return springMacroRequestContext.getMessage("date.dayMonth", [value.dayOfMonth?c, month])>
 </#function>
+
+<#function money amount currency>
+    <#return amount?string("#,##0.##") + " " + springMacroRequestContext.getMessage("currency." + currency, currency)>
+</#function>

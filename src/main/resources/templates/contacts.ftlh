@@ -26,6 +26,8 @@
 </#macro>
 
 <#assign contactItems = [
+{"icon":"bi-building", "label":i.t("contacts.info.company"), "value":i.t("contacts.info.companyPlaceholder")},
+{"icon":"bi-card-text", "label":i.t("contacts.info.inn"), "value":i.t("contacts.info.innPlaceholder")},
 {"icon":"bi-telephone", "label":i.t("contacts.info.phone"), "value":i.t("contacts.info.phonePlaceholder")},
 {"icon":"bi-envelope", "label":"Email:", "value":i.t("contacts.info.emailValue")},
 {"icon":"bi-geo-alt", "label":i.t("contacts.info.address"), "value":i.t("contacts.info.addressPlaceholder")},
@@ -54,14 +56,14 @@
                     <h2 class="section-title">${i.t("contacts.info.title")}</h2>
                     <div class="d-grid gap-2 mt-4">
                         <#list contactItems as item>
-                            <#if item.value?has_content && !item.value?starts_with("[")>
+                            <#if item.value?has_content>
                                 <div class="contact-card" data-reveal style="--d:${((item?index + 1) * 0.05)?c}s">
                                     <div class="icon-badge"><i class="bi ${item.icon}"></i></div>
                                     <div>
                                         <small>${item.label}</small>
-                                        <b>${item.value}</b>
+                                        <b<#if item.value?starts_with("[")> class="placeholder-text"</#if>>${item.value}</b>
                                     </div>
-                                    <#if item.icon != "bi-clock">
+                                    <#if item.icon != "bi-clock" && !item.value?starts_with("[")>
                                         <button type="button" class="copy-btn btn btn-sm btn-outline-primary"
                                                 data-contact-copy data-copy-text="${item.value}"
                                                 data-copy-label="${i.t('contacts.info.copy')}"
