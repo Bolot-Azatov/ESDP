@@ -50,6 +50,19 @@ public class LocalObjectStorage implements ObjectStorage {
     }
 
     @Override
+    public void delete(String key) throws IOException {
+        Path target = resolve(key);
+        if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            return;
+        }
+        if (Files.isSymbolicLink(target) ||
+                !target.getParent().toRealPath().startsWith(base.toRealPath())) {
+            throw new IOException("Недопустимый путь файла");
+        }
+        Files.deleteIfExists(target);
+    }
+
+    @Override
     public boolean isRemote() {
         return false;
     }
