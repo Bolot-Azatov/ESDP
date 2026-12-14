@@ -60,7 +60,7 @@
                    class="form-control<#if error> is-invalid</#if>"
                    id="email"
                    name="email"
-                   value="${(loginEmail!"")}"
+                   value="${loginEmail!''}"
                    placeholder="name@example.com"
                    autocomplete="email"
                    required>

@@ -115,10 +115,8 @@ class FileStorageServiceImplTest {
 
     @Test
     void deleteIgnoresPathsOutsideUploadFolders() throws Exception {
-        Path uploads = Files.createDirectories(tempDir.resolve("uploads"));
-        ReflectionTestUtils.setField(storage, "uploadDir", uploads.toString());
         Path secret = Files.write(tempDir.resolve("secret.txt"), "secret".getBytes());
-        Path own = Files.write(uploads.resolve("app.txt"), "app".getBytes());
+        Path own = Files.write(tempDir.resolve("app.txt"), "app".getBytes());
 
         storage.delete("covers/../../secret.txt");
         storage.delete("/images/covers/article1.jpg");

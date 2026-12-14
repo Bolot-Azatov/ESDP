@@ -35,9 +35,17 @@ public class FileCleanupServiceImpl implements FileCleanupService {
     @Value("${app.upload-dir}")
     private String uploadDir;
 
+    @Value("${app.storage.minio.endpoint:}")
+    private String minioEndpoint;
+
     @Override
     @Scheduled(cron = "0 30 3 * * *")
     public void cleanContentFolder() {
+        // Этот проход работает только с локальными файлами, не с объектами MinIO.
+        if (minioEndpoint != null && !minioEndpoint.isBlank()) {
+            log.debug("Локальная очистка отключена: файлы хранятся в MinIO");
+            return;
+        }
         Path folder = Path.of(uploadDir).toAbsolutePath().normalize().resolve("content");
         if (!Files.isDirectory(folder)) {
             return;
