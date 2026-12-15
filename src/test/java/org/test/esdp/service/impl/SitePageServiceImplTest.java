@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -36,6 +37,7 @@ class SitePageServiceImplTest {
 
     @Test
     void pageIsLoadedBySlugInRequestedLanguage() {
+        when(sitePageRepository.findBySlugAndLang("legal-offer", "ru")).thenReturn(Optional.empty());
         when(sitePageRepository.findBySlugAndLang("legal-offer", "ky"))
                 .thenReturn(Optional.of(page("legal-offer", "ky", "Ачык оферта", "<p>Текст</p>")));
 
@@ -93,6 +95,39 @@ class SitePageServiceImplTest {
 
         assertThrows(ResponseStatusException.class, () -> service().save("nope", ContentLanguage.RU, form));
         verify(sitePageRepository, never()).save(any());
+    }
+
+    @Test
+    void photoIsTakenFromRussianPage() {
+        SitePage base = page("expert", "ru", "Зарина Осмоналиева", "<p>Био</p>");
+        base.setImageUrl("/uploads/covers/photo.jpg");
+        SitePage ky = page("expert", "ky", "Зарина Осмоналиева", "<p>Био</p>");
+        ky.setSubtitle("Brain Ecology негиздөөчүсү");
+        when(sitePageRepository.findBySlugAndLang("expert", "ru")).thenReturn(Optional.of(base));
+        when(sitePageRepository.findBySlugAndLang("expert", "ky")).thenReturn(Optional.of(ky));
+
+        SitePageView view = service().getPage("expert", ContentLanguage.KY);
+
+        assertEquals("Brain Ecology негиздөөчүсү", view.getSubtitle());
+        assertEquals("/uploads/covers/photo.jpg", view.getImageUrl());
+    }
+
+    @Test
+    void newPhotoIsSavedToRussianPage() {
+        SitePage base = page("expert", "ru", "Эксперт", "<p>Текст</p>");
+        when(sitePageRepository.findBySlugAndLang("expert", "ru")).thenReturn(Optional.of(base));
+        when(sitePageRepository.findBySlugAndLang("expert", "en")).thenReturn(Optional.empty());
+        SitePageForm form = new SitePageForm();
+        form.setTitle("Expert");
+        form.setSubtitle("  Founder  ");
+        form.setImageUrl("/uploads/covers/new.jpg");
+
+        service().save("expert", ContentLanguage.EN, form);
+
+        assertEquals("/uploads/covers/new.jpg", base.getImageUrl());
+        ArgumentCaptor<SitePage> captor = ArgumentCaptor.forClass(SitePage.class);
+        verify(sitePageRepository, times(2)).save(captor.capture());
+        assertEquals("Founder", captor.getAllValues().get(0).getSubtitle());
     }
 
     private SitePage page(String slug, String lang, String title, String content) {

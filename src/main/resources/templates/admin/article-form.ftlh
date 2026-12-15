@@ -40,7 +40,7 @@ css=["content.css"]
 js=["unsaved-guard.js"]
 hasRichEditor=true>
 
-    <form method="post" action="${formAction}" data-dirty-form novalidate>
+    <form enctype="multipart/form-data" method="post" action="${formAction}" data-dirty-form novalidate>
         <#if _csrf??>
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         </#if>

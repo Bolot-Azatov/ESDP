@@ -228,3 +228,8 @@ a.contact-card:hover { border-color: var(--be-blue-400); box-shadow: var(--be-sh
     overflow-wrap: anywhere;
     word-break: break-word;
 }
+.expert-content { font-size: 1.1rem; line-height: 1.8; color: var(--be-gray-700); }
+.expert-content h2 { font-size: 1.6rem; color: var(--be-gray-900); margin: 2.25rem 0 1rem; }
+.expert-content h2:first-child { margin-top: 0; }
+.expert-content ul { padding-left: 1.25rem; margin-bottom: 1.25rem; }
+.expert-content blockquote { margin: 1.5rem 0; padding: 1.25rem 1.5rem; border-left: 4px solid var(--be-blue-400); background: var(--be-gray-100, #F3F6FB); border-radius: 0 1rem 1rem 0; font-style: italic; }

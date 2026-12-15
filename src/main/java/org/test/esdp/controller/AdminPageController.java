@@ -11,9 +11,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.dto.SitePageForm;
 import org.test.esdp.model.ContentLanguage;
+import org.test.esdp.service.FileStorageService;
 import org.test.esdp.service.SitePageService;
 
 @Controller
@@ -21,6 +24,7 @@ import org.test.esdp.service.SitePageService;
 public class AdminPageController {
 
     private final SitePageService sitePageService;
+    private final FileStorageService fileStorageService;
     private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/pages")
@@ -47,6 +51,7 @@ public class AdminPageController {
             @RequestParam(defaultValue = "ru") String lang,
             @Valid @ModelAttribute("pageForm") SitePageForm form,
             BindingResult result,
+            @RequestParam(value = "photoFile", required = false) MultipartFile photoFile,
             Model model,
             RedirectAttributes redirectAttributes
     ) {
@@ -55,7 +60,33 @@ public class AdminPageController {
             fillForm(model, slug, language);
             return "admin/page-form";
         }
-        sitePageService.save(slug, language, form);
+
+        boolean hasNewPhoto = photoFile != null && !photoFile.isEmpty();
+        String oldPhoto = null;
+        form.setImageUrl(null);
+        if (hasNewPhoto) {
+            oldPhoto = sitePageService.getForm(slug, language).getImageUrl();
+            try {
+                form.setImageUrl("/uploads/" + fileStorageService.save(photoFile, "covers"));
+            } catch (ResponseStatusException ex) {
+                result.reject("upload", ex.getReason());
+                fillForm(model, slug, language);
+                return "admin/page-form";
+            }
+        }
+
+        try {
+            sitePageService.save(slug, language, form);
+        } catch (RuntimeException ex) {
+            if (hasNewPhoto) {
+                fileStorageService.delete(form.getImageUrl());
+            }
+            throw ex;
+        }
+
+        if (hasNewPhoto && oldPhoto != null) {
+            fileStorageService.delete(oldPhoto);
+        }
         redirectAttributes.addFlashAttribute("pageSuccess", messages.getMessage("admin.pages.saved"));
         return "redirect:/admin/pages/" + slug + "?lang=" + language.getCode();
     }
