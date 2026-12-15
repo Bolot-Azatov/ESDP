@@ -16,6 +16,10 @@
 
 <@a.admin title=c.t("admin.dashboard.pageTitle") pageTitle=c.t("admin.dashboard.title") active="dashboard">
 
+    <#if variantsMessage??>
+        <div class="be-alert be-alert--success mb-3" role="status"><i class="bi bi-check-circle"></i><span>${variantsMessage}</span></div>
+    </#if>
+
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-4" data-reveal style="--d:0.00s">
             <a href="/admin/users" class="kpi">
@@ -270,6 +274,17 @@
                 <p class="mb-0">${c.t("admin.dashboard.noRevenue")}</p>
             </div>
         </#if>
+    </section>
+
+    <section class="panel mt-4">
+        <h2 class="panel__title">${c.t("admin.dashboard.variants.title")}</h2>
+        <p class="text-secondary mb-3">${c.t("admin.dashboard.variants.hint")}</p>
+        <form method="post" action="/admin/image-variants">
+            <#if _csrf??>
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+            </#if>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-images me-1"></i>${c.t("admin.dashboard.variants.button")}</button>
+        </form>
     </section>
 
 </@a.admin>

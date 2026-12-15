@@ -198,6 +198,40 @@ public class FileStorageServiceImpl implements FileStorageService {
         }
     }
 
+    @Override
+    public int createMissingVariants(String path) {
+        String key = StorageKeys.normalize(path);
+        if (key == null || !key.startsWith("content/") || key.toLowerCase(Locale.ROOT).endsWith(".webp")) {
+            return 0;
+        }
+        String extension = key.substring(key.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        try {
+            Optional<Resource> resource = objectStorage.get(key);
+            if (resource.isEmpty()) {
+                return 0;
+            }
+            BufferedImage image;
+            try (InputStream stream = resource.get().getInputStream()) {
+                image = ImageIO.read(stream);
+            }
+            if (image == null) {
+                return 0;
+            }
+            int created = 0;
+            for (int width : VARIANT_WIDTHS) {
+                String variant = variantKey(key, width);
+                if (image.getWidth() > width && !objectStorage.exists(variant)) {
+                    putBytes(variant, resized(image, width, extension));
+                    created++;
+                }
+            }
+            return created;
+        } catch (IOException | RuntimeException ex) {
+            log.warn("Не удалось создать копии для {}: {}", key, ex.getMessage());
+            return 0;
+        }
+    }
+
     private boolean isUsed(String key) {
         if (sitePageRepository == null) {
             return false;

@@ -194,6 +194,30 @@ class FileStorageServiceImplTest {
         assertFalse(Files.exists(pdf));
     }
 
+    @Test
+    void missingVariantsAreCreatedForOldImage() throws Exception {
+        Path folder = Files.createDirectories(tempDir.resolve("content"));
+        Files.write(folder.resolve("old.png"), png(1200, 600));
+        Files.write(folder.resolve("old-480w.png"), png(480, 240));
+
+        int created = storage.createMissingVariants("/uploads/content/old.png");
+
+        assertEquals(1, created);
+        assertTrue(Files.exists(folder.resolve("old-960w.png")));
+        assertEquals(0, storage.createMissingVariants("/uploads/content/old.png"));
+    }
+
+    @Test
+    void missingVariantsAreNotCreatedForSmallOrMissingImages() throws Exception {
+        Path folder = Files.createDirectories(tempDir.resolve("content"));
+        Files.write(folder.resolve("small.png"), png(300, 200));
+
+        assertEquals(0, storage.createMissingVariants("/uploads/content/small.png"));
+        assertEquals(0, storage.createMissingVariants("/uploads/content/missing.png"));
+        assertEquals(0, storage.createMissingVariants("/uploads/materials/doc.pdf"));
+        assertFalse(Files.exists(folder.resolve("small-480w.png")));
+    }
+
     private byte[] png(int width, int height) throws Exception {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
