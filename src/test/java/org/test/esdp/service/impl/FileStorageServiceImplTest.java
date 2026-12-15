@@ -6,6 +6,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.context.MessageSource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.repository.SitePageRepository;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -15,6 +16,7 @@ import javax.imageio.ImageIO;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class FileStorageServiceImplTest {
     @TempDir Path tempDir;
@@ -164,6 +166,32 @@ class FileStorageServiceImplTest {
 
         assertFalse(Files.exists(original));
         assertFalse(Files.exists(small));
+    }
+
+    @Test
+    void deleteKeepsFileThatIsStillUsedByAnotherRecord() throws Exception {
+        SitePageRepository repository = mock(SitePageRepository.class);
+        when(repository.countRowsMentioning("%shared.pdf%")).thenReturn(1L);
+        FileStorageServiceImpl service = new FileStorageServiceImpl(mock(MessageSource.class), new LocalObjectStorage(tempDir), repository);
+        Path folder = Files.createDirectories(tempDir.resolve("materials"));
+        Path pdf = Files.write(folder.resolve("shared.pdf"), "%PDF-1.7".getBytes());
+
+        service.delete("/uploads/materials/shared.pdf");
+
+        assertTrue(Files.exists(pdf));
+    }
+
+    @Test
+    void deleteRemovesFileWithoutOtherReferences() throws Exception {
+        SitePageRepository repository = mock(SitePageRepository.class);
+        when(repository.countRowsMentioning("%alone.pdf%")).thenReturn(0L);
+        FileStorageServiceImpl service = new FileStorageServiceImpl(mock(MessageSource.class), new LocalObjectStorage(tempDir), repository);
+        Path folder = Files.createDirectories(tempDir.resolve("materials"));
+        Path pdf = Files.write(folder.resolve("alone.pdf"), "%PDF-1.7".getBytes());
+
+        service.delete("/uploads/materials/alone.pdf");
+
+        assertFalse(Files.exists(pdf));
     }
 
     private byte[] png(int width, int height) throws Exception {
