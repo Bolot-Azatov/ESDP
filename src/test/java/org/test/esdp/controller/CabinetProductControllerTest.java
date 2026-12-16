@@ -71,6 +71,7 @@ class CabinetProductControllerTest extends ControllerTestBase {
         mockMvc.perform(get("/cabinet/products/7/download"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Type", "application/pdf"))
+                .andExpect(header().string("Cache-Control", "no-store, private"))
                 .andExpect(header().string("Content-Disposition", containsString("attachment")))
                 .andExpect(content().string(containsString("%PDF-1.7")));
     }
