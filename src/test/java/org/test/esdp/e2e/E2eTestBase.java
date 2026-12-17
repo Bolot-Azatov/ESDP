@@ -12,10 +12,13 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Map;
 
@@ -25,6 +28,7 @@ public abstract class E2eTestBase {
 
     private static final Map<String, String> SKIP_DOWNLOAD =
             Map.of("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1");
+    private static final Path SCREENSHOT_DIR = Path.of("target", "e2e-screenshots");
 
     private static boolean chromiumInstalled;
     private static Playwright playwright;
@@ -35,6 +39,18 @@ public abstract class E2eTestBase {
 
     protected BrowserContext context;
     protected Page page;
+
+    @RegisterExtension
+    final AfterTestExecutionCallback screenshotOnFailure = extensionContext -> {
+        if (extensionContext.getExecutionException().isPresent() && page != null && !page.isClosed()) {
+            String name = extensionContext.getRequiredTestClass().getSimpleName() + "-"
+                    + extensionContext.getRequiredTestMethod().getName() + "-"
+                    + extensionContext.getDisplayName();
+            page.screenshot(new Page.ScreenshotOptions()
+                    .setPath(SCREENSHOT_DIR.resolve(name.replaceAll("[^\\w.-]+", "_") + ".png"))
+                    .setFullPage(true));
+        }
+    };
 
     @BeforeAll
     static void openBrowser() throws Exception {
