@@ -65,4 +65,13 @@ class ExpertAndFooterPagesMvcTest {
                 .andExpect(content().string(containsString("mailto:brainecology.kg@gmail.com")))
                 .andExpect(content().string(not(containsString("tel:["))));
     }
+
+    @Test
+    void aboutPageShowsMethodologyModelAndLearningTools() throws Exception {
+        mockMvc.perform(get("/about"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/images/about/brain-ecology-model.webp")))
+                .andExpect(content().string(containsString("Brain Profile")))
+                .andExpect(content().string(not(containsString("about.values"))));
+    }
 }

@@ -238,3 +238,12 @@ a.contact-card:hover { border-color: var(--be-blue-400); box-shadow: var(--be-sh
 .doc-card figcaption { padding: 1rem .5rem .25rem; display: flex; flex-direction: column; gap: .25rem; }
 .doc-card figcaption b { color: var(--be-gray-900); font-size: 1.05rem; }
 .doc-card figcaption span { color: var(--be-gray-500); font-size: .95rem; }
+.expert-content h3 { font-size: 1.2rem; color: var(--be-blue-700); margin: 1.5rem 0 .5rem; }
+.about-model { position: sticky; top: 100px; margin: 0; }
+.about-model img { width: 100%; height: auto; border-radius: 1.5rem; box-shadow: 0 10px 30px rgba(15, 30, 61, .08); }
+.principles { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; padding: 0; margin: 0; list-style: none; }
+.principles li { display: inline-flex; align-items: center; gap: .45rem; padding: .65rem 1.15rem; border-radius: 999px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(15, 30, 61, .08); font-weight: 700; color: var(--be-gray-900); }
+.principles li i { color: var(--be-blue-700); }
+.principles-note { max-width: 780px; margin: 2rem auto 0; text-align: center; font-size: 1.05rem; color: var(--be-gray-700); }
+.principles-note__warning { display: inline-block; padding: .75rem 1.1rem; border-radius: 1rem; background: #FFF6E5; color: #8A5A00; font-size: .95rem; }
+.about-quote p.about-quote__closing { margin-top: 1.25rem; font-size: 1rem; opacity: .85; }
