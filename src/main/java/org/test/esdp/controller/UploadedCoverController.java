@@ -36,16 +36,12 @@ public class UploadedCoverController {
     }
 
     private ResponseEntity<Resource> serve(String folder, String name) {
-        if (!name.matches(
-                "[0-9a-fA-F-]{36}(-480w|-960w)?\\.(?i:jpg|jpeg|png|webp)"
-        )) {
+        if (!name.matches("[0-9a-fA-F-]{36}(-480w|-960w)?\\.(?i:jpg|jpeg|png|webp)")) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
         String key = folder + "/" + name;
-
         Optional<Resource> resource = fileStorageService.load(key);
-
         if (resource.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -53,7 +49,6 @@ public class UploadedCoverController {
         return ResponseEntity.ok()
                 .cacheControl(IMAGE_CACHE)
                 .header("X-Content-Type-Options", "nosniff")
-                .header("Cache-Control", "public, max-age=2592000")
                 .contentType(MediaType.parseMediaType(StorageKeys.contentType(key)))
                 .body(resource.get());
     }

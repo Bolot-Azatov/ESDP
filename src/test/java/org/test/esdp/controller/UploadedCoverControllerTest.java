@@ -87,7 +87,7 @@ class UploadedCoverControllerTest extends ControllerTestBase {
                 .andExpect(content().contentType("image/png"))
                 .andExpect(header().string(
                         "Cache-Control",
-                        "public, max-age=2592000"
+                        "max-age=31536000, public, immutable"
                 ))
                 .andExpect(header().string(
                         "X-Content-Type-Options",
@@ -113,7 +113,7 @@ class UploadedCoverControllerTest extends ControllerTestBase {
                 .andExpect(content().contentType("image/png"))
                 .andExpect(header().string(
                         "Cache-Control",
-                        "public, max-age=2592000"
+                        "max-age=31536000, public, immutable"
                 ));
     }
 }
