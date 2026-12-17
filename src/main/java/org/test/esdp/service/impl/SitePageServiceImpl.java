@@ -32,14 +32,25 @@ public class SitePageServiceImpl implements SitePageService {
     @Override
     @Transactional(readOnly = true)
     public SitePageView getPage(String slug, ContentLanguage language) {
+        Optional<SitePage> base = sitePageRepository.findBySlugAndLang(slug, ContentLanguage.BASE.getCode());
         Optional<SitePage> page = sitePageRepository.findBySlugAndLang(slug, language.getCode());
         if (page.isEmpty()) {
-            page = sitePageRepository.findBySlugAndLang(slug, ContentLanguage.BASE.getCode());
+            page = base;
         }
         if (page.isEmpty()) {
             return null;
         }
-        return new SitePageView(page.get().getTitle(), markdownService.toHtml(page.get().getContent()));
+        String imageUrl = null;
+        if (base.isPresent()) {
+            imageUrl = base.get().getImageUrl();
+        }
+        return new SitePageView(
+                page.get().getTitle(),
+                markdownService.toHtml(page.get().getContent()),
+                page.get().getSubtitle(),
+                page.get().getSummary(),
+                imageUrl
+        );
     }
 
     @Override
@@ -49,22 +60,39 @@ public class SitePageServiceImpl implements SitePageService {
         SitePage page = sitePageRepository.findBySlugAndLang(slug, language.getCode()).orElse(base);
         SitePageForm form = new SitePageForm();
         form.setTitle(page.getTitle());
+        form.setSubtitle(page.getSubtitle());
+        form.setSummary(page.getSummary());
         form.setContent(page.getContent());
+        form.setImageUrl(base.getImageUrl());
         return form;
     }
 
     @Override
     @Transactional
     public void save(String slug, ContentLanguage language, SitePageForm form) {
-        getBase(slug);
+        SitePage base = getBase(slug);
         SitePage page = sitePageRepository.findBySlugAndLang(slug, language.getCode())
                 .orElse(SitePage.builder()
                         .slug(slug)
                         .lang(language.getCode())
                         .build());
         page.setTitle(form.getTitle().trim());
+        page.setSubtitle(clean(form.getSubtitle()));
+        page.setSummary(clean(form.getSummary()));
         page.setContent(markdownService.toHtml(form.getContent()));
         sitePageRepository.save(page);
+
+        if (form.getImageUrl() != null && !form.getImageUrl().isBlank()) {
+            base.setImageUrl(form.getImageUrl());
+            sitePageRepository.save(base);
+        }
+    }
+
+    private String clean(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 
     private SitePage getBase(String slug) {

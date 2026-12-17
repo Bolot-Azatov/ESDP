@@ -7,12 +7,15 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.safety.Safelist;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.test.esdp.service.MarkdownService;
+import org.test.esdp.service.ObjectStorage;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 @Service
@@ -38,8 +41,10 @@ public class MarkdownServiceImpl implements MarkdownService {
 
     private static final String IMAGE_SIZES = "(max-width: 768px) 100vw, 900px";
 
-    @Value("${app.upload-dir:}")
-    private String uploadDir;
+    @Autowired(required = false)
+    private ObjectStorage objectStorage;
+
+    private final Set<String> knownVariants = Collections.synchronizedSet(new HashSet<>());
 
     private final Parser parser = Parser.builder().build();
 
@@ -96,11 +101,10 @@ public class MarkdownServiceImpl implements MarkdownService {
     }
 
     private String buildSrcset(String src) {
-        if (uploadDir == null || uploadDir.isBlank()) {
+        if (objectStorage == null) {
             return "";
         }
 
-        Path folder = Path.of(uploadDir).toAbsolutePath().normalize().resolve("content");
         String name = src.substring("/uploads/content/".length());
         int dot = name.lastIndexOf('.');
         String baseName = name.substring(0, dot);
@@ -110,7 +114,7 @@ public class MarkdownServiceImpl implements MarkdownService {
         int[] widths = {480, 960};
         for (int width : widths) {
             String variant = baseName + "-" + width + "w" + extension;
-            if (Files.isRegularFile(folder.resolve(variant))) {
+            if (variantExists("content/" + variant)) {
                 srcset.append("/uploads/content/").append(variant).append(" ").append(width).append("w, ");
             }
         }
@@ -121,6 +125,21 @@ public class MarkdownServiceImpl implements MarkdownService {
 
         srcset.append(src).append(" 1600w");
         return srcset.toString();
+    }
+
+    private boolean variantExists(String key) {
+        if (knownVariants.contains(key)) {
+            return true;
+        }
+        try {
+            if (objectStorage.exists(key)) {
+                knownVariants.add(key);
+                return true;
+            }
+        } catch (IOException ex) {
+            return false;
+        }
+        return false;
     }
 
     private boolean looksLikeRichHtml(String text) {

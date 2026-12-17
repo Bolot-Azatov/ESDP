@@ -1,8 +1,8 @@
 package org.test.esdp.service.impl;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.coobird.thumbnailator.Thumbnails;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.Resource;
@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.test.esdp.repository.SitePageRepository;
 import org.test.esdp.service.FileStorageService;
 import org.test.esdp.service.ObjectStorage;
 import org.test.esdp.util.StorageKeys;
@@ -28,7 +29,6 @@ import java.util.UUID;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class FileStorageServiceImpl implements FileStorageService {
 
     private static final long MAX_BYTES = 20L * 1024 * 1024;
@@ -40,6 +40,19 @@ public class FileStorageServiceImpl implements FileStorageService {
 
     private final MessageSource messageSource;
     private final ObjectStorage objectStorage;
+    private final SitePageRepository sitePageRepository;
+
+    public FileStorageServiceImpl(MessageSource messageSource, ObjectStorage objectStorage) {
+        this(messageSource, objectStorage, null);
+    }
+
+    @Autowired
+    public FileStorageServiceImpl(MessageSource messageSource, ObjectStorage objectStorage,
+                                  SitePageRepository sitePageRepository) {
+        this.messageSource = messageSource;
+        this.objectStorage = objectStorage;
+        this.sitePageRepository = sitePageRepository;
+    }
 
     @Override
     public String save(MultipartFile file, String folder) {
@@ -169,6 +182,10 @@ public class FileStorageServiceImpl implements FileStorageService {
         if (key == null || FOLDERS.stream().noneMatch(folder -> key.startsWith(folder + "/"))) {
             return;
         }
+        if (isUsed(key)) {
+            log.info("Файл {} не удалён: на него ещё ссылаются другие записи", key);
+            return;
+        }
         try {
             objectStorage.delete(key);
             if (key.startsWith("content/")) {
@@ -179,6 +196,49 @@ public class FileStorageServiceImpl implements FileStorageService {
         } catch (IOException ex) {
             log.warn("Не удалось удалить файл {}: {}", key, ex.getMessage());
         }
+    }
+
+    @Override
+    public int createMissingVariants(String path) {
+        String key = StorageKeys.normalize(path);
+        if (key == null || !key.startsWith("content/") || key.toLowerCase(Locale.ROOT).endsWith(".webp")) {
+            return 0;
+        }
+        String extension = key.substring(key.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        try {
+            Optional<Resource> resource = objectStorage.get(key);
+            if (resource.isEmpty()) {
+                return 0;
+            }
+            BufferedImage image;
+            try (InputStream stream = resource.get().getInputStream()) {
+                image = ImageIO.read(stream);
+            }
+            if (image == null) {
+                return 0;
+            }
+            int created = 0;
+            for (int width : VARIANT_WIDTHS) {
+                String variant = variantKey(key, width);
+                if (image.getWidth() > width && !objectStorage.exists(variant)) {
+                    putBytes(variant, resized(image, width, extension));
+                    created++;
+                }
+            }
+            return created;
+        } catch (IOException | RuntimeException ex) {
+            log.warn("Не удалось создать копии для {}: {}", key, ex.getMessage());
+            return 0;
+        }
+    }
+
+    private boolean isUsed(String key) {
+        if (sitePageRepository == null) {
+            return false;
+        }
+        String name = key.substring(key.lastIndexOf('/') + 1);
+        Long count = sitePageRepository.countRowsMentioning("%" + name + "%");
+        return count != null && count > 0;
     }
 
     private static String variantKey(String original, int width) {

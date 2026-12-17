@@ -3,6 +3,7 @@ package org.test.esdp.service.impl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.test.esdp.service.ObjectStorage;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,6 +11,10 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class MarkdownServiceImplTest {
 
@@ -118,7 +123,7 @@ class MarkdownServiceImplTest {
     @Test
     void ownImageGetsSrcsetWhenVariantsExist(@TempDir Path tempDir) throws Exception {
         MarkdownServiceImpl service = new MarkdownServiceImpl();
-        ReflectionTestUtils.setField(service, "uploadDir", tempDir.toString());
+        ReflectionTestUtils.setField(service, "objectStorage", new LocalObjectStorage(tempDir));
         Path folder = Files.createDirectories(tempDir.resolve("content"));
         String name = "123e4567-e89b-12d3-a456-426614174000";
         Files.write(folder.resolve(name + "-480w.png"), new byte[]{1});
@@ -134,11 +139,30 @@ class MarkdownServiceImplTest {
     @Test
     void ownImageWithoutVariantsHasNoSrcset(@TempDir Path tempDir) {
         MarkdownServiceImpl service = new MarkdownServiceImpl();
-        ReflectionTestUtils.setField(service, "uploadDir", tempDir.toString());
+        ReflectionTestUtils.setField(service, "objectStorage", new LocalObjectStorage(tempDir));
 
         String html = service.toHtml("<p><img src=\"/uploads/content/123e4567-e89b-12d3-a456-426614174000.png\"></p>");
 
         assertTrue(html.contains("<img"), html);
         assertFalse(html.contains("srcset"), html);
+    }
+
+    @Test
+    void variantsAreFoundInRemoteStorageAndRemembered() throws Exception {
+        ObjectStorage storage = mock(ObjectStorage.class);
+        String name = "123e4567-e89b-12d3-a456-426614174000";
+        when(storage.exists("content/" + name + "-480w.jpg")).thenReturn(true);
+        when(storage.exists("content/" + name + "-960w.jpg")).thenReturn(true);
+        MarkdownServiceImpl service = new MarkdownServiceImpl();
+        ReflectionTestUtils.setField(service, "objectStorage", storage);
+        String text = "<p><img src=\"/uploads/content/" + name + ".jpg\"></p>";
+
+        String first = service.toHtml(text);
+        String second = service.toHtml(text);
+
+        assertTrue(first.contains("/uploads/content/" + name + "-480w.jpg 480w"), first);
+        assertEquals(first, second);
+        verify(storage, times(1)).exists("content/" + name + "-480w.jpg");
+        verify(storage, times(1)).exists("content/" + name + "-960w.jpg");
     }
 }

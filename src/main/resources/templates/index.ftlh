@@ -250,19 +250,23 @@
             <div class="row g-4 g-lg-5 align-items-center">
                 <div class="col-lg-5" data-reveal="zoom">
                     <div class="expert-photo">
-                        <div class="expert-photo__ring"></div>
-                        <div class="expert-photo__ring"></div>
-                        <i class="bi bi-person"></i>
+                        <#if (expertPage.imageUrl)?has_content>
+                            <img src="${expertPage.imageUrl}" alt="${expertPage.title}">
+                        <#else>
+                            <div class="expert-photo__ring"></div>
+                            <div class="expert-photo__ring"></div>
+                            <i class="bi bi-person"></i>
+                        </#if>
                         <div class="expert-photo__caption">
-                            <b class="d-block"><@spring.message "home.expert.name"/></b>
-                            <small><@spring.message "home.expert.founder"/></small>
+                            <b class="d-block"><#if expertPage??>${expertPage.title}<#else><@spring.message "home.expert.name"/></#if></b>
+                            <small><#if (expertPage.subtitle)?has_content>${expertPage.subtitle}<#else><@spring.message "home.expert.founder"/></#if></small>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-7" data-reveal="right">
                     <span class="eyebrow"><@spring.message "home.expert.eyebrow"/></span>
                     <h2 class="section-title"><@spring.message "home.expert.title"/></h2>
-                    <p class="lead-muted mb-4"><@spring.message "home.expert.description"/></p>
+                    <p class="lead-muted mb-4"><#if (expertPage.summary)?has_content>${expertPage.summary}<#else><@spring.message "home.expert.description"/></#if></p>
                     <a href="/expert" class="btn btn-primary"><@spring.message "home.expert.details"/> <i class="bi bi-arrow-right ms-1"></i></a>
                 </div>
             </div>

@@ -23,6 +23,15 @@ public class SitePage extends BaseEntity {
     @Column(nullable = false, length = 200)
     private String title;
 
+    @Column(length = 300)
+    private String subtitle;
+
+    @Column(columnDefinition = "TEXT")
+    private String summary;
+
     @Column(columnDefinition = "TEXT")
     private String content;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
 }

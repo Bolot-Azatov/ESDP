@@ -11,4 +11,6 @@ public interface FileStorageService {
 
     void delete(String path);
     Optional<Resource> load(String path);
+
+    int createMissingVariants(String path);
 }

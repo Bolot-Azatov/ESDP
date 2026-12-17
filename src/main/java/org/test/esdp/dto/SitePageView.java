@@ -9,4 +9,12 @@ public class SitePageView {
 
     private String title;
     private String html;
+    private String subtitle;
+    private String summary;
+    private String imageUrl;
+
+    public SitePageView(String title, String html) {
+        this.title = title;
+        this.html = html;
+    }
 }

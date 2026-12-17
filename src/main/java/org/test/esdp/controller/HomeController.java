@@ -13,6 +13,7 @@ import org.test.esdp.model.Course;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.MarkdownService;
+import org.test.esdp.service.SitePageService;
 import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -28,6 +29,7 @@ public class HomeController {
     private final CourseService courseService;
     private final ContentTranslationService contentTranslationService;
     private final MarkdownService markdownService;
+    private final SitePageService sitePageService;
 
     @GetMapping("/")
     public String index(HttpServletRequest request, Locale locale, Model model) {
@@ -60,6 +62,7 @@ public class HomeController {
         model.addAttribute("cardTexts", cardTexts);
         model.addAttribute("corporateCourses", courses);
         model.addAttribute("directions", courseService.getDirections());
+        model.addAttribute("expertPage", sitePageService.getPage("expert", ContentLanguage.from(locale)));
 
         if (!model.containsAttribute("corporateRequestForm")) {
             model.addAttribute("corporateRequestForm", new CorporateRequestForm());

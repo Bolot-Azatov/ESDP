@@ -29,7 +29,7 @@ hasRichEditor=true>
         </a>
     </div>
 
-    <form method="post" action="/admin/pages/${slug}?lang=${pageLang}" class="card p-3 p-md-4">
+    <form enctype="multipart/form-data" method="post" action="/admin/pages/${slug}?lang=${pageLang}" class="card p-3 p-md-4">
         <#if _csrf??>
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         </#if>
@@ -39,6 +39,36 @@ hasRichEditor=true>
             <input class="form-control" type="text" id="pageTitle" name="title" maxlength="200" value="${(pageForm.title)!''}" required>
             <@af.errors "pageForm.title"/>
         </div>
+
+        <#if slug == "expert" || slug == "about">
+            <div class="mb-3">
+                <label class="form-label" for="pageSubtitle">${c.t("admin.pages.field.subtitle")}</label>
+                <input class="form-control" type="text" id="pageSubtitle" name="subtitle" maxlength="300" value="${(pageForm.subtitle)!''}">
+                <div class="form-text">${c.t("admin.pages.hint.subtitle." + slug)}</div>
+                <@af.errors "pageForm.subtitle"/>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="pageSummary">${c.t("admin.pages.field.summary")}</label>
+                <textarea class="form-control" id="pageSummary" name="summary" maxlength="2000" rows="4">${(pageForm.summary)!''}</textarea>
+                <div class="form-text">${c.t("admin.pages.hint.summary." + slug)}</div>
+                <@af.errors "pageForm.summary"/>
+            </div>
+        </#if>
+
+        <#if slug == "expert">
+            <div class="mb-3">
+                <label class="form-label" for="photoFile">${c.t("admin.pages.field.photo")}</label>
+                <#if (pageForm.imageUrl)?has_content>
+                    <div class="mb-2">
+                        <img src="${pageForm.imageUrl}" alt="${(pageForm.title)!''}" style="max-width:180px;border-radius:12px">
+                    </div>
+                </#if>
+                <input class="form-control" type="file" id="photoFile" name="photoFile" accept="image/jpeg,image/png,image/webp">
+                <div class="form-text">${c.t("admin.pages.hint.photo")}</div>
+                <@af.errors "pageForm"/>
+            </div>
+        </#if>
 
         <div class="mb-3">
             <label class="form-label" for="pageContent">${c.t("admin.pages.field.content")}</label>

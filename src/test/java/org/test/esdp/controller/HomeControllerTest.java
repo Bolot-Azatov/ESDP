@@ -10,6 +10,7 @@ import org.test.esdp.model.Course;
 import org.test.esdp.service.ContentTranslationService;
 import org.test.esdp.service.CourseService;
 import org.test.esdp.service.MarkdownService;
+import org.test.esdp.service.SitePageService;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,8 @@ class HomeControllerTest extends ControllerTestBase {
     private ContentTranslationService contentTranslationService;
     @MockitoBean
     private MarkdownService markdownService;
+    @MockitoBean
+    private SitePageService sitePageService;
 
     @Test
     void homeShowsPublishedCoursesWithTranslatedCards() throws Exception {

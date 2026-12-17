@@ -11,6 +11,14 @@ public class SitePageForm {
     @Size(max = 200, message = "{admin.validation.page.title.size}")
     private String title;
 
+    @Size(max = 300, message = "{admin.validation.page.subtitle.size}")
+    private String subtitle;
+
+    @Size(max = 2000, message = "{admin.validation.page.summary.size}")
+    private String summary;
+
     @Size(max = 100000, message = "{admin.validation.page.content.size}")
     private String content;
+
+    private String imageUrl;
 }

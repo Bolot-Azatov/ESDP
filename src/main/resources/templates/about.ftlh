@@ -37,7 +37,7 @@
                 </ol>
             </nav>
             <h1>${pageHeading}</h1>
-            <p class="page-head__lead">${i.t("about.page.lead")}</p>
+            <p class="page-head__lead"><#if (page.subtitle)?has_content>${page.subtitle}<#else>${i.t("about.page.lead")}</#if></p>
         </div>
     </header>
 
@@ -69,7 +69,7 @@
                     <div class="position-sticky" style="top:100px" data-reveal>
                         <span class="eyebrow">${i.t("about.method.eyebrow")}</span>
                         <h2 class="section-title">Brain Ecology Learning System</h2>
-                        <p class="lead-muted"><@text key="about.method.description"/></p>
+                        <p class="lead-muted"><#if (page.summary)?has_content>${page.summary}<#else><@text key="about.method.description"/></#if></p>
                         <a href="/courses" class="btn btn-primary mt-2">${i.t("footer.allCourses")} <i class="bi bi-arrow-right ms-1"></i></a>
                     </div>
                 </div>
