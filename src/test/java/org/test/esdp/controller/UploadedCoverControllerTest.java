@@ -40,6 +40,12 @@ class UploadedCoverControllerTest extends ControllerTestBase {
     }
 
     @Test
+    void coverIsCachedForAYear() throws Exception {
+        mockMvc.perform(get("/uploads/covers/" + NAME + ".png"))
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"));
+    }
+
+    @Test
     void jpgAndWebpHaveRightType() throws Exception {
         mockMvc.perform(get("/uploads/covers/" + NAME + ".jpg"))
                 .andExpect(content().contentType("image/jpeg"));
@@ -68,6 +74,7 @@ class UploadedCoverControllerTest extends ControllerTestBase {
 
         mockMvc.perform(get("/uploads/content/" + NAME + "-480w.png"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"))
                 .andExpect(content().bytes(new byte[]{7}));
         mockMvc.perform(get("/uploads/content/" + NAME + "-123w.png"))
                 .andExpect(status().isNotFound());

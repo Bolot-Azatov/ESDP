@@ -3,6 +3,7 @@ package org.test.esdp.config;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -66,11 +67,12 @@ public class SecurityConfig {
             HttpSecurity http,
             @Qualifier("requestMappingHandlerMapping") HandlerMapping handlerMapping,
             RateLimitService rateLimitService,
-            CaptchaService captchaService
+            CaptchaService captchaService,
+            @Value("${app.login-rate-limit.enabled:true}") boolean loginRateLimitEnabled
     ) throws Exception {
 
         LoginRateLimitFilter loginRateLimitFilter =
-                new LoginRateLimitFilter(rateLimitService);
+                new LoginRateLimitFilter(rateLimitService, loginRateLimitEnabled);
 
         SavedRequestAwareAuthenticationSuccessHandler successHandler =
                 new SavedRequestAwareAuthenticationSuccessHandler();

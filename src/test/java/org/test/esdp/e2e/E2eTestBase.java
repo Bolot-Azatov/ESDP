@@ -1,0 +1,99 @@
+package org.test.esdp.e2e;
+
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.impl.driver.Driver;
+import com.microsoft.playwright.options.AriaRole;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.util.Collections;
+import java.util.Map;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("e2e")
+public abstract class E2eTestBase {
+
+    private static final Map<String, String> SKIP_DOWNLOAD =
+            Map.of("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", "1");
+
+    private static boolean chromiumInstalled;
+    private static Playwright playwright;
+    private static Browser browser;
+
+    @LocalServerPort
+    private int port;
+
+    protected BrowserContext context;
+    protected Page page;
+
+    @BeforeAll
+    static void openBrowser() throws Exception {
+        installChromium();
+        playwright = Playwright.create(new Playwright.CreateOptions().setEnv(SKIP_DOWNLOAD));
+        browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
+    }
+
+    @AfterAll
+    static void closeBrowser() {
+        if (browser != null) {
+            browser.close();
+        }
+        if (playwright != null) {
+            playwright.close();
+        }
+    }
+
+    private static synchronized void installChromium() throws Exception {
+        if (chromiumInstalled || System.getenv("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD") != null) {
+            return;
+        }
+        Driver driver = Driver.ensureDriverInstalled(Collections.emptyMap(), false);
+        ProcessBuilder builder = driver.createProcessBuilder();
+        builder.command().add("install");
+        builder.command().add("chromium");
+        builder.inheritIO();
+        int code = builder.start().waitFor();
+        if (code != 0) {
+            throw new IllegalStateException("Не удалось установить Chromium для E2E-тестов, код " + code);
+        }
+        chromiumInstalled = true;
+    }
+
+    @BeforeEach
+    void openPage() {
+        context = browser.newContext(new Browser.NewContextOptions().setLocale("ru-RU"));
+        page = context.newPage();
+    }
+
+    @AfterEach
+    void closePage() {
+        context.close();
+    }
+
+    protected String url(String path) {
+        return "http://localhost:" + port + path;
+    }
+
+    protected void open(String path) {
+        page.navigate(url(path));
+    }
+
+    protected void loginAs(String email, String password) {
+        open("/login");
+        Locator form = page.locator("form.auth-form");
+        form.locator("input[name=email]").fill(email);
+        form.locator("input[name=password]").fill(password);
+        form.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Войти")).click();
+        page.waitForURL(url("/"));
+    }
+}
