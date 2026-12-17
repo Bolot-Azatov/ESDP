@@ -1,3 +1,12 @@
+# Isolated E2E database. Never target main_db or production databases.
+spring:
+  datasource:
+    url: ${E2E_DB_URL:jdbc:postgresql://localhost:5433/esdp_e2e}
+    username: ${E2E_DB_USER:postgres}
+    password: ${E2E_DB_PASSWORD:postgres}
+  liquibase:
+    contexts: e2e
+
 server:
   servlet:
     session:
