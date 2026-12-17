@@ -2,6 +2,7 @@ package org.test.esdp.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -12,11 +13,15 @@ import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.service.FileStorageService;
 import org.test.esdp.util.StorageKeys;
 
+import java.time.Duration;
 import java.util.Optional;
 
 @Controller
 @RequiredArgsConstructor
 public class UploadedCoverController {
+
+    private static final CacheControl IMAGE_CACHE =
+            CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable();
 
     private final FileStorageService fileStorageService;
 
@@ -42,6 +47,7 @@ public class UploadedCoverController {
         }
 
         return ResponseEntity.ok()
+                .cacheControl(IMAGE_CACHE)
                 .header("X-Content-Type-Options", "nosniff")
                 .contentType(MediaType.parseMediaType(StorageKeys.contentType(key)))
                 .body(resource.get());

@@ -167,6 +167,16 @@ class LoginRateLimitFilterTest {
         }
     }
 
+    @Test
+    void disabledFilterNeverBlocks() throws Exception {
+
+        filter = new LoginRateLimitFilter(new RateLimitServiceImpl(), false);
+
+        for (int i = 0; i < 30; i++) {
+            assertEquals(200, attempt("student@test.local", "127.0.0.1"));
+        }
+    }
+
     private int attempt(String email, String ip) throws Exception {
 
         MockHttpServletRequest request = loginRequest(email, ip);

@@ -85,6 +85,7 @@ class MaterialControllerTest extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("attachment")))
                 .andExpect(header().string("Content-Disposition", containsString(".txt")))
+                .andExpect(header().string("Cache-Control", "no-store, private"))
                 .andExpect(content().bytes("Конспект урока".getBytes(StandardCharsets.UTF_8)));
     }
 

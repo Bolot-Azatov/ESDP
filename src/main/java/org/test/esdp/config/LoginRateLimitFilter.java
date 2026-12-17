@@ -20,15 +20,21 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
     private static final int IP_LIMIT = 20;
 
     private final RateLimitService rateLimitService;
+    private final boolean enabled;
 
     public LoginRateLimitFilter(RateLimitService rateLimitService) {
+        this(rateLimitService, true);
+    }
+
+    public LoginRateLimitFilter(RateLimitService rateLimitService, boolean enabled) {
         this.rateLimitService = rateLimitService;
+        this.enabled = enabled;
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
 
-        return !("POST".equalsIgnoreCase(request.getMethod())
+        return !enabled || !("POST".equalsIgnoreCase(request.getMethod())
                 && request.getRequestURI().equals(
                 request.getContextPath() + "/login"
         ));
