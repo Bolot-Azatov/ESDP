@@ -14,9 +14,16 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.test.esdp.repository.CategoryRepository;
+import org.test.esdp.repository.CourseRepository;
+import org.test.esdp.repository.EnrollmentRepository;
+import org.test.esdp.repository.UserRepository;
 
 import java.nio.file.Path;
 import java.util.Collections;
@@ -36,6 +43,13 @@ public abstract class E2eTestBase {
 
     @LocalServerPort
     private int port;
+
+    @Autowired private JdbcTemplate e2eJdbcTemplate;
+    @Autowired private UserRepository e2eUserRepository;
+    @Autowired private CategoryRepository e2eCategoryRepository;
+    @Autowired private CourseRepository e2eCourseRepository;
+    @Autowired private EnrollmentRepository e2eEnrollmentRepository;
+    @Autowired private PasswordEncoder e2ePasswordEncoder;
 
     protected BrowserContext context;
     protected Page page;
@@ -83,6 +97,12 @@ public abstract class E2eTestBase {
             throw new IllegalStateException("Не удалось установить Chromium для E2E-тестов, код " + code);
         }
         chromiumInstalled = true;
+    }
+
+    @BeforeEach
+    void prepareTestData() {
+        E2eTestData.seed(e2eJdbcTemplate, e2eUserRepository, e2eCategoryRepository,
+                e2eCourseRepository, e2eEnrollmentRepository, e2ePasswordEncoder);
     }
 
     @BeforeEach

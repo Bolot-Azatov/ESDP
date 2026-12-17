@@ -58,6 +58,9 @@ jobs:
       - name: Make mvnw executable
         run: chmod +x ./mvnw
 
+      - name: Create E2E database
+        run: PGPASSWORD=postgres psql -h localhost -p 5433 -U postgres -c "CREATE DATABASE esdp_e2e"
+
       - name: Install Playwright Chromium
         run: ./mvnw -B exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps chromium"
 

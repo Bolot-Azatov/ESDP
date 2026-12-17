@@ -79,4 +79,41 @@ class UploadedCoverControllerTest extends ControllerTestBase {
         mockMvc.perform(get("/uploads/content/" + NAME + "-123w.png"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void coverHasCorrectCacheControl() throws Exception {
+        mockMvc.perform(get("/uploads/covers/" + NAME + ".png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"))
+                .andExpect(header().string(
+                        "Cache-Control",
+                        "max-age=31536000, public, immutable"
+                ))
+                .andExpect(header().string(
+                        "X-Content-Type-Options",
+                        "nosniff"
+                ));
+    }
+
+    @Test
+    void contentVariantHasCorrectCacheControl() throws Exception {
+        Path folder = Files.createDirectories(
+                Path.of("target/test-uploads/content")
+        );
+
+        Files.write(
+                folder.resolve(NAME + "-480w.png"),
+                new byte[]{7}
+        );
+
+        mockMvc.perform(get(
+                        "/uploads/content/" + NAME + "-480w.png"
+                ))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"))
+                .andExpect(header().string(
+                        "Cache-Control",
+                        "max-age=31536000, public, immutable"
+                ));
+    }
 }

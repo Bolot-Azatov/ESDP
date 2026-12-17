@@ -2,14 +2,20 @@ package org.test.esdp.service.impl;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.MessageSource;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.test.esdp.repository.SitePageRepository;
+import org.test.esdp.service.ObjectStorage;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
@@ -223,5 +229,54 @@ class FileStorageServiceImplTest {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(image, "png", out);
         return out.toByteArray();
+    }
+
+    @Test
+    void unavailableMinioReturns503() throws Exception {
+        ObjectStorage objectStorage = mock(ObjectStorage.class);
+
+        when(objectStorage.get("covers/test.png"))
+                .thenThrow(new IOException("MinIO unavailable"));
+
+        FileStorageServiceImpl service = new FileStorageServiceImpl(
+                mock(MessageSource.class),
+                objectStorage
+        );
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> service.load("covers/test.png")
+        );
+
+        assertEquals(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                exception.getStatusCode()
+        );
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void unavailableMinioWritesErrorToLog(
+            CapturedOutput output
+    ) throws Exception {
+
+        ObjectStorage objectStorage = mock(ObjectStorage.class);
+
+        when(objectStorage.get("covers/test.png"))
+                .thenThrow(new IOException("MinIO unavailable"));
+
+        FileStorageServiceImpl service = new FileStorageServiceImpl(
+                mock(MessageSource.class),
+                objectStorage
+        );
+
+        assertThrows(
+                ResponseStatusException.class,
+                () -> service.load("covers/test.png")
+        );
+
+        assertTrue(output.getOut().contains(
+                "Не удалось прочитать файл covers/test.png"
+        ));
     }
 }
