@@ -110,3 +110,7 @@ databaseChangeLog:
       file: db/changelog/migrations/054_fill_legal_pages.yaml
   - include:
       file: db/changelog/migrations/055_site_pages_customer_data.yaml
+  - include:
+      file: db/changelog/migrations/056_expert_photo.yaml
+  - include:
+      file: db/changelog/migrations/057_about_page_customer_text.yaml
