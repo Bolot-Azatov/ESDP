@@ -14,9 +14,11 @@ import org.test.esdp.service.SitePageService;
 
 import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -54,6 +56,14 @@ class StaticPagesControllerTest extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("corporateCourses", courses))
                 .andExpect(model().attributeExists("corporateRequestForm"));
+    }
+
+    @Test
+    void expertPageShowsDiplomaAndCertificate() throws Exception {
+        mockMvc.perform(get("/expert"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/images/expert/diploma-health-coach.jpg")))
+                .andExpect(content().string(containsString("/images/expert/certificate-preventive-nutritionist.jpg")));
     }
 
     @Test
