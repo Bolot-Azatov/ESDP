@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: "056"
+      author: Arlen
+      changes:
+        - sql:
+            sql: |
+              update site_pages set image_url = '/images/expert/zarina-osmonalieva.jpg', updated_at = now() where slug = 'expert' and lang = 'ru' and image_url is null;

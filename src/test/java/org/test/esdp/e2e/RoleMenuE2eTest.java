@@ -1,11 +1,6 @@
 package org.test.esdp.e2e;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.test.esdp.model.User;
-import org.test.esdp.repository.UserRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,23 +9,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class RoleMenuE2eTest extends E2eTestBase {
 
-    private static final String PASSWORD = "e2e-pass-123";
-    private static final String STUDENT = "e2e-student@test.local";
-    private static final String CURATOR = "e2e-curator@test.local";
-    private static final String ADMIN = "e2e-admin@test.local";
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @BeforeEach
-    void createUsers() {
-        createIfMissing(STUDENT, User.Role.STUDENT);
-        createIfMissing(CURATOR, User.Role.CURATOR);
-        createIfMissing(ADMIN, User.Role.ADMIN);
-    }
+    private static final String PASSWORD = E2eTestCredentials.PASSWORD;
+    private static final String STUDENT = E2eTestCredentials.STUDENT;
+    private static final String CURATOR = E2eTestCredentials.CURATOR;
+    private static final String ADMIN = E2eTestCredentials.ADMIN;
 
     @Test
     void studentSeesCabinetMenuOnly() {
@@ -75,17 +57,4 @@ class RoleMenuE2eTest extends E2eTestBase {
         return items;
     }
 
-    private void createIfMissing(String email, User.Role role) {
-        if (userRepository.existsByEmail(email)) {
-            return;
-        }
-        userRepository.save(User.builder()
-                .firstName("E2E")
-                .lastName(role.name())
-                .email(email)
-                .password(passwordEncoder.encode(PASSWORD))
-                .role(role)
-                .isEmailVerified(true)
-                .build());
-    }
 }

@@ -4,6 +4,17 @@
 <#import "macros/payments.ftlh" as pay>
 
 
+<#macro legalLine>
+    <#assign legalPhone = springMacroRequestContext.getMessage("footer.legal.phone")>
+    <span><@spring.message "footer.legal.seller"/></span>
+    <span><@spring.message "footer.legal.inn"/></span>
+    <span><@spring.message "footer.legal.address"/></span>
+    <#if !legalPhone?trim?starts_with("[")>
+        <a href="tel:${legalPhone?replace(" ", "")}">${legalPhone}</a>
+    </#if>
+    <a href="mailto:<@spring.message "footer.legal.email"/>"><@spring.message "footer.legal.email"/></a>
+</#macro>
+
 <#macro ui key ru backOffice=false>
     <@spring.message key/>
 </#macro>
@@ -592,6 +603,10 @@
 
             </div>
 
+            <div class="container site-footer__legal">
+                <@legalLine/>
+            </div>
+
         </footer>
 
     </#if>
@@ -831,6 +846,9 @@
 
             <div class="footer__bottom d-flex flex-wrap justify-content-between gap-2">
                 <span>© ${.now?string("yyyy")} <@spring.message "site.name"/>. <@spring.message "footer.rights"/></span>
+            </div>
+            <div class="footer__legal">
+                <@legalLine/>
             </div>
         </div>
     </footer>
