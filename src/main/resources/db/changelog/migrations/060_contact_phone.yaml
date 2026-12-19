@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: "060-1"
+      author: Arlen
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              update site_pages set content = replace(replace(content, '[Телефон]', '+996 704 001 551'), '[Phone]', '+996 704 001 551'), updated_at = now() where slug in ('legal-offer', 'legal-privacy', 'legal-personal-data', 'contacts');
