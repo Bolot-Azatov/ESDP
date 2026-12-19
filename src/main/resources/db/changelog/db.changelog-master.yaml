@@ -114,3 +114,5 @@ databaseChangeLog:
       file: db/changelog/migrations/056_expert_photo.yaml
   - include:
       file: db/changelog/migrations/057_about_page_customer_text.yaml
+  - include:
+      file: db/changelog/migrations/058_orders_refund.yaml

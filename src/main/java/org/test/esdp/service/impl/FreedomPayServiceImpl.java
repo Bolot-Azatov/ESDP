@@ -22,6 +22,7 @@ import org.xml.sax.InputSource;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -37,6 +38,7 @@ import java.util.TreeMap;
 public class FreedomPayServiceImpl implements FreedomPayService {
 
     private static final String INIT_SCRIPT = "init_payment.php";
+    private static final String REVOKE_SCRIPT = "revoke";
     private static final String SALT_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -181,6 +183,54 @@ public class FreedomPayServiceImpl implements FreedomPayService {
                 + "  <pg_salt>" + salt + "</pg_salt>\n"
                 + "  <pg_sig>" + sig + "</pg_sig>\n"
                 + "</response>";
+    }
+
+    @Override
+    public void refund(Order order, BigDecimal amount) {
+        if (!isEnabled()) {
+            throw new IllegalStateException("FreedomPay не настроен");
+        }
+        if (order.getPaymentId() == null || order.getPaymentId().isBlank()) {
+            throw new IllegalStateException("У заказа нет номера платежа FreedomPay");
+        }
+
+        Map<String, String> params = new TreeMap<>();
+        params.put("pg_merchant_id", properties.getMerchantId().trim());
+        params.put("pg_payment_id", order.getPaymentId().trim());
+        params.put("pg_refund_amount", amount.setScale(2, RoundingMode.HALF_UP).toPlainString());
+        params.put("pg_salt", randomSalt(16));
+        params.put("pg_sig", sign(REVOKE_SCRIPT, params));
+
+        MultiValueMap<String, String> formBody = new LinkedMultiValueMap<>();
+        params.forEach(formBody::add);
+
+        String responseXml = restClient.post()
+                .uri("/" + REVOKE_SCRIPT)
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(formBody)
+                .retrieve()
+                .body(String.class);
+
+        Map<String, String> response = parseFlatXml(responseXml);
+        String status = response.get("pg_status");
+        if (!"ok".equalsIgnoreCase(status)) {
+            String code = response.get("pg_failure_code");
+            String error = response.get("pg_failure_description");
+            if (code == null) {
+                code = response.getOrDefault("pg_error_code", "unknown");
+                error = response.getOrDefault("pg_error_description", "Ошибка возврата");
+            }
+            log.warn("FreedomPay отклонил возврат по заказу #{}: [{}] {}", order.getId(), code, error);
+            throw new IllegalStateException("FreedomPay error [" + code + "]: " + error);
+        }
+
+        if (!isValidCallbackSignature(REVOKE_SCRIPT, response)) {
+            log.error("Некорректная подпись ответа FreedomPay при возврате по заказу #{}", order.getId());
+            throw new IllegalStateException("Некорректная подпись ответа FreedomPay");
+        }
+
+        log.info("FreedomPay принял возврат {} по заказу #{}, pg_revoke_payment_id={}",
+                amount, order.getId(), response.get("pg_revoke_payment_id"));
     }
 
     private String sign(String scriptName, Map<String, String> params) {

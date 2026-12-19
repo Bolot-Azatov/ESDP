@@ -50,6 +50,7 @@ public class OrderEvent {
         CREATED,
         PAID,
         CANCELLED,
-        ACCESS_GRANTED
+        ACCESS_GRANTED,
+        REFUNDED
     }
 }

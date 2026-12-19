@@ -12,9 +12,12 @@ import org.test.esdp.model.Order;
 import org.test.esdp.model.OrderEvent;
 import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
+import org.test.esdp.service.RefundService;
 
+import java.math.BigDecimal;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,6 +38,8 @@ class AdminOrderControllerTest extends ControllerTestBase {
     private OrderService orderService;
     @MockitoBean
     private OrderEventService orderEventService;
+    @MockitoBean
+    private RefundService refundService;
 
     @Test
     @WithMockUser(username = STUDENT, roles = "STUDENT")
@@ -123,5 +128,38 @@ class AdminOrderControllerTest extends ControllerTestBase {
         mockMvc.perform(post("/admin/orders/3/cancel").with(csrf()).param("status", "PAID"))
                 .andExpect(redirectedUrl("/admin/orders?status=PAID"))
                 .andExpect(flash().attributeExists("orderError"));
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void adminRefundsPaidOrder() throws Exception {
+        when(refundService.refund(5L, new BigDecimal("1500.00"), "Передумал")).thenReturn(RefundService.Result.DONE);
+
+        mockMvc.perform(post("/admin/orders/5/refund").with(csrf())
+                        .param("amount", "1500.00")
+                        .param("reason", "Передумал"))
+                .andExpect(redirectedUrl("/admin/orders/5"))
+                .andExpect(flash().attributeExists("orderRefundSuccess"));
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN, roles = "ADMIN")
+    void refundErrorIsShownToAdmin() throws Exception {
+        when(refundService.refund(5L, new BigDecimal("2000.00"), "Причина")).thenReturn(RefundService.Result.WRONG_AMOUNT);
+
+        mockMvc.perform(post("/admin/orders/5/refund").with(csrf())
+                        .param("amount", "2000.00")
+                        .param("reason", "Причина"))
+                .andExpect(redirectedUrl("/admin/orders/5"))
+                .andExpect(flash().attributeExists("orderError"));
+    }
+
+    @Test
+    @WithMockUser(username = STUDENT, roles = "STUDENT")
+    void studentCannotRefundOrder() throws Exception {
+        mockMvc.perform(post("/admin/orders/5/refund").with(csrf()).param("reason", "Хочу деньги"))
+                .andExpect(status().isForbidden());
+
+        verify(refundService, never()).refund(anyLong(), any(), any());
     }
 }

@@ -15,6 +15,19 @@ topActionUrl="/admin/orders"
 topActionLabel=c.t("admin.menu.orders")
 topActionIcon="bi-arrow-left">
 
+    <#if orderRefundSuccess??>
+        <div class="be-alert be-alert--success mb-3">
+            <i class="bi bi-check-circle"></i>
+            <span>${orderRefundSuccess}</span>
+        </div>
+    </#if>
+    <#if orderError??>
+        <div class="be-alert be-alert--error mb-3">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>${orderError}</span>
+        </div>
+    </#if>
+
     <section class="panel mb-3">
         <div class="row g-3">
             <div class="col-sm-6 col-xl-3">
@@ -64,6 +77,45 @@ topActionIcon="bi-arrow-left">
         </div>
     </section>
 
+    <#if order.status == "PAID">
+        <section class="panel mb-3">
+            <h2 class="panel__title">${c.t("admin.order.refund.title")}</h2>
+            <p class="text-secondary small">${c.t("admin.order.refund.hint")}</p>
+            <form method="post" action="/admin/orders/${order.id?c}/refund" class="row g-3 align-items-end">
+                <#if _csrf??>
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                </#if>
+                <div class="col-sm-4">
+                    <label class="form-label req" for="refundAmount">${c.t("admin.order.refund.amount")}</label>
+                    <input class="form-control" id="refundAmount" name="amount" type="number" step="0.01" min="0.01"
+                           max="${order.amount?c}" value="${order.amount?c}" required>
+                </div>
+                <div class="col-sm-8">
+                    <label class="form-label req" for="refundReason">${c.t("admin.order.refund.reason")}</label>
+                    <input class="form-control" id="refundReason" name="reason" maxlength="300" required>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>${c.t("admin.order.refund.button")}
+                    </button>
+                </div>
+            </form>
+        </section>
+    </#if>
+
+    <#if order.status == "REFUNDED" && order.refundAmount??>
+        <section class="panel mb-3">
+            <h2 class="panel__title">${c.t("admin.order.refund.done")}</h2>
+            <p class="mb-1">${c.t("admin.order.refund.amount")}: <b>${f.money(order.refundAmount, order.currency)}</b></p>
+            <#if order.refundedAt??>
+                <p class="mb-1">${c.t("admin.order.refund.date")}: ${f.dateTime(order.refundedAt)}</p>
+            </#if>
+            <#if order.refundReason?has_content>
+                <p class="mb-0">${c.t("admin.order.refund.reason")}: ${order.refundReason}</p>
+            </#if>
+        </section>
+    </#if>
+
     <section class="panel">
         <h2 class="panel__title">${c.t("admin.order.subtitle")}</h2>
 
@@ -71,8 +123,8 @@ topActionIcon="bi-arrow-left">
             <ul class="timeline">
                 <#list events as event>
                     <#assign act = event.action.name()>
-                    <#assign dotClass = (act == "CREATED")?then("timeline__dot--blue", (act == "CANCELLED")?then("timeline__dot--red", "timeline__dot--green"))>
-                    <#assign iconClass = (act == "CREATED")?then("bi-plus-lg", (act == "PAID")?then("bi-check-lg", (act == "ACCESS_GRANTED")?then("bi-key", "bi-x-lg")))>
+                    <#assign dotClass = (act == "CREATED")?then("timeline__dot--blue", (act == "CANCELLED" || act == "REFUNDED")?then("timeline__dot--red", "timeline__dot--green"))>
+                    <#assign iconClass = (act == "CREATED")?then("bi-plus-lg", (act == "PAID")?then("bi-check-lg", (act == "ACCESS_GRANTED")?then("bi-key", (act == "REFUNDED")?then("bi-arrow-counterclockwise", "bi-x-lg"))))>
                     <li>
                         <span class="timeline__dot ${dotClass}">
                             <i class="bi ${iconClass}"></i>
