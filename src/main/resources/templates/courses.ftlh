@@ -99,7 +99,7 @@
                                 <div class="course-card__glow"></div>
                                 <div class="course-card__cover<#if course?is_even_item> course-card__cover--alt</#if><#if course.coverUrl?has_content> course-card__cover--img</#if>">
                                     <div class="course-card__cover-badges">
-                                        <span><@spring.message "course.hero.course"/> ${course.sortOrder}</span>
+                                        <#if (course.sortOrder!0) gt 0><span><@spring.message "course.hero.course"/> ${course.sortOrder}</span></#if>
                                         <span><@spring.message "course.hero.online"/></span>
                                     </div>
                                     <#if course.coverUrl?has_content>

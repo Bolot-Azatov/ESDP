@@ -118,3 +118,5 @@ databaseChangeLog:
       file: db/changelog/migrations/058_orders_refund.yaml
   - include:
       file: db/changelog/migrations/060_contact_phone.yaml
+  - include:
+      file: db/changelog/migrations/061_public_pages_translations.yaml

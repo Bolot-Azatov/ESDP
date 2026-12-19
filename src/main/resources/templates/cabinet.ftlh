@@ -30,8 +30,8 @@
                 <div class="col-md-4 text-md-end">
                     <div class="continue-card__pct mb-3">${percent}%</div>
                     <#if lastItem??>
-                        <a href="/learn/${course.id?c}/lessons/${lastItem.id?c}" class="btn btn-light text-primary btn-lg">
-                            ${c.t("cabinet.home.continue")} <i class="bi bi-play-fill ms-1"></i>
+                        <a href="/learn/${course.id?c}/lessons/${lastItem.id?c}" class="btn btn-light text-primary btn-lg d-inline-flex align-items-center justify-content-center gap-1">
+                            <span>${c.t("cabinet.home.continue")}</span> <i class="bi bi-play-fill"></i>
                         </a>
                     <#else>
                         <p class="opacity-75 mb-0">${c.t("cabinet.materials.soon")}</p>
