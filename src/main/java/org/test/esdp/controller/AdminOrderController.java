@@ -14,6 +14,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.test.esdp.model.Order;
 import org.test.esdp.service.OrderEventService;
 import org.test.esdp.service.OrderService;
+import org.test.esdp.service.RefundService;
+
+import java.math.BigDecimal;
 
 @Controller
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class AdminOrderController {
 
     private final OrderService orderService;
     private final OrderEventService orderEventService;
+    private final RefundService refundService;
     private final MessageSourceAccessor messages;
 
     @GetMapping("/admin/orders")
@@ -75,6 +79,22 @@ public class AdminOrderController {
             redirectAttributes.addFlashAttribute("orderError", messages.getMessage("admin.orders.error.processed", new Object[]{String.valueOf(id)}));
         }
         return redirectToOrders(status, page);
+    }
+
+    @PostMapping("/admin/orders/{id}/refund")
+    public String refund(
+            @PathVariable Long id,
+            @RequestParam(required = false) BigDecimal amount,
+            @RequestParam(required = false) String reason,
+            RedirectAttributes redirectAttributes
+    ) {
+        RefundService.Result result = refundService.refund(id, amount, reason);
+        if (result == RefundService.Result.DONE) {
+            redirectAttributes.addFlashAttribute("orderRefundSuccess", messages.getMessage("admin.orders.refunded", new Object[]{String.valueOf(id)}));
+        } else {
+            redirectAttributes.addFlashAttribute("orderError", messages.getMessage("admin.order.refund.error." + result.name(), new Object[]{String.valueOf(id)}));
+        }
+        return "redirect:/admin/orders/" + id;
     }
 
     private String redirectToOrders(Order.OrderStatus status, int page) {

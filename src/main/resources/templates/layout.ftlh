@@ -500,7 +500,7 @@
 
                     <p>
                         <@ui key="footer.countries"
-                        ru="Кыргызстан · Россия"
+                        ru="Кыргызстан"
                         backOffice=ruOnly/>
                     </p>
 

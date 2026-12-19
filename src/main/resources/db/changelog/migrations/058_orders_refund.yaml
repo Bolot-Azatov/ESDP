@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: "058-1"
+      author: Arlen
+      changes:
+        - addColumn:
+            tableName: orders
+            columns:
+              - column:
+                  name: refund_amount
+                  type: decimal(10,2)
+              - column:
+                  name: refund_reason
+                  type: varchar(500)
+              - column:
+                  name: refunded_at
+                  type: timestamp
