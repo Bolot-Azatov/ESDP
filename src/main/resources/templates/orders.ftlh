@@ -55,6 +55,7 @@
                         </td>
                         <td data-label="${c.t("cabinet.orders.date")}" class="text-secondary text-nowrap">${f.dateTime(order.createdAt)}</td>
                         <td data-label="${c.t("cabinet.orders.access")}" class="text-nowrap">
+                            <div>
                             <#if status == "PAID" && order.course?? && accessEndDates[order.course.id?c]??>
                                 ${f.date(accessEndDates[order.course.id?c])}
                             <#elseif status == "PAID" && order.product?? && order.product.fileUrl?has_content>
@@ -71,6 +72,13 @@
                             <#else>
                                 —
                             </#if>
+                            <#if refundRequests?? && refundRequests[order.id?c]??>
+                                <#assign refund = refundRequests[order.id?c]>
+                                <a href="/cabinet/orders/${order.id?c}/refund" class="d-block small mt-1 text-wrap">${c.t("cabinet.refund.inList." + refund.status)}</a>
+                            <#elseif status == "PAID">
+                                <a href="/cabinet/orders/${order.id?c}/refund" class="d-block small mt-1 text-wrap text-secondary"><i class="bi bi-arrow-counterclockwise me-1"></i>${c.t("cabinet.refund.request")}</a>
+                            </#if>
+                            </div>
                         </td>
                     </tr>
                 </#list>
