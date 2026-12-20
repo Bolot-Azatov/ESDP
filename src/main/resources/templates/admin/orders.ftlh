@@ -87,11 +87,15 @@ hasConfirmModal=true>
                         </td>
                         <td data-label="${c.t("admin.orders.col.item")}">
                             <#if order.course??>
-                                <span class="tag tag--blue me-1">${c.t("admin.orders.itemType.course")}</span>
-                                <b>${order.course.title}</b>
+                                <span>
+                                    <span class="tag tag--blue me-1">${c.t("admin.orders.itemType.course")}</span>
+                                    <b>${order.course.title}</b>
+                                </span>
                             <#elseif order.product??>
-                                <span class="tag me-1">${c.t("admin.orders.itemType.product")} · ${c.t("admin.products.type." + order.product.productType)}</span>
-                                <b>${order.product.title}</b>
+                                <span>
+                                    <span class="tag me-1">${c.t("admin.orders.itemType.product")} · ${c.t("admin.products.type." + order.product.productType)}</span>
+                                    <b>${order.product.title}</b>
+                                </span>
                             </#if>
                         </td>
                         <td data-label="" class="text-end text-nowrap">

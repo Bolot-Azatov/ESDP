@@ -179,7 +179,7 @@
                                     <div class="course-card__cover<#if course?is_even_item> course-card__cover--alt</#if>"><i class="bi bi-journal-bookmark"></i></div>
                                 </#if>
                                 <div class="d-flex flex-wrap gap-2">
-                                    <span class="tag tag--blue"><@spring.message "course.hero.course"/> ${course.sortOrder}</span>
+                                    <#if (course.sortOrder!0) gt 0><span class="tag tag--blue"><@spring.message "course.hero.course"/> ${course.sortOrder}</span></#if>
                                     <span class="tag"><i class="bi bi-collection"></i> ${f.modulesLabel(activeModules)}</span>
                                     <span class="tag"><i class="bi bi-person-check"></i> <@spring.message "home.programs.curator"/></span>
                                 </div>

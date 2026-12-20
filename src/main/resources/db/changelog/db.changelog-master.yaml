@@ -120,3 +120,5 @@ databaseChangeLog:
       file: db/changelog/migrations/060_contact_phone.yaml
   - include:
       file: db/changelog/migrations/059_create_refund_requests.yaml
+  - include:
+      file: db/changelog/migrations/061_public_pages_translations.yaml

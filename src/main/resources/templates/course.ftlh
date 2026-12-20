@@ -58,7 +58,7 @@
                         </ol>
                     </nav>
                     <div class="d-flex flex-wrap gap-2">
-                        <span class="tag tag--blue"><@spring.message "course.hero.course"/> ${course.sortOrder}</span>
+                        <#if (course.sortOrder!0) gt 0><span class="tag tag--blue"><@spring.message "course.hero.course"/> ${course.sortOrder}</span></#if>
                         <#if (course.category.code)??>
                             <span class="tag"><i class="bi bi-bookmark"></i> ${i.textOr("home.directions." + course.category.code + ".title", course.category.title)}</span>
                         </#if>
