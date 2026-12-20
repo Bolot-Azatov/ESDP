@@ -81,6 +81,9 @@
                             <span class="count-badge">${adminPendingOrdersCount?c}</span>
                         </#if>
                     </a>
+                    <a href="/admin/refund-requests"<#if active == "refunds" || path?starts_with("/admin/refund-requests")> class="is-active" aria-current="page"</#if>>
+                        <i class="bi bi-arrow-counterclockwise"></i> ${c.t("admin.menu.refundRequests")}
+                    </a>
                     <a href="/admin/stats/revenue"<#if active == "revenue" || path?starts_with("/admin/stats/revenue")> class="is-active" aria-current="page"</#if>>
                         <i class="bi bi-graph-up"></i> ${c.t("admin.menu.revenue")}
                     </a>
